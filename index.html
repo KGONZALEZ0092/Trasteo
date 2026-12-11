@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trasteo — Estudio y Cancionero</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Ccircle cx='32' cy='34' r='12' fill='none' stroke='%23FBBF24' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='34' r='8.5' fill='none' stroke='%23F59E0B' stroke-width='1.5'/%3E%3Cpath d='M25 6h14M27 6v48M29 6v48M31 6v48M33 6v48M35 6v48M37 6v48' stroke='%23FDE68A' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F7F4EE;
+            color: #1C1917;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .brand-title {
+            font-family: 'Syne', sans-serif;
+            font-stretch: ultra-condensed;
+            letter-spacing: -0.11em;
+            transform: scaleX(0.76);
+            transform-origin: left center;
+            display: inline-block;
+            background: linear-gradient(90deg, #F59E0B 0%, #FEF08A 22%, #FFFFFF 36%, #FBBF24 55%, #FDE047 78%, #D97706 100%);
+            background-size: 260% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: trasteoGifSweep 1.35s steps(12, end) infinite, trasteoNeonFlicker 1.9s infinite;
+        }
+        @keyframes trasteoGifSweep {
+            0% { background-position: 0% center; }
+            100% { background-position: 260% center; }
+        }
+        @keyframes trasteoNeonFlicker {
+            0%, 100% {
+                filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.85)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.7)) drop-shadow(0 0 26px rgba(254, 240, 138, 0.45));
+            }
+            18% {
+                filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.9)) drop-shadow(0 0 32px rgba(245, 158, 11, 0.75));
+            }
+            34% {
+                filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.5)) drop-shadow(0 0 8px rgba(245, 158, 11, 0.35));
+            }
+            38% {
+                filter: drop-shadow(0 0 11px rgba(254, 249, 195, 1)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.95)) drop-shadow(0 0 36px rgba(245, 158, 11, 0.85));
+            }
+            72% {
+                filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.8)) drop-shadow(0 0 16px rgba(245, 158, 11, 0.65));
+            }
+        }
+        #trasteo-intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.16) 0%, rgba(245, 158, 11, 0.05) 38%, rgba(0, 0, 0, 0.96) 76%),
+                #000000;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+        #trasteo-intro-overlay.intro-fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #trasteo-intro-pulse-ring {
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border-radius: 9999px;
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            box-shadow: 0 0 34px rgba(251, 191, 36, 0.45), inset 0 0 26px rgba(254, 240, 138, 0.25);
+            animation: introRingExpand 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+        }
+        #trasteo-intro-trail {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 190px;
+            height: 54px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0), rgba(254, 240, 138, 0.55), rgba(255, 255, 255, 0.85));
+            filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 59;
+            transform-origin: left center;
+        }
+        #trasteo-intro-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            transform-origin: left center;
+            will-change: transform, opacity;
+            animation: introBrandPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        #trasteo-intro-brand.dock-to-corner {
+            animation: none;
+            transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.95s ease, border-color 0.95s ease, background-color 0.95s ease;
+        }
+        #trasteo-intro-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.85rem;
+            background: #09090B;
+            border: 1px solid rgba(251, 191, 36, 0.75);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.75), 0 0 38px rgba(245, 158, 11, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        #trasteo-intro-text {
+            font-size: 32px;
+            line-height: 1;
+        }
+        @keyframes introBrandPop {
+            0% { opacity: 0; transform: scale(0.68); filter: brightness(0.7); }
+            55% { opacity: 1; transform: scale(1.06); filter: brightness(1.35); }
+            100% { opacity: 1; transform: scale(1); filter: brightness(1.1); }
+        }
+        @keyframes introRingExpand {
+            0% { opacity: 0.9; transform: scale(0.45); }
+            100% { opacity: 0; transform: scale(2.15); }
+        }
+        .header-brand-docked {
+            animation: headerNeonArrive 0.65s ease-out;
+        }
+        @keyframes headerNeonArrive {
+            0% { filter: drop-shadow(0 0 18px rgba(254, 240, 138, 1)) drop-shadow(0 0 36px rgba(251, 191, 36, 0.9)); }
+            100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7)); }
+        }
+        @keyframes hitShockwave {
+            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
+            100% { transform: translate(-50%, -50%) scale(2.35); opacity: 0; }
+        }
+        @keyframes scoreFloatUp {
+            0% { transform: translate(-50%, 0) scale(0.85); opacity: 1; }
+            100% { transform: translate(-50%, -36px) scale(1.14); opacity: 0; }
+        }
+        @keyframes laneImpactFlash {
+            0% { box-shadow: inset 0 0 34px rgba(52, 211, 153, 0.65), inset 0 -24px 36px rgba(251, 191, 36, 0.25); }
+            100% { box-shadow: inset 0 0 0 rgba(52, 211, 153, 0); }
+        }
+        @keyframes hitLinePulse {
+            0% { box-shadow: 0 0 24px rgba(52, 211, 153, 0.75), inset 0 0 18px rgba(251, 191, 36, 0.35); }
+            100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.22), inset 0 0 8px rgba(251, 191, 36, 0.08); }
+        }
+        @keyframes noteGemShine {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.18); }
+        }
+        @keyframes favStarBurst {
+            0% {
+                transform: scale(0.55) rotate(-18deg);
+                filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0));
+            }
+            45% {
+                transform: scale(1.42) rotate(12deg);
+                filter: drop-shadow(0 0 12px rgba(254, 240, 138, 1)) drop-shadow(0 0 24px rgba(251, 191, 36, 0.9));
+            }
+            75% {
+                transform: scale(0.92) rotate(-6deg);
+                filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.75));
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.75));
+            }
+        }
+        @keyframes favHaloPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.35);
+                opacity: 0.95;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.1);
+                opacity: 0;
+            }
+        }
+        @keyframes viewNeonEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.975);
+                filter: brightness(0.75) drop-shadow(0 0 0 rgba(251, 191, 36, 0));
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.006);
+                filter: brightness(1.14) drop-shadow(0 0 18px rgba(251, 191, 36, 0.28));
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: brightness(1);
+            }
+        }
+        @keyframes ghArenaNeonEnter {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(18px);
+                box-shadow: 0 0 0 rgba(16, 185, 129, 0), inset 0 0 0 rgba(251, 191, 36, 0);
+            }
+            55% {
+                opacity: 1;
+                transform: scale(1.01) translateY(-2px);
+                box-shadow: 0 0 38px rgba(16, 185, 129, 0.35), inset 0 0 26px rgba(251, 191, 36, 0.22);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+        .fav-star-shine {
+            position: relative;
+            overflow: visible !important;
+        }
+        .fav-star-shine i {
+            animation: favStarBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #FBBF24 !important;
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+        }
+        .fav-star-shine::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            border: 2px solid #FDE047;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+            pointer-events: none;
+            animation: favHaloPulse 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-neon-enter {
+            animation: viewNeonEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .gh-arena-enter {
+            animation: ghArenaNeonEnter 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .gh-hit-ring {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            border: 3px solid #34D399;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.42) 0%, rgba(251, 191, 36, 0.12) 65%, transparent 100%);
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.65);
+            pointer-events: none;
+            z-index: 35;
+            animation: hitShockwave 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .gh-hit-ring.miss {
+            border-color: #FB7185;
+            background: radial-gradient(circle, rgba(251, 113, 133, 0.36) 0%, transparent 75%);
+            box-shadow: 0 0 16px rgba(251, 113, 133, 0.55);
+        }
+        .gh-score-pop {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 11px;
+            color: #6EE7B7;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.75), 0 2px 8px rgba(0, 0, 0, 0.9);
+            pointer-events: none;
+            z-index: 40;
+            white-space: nowrap;
+            animation: scoreFloatUp 0.65s ease-out forwards;
+        }
+        .gh-score-pop.miss {
+            color: #FDA4AF;
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.7), 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+        .gh-lane-flash { animation: laneImpactFlash 0.34s ease-out; }
+        .gh-hit-line-active { animation: hitLinePulse 0.32s ease-out; }
+        .gh-note-gem { position: relative; animation: noteGemShine 1.1s ease-in-out infinite; }
+        .gh-note-gem::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 16%;
+            right: 16%;
+            height: 28px;
+            border-radius: 9999px 9999px 4px 4px;
+            background: linear-gradient(to top, var(--note-glow, rgba(251, 191, 36, 0.42)), transparent);
+            pointer-events: none;
+            opacity: 0.72;
+        }
+        .tuner-neon-card {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.16), transparent 62%),
+                linear-gradient(180deg, #09090B 0%, #050507 100%);
+            box-shadow: 0 0 28px rgba(245, 158, 11, 0.14), inset 0 1px 0 rgba(254, 240, 138, 0.16);
+        }
+        .tuner-neon-card.in-tune {
+            background:
+                radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.22), transparent 64%),
+                linear-gradient(180deg, #07120E 0%, #050507 100%);
+            border-color: rgba(52, 211, 153, 0.65) !important;
+            box-shadow: 0 0 34px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(110, 231, 183, 0.28);
+        }
+        .tuner-note-neon {
+            text-shadow: 0 0 14px rgba(251, 191, 36, 0.65), 0 0 30px rgba(245, 158, 11, 0.35);
+        }
+        .tuner-note-neon.in-tune {
+            color: #6EE7B7 !important;
+            text-shadow: 0 0 16px rgba(52, 211, 153, 0.85), 0 0 34px rgba(16, 185, 129, 0.45);
+        }
+        .tuner-string-btn.active-string {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: #F59E0B;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fullscreen-active header,
+        .fullscreen-active #chord-strip,
+        .fullscreen-active #song-controls-bar,
+        .fullscreen-active #song-extra-panels,
+        .fullscreen-active #song-meta-card {
+            display: none !important;
+        }
+        .fullscreen-active #view-song { padding-bottom: 5.5rem; }
+        .chord-line {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #B45309;
+            white-space: pre-wrap;
+            line-height: 1.35;
+        }
+        .lyric-line {
+            line-height: 1.5;
+            margin-bottom: 0.45rem;
+            white-space: pre-wrap;
+        }
+        .chord-token {
+            cursor: pointer;
+            border-radius: 4px;
+            padding: 0 2px;
+        }
+        .chord-token:hover {
+            background-color: #FEF3C7;
+            color: #78350F;
+        }
+        body.dark-mode { background-color: #000000 !important; color: #FFFFFF !important; }
+        body.dark-mode #app-shell,
+        body.dark-mode #view-list,
+        body.dark-mode #view-song,
+        body.dark-mode #view-tuner,
+        body.dark-mode #view-scales,
+        body.dark-mode #chord-strip,
+        body.dark-mode #song-content,
+        body.dark-mode #song-controls-bar,
+        body.dark-mode #setlists-panel,
+        body.dark-mode #song-count-header,
+        body.dark-mode #tuner-strings-box,
+        body.dark-mode #scale-diagram-container {
+            background-color: #000000 !important;
+            color: #FFFFFF !important;
+            border-color: #27272A !important;
+        }
+        body.dark-mode #song-versions-bar,
+        body.dark-mode #live-performance-bar,
+        body.dark-mode #notes-panel,
+        body.dark-mode #scale-notes-buttons,
+        body.dark-mode #fifths-triangle-container,
+        body.dark-mode #prog-builder-box,
+        body.dark-mode #explorer-chords-grid > div {
+            background-color: #09090B !important;
+            border-color: #27272A !important;
+            color: #FFFFFF !important;
+        }
+        body.dark-mode #song-list > div {
+            background-color: #000000 !important;
+            border-color: #1F1F23 !important;
+            color: #FFFFFF !important;
+        }
+        body.dark-mode #song-list > div:hover { background-color: #121215 !important; }
+        body.dark-mode .text-stone-900,
+        body.dark-mode .text-stone-800,
+        body.dark-mode .text-stone-700,
+        body.dark-mode .text-stone-600 { color: #FFFFFF !important; }
+        body.dark-mode .text-stone-500,
+        body.dark-mode .text-stone-400 { color: #A1A1AA !important; }
+        body.dark-mode .lyric-line { color: #FFFFFF !important; }
+        body.dark-mode .chord-line { color: #FBBF24 !important; }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background-color: #121215 !important;
+            color: #FFFFFF !important;
+            border-color: #3F3F46 !important;
+        }
+        body.dark-mode .bg-white,
+        body.dark-mode .bg-\[\#FFFDF9\],
+        body.dark-mode .bg-\[\#F7F4EE\],
+        body.dark-mode .bg-\[\#FAF7F2\] {
+            background-color: #09090B !important;
+            color: #FFFFFF !important;
+            border-color: #27272A !important;
+        }
+        @media print {
+            body, body.dark-mode { background: #FFFFFF !important; color: #000000 !important; display: block !important; }
+            #app-shell { max-width: 100% !important; border: none !important; box-shadow: none !important; background: #FFFFFF !important; }
+            #view-list, #view-tuner, #view-scales, #view-game, #view-song > header, #song-controls-bar, #song-extra-panels, #fullscreen-floating-bar, #song-chords-strip-hint, #toast-msg { display: none !important; }
+            #view-song { display: block !important; background: #FFFFFF !important; color: #000000 !important; }
+            #print-song-header { display: block !important; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body class="bg-[#F7F4EE] text-stone-900 min-h-screen flex justify-center">
+    <div id="trasteo-intro-overlay" onclick="finishIntroAnimation(true)" title="Toca para saltar">
+        <div id="trasteo-intro-pulse-ring"></div>
+        <div id="trasteo-intro-trail"></div>
+        <div id="trasteo-intro-brand">
+            <span id="trasteo-intro-icon">
+                <svg viewBox="0 0 64 64" class="w-10 h-10" aria-hidden="true">
+                    <rect x="1" y="1" width="62" height="62" rx="14" fill="#09090B"/>
+                    <g stroke="#FBBF24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="32" cy="32" r="20" stroke-width="3.2"/>
+                        <circle cx="32" cy="32" r="14.5" stroke-width="2" stroke="#FDE68A"/>
+                        <line x1="23.5" y1="3" x2="23.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                        <line x1="26.9" y1="3" x2="26.9" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                        <line x1="30.3" y1="3" x2="30.3" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                        <line x1="33.7" y1="3" x2="33.7" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                        <line x1="37.1" y1="3" x2="37.1" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                        <line x1="40.5" y1="3" x2="40.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                    </g>
+                </svg>
+            </span>
+            <span id="trasteo-intro-text" class="brand-title font-extrabold uppercase whitespace-nowrap">Trasteo</span>
+        </div>
+    </div>
+
+    <div id="app-shell" class="w-full max-w-md min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8]">
+        <!-- VISTA 1: LISTADO -->
+        <div id="view-list" class="flex-1 flex flex-col">
+            <header class="sticky top-0 z-20 bg-black text-white border-b border-zinc-800 px-3 py-2.5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span id="header-brand-group" class="inline-flex items-center gap-1.5 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-zinc-950 border border-amber-400/60 shadow-[0_0_16px_rgba(251,191,36,0.6)] flex items-center justify-center shrink-0 overflow-hidden" title="Trasteo">
+                                <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+                                    <rect x="1" y="1" width="62" height="62" rx="14" fill="#09090B"/>
+                                    <g stroke="#FBBF24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="32" cy="32" r="20" stroke-width="3.2"/>
+                                        <circle cx="32" cy="32" r="14.5" stroke-width="2" stroke="#FDE68A"/>
+                                        <line x1="23.5" y1="3" x2="23.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                        <line x1="26.9" y1="3" x2="26.9" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                        <line x1="30.3" y1="3" x2="30.3" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                        <line x1="33.7" y1="3" x2="33.7" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                        <line x1="37.1" y1="3" x2="37.1" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                        <line x1="40.5" y1="3" x2="40.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    </g>
+                                </svg>
+                            </span>
+                            <h1 class="brand-title text-[20px] font-extrabold uppercase leading-none whitespace-nowrap">Trasteo</h1>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="toggleFavoritesFilter()" id="fav-filter-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs" title="Favoritas">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                        </button>
+                        <button type="button" onclick="openAuthModal()" id="auth-header-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs" title="Cuenta y favoritos">
+                            <i class="fa-solid fa-user text-amber-400"></i>
+                        </button>
+                        <button type="button" onclick="openScales()" id="scales-header-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-amber-300 border border-zinc-700 flex items-center justify-center transition text-xs" title="Escalas y Círculo de Quintas">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </button>
+                        <button type="button" onclick="openChordExplorerModal()" id="chord-dict-header-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-amber-300 border border-zinc-700 flex items-center justify-center transition text-xs" title="Diccionario de acordes">
+                            <i class="fa-solid fa-book-open"></i>
+                        </button>
+                        <button type="button" onclick="openTuner()" id="tuner-header-btn" class="w-8 h-8 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title="Afinador">
+                            <i class="fa-solid fa-wave-square"></i>
+                        </button>
+                        <button type="button" onclick="openGuitarHeroGame()" id="game-header-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-emerald-400 border border-zinc-700 transition text-xs" title="Reto de Destreza">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </button>
+                        <button type="button" onclick="openSettingsModal()" id="settings-header-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs" title="Configuración">
+                            <i class="fa-solid fa-gear text-amber-300"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Buscar canción, artista o letra..." class="w-full bg-zinc-900 text-white placeholder-zinc-400 rounded-xl pl-9 pr-8 py-2 text-sm border border-zinc-800 focus:outline-none focus:border-amber-500 transition">
+                    <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs p-1" title="Limpiar búsqueda">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 mt-2 text-[11px]">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setListTab('all')" id="tab-all" class="px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition">Todas</button>
+                        <button type="button" onclick="setListTab('recent')" id="tab-recent" class="px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 transition">Recientes</button>
+                        <button type="button" onclick="setListTab('setlists')" id="tab-setlists" class="px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 transition">Setlists</button>
+                    </div>
+                </div>
+            </header>
+
+            <div id="setlists-panel" class="hidden px-3 py-2.5 bg-[#F7F4EE] border-b border-[#E6DEC8]">
+                <div class="flex items-center gap-1.5 mb-2">
+                    <input type="text" id="new-setlist-input" placeholder="Nuevo setlist (ej. Ensayo)..." class="flex-1 bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600">
+                    <button type="button" onclick="createSetlist()" id="create-setlist-btn" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">Crear</button>
+                </div>
+                <div id="setlists-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="active-setlist-songs" class="mt-2 space-y-1.5"></div>
+            </div>
+
+            <div id="song-count-header" class="px-3 py-1.5 text-center text-[11px] font-semibold text-stone-500 bg-[#FAF7F2] border-b border-[#EFE9DC] tabular-nums">0 canciones encontradas</div>
+            <main id="song-list" class="flex-1 divide-y divide-[#EFE9DC] pb-20"></main>
+
+            <div id="empty-msg" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-500">
+                <i class="fa-solid fa-music text-2xl mb-2 text-stone-400"></i>
+                <p class="text-sm font-medium text-stone-700" id="empty-title-msg">No se encontraron canciones</p>
+                <p class="text-xs text-stone-400 mt-1" id="empty-sub-msg">Prueba con otro término o crea una canción nueva.</p>
+            </div>
+
+            <div id="app-version-badge" class="fixed bottom-2 left-3 sm:left-[max(0.75rem,calc(50%-13.75rem))] z-20 pointer-events-none select-none font-mono text-[10px] font-semibold tracking-wide text-stone-400/80">
+                v1.4.2
+            </div>
+
+            <button type="button" onclick="openCreateSongModal()" id="create-song-header-btn" class="fixed bottom-5 right-5 sm:right-[max(1.25rem,calc(50%-13rem))] z-30 w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-400 active:scale-95 flex items-center justify-center text-zinc-950 font-extrabold shadow-lg shadow-amber-500/30 border border-amber-300 transition text-base" title="Crear canción">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </div>
+
+        <!-- VISTA 2: CANCIÓN -->
+        <div id="view-song" class="hidden flex-1 flex-col">
+            <div id="print-song-header" class="hidden px-4 pt-4">
+                <div class="flex items-baseline justify-between">
+                    <div>
+                        <h1 id="print-song-title" class="text-xl font-extrabold">Título</h1>
+                        <p id="print-song-artist" class="text-sm text-stone-700">Artista</p>
+                    </div>
+                    <div class="text-right text-xs font-mono">
+                        <div id="print-song-meta">Tono: C</div>
+                        <div class="text-[10px] text-stone-500">Trasteo</div>
+                    </div>
+                </div>
+            </div>
+
+            <header class="sticky top-0 z-20 bg-black text-white border-b border-zinc-800 px-2.5 py-2 flex items-center justify-between gap-1.5">
+                <button type="button" onclick="goBackToList()" id="back-list-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs shrink-0" title="Volver">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="min-w-0 flex-1 px-1">
+                    <div id="song-title" class="text-sm font-bold truncate leading-tight">Título</div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-zinc-400 truncate">
+                        <span id="song-artist" class="truncate">Artista</span>
+                        <span id="song-plays-badge" class="text-amber-400 shrink-0"></span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="toggleCurrentSongFavorite()" id="song-fav-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs" title="Favorita">
+                        <i class="fa-regular fa-star"></i>
+                    </button>
+                    <button type="button" onclick="openAddToSetlistModal()" id="add-setlist-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-200 border border-zinc-700 transition text-xs" title="Añadir a setlist">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </button>
+                    <button type="button" onclick="toggleScroll()" id="scroll-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs" title="Auto-Scroll">
+                        <i class="fa-solid fa-angles-down" id="scroll-icon"></i>
+                    </button>
+                    <a id="youtube-tutorial-btn" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" onclick="openYoutubeTutorial(event)" class="w-8 h-8 rounded-lg bg-red-600 hover:bg-red-700 active:scale-95 text-white flex items-center justify-center transition text-xs" title="Tutorial en YouTube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                    <button type="button" onclick="toggleFullscreenMode()" id="fullscreen-btn" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-amber-400 border border-zinc-700 transition text-xs" title="Pantalla completa">
+                        <i class="fa-solid fa-expand" id="fullscreen-icon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="song-controls-bar" class="bg-[#F7F4EE] border-b border-[#E6DEC8] px-3 py-2 space-y-2">
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" id="instrument-tabs">
+                        <button type="button" data-inst="guitar" onclick="setInstrument('guitar')" class="inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 text-white shrink-0">Guitarra</button>
+                        <button type="button" data-inst="piano" onclick="setInstrument('piano')" class="inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0">Piano</button>
+                        <button type="button" data-inst="ukulele" onclick="setInstrument('ukulele')" class="inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0">Ukelele</button>
+                        <button type="button" data-inst="bass" onclick="setInstrument('bass')" class="inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0">Bajo</button>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openChordExplorerModal()" id="song-chords-dict-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200" title="Diccionario de acordes">
+                            <i class="fa-solid fa-book-open mr-0.5"></i> <span id="song-chords-dict-label">Acordes</span>
+                        </button>
+                        <button type="button" onclick="toggleNotationSystem()" id="notation-toggle-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-stone-800 border border-[#DED5C1] hover:bg-stone-100" title="Cambiar notación">C D E</button>
+                        <button type="button" onclick="toggleLeftHanded()" id="lefthand-toggle-btn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-stone-700 border border-[#DED5C1] hover:bg-stone-100" title="Modo zurdos"><i class="fa-solid fa-hand"></i></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5 text-xs">
+                    <div class="flex items-center gap-1 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5">
+                        <button type="button" onclick="transpose(-1)" id="transpose-down-btn" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-stone-700" title="Bajar medio tono">-½</button>
+                        <span id="transpose-label" class="font-bold text-amber-700 min-w-[2.4rem] text-center">C</span>
+                        <button type="button" onclick="transpose(1)" id="transpose-up-btn" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-stone-700" title="Subir medio tono">+½</button>
+                    </div>
+                    <div class="flex items-center gap-1 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5">
+                        <span id="capo-title-label" class="text-[10px] text-stone-500 font-semibold">Capo</span>
+                        <button type="button" onclick="changeCapo(-1)" class="w-5 h-5 rounded hover:bg-stone-100 font-bold text-stone-700">-</button>
+                        <span id="capo-label" class="font-bold text-stone-800 w-4 text-center">0</span>
+                        <button type="button" onclick="changeCapo(1)" class="w-5 h-5 rounded hover:bg-stone-100 font-bold text-stone-700">+</button>
+                    </div>
+                    <div class="flex items-center gap-1 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5">
+                        <button type="button" onclick="changeFontSize(-1)" id="font-down-btn" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-stone-700" title="Reducir letra">A-</button>
+                        <button type="button" onclick="changeFontSize(1)" id="font-up-btn" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-stone-700" title="Aumentar letra">A+</button>
+                    </div>
+                    <button type="button" onclick="toggleChordsOnly()" id="chords-only-btn" class="px-2 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold text-[11px]" title="Solo acordes">Acordes</button>
+                </div>
+
+                <div class="flex items-center justify-between gap-1 text-[11px]">
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="toggleMetronome()" id="metro-btn" class="px-2 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-800 font-semibold flex items-center gap-1">
+                            <span id="metro-dot" class="w-2 h-2 rounded-full bg-stone-400 inline-block"></span>
+                            <span id="metro-bpm-label">90</span>
+                        </button>
+                        <button type="button" onclick="cycleTimeSignature()" id="metro-sig-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-mono font-bold text-[10px]" title="Compás">4/4</button>
+                        <button type="button" onclick="changeBpm(-5)" class="w-6 h-6 rounded-lg bg-white border border-[#DED5C1] font-bold">-</button>
+                        <button type="button" onclick="changeBpm(5)" class="w-6 h-6 rounded-lg bg-white border border-[#DED5C1] font-bold">+</button>
+                        <button type="button" onclick="tapTempo()" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold">Tap</button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="toggleTrainerMode()" id="trainer-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Entrenador"><i class="fa-solid fa-stopwatch"></i></button>
+                        <button type="button" onclick="toggleNotesPanel()" id="notes-toggle-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Notas"><i class="fa-solid fa-note-sticky"></i></button>
+                        <button type="button" onclick="toggleWakeLock()" id="wakelock-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Pantalla"><i class="fa-solid fa-sun"></i></button>
+                        <button type="button" onclick="copyFormattedSong()" id="copy-song-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                        <button type="button" onclick="toggleSongBackingTrack()" id="song-backing-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Banda"><i class="fa-solid fa-drum"></i></button>
+                        <button type="button" onclick="window.print()" id="print-song-btn" class="px-1.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 font-semibold" title="Imprimir"><i class="fa-solid fa-print"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="song-extra-panels" class="px-3 pt-2 space-y-2">
+                <div id="song-backing-banner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-xl px-3 py-2 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="font-extrabold"><i class="fa-solid fa-sliders mr-1 text-emerald-700"></i>Banda:</span>
+                            <span id="song-backing-chord-now" class="font-mono font-extrabold text-amber-800 ml-1">--</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <select id="song-backing-style" onchange="changeBackingStyle(this.value)" class="bg-white border border-emerald-300 rounded-lg px-2 py-1 text-[11px] font-bold text-stone-800">
+                                <option value="rumba">Rumba / Acústica</option>
+                                <option value="rock">Rock / Estudio</option>
+                                <option value="ballad">Balada / Arpegio</option>
+                                <option value="blues">Blues Shuffle</option>
+                            </select>
+                            <button type="button" onclick="stopBackingTrack()" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Stop</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 pt-0.5 text-[10px] flex-wrap">
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="toggleBackingStem('drums')" data-stem="drums" class="stem-btn px-2 py-0.5 rounded-md bg-emerald-700 text-white font-bold">Batería</button>
+                            <button type="button" onclick="toggleBackingStem('cajon')" data-stem="cajon" class="stem-btn px-2 py-0.5 rounded-md bg-amber-700 text-white font-bold">Cajón</button>
+                            <button type="button" onclick="toggleBackingStem('bass')" data-stem="bass" class="stem-btn px-2 py-0.5 rounded-md bg-emerald-700 text-white font-bold">Bajo</button>
+                            <button type="button" onclick="toggleBackingStem('guitar')" data-stem="guitar" class="stem-btn px-2 py-0.5 rounded-md bg-emerald-700 text-white font-bold">Guitarra</button>
+                            <button type="button" onclick="toggleBackingStem('pad')" data-stem="pad" class="stem-btn px-2 py-0.5 rounded-md bg-emerald-700 text-white font-bold">Pad</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="setBackingSpeed(0.5)" data-bspeed="0.5" class="bspeed-btn px-1.5 py-0.5 rounded bg-white border border-emerald-300 text-emerald-950 font-mono font-bold">0.5x</button>
+                            <button type="button" onclick="setBackingSpeed(0.75)" data-bspeed="0.75" class="bspeed-btn px-1.5 py-0.5 rounded bg-white border border-emerald-300 text-emerald-950 font-mono font-bold">0.75x</button>
+                            <button type="button" onclick="setBackingSpeed(1)" data-bspeed="1" class="bspeed-btn px-1.5 py-0.5 rounded bg-emerald-700 text-white font-mono font-bold">1.0x</button>
+                            <button type="button" onclick="setBackingSpeed(1.25)" data-bspeed="1.25" class="bspeed-btn px-1.5 py-0.5 rounded bg-white border border-emerald-300 text-emerald-950 font-mono font-bold">1.25x</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="song-versions-bar" class="bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
+                <div id="live-performance-bar" class="bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-stone-500 font-semibold">Scroll:</span>
+                        <button type="button" onclick="changeScrollSpeed(-0.25)" class="w-5 h-5 rounded bg-white border border-[#DED5C1] font-bold text-stone-700">-</button>
+                        <span id="scroll-speed-label" class="font-mono font-bold text-amber-800 min-w-[2.3rem] text-center">1.0x</span>
+                        <button type="button" onclick="changeScrollSpeed(0.25)" class="w-5 h-5 rounded bg-white border border-[#DED5C1] font-bold text-stone-700">+</button>
+                    </div>
+                    <div id="song-sections-jump" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+                </div>
+
+                <div id="trainer-panel" class="hidden bg-amber-100/70 border border-amber-300 rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">
+                    <span id="trainer-current-label" class="font-bold text-amber-950">Entrenador listo</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="stepTrainer()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold">Siguiente</button>
+                        <button type="button" onclick="toggleAutoTrainer()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-400 text-amber-900 font-semibold">Auto 4s</button>
+                    </div>
+                </div>
+
+                <div id="notes-panel" class="hidden bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
+                    <label class="block text-[11px] font-bold text-stone-600 mb-1">Notas personales</label>
+                    <textarea id="song-notes-input" rows="2" oninput="saveSongNotes()" placeholder="Ej. Rasgueo ab-ab-ar-ar-ab..." class="w-full bg-white border border-[#DED5C1] rounded-lg p-2 text-xs focus:outline-none focus:border-amber-600"></textarea>
+                </div>
+            </div>
+
+            <div id="chord-strip" class="px-3 py-2.5 border-b border-[#EFE9DC] bg-[#FFFDF9]">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Acordes de la canción</span>
+                    <span id="song-chords-strip-hint" class="text-[11px] text-stone-400">Toca para oír y ampliar</span>
+                </div>
+                <div id="chord-diagrams-row" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <main id="song-content" class="flex-1 px-4 py-4 overflow-x-auto"></main>
+
+            <div id="fullscreen-floating-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-black/90 text-white border border-zinc-700 rounded-2xl px-3 py-2 shadow-xl flex items-center gap-2">
+                <button type="button" onclick="changeFontSize(-1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">A-</button>
+                <button type="button" onclick="changeFontSize(1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">A+</button>
+                <button type="button" onclick="transpose(-1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">-½</button>
+                <button type="button" onclick="transpose(1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">+½</button>
+                <button type="button" onclick="toggleScroll()" class="w-9 h-9 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-play"></i></button>
+                <button type="button" onclick="toggleFullscreenMode()" class="px-2.5 h-8 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-semibold">Salir</button>
+            </div>
+        </div>
+
+        <!-- VISTA 3: AFINADOR -->
+        <div id="view-tuner" class="hidden flex-1 flex-col bg-[#F7F4EE]">
+            <header class="bg-black text-white border-b border-zinc-800 px-3 py-2.5 flex items-center justify-between">
+                <button type="button" onclick="closeOverlayView()" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="text-center">
+                    <h2 class="text-sm font-extrabold tracking-tight text-amber-300">Afinador Neón</h2>
+                    <p class="text-[10px] text-zinc-400">Referencia 440 Hz · Micrófono en vivo</p>
+                </div>
+                <button type="button" onclick="toggleTunerMic()" id="tuner-mic-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-[0_0_16px_rgba(251,191,36,0.45)] transition">
+                    <i class="fa-solid fa-microphone mr-1"></i><span id="tuner-mic-label">Mic</span>
+                </button>
+            </header>
+            <div class="p-3.5 space-y-3.5 flex-1 overflow-y-auto">
+                <div class="grid grid-cols-3 gap-1.5 bg-[#EFE9DC] p-1 rounded-2xl border border-[#E6DEC8]">
+                    <button type="button" onclick="setTunerMode('guitar')" id="tmode-guitar" class="py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 text-white shadow-xs transition">Guitarra</button>
+                    <button type="button" onclick="setTunerMode('ukulele')" id="tmode-ukulele" class="py-1.5 rounded-xl text-[11px] font-bold text-stone-700 hover:text-stone-950 transition">Ukelele</button>
+                    <button type="button" onclick="setTunerMode('chromatic')" id="tmode-chromatic" class="py-1.5 rounded-xl text-[11px] font-bold text-stone-700 hover:text-stone-950 transition">Cromático</button>
+                </div>
+
+                <div id="tuner-display-card" class="tuner-neon-card text-white rounded-3xl p-4 border border-amber-500/30 transition-all duration-200">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span id="tuner-mode-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold">Guitarra Estándar</span>
+                        <span id="tuner-cents-badge" class="font-mono font-extrabold text-amber-200">0¢</span>
+                    </div>
+
+                    <div id="tuner-dial-svg" class="w-full max-w-[250px] mx-auto"></div>
+
+                    <div class="-mt-7 text-center relative z-10">
+                        <div id="tuner-note" class="tuner-note-neon text-5xl font-extrabold tracking-tight text-amber-300">--</div>
+                        <div id="tuner-freq" class="text-xs font-mono text-zinc-400 mt-0.5">0.0 Hz</div>
+                    </div>
+
+                    <div class="mt-3.5">
+                        <div class="relative h-2.5 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden">
+                            <div class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-emerald-400/80 z-10"></div>
+                            <div id="tuner-needle-bar" class="h-full w-4 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] transition-transform duration-75" style="transform: translateX(calc(50% - 0.5rem)); margin-left: 0;"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-zinc-500 mt-1">
+                            <span>-50¢</span>
+                            <span class="text-emerald-400/90 font-bold">0¢</span>
+                            <span>+50¢</span>
+                        </div>
+                    </div>
+
+                    <div id="tuner-status" class="mt-3 text-center text-xs font-bold py-2 px-3 rounded-2xl bg-zinc-900/90 border border-zinc-800 text-amber-200">
+                        Pulsa una cuerda o activa el micrófono
+                    </div>
+                </div>
+
+                <div id="tuner-strings-box" class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-stone-800">Cuerdas de referencia</span>
+                        <span class="text-[10px] text-stone-400">Toca para escuchar</span>
+                    </div>
+                    <div id="tuner-strings" class="grid grid-cols-3 gap-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 4: ESCALAS Y QUINTAS -->
+        <div id="view-scales" class="hidden flex-1 flex-col bg-[#F7F4EE]">
+            <header class="bg-black text-white border-b border-zinc-800 px-3 py-2.5 flex items-center justify-between gap-2">
+                <button type="button" onclick="closeOverlayView()" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 class="text-sm font-bold truncate">Escalas y Quintas</h2>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="toggleScaleDrone()" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 text-amber-300 font-bold text-xs"><i class="fa-solid fa-record-vinyl mr-1"></i>Drone</button>
+                    <button type="button" onclick="playFullScale()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs"><i class="fa-solid fa-play mr-1"></i>Tocar</button>
+                </div>
+            </header>
+            <div class="p-3 space-y-3 overflow-y-auto flex-1">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 mb-1">Tónica</label>
+                        <select id="scale-root" onchange="renderScaleView()" class="w-full bg-white border border-[#DED5C1] rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 mb-1">Tipo de escala</label>
+                        <select id="scale-type" onchange="renderScaleView()" class="w-full bg-white border border-[#DED5C1] rounded-xl px-2.5 py-2 text-xs font-bold">
+                            <option value="pent_minor">Pentatónica Menor</option>
+                            <option value="pent_major">Pentatónica Mayor</option>
+                            <option value="major">Mayor</option>
+                            <option value="minor">Menor Natural</option>
+                            <option value="blues">Blues</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="setScaleInstrument('guitar')" id="sinst-guitar" class="py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white">Guitarra</button>
+                        <button type="button" onclick="setScaleInstrument('piano')" id="sinst-piano" class="py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DED5C1] text-stone-700">Piano</button>
+                        <button type="button" onclick="setScaleInstrument('ukulele')" id="sinst-ukulele" class="py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DED5C1] text-stone-700">Ukelele</button>
+                        <button type="button" onclick="setScaleInstrument('bass')" id="sinst-bass" class="py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DED5C1] text-stone-700">Bajo</button>
+                    </div>
+                </div>
+                <div id="scale-diagram-container" class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3 overflow-x-auto"></div>
+                <div id="scale-notes-buttons" class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3 flex flex-wrap gap-1.5"></div>
+
+                <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-stone-800">Círculo de Quintas Interactivo</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="setFifthsMode('major')" id="fifths-mode-major" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold shadow-sm">Mayor</button>
+                            <button type="button" onclick="setFifthsMode('minor')" id="fifths-mode-minor" class="px-2.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 text-[10px] font-bold">Menor</button>
+                            <button type="button" onclick="playFifthsTriangleTriad(false)" class="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold flex items-center justify-center"><i class="fa-solid fa-play"></i></button>
+                            <button type="button" onclick="playFifthsTriangleTriad(true)" class="w-7 h-7 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold flex items-center justify-center"><i class="fa-solid fa-wave-square"></i></button>
+                        </div>
+                    </div>
+                    <div id="fifths-triangle-container" class="flex justify-center py-1"></div>
+                    <div class="text-center space-y-0.5">
+                        <div id="fifths-triangle-summary" class="text-xs font-extrabold text-amber-800"></div>
+                        <div id="fifths-triangle-meta" class="text-[10px] text-stone-500 font-semibold"></div>
+                    </div>
+                    <div id="fifths-chords-bar" class="grid grid-cols-6 gap-1.5 pt-1"></div>
+                    <div id="fifths-progressions-bar" class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#EFE9DC]"></div>
+                </div>
+
+                <div id="prog-builder-box" class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold text-stone-800">Constructor en bucle (4 acordes)</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="toggleProgLoop()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold"><i class="fa-solid fa-play mr-1"></i>Banda</button>
+                            <button type="button" onclick="clearProgBuilder()" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[10px] font-bold">Limpiar</button>
+                        </div>
+                    </div>
+                    <div id="prog-builder-slots" class="grid grid-cols-4 gap-1.5"></div>
+                    <div id="prog-builder-palette" class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-0.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 5: JUEGO DE DESTREZA -->
+        <div id="view-game" class="hidden flex-1 flex-col bg-zinc-950 text-white">
+            <header class="bg-black text-white border-b border-zinc-800 px-3 py-2.5 flex items-center justify-between gap-2">
+                <button type="button" onclick="closeGuitarHeroGame()" class="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i class="fa-solid fa-arrow-left"></i></button>
+                <div class="text-center min-w-0">
+                    <h2 class="text-sm font-extrabold tracking-tight text-amber-400 truncate">Destreza en el Mástil</h2>
+                    <p class="text-[10px] text-zinc-400">Pulsa las notas al llegar a la línea</p>
+                </div>
+                <button type="button" onclick="toggleGameMic()" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-300 font-bold text-xs transition"><i class="fa-solid fa-microphone mr-1"></i>Mic</button>
+            </header>
+            <div class="p-3 space-y-2.5 flex-1 flex flex-col overflow-y-auto">
+                <div class="grid grid-cols-3 gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-2.5 text-center">
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Puntos</div>
+                        <div id="gh-score" class="text-base font-extrabold font-mono text-white">0</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Racha</div>
+                        <div id="gh-combo" class="text-base font-extrabold font-mono text-amber-400">0x</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Precisión</div>
+                        <div id="gh-accuracy" class="text-xs font-extrabold text-emerald-400 mt-1">Listo</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-xs">
+                    <select id="gh-root" onchange="rebuildGamePool()" class="bg-zinc-900 border border-zinc-800 text-white rounded-xl px-2 py-1.5 font-bold">
+                        <option value="C">Tónica C</option>
+                        <option value="D">Tónica D</option>
+                        <option value="E">Tónica E</option>
+                        <option value="F">Tónica F</option>
+                        <option value="G" selected>Tónica G</option>
+                        <option value="A">Tónica A</option>
+                        <option value="B">Tónica B</option>
+                    </select>
+                    <select id="gh-scale" onchange="rebuildGamePool()" class="bg-zinc-900 border border-zinc-800 text-white rounded-xl px-2 py-1.5 font-bold">
+                        <option value="pent_minor" selected>Pent. Menor</option>
+                        <option value="pent_major">Pent. Mayor</option>
+                        <option value="blues">Blues</option>
+                        <option value="major">Mayor</option>
+                    </select>
+                    <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-1.5">
+                        <button type="button" onclick="changeGameBpm(-10)" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">-</button>
+                        <span id="gh-bpm-label" class="font-mono font-extrabold text-amber-400 text-[11px]">75</span>
+                        <button type="button" onclick="changeGameBpm(10)" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">+</button>
+                    </div>
+                </div>
+
+                <div class="relative flex-1 min-h-[250px] bg-gradient-to-b from-zinc-950 via-zinc-900/95 to-zinc-950 border border-zinc-800 rounded-3xl overflow-hidden select-none">
+                    <div id="gh-lanes-bg" class="absolute inset-0 grid grid-cols-5 pointer-events-none"></div>
+                    <div id="gh-hit-line" class="absolute left-0 right-0 bottom-12 h-11 border-y-2 border-amber-400/90 bg-gradient-to-r from-emerald-500/10 via-amber-400/20 to-fuchsia-500/10 flex items-center justify-between px-2 pointer-events-none z-10">
+                        <span class="text-[9px] font-mono uppercase tracking-widest text-amber-200 font-bold">Golpea aquí</span>
+                        <span id="gh-live-pitch" class="text-[10px] font-mono font-bold text-emerald-300">Mic: --</span>
+                    </div>
+                    <div id="gh-notes-layer" class="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
+                </div>
+
+                <div id="gh-lane-buttons" class="grid grid-cols-5 gap-1.5"></div>
+
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button type="button" onclick="toggleGuitarHeroLoop()" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-md transition">
+                        <i class="fa-solid fa-play mr-1.5"></i>Empezar / Pausar
+                    </button>
+                    <button type="button" onclick="resetGuitarHeroScore()" class="px-3.5 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs transition" title="Reiniciar marcador">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: CONFIGURACIÓN -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="closeSettingsModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-xs p-4 space-y-3.5 shadow-xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-gear text-amber-600 text-sm"></i>
+                        <h3 class="text-sm font-bold">Configuración</h3>
+                    </div>
+                    <button type="button" onclick="closeSettingsModal()" class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label for="ui-lang-select" class="block text-[11px] font-bold text-stone-600 mb-1">Idioma</label>
+                        <select id="ui-lang-select" onchange="setUiLanguage(this.value)" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs font-semibold text-stone-800">
+                            <option value="es">Español (ES)</option>
+                            <option value="en">English (EN)</option>
+                            <option value="zh">中文 (ZH)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-3">
+                        <div>
+                            <div class="text-xs font-bold text-stone-900">Modo oscuro</div>
+                            <div class="text-[11px] text-stone-500">Fondo negro y letra blanca</div>
+                        </div>
+                        <button type="button" id="dark-mode-toggle-btn" onclick="toggleDarkMode()" role="switch" aria-checked="false" class="w-11 h-6 rounded-full bg-stone-300 relative transition-colors shrink-0">
+                            <span id="dark-mode-toggle-knob" class="w-5 h-5 rounded-full bg-white shadow-sm absolute top-0.5 left-0.5 transition-transform"></span>
+                        </button>
+                    </div>
+                    <button type="button" onclick="replayAppRestartWithAnimation()" class="w-full flex items-center justify-between bg-[#F7F4EE] hover:bg-amber-50 border border-[#E6DEC8] rounded-xl p-3 text-left transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-zinc-900 text-amber-400 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-rotate-right"></i></span>
+                            <div>
+                                <div class="text-xs font-bold text-stone-900">Reiniciar app y animación</div>
+                                <div class="text-[11px] text-stone-500">Probar entrada neón y recarga limpia</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-play text-amber-600 text-xs"></i>
+                    </button>
+                    <button type="button" onclick="replayNeonIntroOnly()" class="w-full flex items-center justify-between bg-[#F7F4EE] hover:bg-amber-50 border border-[#E6DEC8] rounded-xl p-3 text-left transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-zinc-900 text-amber-300 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <div>
+                                <div class="text-xs font-bold text-stone-900">Ejecutar animación neón</div>
+                                <div class="text-[11px] text-stone-500">Ver el vuelo neón sin reiniciar la sesión</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-sparkles text-amber-500 text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: ACORDE AMPLIADO -->
+        <div id="chord-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="closeChordModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-xs p-4 shadow-xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h3 id="modal-chord-name" class="text-xl font-extrabold text-amber-800">Am</h3>
+                        <p id="modal-chord-sub" class="text-xs text-stone-500">Notas: A C E</p>
+                    </div>
+                    <button type="button" onclick="closeChordModal()" class="w-8 h-8 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="modal-chord-diagram" class="my-3 flex justify-center"></div>
+                <button type="button" onclick="playChordAudio(currentModalChord, currentModalVoicingIndex)" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs">
+                    <i class="fa-solid fa-volume-high mr-1.5"></i> Escuchar acorde
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL: DICCIONARIO DE ACORDES -->
+        <div id="chord-explorer-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-2.5 sm:p-4" onclick="closeChordExplorerModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col p-3.5 sm:p-4 space-y-2.5 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between gap-2 shrink-0">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-stone-900">Diccionario Panorámico de Acordes</h3>
+                        <p id="explorer-grid-count" class="text-[10px] text-stone-500">Todos los acordes de un vistazo</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="setExplorerGridDensity('mini')" id="exp-grid-mini" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#DED5C1] text-stone-700" title="Mini"><i class="fa-solid fa-grip"></i></button>
+                        <button type="button" onclick="setExplorerGridDensity('compact')" id="exp-grid-compact" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white" title="Compacta"><i class="fa-solid fa-grip"></i></button>
+                        <button type="button" onclick="setExplorerGridDensity('detailed')" id="exp-grid-detailed" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#DED5C1] text-stone-700" title="Grande"><i class="fa-solid fa-table-cells-large"></i></button>
+                        <button type="button" onclick="closeChordExplorerModal()" class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 shrink-0">
+                    <button type="button" onclick="setExplorerInstrument('guitar')" id="exp-inst-guitar" class="py-1.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white">Guitarra</button>
+                    <button type="button" onclick="setExplorerInstrument('piano')" id="exp-inst-piano" class="py-1.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700">Piano</button>
+                    <button type="button" onclick="setExplorerInstrument('ukulele')" id="exp-inst-ukulele" class="py-1.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700">Ukelele</button>
+                </div>
+                <div class="bg-[#F7F4EE] border border-[#E6DEC8] rounded-2xl p-2.5 shrink-0 flex items-center justify-between gap-2">
+                    <div>
+                        <div id="explorer-chord-title" class="text-base font-extrabold text-amber-900">C</div>
+                        <div id="explorer-chord-notes" class="text-[11px] text-stone-600 font-mono"></div>
+                    </div>
+                    <div id="explorer-chord-diagram" class="flex items-center justify-center"></div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="playExplorerChord(false)" class="px-2.5 py-1.5 rounded-xl bg-amber-600 text-white font-bold text-[11px]">Golpe</button>
+                        <button type="button" onclick="playExplorerChord(true)" class="px-2.5 py-1.5 rounded-xl bg-stone-900 text-white font-bold text-[11px]">Arpegio</button>
+                    </div>
+                </div>
+                <div id="explorer-chords-grid" class="flex-1 overflow-y-auto pr-0.5 grid grid-cols-3 gap-2 content-start"></div>
+            </div>
+        </div>
+
+        <!-- MODAL: CREAR CANCIÓN -->
+        <div id="create-song-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="closeCreateSongModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-sm p-4 space-y-2.5 shadow-xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold">Nueva canción</h3>
+                    <button type="button" onclick="closeCreateSongModal()" class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form onsubmit="saveNewSong(event)" class="space-y-2">
+                    <input type="text" id="new-song-title" required placeholder="Título" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-1.5 text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="new-song-artist" placeholder="Artista" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-1.5 text-xs">
+                        <select id="new-song-key" class="w-full bg-white border border-[#DED5C1] rounded-xl px-2.5 py-1.5 text-xs font-mono font-bold">
+                            <option value="C">C</option>
+                            <option value="G">G</option>
+                            <option value="Am" selected>Am</option>
+                            <option value="Em">Em</option>
+                        </select>
+                    </div>
+                    <textarea id="new-song-content" rows="4" required placeholder="[Am]Letra con [G]acordes" class="w-full bg-white border border-[#DED5C1] rounded-xl p-2 text-xs font-mono"></textarea>
+                    <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Guardar canción</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODAL: CUENTA -->
+        <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="closeAuthModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold">Cuenta y Favoritos</h3>
+                    <button type="button" onclick="closeAuthModal()" class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="auth-logged-banner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Sesión activa</div>
+                        <div id="auth-active-name" class="text-xs font-extrabold text-stone-900 truncate">usuario</div>
+                        <div id="auth-sync-badge" class="text-[10px] font-semibold text-stone-500 mt-0.5">Modo local</div>
+                    </div>
+                    <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold shrink-0">Cerrar sesión</button>
+                </div>
+                <div id="auth-forms-container" class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]">
+                        <button type="button" id="auth-tab-login" onclick="setAuthTab('login')" class="py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition">Iniciar sesión</button>
+                        <button type="button" id="auth-tab-register" onclick="setAuthTab('register')" class="py-1.5 rounded-lg text-xs font-bold text-stone-700 transition">Registrarse</button>
+                    </div>
+                    <form id="auth-login-form" onsubmit="loginUser(event)" class="space-y-2">
+                        <input type="text" id="auth-login-id" required placeholder="Usuario o correo electrónico" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs">
+                        <input type="password" id="auth-login-pass" required placeholder="Contraseña" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs">
+                        <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">Entrar en mi cuenta</button>
+                    </form>
+                    <form id="auth-register-form" onsubmit="registerUser(event)" class="hidden space-y-2">
+                        <input type="text" id="auth-reg-name" required placeholder="Nombre artístico o alias" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs">
+                        <input type="email" id="auth-reg-email" required placeholder="Correo electrónico" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs">
+                        <input type="password" id="auth-reg-pass" required minlength="4" placeholder="Contraseña (mín. 4 caracteres)" class="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs">
+                        <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Crear cuenta gratis</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: SETLIST -->
+        <div id="setlist-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onclick="closeSetlistModal(event)">
+            <div class="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-xs p-4 space-y-2.5 shadow-xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold">Setlist</h3>
+                    <button type="button" onclick="closeSetlistModal()" class="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <p class="text-xs text-stone-500">Gestiona tus setlists desde la pestaña Setlists.</p>
+            </div>
+        </div>
+
+        <div id="toast-msg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg border border-zinc-700"></div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            SONGS: 'trasteo_songs_v1',
+            FAVS: 'trasteo_favs_v1',
+            USER: 'trasteo_user_v1',
+            ACCOUNTS: 'trasteo_accounts_v1',
+            SETLISTS: 'trasteo_setlists_v1',
+            STATS: 'trasteo_stats_v1',
+            NOTES: 'trasteo_notes_v1',
+            PREFS: 'trasteo_prefs_v1'
+        };
+
+        // Pega aquí tus credenciales de Supabase (Project Settings -> API) para activar la nube
+        const SUPABASE_URL = '';
+        const SUPABASE_ANON_KEY = '';
+        const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+        let cloudUserId = null;
+        let cloudDisplayName = null;
+
+        const DEFAULT_SONGS = [
+            {
+                id: 'estopa-como-camaron',
+                title: 'Como Camarón',
+                artist: 'Estopa',
+                key: 'Am',
+                versions: [
+                    {
+                        id: 'v-1',
+                        label: 'Rumba directa',
+                        key: 'Am',
+                        content: '[Estrofa]\n[Am]Yo quiero ser como [G]Camarón,\n[F]cantar por tangos y por [E7]bulerías,\n[Am]tener el duende de su [G]voz\n[F]y que me siga la [E7]alegría.',
+                        votes: { 'demo-1': 1, 'demo-2': 1 }
+                    },
+                    {
+                        id: 'v-2',
+                        label: 'Acústica sencilla',
+                        key: 'Am',
+                        content: '[Estrofa]\n[Am]Yo quiero ser como [G]Camarón,\n[Am]cantar por tangos y por [E]bulerías,\n[F]tener el duende de su [G]voz\n[F]y que me siga la [E7]alegría.',
+                        votes: { 'demo-1': 1 }
+                    }
+                ]
+            },
+            {
+                id: 'estopa-tu-calorro',
+                title: 'Tu Calorro',
+                artist: 'Estopa',
+                key: 'C',
+                versions: [
+                    {
+                        id: 'v-1',
+                        label: 'Original en Do mayor',
+                        key: 'C',
+                        content: '[Estrofa]\n[C]Mira que te [G]dije, mira que te [Am]avise,\n[F]que con este [C]calorro yo no me [G]fiaba.',
+                        votes: { 'demo-1': 1 }
+                    },
+                    {
+                        id: 'v-2',
+                        label: 'Tono en Sol (G)',
+                        key: 'G',
+                        content: '[Estrofa]\n[G]Mira que te [D]dije, mira que te [Em]avise,\n[C]que con este [G]calorro yo no me [D]fiaba.',
+                        votes: {}
+                    }
+                ]
+            },
+            {
+                id: 'trad-la-bamba',
+                title: 'La Bamba',
+                artist: 'Tradicional',
+                key: 'C',
+                versions: [
+                    {
+                        id: 'v-1',
+                        label: 'Clásica en Do',
+                        key: 'C',
+                        content: '[C]Para bailar la [F]bamba,\n[G7]para bailar la [C]bamba\nse necesita una [F]poca de [G7]gracia.',
+                        votes: { 'demo-1': 1, 'demo-2': 1 }
+                    }
+                ]
+            }
+        ];
+
+        const SHARP_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const FLAT_TO_SHARP = { Db: 'C#', Eb: 'D#', Fb: 'E', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B' };
+        const NOTE_TO_LATIN = { C: 'Do', 'C#': 'Do#', D: 'Re', 'D#': 'Re#', E: 'Mi', F: 'Fa', 'F#': 'Fa#', G: 'Sol', 'G#': 'Sol#', A: 'La', 'A#': 'La#', B: 'Si' };
+        const SCALE_INTERVALS = {
+            major: [0, 2, 4, 5, 7, 9, 11],
+            minor: [0, 2, 3, 5, 7, 8, 10],
+            pent_minor: [0, 3, 5, 7, 10],
+            pent_major: [0, 2, 4, 7, 9],
+            blues: [0, 3, 5, 6, 7, 10]
+        };
+        const CIRCLE_OF_FIFTHS_MAJOR = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'A#', 'F'];
+        const CIRCLE_OF_FIFTHS_MINOR = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'D#m', 'A#m', 'Fm', 'Cm', 'Gm', 'Dm'];
+        const CHORD_SHAPES_GUITAR = {
+            C: [-1, 3, 2, 0, 1, 0], D: [-1, -1, 0, 2, 3, 2], Dm: [-1, -1, 0, 2, 3, 1],
+            E: [0, 2, 2, 1, 0, 0], Em: [0, 2, 2, 0, 0, 0], E7: [0, 2, 0, 1, 0, 0],
+            F: [1, 3, 3, 2, 1, 1], Fm: [1, 3, 3, 1, 1, 1], G: [3, 2, 0, 0, 0, 3],
+            G7: [3, 2, 0, 0, 0, 1], A: [-1, 0, 2, 2, 2, 0], Am: [-1, 0, 2, 2, 1, 0],
+            Bm: [-1, 2, 4, 4, 3, 2], 'F#7': [2, 4, 2, 3, 2, 2]
+        };
+
+        let songs = [];
+        let currentSongId = null;
+        let currentVersionId = null;
+        let currentTranspose = 0;
+        let currentCapo = 0;
+        let currentInstrument = 'guitar';
+        let notationSystem = 'english';
+        let leftHanded = false;
+        let chordsOnlyMode = false;
+        let showOnlyFavorites = false;
+        let activeListTab = 'all';
+        let currentUser = null;
+        let registeredAccounts = {};
+        let favoritesByUser = {};
+        let setlists = [];
+        let songStats = {};
+        let songNotes = {};
+        let fontSizePx = 15;
+        let scrollInterval = null;
+        let scrollSpeedMultiplier = 1.0;
+        let metronomeInterval = null;
+        let metronomeBpm = 90;
+        let metronomeBeatsPerBar = 4;
+        let metronomeBeatCounter = 0;
+        let trainerChords = [];
+        let trainerIndex = 0;
+        let autoTrainerInterval = null;
+        let audioCtx = null;
+        let studioBusCache = null;
+        let noiseBufferCache = null;
+        let currentModalChord = 'C';
+        let currentModalVoicingIndex = 0;
+        let explorerInstrument = 'guitar';
+        let explorerSelectedChord = 'C';
+        let explorerGridDensity = 'compact';
+        let scaleInstrument = 'guitar';
+        let tunerMode = 'guitar';
+        let tunerMicActive = false;
+        let tunerStream = null;
+        let tunerRafId = null;
+        let tunerAnalyser = null;
+        let tunerBuffer = null;
+        let tunerSelectedStringLabel = null;
+        let fifthsTriangleRoot = 'C';
+        let fifthsMode = 'major';
+        let progBuilderChords = ['C', 'G', 'Am', 'F'];
+        let progLoopInterval = null;
+        let progLoopStep = 0;
+        let backingStyle = 'rumba';
+        let backingSpeedMultiplier = 1.0;
+        let songBackingInterval = null;
+        let songBackingStep = 0;
+        let backingStems = { drums: true, cajon: true, bass: true, guitar: true, pad: true };
+        let ghRunning = false;
+        let ghAnimId = null;
+        let ghSpawnTimer = null;
+        let ghLastFrame = 0;
+        let ghNotes = [];
+        let ghScore = 0;
+        let ghCombo = 0;
+        let ghHits = 0;
+        let ghAttempts = 0;
+        let ghBpm = 75;
+        let uiLanguage = 'es';
+        let darkMode = false;
+        let introCompleted = false;
+        let introTimers = [];
+
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function normalizeRoot(note) {
+            if (!note) return 'C';
+            const clean = note.charAt(0).toUpperCase() + note.slice(1);
+            return FLAT_TO_SHARP[clean] || clean;
+        }
+
+        function parseChordSymbol(raw) {
+            const match = String(raw || '').trim().match(/^([A-Ga-g][#b]?)(.*)$/);
+            if (!match) return { root: 'C', suffix: '' };
+            return { root: normalizeRoot(match[1]), suffix: match[2] || '' };
+        }
+
+        function transposeChord(chord, semitones) {
+            if (!chord) return chord;
+            return chord.split('/').map(part => {
+                const { root, suffix } = parseChordSymbol(part);
+                const idx = SHARP_NOTES.indexOf(root);
+                if (idx === -1) return part;
+                return SHARP_NOTES[(idx + semitones + 120) % 12] + suffix;
+            }).join('/');
+        }
+
+        function formatChordDisplay(chord) {
+            if (!chord) return '';
+            if (notationSystem !== 'latin') return chord;
+            return chord.split('/').map(part => {
+                const { root, suffix } = parseChordSymbol(part);
+                return (NOTE_TO_LATIN[root] || root) + suffix;
+            }).join('/');
+        }
+
+        function getChordNotes(chord) {
+            const { root, suffix } = parseChordSymbol(chord);
+            const idx = Math.max(0, SHARP_NOTES.indexOf(root));
+            const lower = suffix.toLowerCase();
+            let intervals = [0, 4, 7];
+            if (lower.startsWith('m') && !lower.startsWith('maj')) intervals = [0, 3, 7];
+            if (lower.includes('7')) intervals = lower.startsWith('m') ? [0, 3, 7, 10] : [0, 4, 7, 10];
+            return intervals.map(iv => SHARP_NOTES[(idx + iv) % 12]);
+        }
+
+        function buildChordDiagramSvg(chord, inst = 'guitar', compact = false) {
+            const notes = getChordNotes(chord);
+            if (inst === 'piano') {
+                const whiteNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+                const activeSet = new Set(notes);
+                const w = compact ? 96 : 148;
+                const h = compact ? 52 : 76;
+                const keyW = w / 7;
+                let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="rounded-lg border border-stone-300 bg-white">`;
+                whiteNotes.forEach((wn, i) => {
+                    const active = activeSet.has(wn);
+                    svg += `<rect x="${i * keyW}" y="0" width="${keyW}" height="${h}" fill="${active ? '#FBBF24' : '#FFFFFF'}" stroke="#292524" stroke-width="1"/>`;
+                });
+                const blackOffsets = [
+                    { x: keyW * 0.72, n: 'C#' },
+                    { x: keyW * 1.72, n: 'D#' },
+                    { x: keyW * 3.72, n: 'F#' },
+                    { x: keyW * 4.72, n: 'G#' },
+                    { x: keyW * 5.72, n: 'A#' }
+                ];
+                blackOffsets.forEach(bk => {
+                    const active = activeSet.has(bk.n);
+                    svg += `<rect x="${bk.x}" y="0" width="${keyW * 0.56}" height="${h * 0.58}" fill="${active ? '#D97706' : '#18181B'}" rx="1.5"/>`;
+                });
+                return svg + `</svg>`;
+            }
+
+            const isUke = inst === 'ukulele';
+            const strings = isUke ? [0, 1, 2, 3] : (CHORD_SHAPES_GUITAR[chord] || [-1, 3, 2, 0, 1, 0]);
+            const cols = strings.length;
+            const rows = 4;
+            const w = compact ? 74 : 108;
+            const h = compact ? 68 : 96;
+            const padX = 12;
+            const padY = 14;
+            const spanW = w - padX * 2;
+            const spanH = h - padY - 8;
+            const colStep = spanW / Math.max(1, cols - 1);
+            const rowStep = spanH / rows;
+
+            let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="select-none">`;
+            svg += `<line x1="${padX}" y1="${padY}" x2="${padX + spanW}" y2="${padY}" stroke="#1C1917" stroke-width="2.5"/>`;
+            for (let r = 1; r <= rows; r++) {
+                const y = padY + r * rowStep;
+                svg += `<line x1="${padX}" y1="${y}" x2="${padX + spanW}" y2="${y}" stroke="#A8A29E" stroke-width="1"/>`;
+            }
+            for (let c = 0; c < cols; c++) {
+                const x = padX + c * colStep;
+                svg += `<line x1="${x}" y1="${padY}" x2="${x}" y2="${padY + spanH}" stroke="#57534E" stroke-width="1.2"/>`;
+                const fret = isUke ? ((c + 1) % 3) : strings[c];
+                if (fret < 0) {
+                    svg += `<text x="${x}" y="9" text-anchor="middle" font-size="8" font-weight="700" fill="#DC2626">×</text>`;
+                } else if (fret === 0) {
+                    svg += `<circle cx="${x}" cy="7" r="2.5" fill="none" stroke="#16A34A" stroke-width="1.3"/>`;
+                } else {
+                    const cy = padY + (fret - 0.5) * rowStep;
+                    svg += `<circle cx="${x}" cy="${cy}" r="${compact ? 3.5 : 4.8}" fill="#D97706"/>`;
+                }
+            }
+            return svg + `</svg>`;
+        }
+
+        function ensureSongVersions(song) {
+            if (!song) return;
+            if (!Array.isArray(song.versions) || !song.versions.length) {
+                song.versions = [{ id: 'v-1', label: 'Principal', key: song.key || 'C', content: song.content || '', votes: {} }];
+            }
+            song.key = song.versions[0].key || song.key || 'C';
+            song.content = song.versions[0].content || '';
+        }
+
+        function getActiveVersion(song) {
+            ensureSongVersions(song);
+            return song.versions.find(v => v.id === currentVersionId) || song.versions[0];
+        }
+
+        function getVoterKey() {
+            return currentUser || 'guest_local';
+        }
+
+        function getVersionVoteScore(version) {
+            if (!version || !version.votes || typeof version.votes !== 'object') return 0;
+            return Object.values(version.votes).reduce((acc, val) => acc + (Number(val) || 0), 0);
+        }
+
+        function selectSongVersion(versionId) {
+            const song = songs.find(s => s.id === currentSongId);
+            if (!song) return;
+            ensureSongVersions(song);
+            const found = song.versions.find(v => v.id === versionId);
+            if (!found) return;
+            currentVersionId = found.id;
+            currentTranspose = 0;
+            renderSongView();
+        }
+
+        function voteSongVersion(versionId, delta, ev) {
+            if (ev) ev.stopPropagation();
+            const song = songs.find(s => s.id === currentSongId);
+            if (!song) return;
+            ensureSongVersions(song);
+            const ver = song.versions.find(v => v.id === versionId);
+            if (!ver) return;
+            if (!ver.votes || typeof ver.votes !== 'object') ver.votes = {};
+            const voter = getVoterKey();
+            const currentVote = Number(ver.votes[voter] || 0);
+            ver.votes[voter] = currentVote === delta ? 0 : delta;
+            saveSongs();
+            renderSongView();
+            showToast(ver.votes[voter] === 0 ? 'Voto retirado' : (delta > 0 ? 'Voto positivo registrado' : 'Voto negativo registrado'));
+        }
+
+        function addNewSongVersion() {
+            const song = songs.find(s => s.id === currentSongId);
+            if (!song) return;
+            ensureSongVersions(song);
+            const active = getActiveVersion(song);
+            const nextNum = song.versions.length + 1;
+            const newVer = {
+                id: 'v-' + Date.now(),
+                label: `Versión ${nextNum}`,
+                key: active.key || song.key || 'C',
+                content: active.content || '',
+                votes: { [getVoterKey()]: 1 }
+            };
+            song.versions.push(newVer);
+            currentVersionId = newVer.id;
+            currentTranspose = 0;
+            saveSongs();
+            renderSongView();
+            showToast('Nueva versión creada');
+        }
+
+        function renderSongVersionsBar(song, activeVer) {
+            const bar = document.getElementById('song-versions-bar');
+            if (!bar) return;
+            ensureSongVersions(song);
+            const voter = getVoterKey();
+            const chipsHtml = song.versions.map((v, idx) => {
+                const isSelected = v.id === activeVer.id;
+                const score = getVersionVoteScore(v);
+                const myVote = Number(v.votes?.[voter] || 0);
+                return `
+                    <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border shrink-0 ${isSelected ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-800 border-[#DED5C1]'}">
+                        <button type="button" onclick="selectSongVersion('${v.id}')" class="font-bold text-[11px] truncate max-w-[115px]">${escapeHtml(v.label || `Versión ${idx + 1}`)}</button>
+                        <button type="button" onclick="voteSongVersion('${v.id}', 1, event)" class="px-1 rounded text-[10px] ${myVote === 1 ? 'text-emerald-200 font-extrabold' : (isSelected ? 'text-amber-100 hover:text-white' : 'text-stone-500 hover:text-emerald-700')}" title="Votar a favor"><i class="fa-solid fa-thumbs-up"></i></button>
+                        <span class="font-mono text-[10px] font-extrabold tabular-nums">${score}</span>
+                        <button type="button" onclick="voteSongVersion('${v.id}', -1, event)" class="px-1 rounded text-[10px] ${myVote === -1 ? 'text-rose-200 font-extrabold' : (isSelected ? 'text-amber-100 hover:text-white' : 'text-stone-500 hover:text-rose-600')}" title="Votar en contra"><i class="fa-solid fa-thumbs-down"></i></button>
+                    </div>
+                `;
+            }).join('');
+            bar.innerHTML = `
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5">${chipsHtml}</div>
+                <button type="button" onclick="addNewSongVersion()" class="px-2 py-1 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-300 font-bold text-[10px] shrink-0" title="Añadir versión">
+                    <i class="fa-solid fa-plus mr-0.5"></i>Versión
+                </button>
+            `;
+        }
+
+        function loadState() {
+            try {
+                const storedSongs = JSON.parse(localStorage.getItem(STORAGE_KEYS.SONGS) || 'null');
+                songs = Array.isArray(storedSongs) && storedSongs.length ? storedSongs : [...DEFAULT_SONGS];
+                currentUser = localStorage.getItem(STORAGE_KEYS.USER) || null;
+                registeredAccounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACCOUNTS) || '{}');
+                favoritesByUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '{}');
+                setlists = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETLISTS) || '[]');
+                songStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.STATS) || '{}');
+                songNotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES) || '{}');
+                const prefs = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || '{}');
+                if (prefs.instrument) currentInstrument = prefs.instrument;
+                if (prefs.notation) notationSystem = prefs.notation;
+                if (typeof prefs.leftHanded === 'boolean') leftHanded = prefs.leftHanded;
+                if (prefs.fontSizePx) fontSizePx = prefs.fontSizePx;
+                if (prefs.scrollSpeedMultiplier) scrollSpeedMultiplier = prefs.scrollSpeedMultiplier;
+                if (prefs.uiLanguage) uiLanguage = prefs.uiLanguage;
+                if (typeof prefs.darkMode === 'boolean') darkMode = prefs.darkMode;
+            } catch (e) {
+                songs = [...DEFAULT_SONGS];
+            }
+            songs.forEach(ensureSongVersions);
+        }
+
+        function openAuthModal() {
+            updateAuthUI();
+            setAuthTab('login');
+            document.getElementById('auth-modal')?.classList.remove('hidden');
+        }
+        function closeAuthModal(ev) { if (!ev || ev.target === ev.currentTarget) document.getElementById('auth-modal')?.classList.add('hidden'); }
+        function setAuthTab(tab) {
+            const isRegister = tab === 'register';
+            document.getElementById('auth-login-form')?.classList.toggle('hidden', isRegister);
+            document.getElementById('auth-register-form')?.classList.toggle('hidden', !isRegister);
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            if (loginTab) loginTab.className = !isRegister ? 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition' : 'py-1.5 rounded-lg text-xs font-bold text-stone-700 transition';
+            if (regTab) regTab.className = isRegister ? 'py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition' : 'py-1.5 rounded-lg text-xs font-bold text-stone-700 transition';
+        }
+        function updateAuthUI() {
+            const loggedBanner = document.getElementById('auth-logged-banner');
+            const activeName = document.getElementById('auth-active-name');
+            const syncBadge = document.getElementById('auth-sync-badge');
+            const headerBtn = document.getElementById('auth-header-btn');
+            if (currentUser) {
+                const displayName = cloudDisplayName || registeredAccounts[currentUser]?.name || currentUser;
+                loggedBanner?.classList.remove('hidden');
+                if (activeName) activeName.textContent = displayName;
+                if (syncBadge) {
+                    syncBadge.textContent = (supabaseClient && cloudUserId) ? 'Nube Supabase conectada' : 'Guardado local en navegador';
+                    syncBadge.className = (supabaseClient && cloudUserId) ? 'text-[10px] font-bold text-emerald-700 mt-0.5' : 'text-[10px] font-semibold text-stone-500 mt-0.5';
+                }
+                if (headerBtn) {
+                    headerBtn.className = 'w-8 h-8 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 flex items-center justify-center text-amber-300 border border-amber-400/60 transition text-xs';
+                    headerBtn.title = `Cuenta: ${displayName}`;
+                }
+            } else {
+                loggedBanner?.classList.add('hidden');
+                if (headerBtn) {
+                    headerBtn.className = 'w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
+                    headerBtn.title = 'Cuenta y favoritos';
+                }
+            }
+        }
+        async function syncFavoritesFromCloud() {
+            if (!supabaseClient || !cloudUserId || !currentUser) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('user_favorites')
+                    .select('song_id')
+                    .eq('user_id', cloudUserId);
+                if (!error && Array.isArray(data)) {
+                    const merged = new Set([
+                        ...(favoritesByUser[currentUser] || []),
+                        ...data.map(row => row.song_id)
+                    ]);
+                    favoritesByUser[currentUser] = Array.from(merged);
+                    try { localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favoritesByUser)); } catch (e) {}
+                    renderList();
+                    if (currentSongId) renderSongView();
+                }
+            } catch (e) {}
+        }
+        async function initCloudSession() {
+            if (!supabaseClient) return;
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                const user = data?.session?.user;
+                if (user) {
+                    cloudUserId = user.id;
+                    currentUser = (user.email || user.id).toLowerCase();
+                    cloudDisplayName = user.user_metadata?.artist_name || currentUser;
+                    updateAuthUI();
+                    await syncFavoritesFromCloud();
+                }
+            } catch (e) {}
+        }
+        async function registerUser(ev) {
+            if (ev) ev.preventDefault();
+            const name = (document.getElementById('auth-reg-name')?.value || '').trim();
+            const email = (document.getElementById('auth-reg-email')?.value || '').trim().toLowerCase();
+            const pass = document.getElementById('auth-reg-pass')?.value || '';
+            if (!name || !email || pass.length < 4) {
+                showToast('Completa todos los campos (mín. 4 caracteres)');
+                return;
+            }
+            if (supabaseClient) {
+                if (pass.length < 6) {
+                    showToast('En la nube la contraseña requiere al menos 6 caracteres');
+                    return;
+                }
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password: pass,
+                    options: { data: { artist_name: name } }
+                });
+                if (error) {
+                    showToast(error.message || 'No se pudo crear la cuenta');
+                    return;
+                }
+                if (data?.user) {
+                    cloudUserId = data.user.id;
+                    currentUser = email;
+                    cloudDisplayName = name;
+                    try {
+                        await supabaseClient.from('profiles').upsert({ id: data.user.id, artist_name: name });
+                        localStorage.setItem(STORAGE_KEYS.USER, currentUser);
+                    } catch (e) {}
+                    updateAuthUI();
+                    closeAuthModal();
+                    await syncFavoritesFromCloud();
+                    renderList();
+                    showToast(data.session ? `¡Cuenta en nube creada! Bienvenido/a, ${name}` : 'Cuenta creada: revisa tu correo para confirmar');
+                }
+                return;
+            }
+            if (registeredAccounts[email]) {
+                showToast('Ese correo ya está registrado');
+                setAuthTab('login');
+                return;
+            }
+            registeredAccounts[email] = { name, email, pass, createdAt: Date.now() };
+            currentUser = email;
+            try {
+                localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(registeredAccounts));
+                localStorage.setItem(STORAGE_KEYS.USER, currentUser);
+            } catch (e) {}
+            updateAuthUI();
+            closeAuthModal();
+            renderList();
+            showToast(`¡Cuenta creada! Bienvenido/a, ${name}`);
+        }
+        async function loginUser(ev) {
+            if (ev) ev.preventDefault();
+            const idInput = (document.getElementById('auth-login-id')?.value || '').trim().toLowerCase();
+            const passInput = document.getElementById('auth-login-pass')?.value || '';
+            if (!idInput) return;
+            if (supabaseClient) {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: idInput,
+                    password: passInput
+                });
+                if (error) {
+                    showToast('Correo o contraseña incorrectos');
+                    return;
+                }
+                if (data?.user) {
+                    cloudUserId = data.user.id;
+                    currentUser = (data.user.email || idInput).toLowerCase();
+                    cloudDisplayName = data.user.user_metadata?.artist_name || currentUser;
+                    try { localStorage.setItem(STORAGE_KEYS.USER, currentUser); } catch (e) {}
+                    updateAuthUI();
+                    closeAuthModal();
+                    await syncFavoritesFromCloud();
+                    renderList();
+                    showToast(`Conectado en la nube como ${cloudDisplayName}`);
+                }
+                return;
+            }
+            const matchedKey = Object.keys(registeredAccounts).find(k => k === idInput || (registeredAccounts[k]?.name || '').toLowerCase() === idInput);
+            if (matchedKey) {
+                if (registeredAccounts[matchedKey].pass !== passInput) {
+                    showToast('Contraseña incorrecta');
+                    return;
+                }
+                currentUser = matchedKey;
+            } else {
+                currentUser = idInput;
+            }
+            try { localStorage.setItem(STORAGE_KEYS.USER, currentUser); } catch (e) {}
+            updateAuthUI();
+            closeAuthModal();
+            renderList();
+            showToast(`Sesión iniciada como ${registeredAccounts[currentUser]?.name || currentUser}`);
+        }
+        async function logoutUser() {
+            if (supabaseClient) {
+                try { await supabaseClient.auth.signOut(); } catch (e) {}
+            }
+            cloudUserId = null;
+            cloudDisplayName = null;
+            currentUser = null;
+            try { localStorage.removeItem(STORAGE_KEYS.USER); } catch (e) {}
+            updateAuthUI();
+            closeAuthModal();
+            renderList();
+            showToast('Sesión cerrada');
+        }
+
+        function saveSongs() {
+            try { localStorage.setItem(STORAGE_KEYS.SONGS, JSON.stringify(songs)); } catch (e) {}
+        }
+
+        function savePrefs() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
+                    instrument: currentInstrument, notation: notationSystem, leftHanded, fontSizePx,
+                    scrollSpeedMultiplier, uiLanguage, darkMode
+                }));
+            } catch (e) {}
+        }
+
+        function applyDarkMode() {
+            document.body.classList.toggle('dark-mode', !!darkMode);
+            const btn = document.getElementById('dark-mode-toggle-btn');
+            const knob = document.getElementById('dark-mode-toggle-knob');
+            if (btn && knob) {
+                btn.setAttribute('aria-checked', darkMode ? 'true' : 'false');
+                btn.className = darkMode ? 'w-11 h-6 rounded-full bg-amber-500 relative transition-colors shrink-0' : 'w-11 h-6 rounded-full bg-stone-300 relative transition-colors shrink-0';
+                knob.style.transform = darkMode ? 'translateX(20px)' : 'translateX(0px)';
+            }
+        }
+
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            applyDarkMode();
+            savePrefs();
+        }
+
+        function setUiLanguage(lang) {
+            uiLanguage = lang || 'es';
+            savePrefs();
+            showToast('Idioma actualizado');
+        }
+
+        function openSettingsModal() {
+            const sel = document.getElementById('ui-lang-select');
+            if (sel) sel.value = uiLanguage;
+            applyDarkMode();
+            document.getElementById('settings-modal')?.classList.remove('hidden');
+        }
+
+        function closeSettingsModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('settings-modal')?.classList.add('hidden');
+        }
+
+        function createIntroOverlayMarkup() {
+            return `
+                <div id="trasteo-intro-overlay" onclick="finishIntroAnimation(true)" title="Toca para saltar">
+                    <div id="trasteo-intro-pulse-ring"></div>
+                    <div id="trasteo-intro-trail"></div>
+                    <div id="trasteo-intro-brand">
+                        <span id="trasteo-intro-icon">
+                            <svg viewBox="0 0 64 64" class="w-10 h-10" aria-hidden="true">
+                                <rect x="1" y="1" width="62" height="62" rx="14" fill="#09090B"/>
+                                <g stroke="#FBBF24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="32" cy="32" r="20" stroke-width="3.2"/>
+                                    <circle cx="32" cy="32" r="14.5" stroke-width="2" stroke="#FDE68A"/>
+                                    <line x1="23.5" y1="3" x2="23.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    <line x1="26.9" y1="3" x2="26.9" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    <line x1="30.3" y1="3" x2="30.3" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    <line x1="33.7" y1="3" x2="33.7" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    <line x1="37.1" y1="3" x2="37.1" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                    <line x1="40.5" y1="3" x2="40.5" y2="61" stroke-width="1.7" stroke="#FEF9C3"/>
+                                </g>
+                            </svg>
+                        </span>
+                        <span id="trasteo-intro-text" class="brand-title font-extrabold uppercase whitespace-nowrap">Trasteo</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function replayAppRestartWithAnimation() {
+            closeSettingsModal();
+            stopScroll();
+            stopMetronome();
+            stopAutoTrainer();
+            stopBackingTrack();
+            closeGuitarHeroGame(false);
+            if (progLoopInterval) { clearInterval(progLoopInterval); progLoopInterval = null; }
+            currentSongId = null;
+            currentVersionId = null;
+            currentTranspose = 0;
+            currentCapo = 0;
+            chordsOnlyMode = false;
+            showOnlyFavorites = false;
+            activeListTab = 'all';
+            document.body.classList.remove('fullscreen-active');
+            document.getElementById('fullscreen-floating-bar')?.classList.add('hidden');
+            ['view-song', 'view-tuner', 'view-scales', 'view-game'].forEach(id => {
+                const el = document.getElementById(id);
+                el?.classList.add('hidden');
+                el?.classList.remove('flex');
+            });
+            document.getElementById('view-list')?.classList.remove('hidden');
+            setListTab('all');
+            renderList();
+            document.getElementById('trasteo-intro-overlay')?.remove();
+            document.getElementById('trasteo-intro-trail')?.remove();
+            document.getElementById('header-brand-group')?.classList.remove('header-brand-docked');
+            document.body.insertAdjacentHTML('afterbegin', createIntroOverlayMarkup());
+            runStartupNeonFlight();
+            showToast('App reiniciada · Animación recargada');
+        }
+
+        function replayNeonIntroOnly() {
+            closeSettingsModal();
+            document.getElementById('trasteo-intro-overlay')?.remove();
+            document.getElementById('trasteo-intro-trail')?.remove();
+            document.getElementById('header-brand-group')?.classList.remove('header-brand-docked');
+            document.body.insertAdjacentHTML('afterbegin', createIntroOverlayMarkup());
+            runStartupNeonFlight();
+        }
+
+        function finishIntroAnimation(instant = false) {
+            if (introCompleted) return;
+            introCompleted = true;
+            introTimers.forEach(t => clearTimeout(t));
+            introTimers = [];
+
+            const overlay = document.getElementById('trasteo-intro-overlay');
+            const brand = document.getElementById('trasteo-intro-brand');
+            const trail = document.getElementById('trasteo-intro-trail');
+            const target = document.getElementById('header-brand-group');
+
+            if (!overlay || !brand) {
+                overlay?.remove();
+                trail?.remove();
+                return;
+            }
+
+            if (instant) {
+                overlay.remove();
+                trail?.remove();
+                target?.classList.add('header-brand-docked');
+                return;
+            }
+
+            const startRect = brand.getBoundingClientRect();
+            const targetRect = target ? target.getBoundingClientRect() : { left: 16, top: 12, height: 40 };
+            const targetScale = Math.max(0.55, Math.min(1, (targetRect.height || 40) / Math.max(1, startRect.height || 58)));
+            const dx = targetRect.left - startRect.left;
+            const dy = targetRect.top - startRect.top;
+
+            if (trail) {
+                trail.style.opacity = '0.85';
+                trail.style.transform = `translate3d(${startRect.left}px, ${startRect.top + 4}px, 0) scale(${targetScale})`;
+                trail.style.transition = 'transform 1.05s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease-out';
+            }
+
+            brand.classList.add('dock-to-corner');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    brand.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${targetScale})`;
+                    brand.style.background = 'transparent';
+                    brand.style.borderColor = 'transparent';
+                    brand.style.boxShadow = 'none';
+                    if (trail) {
+                        trail.style.transform = `translate3d(${targetRect.left}px, ${targetRect.top + 4}px, 0) scale(${targetScale * 0.7})`;
+                        trail.style.opacity = '0';
+                    }
+                });
+            });
+
+            target?.classList.add('header-brand-docked');
+            introTimers.push(
+                setTimeout(() => overlay.classList.add('intro-fade-out'), 220),
+                setTimeout(() => { overlay.remove(); trail?.remove(); }, 1180)
+            );
+        }
+
+        function runStartupNeonFlight() {
+            introCompleted = false;
+            introTimers.push(
+                setTimeout(() => finishIntroAnimation(false), 680),
+                setTimeout(() => finishIntroAnimation(true), 2500)
+            );
+        }
+
+        function getUserFavSet() {
+            return new Set(favoritesByUser[currentUser || 'guest'] || []);
+        }
+
+        function toggleFavoritesFilter() {
+            showOnlyFavorites = !showOnlyFavorites;
+            const btn = document.getElementById('fav-filter-btn');
+            if (btn) {
+                btn.className = showOnlyFavorites
+                    ? 'w-8 h-8 rounded-lg bg-amber-500 text-zinc-950 border border-amber-300 flex items-center justify-center transition text-xs'
+                    : 'w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs';
+            }
+            renderList();
+        }
+
+        function handleSearch() {
+            const val = document.getElementById('search-input')?.value || '';
+            document.getElementById('clear-search-btn')?.classList.toggle('hidden', !val.length);
+            renderList();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            if (input) input.value = '';
+            document.getElementById('clear-search-btn')?.classList.add('hidden');
+            renderList();
+        }
+
+        function setListTab(tab) {
+            activeListTab = tab || 'all';
+            ['all', 'recent', 'setlists'].forEach(t => {
+                const b = document.getElementById('tab-' + t);
+                if (!b) return;
+                b.className = t === activeListTab
+                    ? 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition'
+                    : 'px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 transition';
+            });
+            document.getElementById('setlists-panel')?.classList.toggle('hidden', activeListTab !== 'setlists');
+            renderList();
+        }
+
+        function renderList() {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const favSet = getUserFavSet();
+            let list = songs.slice();
+
+            if (showOnlyFavorites) list = list.filter(s => favSet.has(s.id));
+            if (activeListTab === 'recent') {
+                list = list.filter(s => (songStats[s.id]?.plays || 0) > 0).sort((a, b) => (songStats[b.id]?.lastPlayed || 0) - (songStats[a.id]?.lastPlayed || 0));
+            }
+            if (q) {
+                list = list.filter(s => {
+                    ensureSongVersions(s);
+                    const contentAll = s.versions.map(v => v.content || '').join(' ').toLowerCase();
+                    return (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q) || contentAll.includes(q);
+                });
+            }
+
+            const countEl = document.getElementById('song-count-header');
+            if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'canción encontrada' : 'canciones encontradas'}`;
+
+            const container = document.getElementById('song-list');
+            const emptyEl = document.getElementById('empty-msg');
+            if (!container) return;
+
+            if (!list.length) {
+                container.innerHTML = '';
+                emptyEl?.classList.remove('hidden');
+                return;
+            }
+            emptyEl?.classList.add('hidden');
+
+            container.innerHTML = list.map(s => {
+                ensureSongVersions(s);
+                const isFav = favSet.has(s.id);
+                const keyDisp = formatChordDisplay(s.versions[0].key || s.key || 'C');
+                const vCount = s.versions.length;
+                return `
+                    <div onclick="openSong('${s.id}')" class="px-3.5 py-3 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-amber-50/50 transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-bold text-stone-900 truncate">${escapeHtml(s.title)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-extrabold shrink-0">${escapeHtml(keyDisp)}</span>
+                                ${vCount > 1 ? `<span class="text-[10px] text-stone-400 font-semibold shrink-0">${vCount} vers.</span>` : ''}
+                            </div>
+                            <div class="text-xs text-stone-500 truncate mt-0.5">${escapeHtml(s.artist || 'Artista')}</div>
+                        </div>
+                        <button type="button" onclick="toggleFavoriteById('${s.id}', event)" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-amber-100/70 transition shrink-0" title="Favorita">
+                            <i class="fa-${isFav ? 'solid' : 'regular'} fa-star ${isFav ? 'text-amber-400' : 'text-stone-400'}"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSong(songId) {
+            const song = songs.find(s => s.id === songId);
+            if (!song) return;
+            ensureSongVersions(song);
+            currentSongId = song.id;
+            currentVersionId = song.versions[0].id;
+            currentTranspose = 0;
+            currentCapo = 0;
+            songStats[song.id] = { plays: (songStats[song.id]?.plays || 0) + 1, lastPlayed: Date.now() };
+            try { localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(songStats)); } catch (e) {}
+
+            document.getElementById('view-list')?.classList.add('hidden');
+            const vSong = document.getElementById('view-song');
+            vSong?.classList.remove('hidden');
+            vSong?.classList.add('flex');
+            renderSongView();
+            window.scrollTo(0, 0);
+        }
+
+        function goBackToList() {
+            stopScroll();
+            stopMetronome();
+            stopAutoTrainer();
+            stopBackingTrack();
+            document.body.classList.remove('fullscreen-active');
+            document.getElementById('fullscreen-floating-bar')?.classList.add('hidden');
+            document.getElementById('view-song')?.classList.add('hidden');
+            document.getElementById('view-song')?.classList.remove('flex');
+            document.getElementById('view-list')?.classList.remove('hidden');
+            renderList();
+        }
+
+        function renderSongView() {
+            const song = songs.find(s => s.id === currentSongId);
+            if (!song) return;
+            const activeVer = getActiveVersion(song);
+            renderSongVersionsBar(song, activeVer);
+
+            document.getElementById('song-title').textContent = song.title;
+            document.getElementById('song-artist').textContent = song.artist || 'Artista';
+            document.getElementById('print-song-title').textContent = song.title;
+            document.getElementById('print-song-artist').textContent = song.artist || 'Artista';
+
+            const effectiveKey = transposeChord(activeVer.key || song.key || 'C', currentTranspose);
+            document.getElementById('transpose-label').textContent = formatChordDisplay(effectiveKey);
+            document.getElementById('capo-label').textContent = String(currentCapo);
+            document.getElementById('print-song-meta').textContent = `Tono: ${formatChordDisplay(effectiveKey)} · Capo: ${currentCapo}`;
+
+            const isFav = getUserFavSet().has(song.id);
+            const songFavBtn = document.getElementById('song-fav-btn');
+            if (songFavBtn) songFavBtn.innerHTML = `<i class="fa-${isFav ? 'solid' : 'regular'} fa-star ${isFav ? 'text-amber-400' : ''}"></i>`;
+
+            const notesArea = document.getElementById('song-notes-input');
+            if (notesArea) notesArea.value = songNotes[song.id] || '';
+
+            const rawContent = activeVer.content || '';
+            const foundChords = [];
+            const chordSet = new Set();
+            const sections = [];
+
+            rawContent.split('\n').forEach((line, idx) => {
+                const secMatch = line.trim().match(/^\[([^\]]+)\]$/);
+                if (secMatch && !/[A-G][#b]?/.test(secMatch[1])) {
+                    sections.push({ label: secMatch[1], lineIdx: idx });
+                }
+                const matches = [...line.matchAll(/\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g)];
+                matches.forEach(m => {
+                    const tr = transposeChord(m[1], currentTranspose);
+                    foundChords.push(tr);
+                    chordSet.add(tr);
+                });
+            });
+
+            trainerChords = Array.from(chordSet);
+            const jumpBar = document.getElementById('song-sections-jump');
+            if (jumpBar) {
+                jumpBar.innerHTML = sections.map(sec => `<button type="button" onclick="jumpToSongLine(${sec.lineIdx})" class="px-2 py-0.5 rounded bg-white border border-[#DED5C1] text-[10px] font-bold text-stone-700 shrink-0">${escapeHtml(sec.label)}</button>`).join('');
+            }
+
+            const diagramsRow = document.getElementById('chord-diagrams-row');
+            if (diagramsRow) {
+                diagramsRow.innerHTML = trainerChords.map(ch => `
+                    <button type="button" onclick="openChordModal('${escapeHtml(ch)}')" class="p-1.5 rounded-xl bg-white border border-[#E6DEC8] hover:border-amber-400 flex flex-col items-center shrink-0 transition">
+                        <span class="text-[11px] font-mono font-extrabold text-amber-800 mb-0.5">${escapeHtml(formatChordDisplay(ch))}</span>
+                        ${buildChordDiagramSvg(ch, currentInstrument, true)}
+                    </button>
+                `).join('');
+            }
+
+            const contentEl = document.getElementById('song-content');
+            if (contentEl) {
+                const lines = rawContent.split('\n').map((line, idx) => {
+                    const hasChords = /\[[^\]]+\]/.test(line);
+                    if (chordsOnlyMode && !hasChords) return '';
+                    const rendered = line.replace(/\[([^\]]+)\]/g, (_, inner) => {
+                        const isSec = !/^[A-G][#b]?/.test(inner);
+                        if (isSec) return `<span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-extrabold my-1">${escapeHtml(inner)}</span>`;
+                        const tr = transposeChord(inner, currentTranspose);
+                        return `<span onclick="openChordModal('${escapeHtml(tr)}')" class="chord-token font-mono font-extrabold text-amber-700">${escapeHtml(formatChordDisplay(tr))}</span>`;
+                    });
+                    return `<div id="song-line-${idx}" class="${hasChords ? 'chord-line' : 'lyric-line'}" style="font-size:${fontSizePx}px">${rendered || '&nbsp;'}</div>`;
+                }).join('');
+                contentEl.innerHTML = lines;
+            }
+        }
+
+        function jumpToSongLine(lineIdx) {
+            document.getElementById(`song-line-${lineIdx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function toggleFavoriteById(songId, ev) {
+            if (ev) ev.stopPropagation();
+            const key = currentUser || 'guest';
+            const set = getUserFavSet();
+            const addingToFavs = !set.has(songId);
+            if (set.has(songId)) set.delete(songId);
+            else set.add(songId);
+            favoritesByUser[key] = Array.from(set);
+            try { localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify(favoritesByUser)); } catch (e) {}
+            if (supabaseClient && cloudUserId) {
+                if (addingToFavs) {
+                    supabaseClient.from('user_favorites').upsert({ user_id: cloudUserId, song_id: songId }).then(() => {});
+                } else {
+                    supabaseClient.from('user_favorites').delete().eq('user_id', cloudUserId).eq('song_id', songId).then(() => {});
+                }
+            }
+            renderList();
+            if (addingToFavs) {
+                if (ev && ev.currentTarget) {
+                    ev.currentTarget.classList.remove('fav-star-shine');
+                    void ev.currentTarget.offsetWidth;
+                    ev.currentTarget.classList.add('fav-star-shine');
+                }
+                if (currentSongId === songId) {
+                    const songFavBtn = document.getElementById('song-fav-btn');
+                    if (songFavBtn) {
+                        songFavBtn.classList.remove('fav-star-shine');
+                        void songFavBtn.offsetWidth;
+                        songFavBtn.classList.add('fav-star-shine');
+                    }
+                }
+                showToast('Añadida a favoritas');
+            }
+        }
+
+        function toggleCurrentSongFavorite() {
+            if (!currentSongId) return;
+            const wasFav = getUserFavSet().has(currentSongId);
+            toggleFavoriteById(currentSongId);
+            const songFavBtn = document.getElementById('song-fav-btn');
+            if (songFavBtn) {
+                const isNowFav = getUserFavSet().has(currentSongId);
+                songFavBtn.innerHTML = `<i class="fa-${isNowFav ? 'solid' : 'regular'} fa-star ${isNowFav ? 'text-amber-400' : ''}"></i>`;
+                if (!wasFav && isNowFav) {
+                    songFavBtn.classList.remove('fav-star-shine');
+                    void songFavBtn.offsetWidth;
+                    songFavBtn.classList.add('fav-star-shine');
+                }
+            }
+        }
+
+        function setInstrument(inst) {
+            currentInstrument = inst;
+            savePrefs();
+            document.querySelectorAll('.inst-btn').forEach(btn => {
+                btn.className = btn.dataset.inst === inst
+                    ? 'inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 text-white shrink-0'
+                    : 'inst-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0';
+            });
+            if (currentSongId) renderSongView();
+        }
+
+        function toggleNotationSystem() {
+            notationSystem = notationSystem === 'english' ? 'latin' : 'english';
+            const btn = document.getElementById('notation-toggle-btn');
+            if (btn) btn.textContent = notationSystem === 'english' ? 'C D E' : 'Do Re Mi';
+            savePrefs();
+            renderList();
+            if (currentSongId) renderSongView();
+        }
+
+        function toggleLeftHanded() { leftHanded = !leftHanded; savePrefs(); }
+        function transpose(delta) { currentTranspose += delta; renderSongView(); }
+        function changeCapo(delta) { currentCapo = Math.max(0, Math.min(11, currentCapo + delta)); renderSongView(); }
+        function changeFontSize(delta) { fontSizePx = Math.max(12, Math.min(24, fontSizePx + delta)); savePrefs(); renderSongView(); }
+        function toggleChordsOnly() { chordsOnlyMode = !chordsOnlyMode; renderSongView(); }
+        function toggleScroll() {
+            if (scrollInterval) stopScroll();
+            else scrollInterval = setInterval(() => window.scrollBy(0, 1), Math.max(15, Math.round(45 / scrollSpeedMultiplier)));
+        }
+        function stopScroll() { clearInterval(scrollInterval); scrollInterval = null; }
+        function changeScrollSpeed(d) {
+            scrollSpeedMultiplier = Math.max(0.25, Math.min(3, +(scrollSpeedMultiplier + d).toFixed(2)));
+            const lbl = document.getElementById('scroll-speed-label');
+            if (lbl) lbl.textContent = `${scrollSpeedMultiplier.toFixed(1)}x`;
+            savePrefs();
+        }
+        function toggleFullscreenMode() {
+            document.body.classList.toggle('fullscreen-active');
+            document.getElementById('fullscreen-floating-bar')?.classList.toggle('hidden');
+        }
+        function openYoutubeTutorial(e) { e.preventDefault(); window.open('https://www.youtube.com', '_blank', 'noopener'); }
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function getStudioBus(ctx) {
+            if (studioBusCache && studioBusCache.ctx === ctx) return studioBusCache;
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.85, ctx.currentTime);
+            gain.connect(ctx.destination);
+            studioBusCache = { ctx, input: gain };
+            return studioBusCache;
+        }
+
+        function getNoiseBuffer(ctx) {
+            if (noiseBufferCache && noiseBufferCache.sampleRate === ctx.sampleRate) return noiseBufferCache;
+            const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            noiseBufferCache = buf;
+            return buf;
+        }
+
+        function noteToFreq(note, octave = 4) {
+            const idx = SHARP_NOTES.indexOf(normalizeRoot(note));
+            return 440 * Math.pow(2, (((octave + 1) * 12 + Math.max(0, idx)) - 69) / 12);
+        }
+
+        function playAcousticString(freq, duration = 0.8, delay = 0, velocity = 0.12) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const bus = getStudioBus(ctx);
+            const now = ctx.currentTime + Math.max(0, delay);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(Math.max(32, Math.min(4200, freq)), now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(velocity, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(bus.input);
+            osc.start(now);
+            osc.stop(now + duration + 0.04);
+        }
+
+        function playBassNote(note, duration = 0.45, delay = 0, velocity = 0.18) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const bus = getStudioBus(ctx);
+            const now = ctx.currentTime + Math.max(0, delay);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(Math.max(36, Math.min(280, noteToFreq(note, 2))), now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(velocity, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(bus.input);
+            osc.start(now);
+            osc.stop(now + duration + 0.04);
+        }
+
+        function playWarmPadChord(chord, duration = 0.7, delay = 0, velocity = 0.05) {
+            getChordNotes(chord).forEach((n, i) => {
+                playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), duration, delay, velocity);
+            });
+        }
+
+        function playDrumHit(kind = 'kick', delay = 0, velocity = 0.14) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const bus = getStudioBus(ctx);
+            const now = ctx.currentTime + Math.max(0, delay);
+            if (kind === 'kick') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.exponentialRampToValueAtTime(46, now + 0.12);
+                gain.gain.setValueAtTime(velocity, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+                osc.connect(gain);
+                gain.connect(bus.input);
+                osc.start(now);
+                osc.stop(now + 0.22);
+            } else {
+                const noise = ctx.createBufferSource();
+                noise.buffer = getNoiseBuffer(ctx);
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(velocity * 0.45, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+                noise.connect(gain);
+                gain.connect(bus.input);
+                noise.start(now);
+                noise.stop(now + 0.09);
+            }
+        }
+
+        function triggerBackingGrooveStep(chord, stepIndex, stepDurationSec, style = 'rumba') {
+            const notes = getChordNotes(chord);
+            const root = notes[0] || 'C';
+            const fifth = notes[2] || root;
+            const pos = stepIndex % 8;
+            if (backingStems.drums) {
+                if (pos === 0 || pos === 4) playDrumHit('kick', 0, 0.14);
+                if (pos === 2 || pos === 6) playDrumHit('snare', 0, 0.11);
+            }
+            if (backingStems.bass && (pos === 0 || pos === 4)) {
+                playBassNote(pos === 0 ? root : fifth, stepDurationSec * 1.4, 0, 0.18);
+            }
+            if (backingStems.guitar && (pos === 0 || pos === 3 || pos === 6)) {
+                notes.forEach((n, idx) => playAcousticString(noteToFreq(n, 4), stepDurationSec * 0.9, idx * 0.02, 0.08));
+            }
+            if (backingStems.pad && pos === 0) {
+                playWarmPadChord(chord, stepDurationSec * 6, 0, 0.04);
+            }
+        }
+
+        function triggerCajonPattern(stepIndex, stepDurationSec) {
+            if (!backingStems.cajon) return;
+            const pos = stepIndex % 8;
+            if (pos === 0 || pos === 5) playDrumHit('kick', 0, 0.15);
+            if (pos === 2 || pos === 6) playDrumHit('snare', 0, 0.12);
+        }
+
+        function openChordModal(chord) {
+            currentModalChord = chord || 'C';
+            currentModalVoicingIndex = 0;
+            document.getElementById('modal-chord-name').textContent = formatChordDisplay(currentModalChord);
+            document.getElementById('modal-chord-sub').textContent = `Notas: ${getChordNotes(currentModalChord).map(n => formatChordDisplay(n)).join(' · ')}`;
+            document.getElementById('modal-chord-diagram').innerHTML = buildChordDiagramSvg(currentModalChord, currentInstrument, false);
+            document.getElementById('chord-modal')?.classList.remove('hidden');
+            playChordAudio(currentModalChord);
+        }
+
+        function closeChordModal(ev) {
+            if (!ev || ev.target === ev.currentTarget) document.getElementById('chord-modal')?.classList.add('hidden');
+        }
+
+        function playChordAudio(chord, _idx = 0, arpeggio = false) {
+            getChordNotes(chord).forEach((n, i) => playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), 0.85, arpeggio ? i * 0.14 : i * 0.02, 0.11));
+        }
+
+        function toggleMetronome() {
+            if (metronomeInterval) { clearInterval(metronomeInterval); metronomeInterval = null; return; }
+            metronomeBeatCounter = 0;
+            const tick = () => {
+                playAcousticString(metronomeBeatCounter % metronomeBeatsPerBar === 0 ? 880 : 660, 0.07, 0, 0.1);
+                metronomeBeatCounter++;
+            };
+            tick();
+            metronomeInterval = setInterval(tick, Math.round(60000 / metronomeBpm));
+        }
+        function stopMetronome() { clearInterval(metronomeInterval); metronomeInterval = null; }
+        function changeBpm(d) { metronomeBpm = Math.max(40, Math.min(220, metronomeBpm + d)); document.getElementById('metro-bpm-label').textContent = String(metronomeBpm); }
+        function cycleTimeSignature() { metronomeBeatsPerBar = metronomeBeatsPerBar === 4 ? 3 : 4; document.getElementById('metro-sig-btn').textContent = `${metronomeBeatsPerBar}/4`; }
+        function tapTempo() { showToast(`BPM: ${metronomeBpm}`); }
+        function toggleTrainerMode() { document.getElementById('trainer-panel')?.classList.toggle('hidden'); }
+        function stepTrainer() {
+            if (trainerChords.length) {
+                trainerIndex = (trainerIndex + 1) % trainerChords.length;
+                const ch = trainerChords[trainerIndex];
+                const lbl = document.getElementById('trainer-current-label');
+                if (lbl) lbl.textContent = `Acorde: ${formatChordDisplay(ch)}`;
+                playChordAudio(ch);
+            }
+        }
+        function toggleAutoTrainer() { if (autoTrainerInterval) stopAutoTrainer(); else autoTrainerInterval = setInterval(stepTrainer, 4000); }
+        function stopAutoTrainer() { clearInterval(autoTrainerInterval); autoTrainerInterval = null; }
+        function toggleNotesPanel() { document.getElementById('notes-panel')?.classList.toggle('hidden'); }
+        function saveSongNotes() { if (currentSongId) { songNotes[currentSongId] = document.getElementById('song-notes-input')?.value || ''; try { localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(songNotes)); } catch (e) {} } }
+        function toggleWakeLock() { showToast('Pantalla activa'); }
+        function copyFormattedSong() { showToast('Canción copiada'); }
+        function toggleSongBackingTrack() {
+            if (songBackingInterval) { stopBackingTrack(); return; }
+            const chords = trainerChords.length ? trainerChords : ['C', 'G', 'Am', 'F'];
+            document.getElementById('song-backing-banner')?.classList.remove('hidden');
+            songBackingStep = 0;
+            const runStep = () => {
+                const stepMs = Math.max(220, Math.round((60000 / (metronomeBpm * backingSpeedMultiplier)) * 0.5));
+                const ch = chords[Math.floor(songBackingStep / 4) % chords.length];
+                triggerBackingGrooveStep(ch, songBackingStep, stepMs / 1000, backingStyle);
+                triggerCajonPattern(songBackingStep, stepMs / 1000);
+                const lbl = document.getElementById('song-backing-chord-now');
+                if (lbl) lbl.textContent = formatChordDisplay(ch);
+                songBackingStep++;
+            };
+            runStep();
+            songBackingInterval = setInterval(runStep, Math.max(220, Math.round((60000 / (metronomeBpm * backingSpeedMultiplier)) * 0.5)));
+        }
+        function stopBackingTrack() { clearInterval(songBackingInterval); songBackingInterval = null; document.getElementById('song-backing-banner')?.classList.add('hidden'); }
+        function setBackingSpeed(m) { backingSpeedMultiplier = m; }
+        function toggleBackingStem(st) { backingStems[st] = !backingStems[st]; }
+        function changeBackingStyle(st) { backingStyle = st; }
+
+        function openChordExplorerModal() {
+            document.getElementById('chord-explorer-modal')?.classList.remove('hidden');
+            renderChordExplorer();
+        }
+        function closeChordExplorerModal(ev) {
+            if (!ev || ev.target === ev.currentTarget) document.getElementById('chord-explorer-modal')?.classList.add('hidden');
+        }
+        function setExplorerInstrument(i) {
+            explorerInstrument = i;
+            ['guitar', 'piano', 'ukulele'].forEach(k => {
+                const b = document.getElementById('exp-inst-' + k);
+                if (!b) return;
+                b.className = k === i ? 'py-1.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white' : 'py-1.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700';
+            });
+            renderChordExplorer();
+        }
+        function setExplorerGridDensity(d) {
+            explorerGridDensity = d;
+            ['mini', 'compact', 'detailed'].forEach(k => {
+                const b = document.getElementById('exp-grid-' + k);
+                if (!b) return;
+                b.className = k === d ? 'px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white' : 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#DED5C1] text-stone-700';
+            });
+            renderChordExplorer();
+        }
+        function selectExplorerChord(c) { explorerSelectedChord = c; renderChordExplorer(); playChordAudio(c); }
+        function playExplorerChord(arp) { playChordAudio(explorerSelectedChord, 0, arp); }
+        function renderChordExplorer() {
+            const grid = document.getElementById('explorer-chords-grid');
+            if (!grid) return;
+            const list = SHARP_NOTES.flatMap(r => [r, r + 'm']);
+            document.getElementById('explorer-chord-title').textContent = formatChordDisplay(explorerSelectedChord);
+            document.getElementById('explorer-chord-notes').textContent = getChordNotes(explorerSelectedChord).map(n => formatChordDisplay(n)).join(' · ');
+            document.getElementById('explorer-chord-diagram').innerHTML = buildChordDiagramSvg(explorerSelectedChord, explorerInstrument, false);
+            grid.className = `flex-1 overflow-y-auto pr-0.5 grid ${explorerGridDensity === 'mini' ? 'grid-cols-4 gap-1.5' : explorerGridDensity === 'detailed' ? 'grid-cols-2 gap-2.5' : 'grid-cols-3 gap-2'} content-start`;
+            grid.innerHTML = list.map(ch => `
+                <div onclick="selectExplorerChord('${ch}')" class="p-2 rounded-xl border cursor-pointer flex flex-col items-center ${ch === explorerSelectedChord ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}">
+                    <span class="text-xs font-extrabold text-amber-800 mb-1">${escapeHtml(formatChordDisplay(ch))}</span>
+                    ${buildChordDiagramSvg(ch, explorerInstrument, explorerGridDensity !== 'detailed')}
+                </div>
+            `).join('');
+        }
+
+        function openTuner() {
+            document.getElementById('view-list')?.classList.add('hidden');
+            const v = document.getElementById('view-tuner');
+            v?.classList.remove('hidden');
+            v?.classList.add('flex', 'view-neon-enter');
+            if (v) {
+                v.classList.remove('view-neon-enter');
+                void v.offsetWidth;
+                v.classList.add('view-neon-enter');
+            }
+            const card = document.getElementById('tuner-display-card');
+            if (card) {
+                card.classList.remove('gh-arena-enter');
+                void card.offsetWidth;
+                card.classList.add('gh-arena-enter');
+            }
+            setTunerMode(tunerMode);
+            updateTunerGauge('--', 0, 0, 'Pulsa una cuerda o activa el micrófono');
+        }
+
+        function setTunerMode(mode) {
+            tunerMode = mode || 'guitar';
+            ['guitar', 'ukulele', 'chromatic'].forEach(m => {
+                const btn = document.getElementById('tmode-' + m);
+                if (!btn) return;
+                btn.className = m === tunerMode
+                    ? 'py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 text-white shadow-xs transition'
+                    : 'py-1.5 rounded-xl text-[11px] font-bold text-stone-700 hover:text-stone-950 transition';
+            });
+            const badge = document.getElementById('tuner-mode-badge');
+            if (badge) {
+                badge.textContent = tunerMode === 'guitar'
+                    ? 'Guitarra Estándar'
+                    : (tunerMode === 'ukulele' ? 'Ukelele (GCEA)' : 'Modo Cromático');
+            }
+            renderTunerStrings();
+        }
+
+        function getTunerPresetStrings() {
+            if (tunerMode === 'ukulele') {
+                return [
+                    { l: 'G4', n: 'G', f: 392.00 },
+                    { l: 'C4', n: 'C', f: 261.63 },
+                    { l: 'E4', n: 'E', f: 329.63 },
+                    { l: 'A4', n: 'A', f: 440.00 }
+                ];
+            }
+            return [
+                { l: 'E2', n: 'E', f: 82.41 },
+                { l: 'A2', n: 'A', f: 110.00 },
+                { l: 'D3', n: 'D', f: 146.83 },
+                { l: 'G3', n: 'G', f: 196.00 },
+                { l: 'B3', n: 'B', f: 246.94 },
+                { l: 'E4', n: 'E', f: 329.63 }
+            ];
+        }
+
+        function renderTunerStrings() {
+            const box = document.getElementById('tuner-strings');
+            if (!box) return;
+            const strings = getTunerPresetStrings();
+            box.className = strings.length === 4 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2';
+            box.innerHTML = strings.map(s => {
+                const isActive = tunerSelectedStringLabel === s.l;
+                return `
+                    <button type="button" onclick="playTunerString('${s.l}', '${s.n}', ${s.f})" class="tuner-string-btn ${isActive ? 'active-string' : ''} py-2.5 px-2 rounded-xl bg-[#F7F4EE] hover:bg-amber-50 border border-[#E6DEC8] flex items-center justify-between transition">
+                        <span class="font-mono text-xs font-extrabold text-amber-800">${s.l}</span>
+                        <span class="text-[11px] font-bold text-stone-600">${s.f.toFixed(1)} Hz</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function playTunerString(label, noteName, freq) {
+            tunerSelectedStringLabel = label;
+            renderTunerStrings();
+            playAcousticString(freq, 1.35, 0, 0.16);
+            updateTunerGauge(formatChordDisplay(noteName), freq, 0, `Referencia ${label} (${freq.toFixed(1)} Hz)`);
+        }
+
+        function updateTunerGauge(noteLabel, freq, cents, statusText) {
+            const clampedCents = Math.max(-50, Math.min(50, Number(cents) || 0));
+            const isInTune = freq > 0 && Math.abs(clampedCents) <= 6;
+
+            const card = document.getElementById('tuner-display-card');
+            const noteEl = document.getElementById('tuner-note');
+            const freqEl = document.getElementById('tuner-freq');
+            const centsBadge = document.getElementById('tuner-cents-badge');
+            const statusEl = document.getElementById('tuner-status');
+            const dialEl = document.getElementById('tuner-dial-svg');
+            const barEl = document.getElementById('tuner-needle-bar');
+
+            card?.classList.toggle('in-tune', isInTune);
+            noteEl?.classList.toggle('in-tune', isInTune);
+
+            if (noteEl) noteEl.textContent = noteLabel || '--';
+            if (freqEl) freqEl.textContent = freq > 0 ? `${Number(freq).toFixed(1)} Hz` : '0.0 Hz';
+            if (centsBadge) {
+                const sign = clampedCents > 0 ? '+' : '';
+                centsBadge.textContent = freq > 0 ? `${sign}${Math.round(clampedCents)}¢` : '0¢';
+                centsBadge.className = isInTune
+                    ? 'font-mono font-extrabold text-emerald-300'
+                    : 'font-mono font-extrabold text-amber-200';
+            }
+            if (statusEl) {
+                statusEl.textContent = isInTune ? '¡Afinado en el punto!' : (statusText || '');
+                statusEl.className = isInTune
+                    ? 'mt-3 text-center text-xs font-extrabold py-2 px-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-300'
+                    : 'mt-3 text-center text-xs font-bold py-2 px-3 rounded-2xl bg-zinc-900/90 border border-zinc-800 text-amber-200';
+            }
+
+            if (barEl) {
+                const pct = ((clampedCents + 50) / 100) * 100;
+                barEl.style.marginLeft = `calc(${pct.toFixed(1)}% - 8px)`;
+                barEl.className = isInTune
+                    ? 'h-full w-4 rounded-full bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.95)] transition-all duration-75'
+                    : 'h-full w-4 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] transition-all duration-75';
+            }
+
+            if (dialEl) {
+                const angleRad = ((-90 + (clampedCents / 50) * 65) * Math.PI) / 180;
+                const cx = 130, cy = 116, r = 86;
+                const nx = cx + r * Math.cos(angleRad);
+                const ny = cy + r * Math.sin(angleRad);
+                const strokeColor = isInTune ? '#34D399' : '#FBBF24';
+
+                dialEl.innerHTML = `
+                    <svg viewBox="0 0 260 132" class="w-full overflow-visible">
+                        <defs>
+                            <filter id="tunerDialGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                                <feMerge>
+                                    <feMergeNode in="blur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <path d="M 32 114 A 98 98 0 0 1 228 114" fill="none" stroke="#27272A" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M 114 17 A 98 98 0 0 1 146 17" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round" filter="url(#tunerDialGlow)"/>
+                        <line x1="${cx}" y1="${cy - 82}" x2="${cx}" y2="${cy - 102}" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${strokeColor}" stroke-width="3.5" stroke-linecap="round" filter="url(#tunerDialGlow)"/>
+                        <circle cx="${cx}" cy="${cy}" r="6" fill="${strokeColor}"/>
+                    </svg>
+                `;
+            }
+        }
+
+        function detectPitchAutocorrelation(buf, sampleRate) {
+            let rms = 0;
+            for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+            rms = Math.sqrt(rms / buf.length);
+            if (rms < 0.012) return null;
+
+            const minFreq = 65;
+            const maxFreq = 980;
+            const minLag = Math.floor(sampleRate / maxFreq);
+            const maxLag = Math.min(buf.length - 1, Math.floor(sampleRate / minFreq));
+
+            let bestLag = -1;
+            let bestCorr = 0;
+            for (let lag = minLag; lag <= maxLag; lag++) {
+                let sum = 0;
+                for (let i = 0; i < buf.length - lag; i++) {
+                    sum += buf[i] * buf[i + lag];
+                }
+                if (sum > bestCorr) {
+                    bestCorr = sum;
+                    bestLag = lag;
+                }
+            }
+            if (bestLag <= 0 || bestCorr <= 0.02) return null;
+            return sampleRate / bestLag;
+        }
+
+        function startTunerPitchLoop() {
+            if (!tunerMicActive || !tunerAnalyser || !tunerBuffer || !audioCtx) return;
+            tunerAnalyser.getFloatTimeDomainData(tunerBuffer);
+            const freq = detectPitchAutocorrelation(tunerBuffer, audioCtx.sampleRate);
+            if (freq && freq >= 65 && freq <= 980) {
+                const midiFloat = 69 + 12 * Math.log2(freq / 440);
+                const nearestMidi = Math.round(midiFloat);
+                const cents = (midiFloat - nearestMidi) * 100;
+                const noteIdx = ((nearestMidi % 12) + 12) % 12;
+                const octave = Math.floor(nearestMidi / 12) - 1;
+                const noteName = SHARP_NOTES[noteIdx];
+                const dirText = Math.abs(cents) <= 6
+                    ? 'En tono'
+                    : (cents < 0 ? `Sube un poco (${Math.round(cents)}¢)` : `Baja un poco (+${Math.round(cents)}¢)`);
+                updateTunerGauge(`${formatChordDisplay(noteName)}${octave}`, freq, cents, dirText);
+            }
+            tunerRafId = requestAnimationFrame(startTunerPitchLoop);
+        }
+
+        function stopTunerMic() {
+            tunerMicActive = false;
+            if (tunerRafId) {
+                cancelAnimationFrame(tunerRafId);
+                tunerRafId = null;
+            }
+            if (tunerStream) {
+                tunerStream.getTracks().forEach(tr => tr.stop());
+                tunerStream = null;
+            }
+            tunerAnalyser = null;
+            const lbl = document.getElementById('tuner-mic-label');
+            const btn = document.getElementById('tuner-mic-btn');
+            if (lbl) lbl.textContent = 'Mic';
+            if (btn) {
+                btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-[0_0_16px_rgba(251,191,36,0.45)] transition';
+            }
+        }
+
+        async function toggleTunerMic() {
+            if (tunerMicActive) {
+                stopTunerMic();
+                updateTunerGauge('--', 0, 0, 'Micrófono pausado');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Micrófono no disponible en este navegador');
+                return;
+            }
+            try {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const source = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 2048;
+                source.connect(analyser);
+
+                tunerStream = stream;
+                tunerAnalyser = analyser;
+                tunerBuffer = new Float32Array(analyser.fftSize);
+                tunerMicActive = true;
+
+                const lbl = document.getElementById('tuner-mic-label');
+                const btn = document.getElementById('tuner-mic-btn');
+                if (lbl) lbl.textContent = 'ON';
+                if (btn) {
+                    btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-[0_0_18px_rgba(52,211,153,0.65)] transition';
+                }
+                updateTunerGauge('--', 0, 0, 'Escuchando tu instrumento...');
+                startTunerPitchLoop();
+            } catch (err) {
+                showToast('Permiso de micrófono denegado');
+            }
+        }
+
+        function closeOverlayView() {
+            stopTunerMic();
+            stopBackingTrack();
+            closeGuitarHeroGame(false);
+            ['view-tuner', 'view-scales', 'view-game'].forEach(id => {
+                const el = document.getElementById(id);
+                el?.classList.add('hidden');
+                el?.classList.remove('flex');
+            });
+            document.getElementById('view-list')?.classList.remove('hidden');
+        }
+
+        function openScales() {
+            document.getElementById('view-list')?.classList.add('hidden');
+            const v = document.getElementById('view-scales');
+            v?.classList.remove('hidden');
+            v?.classList.add('flex');
+            const rootSel = document.getElementById('scale-root');
+            if (rootSel) {
+                const prev = rootSel.value || 'C';
+                rootSel.innerHTML = SHARP_NOTES.map(n => `<option value="${n}">${formatChordDisplay(n)}</option>`).join('');
+                rootSel.value = prev;
+            }
+            renderScaleView();
+            renderFifthsCircle();
+            renderProgBuilder();
+        }
+        function toggleScaleDrone() { showToast('Drone activo'); }
+        function setScaleInstrument(i) {
+            scaleInstrument = i;
+            ['guitar', 'piano', 'ukulele', 'bass'].forEach(k => {
+                const b = document.getElementById('sinst-' + k);
+                if (!b) return;
+                b.className = k === i ? 'py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white' : 'py-1.5 rounded-xl text-xs font-bold bg-white border border-[#DED5C1] text-stone-700';
+            });
+            renderScaleView();
+        }
+        function getCurrentScaleNotes() {
+            const root = document.getElementById('scale-root')?.value || 'C';
+            const type = document.getElementById('scale-type')?.value || 'pent_minor';
+            const idx = Math.max(0, SHARP_NOTES.indexOf(root));
+            return (SCALE_INTERVALS[type] || SCALE_INTERVALS.pent_minor).map(iv => SHARP_NOTES[(idx + iv) % 12]);
+        }
+        function renderScaleView() {
+            const notes = getCurrentScaleNotes();
+            const diag = document.getElementById('scale-diagram-container');
+            const btns = document.getElementById('scale-notes-buttons');
+            if (diag) {
+                diag.innerHTML = `<div class="text-[11px] font-bold text-stone-500 mb-2">Instrumento: <span class="text-amber-800 uppercase">${escapeHtml(scaleInstrument)}</span></div><div class="flex flex-wrap gap-1.5">${notes.map((n, i) => `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-extrabold ${i === 0 ? 'bg-amber-600 text-white' : 'bg-[#F7F4EE] border border-[#E6DEC8] text-stone-800'}">${escapeHtml(formatChordDisplay(n))}</span>`).join('')}</div>`;
+            }
+            if (btns) {
+                btns.innerHTML = notes.map(n => `<button type="button" onclick="playAcousticString(noteToFreq('${n}', 4), 0.55)" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 font-mono text-xs font-extrabold">${escapeHtml(formatChordDisplay(n))}</button>`).join('');
+            }
+        }
+        function playFullScale() {
+            getCurrentScaleNotes().forEach((n, i) => playAcousticString(noteToFreq(n, 4), 0.4, i * 0.22, 0.12));
+        }
+        function setFifthsMode(mode) {
+            fifthsMode = mode;
+            document.getElementById('fifths-mode-major').className = mode === 'major' ? 'px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold shadow-sm' : 'px-2.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 text-[10px] font-bold';
+            document.getElementById('fifths-mode-minor').className = mode === 'minor' ? 'px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold shadow-sm' : 'px-2.5 py-1 rounded-lg bg-white border border-[#DED5C1] text-stone-700 text-[10px] font-bold';
+            renderFifthsCircle();
+        }
+        function renderFifthsCircle() {
+            const ring = fifthsMode === 'major' ? CIRCLE_OF_FIFTHS_MAJOR : CIRCLE_OF_FIFTHS_MINOR;
+            const triangleContainer = document.getElementById('fifths-triangle-container');
+            const bar = document.getElementById('fifths-chords-bar');
+            const summary = document.getElementById('fifths-triangle-summary');
+            const meta = document.getElementById('fifths-triangle-meta');
+            const progBar = document.getElementById('fifths-progressions-bar');
+
+            const targetRoot = normalizeRoot(fifthsTriangleRoot.replace(/m$/, ''));
+            let idx = ring.findIndex(item => normalizeRoot(item.replace(/m$/, '')) === targetRoot);
+            if (idx === -1) idx = 0;
+
+            const tonicChord = ring[idx];
+            const dominantChord = ring[(idx + 1) % 12];
+            const subdominantChord = ring[(idx + 11) % 12];
+
+            if (summary) summary.textContent = `I (${formatChordDisplay(tonicChord)}) · IV (${formatChordDisplay(subdominantChord)}) · V (${formatChordDisplay(dominantChord)})`;
+            if (meta) meta.textContent = `Relativa: ${formatChordDisplay(fifthsMode === 'major' ? CIRCLE_OF_FIFTHS_MINOR[idx] : CIRCLE_OF_FIFTHS_MAJOR[idx])}`;
+
+            if (triangleContainer) {
+                const cx = 120, cy = 120, outerR = 96, minorR = 70;
+                const pt = (i, r) => {
+                    const a = (i * 30 - 90) * Math.PI / 180;
+                    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+                };
+                const polyR = fifthsMode === 'major' ? outerR - 14 : minorR - 12;
+                const pI = pt(idx, polyR), pIV = pt((idx + 11) % 12, polyR), pV = pt((idx + 1) % 12, polyR);
+                let svg = `<svg viewBox="0 0 240 240" class="w-60 h-60 select-none">`;
+                svg += `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="none" stroke="#CFC5B2" stroke-width="1.5"/>`;
+                svg += `<circle cx="${cx}" cy="${cy}" r="${minorR}" fill="none" stroke="#DFD6C3" stroke-width="1.2"/>`;
+                svg += `<polygon points="${pI.x.toFixed(1)},${pI.y.toFixed(1)} ${pIV.x.toFixed(1)},${pIV.y.toFixed(1)} ${pV.x.toFixed(1)},${pV.y.toFixed(1)}" fill="rgba(217,119,6,0.16)" stroke="#D97706" stroke-width="2"/>`;
+                for (let i = 0; i < 12; i++) {
+                    const maj = CIRCLE_OF_FIFTHS_MAJOR[i];
+                    const min = CIRCLE_OF_FIFTHS_MINOR[i];
+                    const aMaj = pt(i, outerR);
+                    const aMin = pt(i, minorR);
+                    const activeMaj = fifthsMode === 'major' && i === idx;
+                    const activeMin = fifthsMode === 'minor' && i === idx;
+                    svg += `<g onclick="selectFifthsChord('${maj}', 'major')" class="cursor-pointer"><circle cx="${aMaj.x.toFixed(1)}" cy="${aMaj.y.toFixed(1)}" r="13" fill="${activeMaj ? '#D97706' : '#FFFDF9'}" stroke="#CFC5B2"/><text x="${aMaj.x.toFixed(1)}" y="${(aMaj.y + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${activeMaj ? '#FFFFFF' : '#1C1917'}">${escapeHtml(formatChordDisplay(maj))}</text></g>`;
+                    svg += `<g onclick="selectFifthsChord('${min}', 'minor')" class="cursor-pointer"><circle cx="${aMin.x.toFixed(1)}" cy="${aMin.y.toFixed(1)}" r="11" fill="${activeMin ? '#B45309' : '#F7F4EE'}" stroke="#D6CEBE"/><text x="${aMin.x.toFixed(1)}" y="${(aMin.y + 2.8).toFixed(1)}" text-anchor="middle" font-size="7" font-weight="800" fill="${activeMin ? '#FFFFFF' : '#57534E'}">${escapeHtml(formatChordDisplay(min))}</text></g>`;
+                }
+                svg += `<circle cx="${cx}" cy="${cy}" r="28" fill="#09090B" stroke="#F59E0B" stroke-width="2"/><text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="11" font-weight="800" fill="#FBBF24">${escapeHtml(formatChordDisplay(tonicChord))}</text></svg>`;
+                triangleContainer.innerHTML = svg;
+            }
+
+            if (bar) {
+                bar.innerHTML = ring.map((ch, i) => `<button type="button" onclick="selectFifthsChord('${ch}')" class="py-1.5 rounded-lg border text-[11px] font-mono font-extrabold ${i === idx ? 'bg-amber-600 text-white border-amber-700' : 'bg-white border-[#DED5C1] text-stone-800'}">${escapeHtml(formatChordDisplay(ch))}</button>`).join('');
+            }
+            if (progBar) {
+                const p1 = [tonicChord, subdominantChord, dominantChord, tonicChord];
+                progBar.innerHTML = `<button type="button" onclick='playProgression(${JSON.stringify(p1)})' class="col-span-2 p-2 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] text-left"><div class="text-[10px] font-extrabold text-amber-900">I – IV – V – I</div><div class="text-[10px] font-mono text-stone-600">${p1.map(c => escapeHtml(formatChordDisplay(c))).join(' · ')}</div></button>`;
+            }
+        }
+        function selectFifthsChord(ch, modeOverride = null) {
+            if (modeOverride && modeOverride !== fifthsMode) setFifthsMode(modeOverride);
+            fifthsTriangleRoot = ch;
+            playChordAudio(ch);
+            renderFifthsCircle();
+        }
+        function playFifthsTriangleTriad(arp = false) {
+            const ring = fifthsMode === 'major' ? CIRCLE_OF_FIFTHS_MAJOR : CIRCLE_OF_FIFTHS_MINOR;
+            const targetRoot = normalizeRoot(fifthsTriangleRoot.replace(/m$/, ''));
+            let idx = ring.findIndex(item => normalizeRoot(item.replace(/m$/, '')) === targetRoot);
+            if (idx === -1) idx = 0;
+            [ring[idx], ring[(idx + 11) % 12], ring[(idx + 1) % 12]].forEach((ch, i) => {
+                getChordNotes(ch).forEach((n, ni) => playAcousticString(noteToFreq(n, 4), 0.6, i * 0.45 + (arp ? ni * 0.1 : 0), 0.1));
+            });
+        }
+        function playProgression(chords) {
+            (chords || []).forEach((ch, i) => getChordNotes(ch).forEach(n => playAcousticString(noteToFreq(n, 4), 0.55, i * 0.42, 0.1)));
+        }
+        function renderProgBuilder() {
+            const slots = document.getElementById('prog-builder-slots');
+            const palette = document.getElementById('prog-builder-palette');
+            if (slots) {
+                slots.innerHTML = [0, 1, 2, 3].map(i => `<button type="button" onclick="removeProgSlot(${i})" class="py-2 rounded-xl border font-mono text-xs font-extrabold ${progBuilderChords[i] ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-[#F7F4EE] border-dashed border-[#DED5C1] text-stone-400'}">${progBuilderChords[i] ? escapeHtml(formatChordDisplay(progBuilderChords[i])) : '+ Acorde'}</button>`).join('');
+            }
+            if (palette) {
+                palette.innerHTML = ['C', 'G', 'Am', 'F', 'D', 'Em', 'A', 'E7'].map(ch => `<button type="button" onclick="addProgChord('${ch}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#DED5C1] font-mono text-[11px] font-bold text-stone-800 shrink-0">+${escapeHtml(formatChordDisplay(ch))}</button>`).join('');
+            }
+        }
+        function addProgChord(ch) {
+            if (progBuilderChords.length >= 4) progBuilderChords.shift();
+            progBuilderChords.push(ch);
+            playChordAudio(ch);
+            renderProgBuilder();
+        }
+        function removeProgSlot(idx) { progBuilderChords.splice(idx, 1); renderProgBuilder(); }
+        function clearProgBuilder() { progBuilderChords = []; renderProgBuilder(); }
+        function toggleProgLoop() {
+            if (progLoopInterval) { clearInterval(progLoopInterval); progLoopInterval = null; return; }
+            const list = progBuilderChords.length ? progBuilderChords : ['C', 'G', 'Am', 'F'];
+            progLoopStep = 0;
+            const runStep = () => {
+                const stepMs = Math.max(220, Math.round((60000 / (metronomeBpm * backingSpeedMultiplier)) * 0.5));
+                const ch = list[Math.floor(progLoopStep / 4) % list.length];
+                triggerBackingGrooveStep(ch, progLoopStep, stepMs / 1000, backingStyle);
+                triggerCajonPattern(progLoopStep, stepMs / 1000);
+                progLoopStep++;
+            };
+            runStep();
+            progLoopInterval = setInterval(runStep, Math.max(220, Math.round((60000 / (metronomeBpm * backingSpeedMultiplier)) * 0.5)));
+        }
+
+        function getGameScaleNotes() {
+            const root = document.getElementById('gh-root')?.value || 'G';
+            const type = document.getElementById('gh-scale')?.value || 'pent_minor';
+            const idx = Math.max(0, SHARP_NOTES.indexOf(root));
+            return (SCALE_INTERVALS[type] || SCALE_INTERVALS.pent_minor).slice(0, 5).map((iv, i) => ({
+                note: SHARP_NOTES[(idx + iv) % 12],
+                fret: i + 1,
+                stringNum: (i % 6) + 1
+            }));
+        }
+
+        function rebuildGamePool() {
+            const items = getGameScaleNotes();
+            const count = Math.max(1, items.length);
+            const lanesBg = document.getElementById('gh-lanes-bg');
+            const laneBtns = document.getElementById('gh-lane-buttons');
+            if (lanesBg) {
+                lanesBg.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+                lanesBg.innerHTML = items.map((_, i) => `<div id="gh-lane-col-${i}" class="border-r last:border-r-0 border-zinc-800/80 h-full"></div>`).join('');
+            }
+            if (laneBtns) {
+                laneBtns.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+                laneBtns.innerHTML = items.map((it, i) => `<button type="button" onclick="triggerGameLane(${i}, true)" class="py-2 px-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-mono text-xs font-extrabold">${escapeHtml(formatChordDisplay(it.note))}</button>`).join('');
+            }
+        }
+
+        function openGuitarHeroGame() {
+            document.getElementById('view-list')?.classList.add('hidden');
+            const v = document.getElementById('view-game');
+            v?.classList.remove('hidden');
+            v?.classList.add('flex');
+            if (v) {
+                v.classList.remove('view-neon-enter');
+                void v.offsetWidth;
+                v.classList.add('view-neon-enter');
+            }
+            const arena = document.getElementById('gh-notes-layer')?.parentElement;
+            if (arena) {
+                arena.classList.remove('gh-arena-enter');
+                void arena.offsetWidth;
+                arena.classList.add('gh-arena-enter');
+            }
+            rebuildGamePool();
+        }
+        function closeGuitarHeroGame(ret = true) {
+            stopGuitarHeroLoop();
+            if (ret) {
+                document.getElementById('view-game')?.classList.add('hidden');
+                document.getElementById('view-game')?.classList.remove('flex');
+                document.getElementById('view-list')?.classList.remove('hidden');
+            }
+        }
+        function changeGameBpm(d) { ghBpm = Math.max(45, Math.min(150, ghBpm + d)); document.getElementById('gh-bpm-label').textContent = String(ghBpm); }
+        function resetGuitarHeroScore() {
+            ghScore = 0; ghCombo = 0; ghHits = 0; ghAttempts = 0;
+            ghNotes.forEach(n => n.el?.remove());
+            ghNotes = [];
+            document.getElementById('gh-score').textContent = '0';
+            document.getElementById('gh-combo').textContent = '0x';
+            document.getElementById('gh-accuracy').textContent = 'Listo';
+        }
+        function spawnGameNote() {
+            if (!ghRunning) return;
+            const items = getGameScaleNotes();
+            const lane = Math.floor(Math.random() * items.length);
+            const item = items[lane];
+            const layer = document.getElementById('gh-notes-layer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'gh-note-gem absolute -translate-x-1/2 w-11 h-11 rounded-xl bg-gradient-to-b from-amber-300 to-orange-500 text-zinc-950 font-mono font-extrabold text-xs flex items-center justify-center border border-amber-100';
+            el.style.left = `${(lane + 0.5) * (100 / items.length)}%`;
+            el.style.top = '-44px';
+            el.textContent = formatChordDisplay(item.note);
+            layer.appendChild(el);
+            ghNotes.push({ id: Math.random(), lane, y: -44, el, hit: false });
+        }
+        function triggerGameLane(lane, play = false) {
+            const items = getGameScaleNotes();
+            if (play && items[lane]) playAcousticString(noteToFreq(items[lane].note, 4), 0.4);
+            if (!ghRunning) return;
+            const hitY = (document.getElementById('gh-notes-layer')?.clientHeight || 250) - 68;
+            const target = ghNotes.find(n => !n.hit && n.lane === lane && Math.abs(n.y - hitY) <= 56);
+            ghAttempts++;
+            if (target) {
+                target.hit = true;
+                target.el?.remove();
+                ghNotes = ghNotes.filter(x => x.id !== target.id);
+                ghHits++;
+                ghScore += 100;
+                ghCombo++;
+                playAcousticString(660 + ghCombo * 25, 0.14, 0, 0.12);
+            } else {
+                ghCombo = 0;
+            }
+            document.getElementById('gh-score').textContent = String(ghScore);
+            document.getElementById('gh-combo').textContent = `${ghCombo}x`;
+            document.getElementById('gh-accuracy').textContent = ghAttempts ? `${Math.round((ghHits / ghAttempts) * 100)}%` : 'Listo';
+        }
+        function stepGuitarHeroFrame(now) {
+            if (!ghRunning) return;
+            if (!ghLastFrame) ghLastFrame = now;
+            const dt = Math.min(0.05, (now - ghLastFrame) / 1000);
+            ghLastFrame = now;
+            const h = document.getElementById('gh-notes-layer')?.clientHeight || 250;
+            ghNotes = ghNotes.filter(n => {
+                n.y += (ghBpm / 60) * 135 * dt;
+                if (n.el) n.el.style.top = `${n.y}px`;
+                if (n.y > h + 8) {
+                    n.el?.remove();
+                    ghAttempts++;
+                    ghCombo = 0;
+                    return false;
+                }
+                return true;
+            });
+            ghAnimId = requestAnimationFrame(stepGuitarHeroFrame);
+        }
+        function toggleGuitarHeroLoop() {
+            if (ghRunning) { stopGuitarHeroLoop(); return; }
+            ghRunning = true;
+            ghLastFrame = 0;
+            spawnGameNote();
+            ghSpawnTimer = setInterval(spawnGameNote, Math.max(400, Math.round(60000 / ghBpm)));
+            ghAnimId = requestAnimationFrame(stepGuitarHeroFrame);
+        }
+        function stopGuitarHeroLoop() { ghRunning = false; clearInterval(ghSpawnTimer); cancelAnimationFrame(ghAnimId); }
+        function toggleGameMic() { showToast('Micrófono listo'); }
+
+        function openCreateSongModal() { document.getElementById('create-song-modal')?.classList.remove('hidden'); }
+        function closeCreateSongModal(ev) { if (!ev || ev.target === ev.currentTarget) document.getElementById('create-song-modal')?.classList.add('hidden'); }
+        function saveNewSong(ev) {
+            ev.preventDefault();
+            const title = (document.getElementById('new-song-title')?.value || '').trim();
+            const artist = (document.getElementById('new-song-artist')?.value || '').trim() || 'Desconocido';
+            const key = document.getElementById('new-song-key')?.value || 'Am';
+            const content = (document.getElementById('new-song-content')?.value || '').trim();
+            if (!title || !content) return;
+            const s = { id: 'custom-' + Date.now(), title, artist, key, versions: [{ id: 'v-1', label: 'Original', key, content, votes: {} }] };
+            songs.unshift(s);
+            saveSongs();
+            closeCreateSongModal();
+            renderList();
+            openSong(s.id);
+        }
+
+        function createSetlist() {
+            const name = (document.getElementById('new-setlist-input')?.value || '').trim();
+            if (!name) return;
+            setlists.unshift({ id: 'sl-' + Date.now(), name, songIds: [] });
+            document.getElementById('new-setlist-input').value = '';
+            document.getElementById('setlists-chips').innerHTML = setlists.map(s => `<span class="px-2.5 py-1 rounded-full bg-white border border-[#DED5C1] text-[11px] font-bold">${escapeHtml(s.name)}</span>`).join('');
+        }
+        function openAddToSetlistModal() { document.getElementById('setlist-modal')?.classList.remove('hidden'); }
+        function closeSetlistModal(ev) { if (!ev || ev.target === ev.currentTarget) document.getElementById('setlist-modal')?.classList.add('hidden'); }
+
+        function initApp() {
+            loadState();
+            updateAuthUI();
+            initCloudSession();
+            applyDarkMode();
+            setInstrument(currentInstrument);
+            renderList();
+            runStartupNeonFlight();
+            if (window.parent && window.parent !== window) {
+                try { window.parent.postMessage({ type: 'OPEN_CANVAS', source: 'trasteo' }, '*'); } catch (e) {}
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
