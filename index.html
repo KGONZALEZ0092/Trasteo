@@ -601,14 +601,25 @@
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
             color: #B45309;
-            white-space: pre-wrap;
-            line-height: 1.35;
+            white-space: pre;
+            line-height: 1.08;
+            letter-spacing: 0;
+            margin: 0;
         }
         .lyric-line {
-            line-height: 1.5;
-            margin-bottom: 0.45rem;
+            line-height: 1.24;
+            margin: 0;
             white-space: pre-wrap;
         }
+        /* Las líneas con acordes usan la misma métrica monoespaciada para
+           que la posición horizontal del acorde coincida con la sílaba. */
+        .lyric-line.chorded-lyric-line {
+            font-family: 'JetBrains Mono', monospace !important;
+            letter-spacing: 0;
+            line-height: 1.24;
+        }
+        .song-line-pair { margin-bottom: 0.28rem; }
+        .song-spacer { height: 0.22rem; }
         .chord-token {
             cursor: pointer;
             border-radius: 4px;
@@ -4009,16 +4020,21 @@
                 const chordMatches = [...rawLine.matchAll(/\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g)];
                 if (!chordMatches.length) {
                     if (chordsOnlyMode) return '';
-                    return `<div id="song-line-${idx}" class="lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(rawLine || ' ')}</div>`;
+                    if (!trimmed) return `<div class="song-spacer" aria-hidden="true"></div>`;
+                    return `<div id="song-line-${idx}" class="lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(rawLine)}</div>`;
                 }
 
                 let chordRow = '';
+                let chordRowColumns = 0; // Columnas visibles; no contar etiquetas HTML.
                 let lyricRow = '';
                 let lastPos = 0;
                 chordMatches.forEach(m => {
                     const before = rawLine.slice(lastPos, m.index);
                     lyricRow += before;
-                    while (chordRow.length < lyricRow.length) chordRow += ' ';
+                    while (chordRowColumns < lyricRow.length) {
+                        chordRow += ' ';
+                        chordRowColumns++;
+                    }
                     const transposed = transposeChord(m[1], effShift);
                     if (!seenChords.has(transposed)) {
                         seenChords.add(transposed);
@@ -4026,14 +4042,15 @@
                     }
                     const shown = formatChordDisplay(transposed);
                     chordRow += `<span class="chord-token" onclick="openChordModal('${escapeHtml(transposed)}')">${escapeHtml(shown)}</span>`;
+                    chordRowColumns += shown.length;
                     lastPos = m.index + m[0].length;
                 });
                 lyricRow += rawLine.slice(lastPos);
 
                 return `
-                    <div id="song-line-${idx}" class="mb-2">
-                        <div class="chord-line" style="font-size:${Math.max(12, fontSizePx - 1)}px">${chordRow}</div>
-                        ${chordsOnlyMode ? '' : `<div class="lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(lyricRow)}</div>`}
+                    <div id="song-line-${idx}" class="song-line-pair">
+                        <div class="chord-line" style="font-size:${fontSizePx}px">${chordRow}</div>
+                        ${chordsOnlyMode ? '' : `<div class="lyric-line chorded-lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(lyricRow)}</div>`}
                     </div>
                 `;
             }).join('');
