@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlparse
 
 import psycopg
 import requests
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 
 
 # ============================================================
@@ -25,8 +25,8 @@ HEADERS = {
 REQUEST_TIMEOUT = 20
 REQUEST_DELAY = 1.5
 
-# Si la nueva extracción tiene menos del 65 % del contenido
-# anterior, se evita actualizar automáticamente.
+# No actualizar si la nueva extracción tiene menos del
+# 65 % del contenido almacenado anteriormente.
 MIN_CONTENT_RATIO = 0.65
 
 SQL_UPSERT = """
@@ -60,7 +60,6 @@ def get_soup(url: str, timeout: int = REQUEST_TIMEOUT) -> BeautifulSoup:
     )
 
     response.raise_for_status()
-
     response.encoding = response.apparent_encoding or "utf-8"
 
     return BeautifulSoup(response.text, "html.parser")
@@ -111,40 +110,36 @@ def get_artist_song_urls(
 
 
 # ============================================================
-# UTILIDADES DE EXTRACCIÓN
+# EXTRACCIÓN DE CONTENIDO
 # ============================================================
 
 def normalize_newlines(text: str) -> str:
-    """Normaliza finales de línea sin destruir espacios."""
-
     text = text.replace("\r\n", "\n")
     text = text.replace("\r", "\n")
     text = text.replace("\xa0", " ")
-
     return text
 
 
 def extract_pre_content(pre: Tag) -> str:
     """
-    Extrae el contenido de PRE respetando los espacios.
-
-    Los <br> se convierten en saltos de línea.
-    No se introduce un salto entre cada nodo de texto.
+    Extrae texto de PRE conservando espacios y saltos.
+    Los BR se convierten en saltos de línea.
+    No se insertan saltos artificiales entre nodos.
     """
 
-    clone = BeautifulSoup(str(pre), "html.parser").find("pre")
+    clone_soup = BeautifulSoup(str(pre), "html.parser")
+    clone = clone_soup.find("pre")
 
     if clone is None:
         return ""
 
-    for br in clone.find_all("br"):
-        br.replace_with("\n")
-
-    # Eliminar scripts y elementos que no forman parte de la letra.
     for element in clone.find_all(
         ["script", "style", "noscript"]
     ):
         element.decompose()
+
+    for br in clone.find_all("br"):
+        br.replace_with("\n")
 
     text = clone.get_text(separator="", strip=False)
 
@@ -154,19 +149,17 @@ def extract_pre_content(pre: Tag) -> str:
 def clean_content(text: str) -> str:
     """
     Limpieza conservadora.
-
-    No elimina espacios iniciales porque pueden indicar
+    Mantiene los espacios iniciales para no perder
     la posición horizontal de los acordes.
     """
 
     text = normalize_newlines(text)
 
     lines = text.split("\n")
-
     cleaned = []
 
     for line in lines:
-        # Eliminar caracteres de control excepto tabulaciones.
+
         line = re.sub(
             r"[\x00-\x08\x0b\x0c\x0e-\x1f]",
             "",
@@ -177,90 +170,46 @@ def clean_content(text: str) -> str:
 
     text = "\n".join(cleaned)
 
-    # Reducir bloques excesivos de líneas vacías.
     text = re.sub(r"\n{4,}", "\n\n\n", text)
 
     return text.strip("\n")
 
 
 # ============================================================
-# IDENTIFICACIÓN DE BLOQUES DE LETRA
+# DETECCIÓN DE TODOS LOS BLOQUES PRE
 # ============================================================
-
-def get_heading_text(element: Tag) -> str:
-    return element.get_text(" ", strip=True).lower()
-
 
 def find_song_pre_blocks(soup: BeautifulSoup) -> list[Tag]:
     """
-    Intenta localizar bloques PRE relacionados con la canción.
+    Recupera TODOS los bloques PRE de la página.
 
-    Busca encabezados que contengan:
-    - Letra y acordes
-    - Letra
-    - Acordes
-
-    Si no encuentra encabezados, devuelve todos los PRE
-    como alternativa.
+    Evita quedarse únicamente con el primer bloque.
+    Elimina duplicados exactos, conservando el orden.
     """
 
     selected = []
+    seen = set()
 
-    headings = soup.find_all(
-        ["h1", "h2", "h3", "h4", "strong", "b"]
-    )
+    for pre in soup.find_all("pre"):
 
-    for heading in headings:
+        content = clean_content(
+            extract_pre_content(pre)
+        )
 
-        heading_text = get_heading_text(heading)
-
-        if not any(
-            term in heading_text
-            for term in [
-                "letra y acordes",
-                "letra",
-                "acordes"
-            ]
-        ):
+        if not content:
             continue
 
-        # Buscar el PRE posterior dentro del mismo contenedor.
-        parent = heading.parent
+        if content in seen:
+            continue
 
-        if parent:
-            pre = parent.find("pre")
-
-            if pre and pre not in selected:
-                selected.append(pre)
-
-        # Buscar también hermanos posteriores.
-        sibling = heading.find_next_sibling()
-
-        while sibling:
-            if isinstance(sibling, Tag):
-
-                if sibling.name == "pre":
-                    if sibling not in selected:
-                        selected.append(sibling)
-                    break
-
-                pre = sibling.find("pre")
-
-                if pre:
-                    if pre not in selected:
-                        selected.append(pre)
-                    break
-
-            sibling = sibling.find_next_sibling()
-
-    if not selected:
-        selected = soup.find_all("pre")
+        seen.add(content)
+        selected.append(pre)
 
     return selected
 
 
 # ============================================================
-# EXTRACCIÓN DE CANCIÓN
+# SCRAPING DE UNA CANCIÓN
 # ============================================================
 
 def scrape_song(url: str, artist: str) -> tuple:
@@ -281,26 +230,38 @@ def scrape_song(url: str, artist: str) -> tuple:
 
     extracted_blocks = []
 
-    for pre in pre_blocks:
+    print(f"\nAnalizando: {title}")
+    print(f"Bloques PRE encontrados: {len(pre_blocks)}")
 
-        content = extract_pre_content(pre)
+    for index, pre in enumerate(pre_blocks, start=1):
 
-        content = clean_content(content)
+        content = clean_content(
+            extract_pre_content(pre)
+        )
 
-        if content and content not in extracted_blocks:
+        if not content:
+            continue
+
+        print(
+            f"  Bloque {index}: "
+            f"{len(content)} caracteres | "
+            f"{len(content.splitlines())} líneas"
+        )
+
+        if content not in extracted_blocks:
             extracted_blocks.append(content)
 
     if not extracted_blocks:
         raise ValueError(
-            "No se ha encontrado ningún bloque PRE con contenido."
+            "No se ha encontrado contenido en ningún bloque PRE."
         )
 
-    # Conservar los bloques originales separados.
+    # Combinar todos los bloques respetando su orden.
     raw_content = "\n\n".join(extracted_blocks)
 
     raw_content = clean_content(raw_content)
 
-    # Validaciones básicas.
+    # Validaciones mínimas.
     if len(raw_content) < 100:
         raise ValueError(
             f"Contenido demasiado corto: {len(raw_content)} caracteres."
@@ -308,8 +269,11 @@ def scrape_song(url: str, artist: str) -> tuple:
 
     if len(raw_content.splitlines()) < 5:
         raise ValueError(
-            "El contenido tiene muy pocas líneas."
+            "La canción contiene muy pocas líneas."
         )
+
+    print(f"TOTAL: {len(raw_content)} caracteres")
+    print(f"TOTAL: {len(raw_content.splitlines())} líneas")
 
     return (
         slug,
@@ -322,7 +286,7 @@ def scrape_song(url: str, artist: str) -> tuple:
 
 
 # ============================================================
-# VALIDACIÓN ANTES DE ACTUALIZAR
+# VALIDACIÓN ANTES DE ACTUALIZAR SUPABASE
 # ============================================================
 
 def should_update_song(
@@ -331,7 +295,10 @@ def should_update_song(
     new_content: str
 ) -> tuple[bool, str]:
 
-    cursor.execute(SQL_GET_EXISTING, (url,))
+    cursor.execute(
+        SQL_GET_EXISTING,
+        (url,)
+    )
 
     result = cursor.fetchone()
 
@@ -427,10 +394,6 @@ def main() -> None:
 
                     slug, artist, title, _, fetched_at, content = row
 
-                    print(f"Título: {title}")
-                    print(f"Caracteres: {len(content)}")
-                    print(f"Líneas: {len(content.splitlines())}")
-
                     valid, message = should_update_song(
                         cur,
                         url,
@@ -440,11 +403,9 @@ def main() -> None:
                     if not valid:
 
                         print(f"OMITIDA: {message}")
-
                         skipped += 1
 
                         time.sleep(REQUEST_DELAY)
-
                         continue
 
                     cur.execute(
@@ -462,7 +423,6 @@ def main() -> None:
                 except Exception as exc:
 
                     conn.rollback()
-
                     errors += 1
 
                     print(f"ERROR: {exc}")
