@@ -1,4 +1,3 @@
-```python
 from datetime import datetime, timezone
 import os
 import re
@@ -491,4 +490,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-```
