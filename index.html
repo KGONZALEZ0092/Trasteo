@@ -2046,6 +2046,20 @@
             return `${artistSlug}/${titleSlug}${suffix}`;
         }
 
+        // Evita que los nombres de secciones musicales se procesen como acordes.
+        function isSectionHeader(text) {
+            const normalized = String(text || '')
+                .trim()
+                .replace(/^\[|\]$/g, '')
+                .replace(/:$/, '')
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[–—]/g, '-');
+
+            return /^(INTRO|VERSO|ESTROFA|ESTRIBILLO|PRE-ESTRIBILLO|POST-ESTRIBILLO|PRE ESTRIBILLO|POST ESTRIBILLO|PUENTE|INTERLUDIO|SOLO|FINAL|OUTRO)(\s+\d+)?$/.test(normalized);
+        }
+
         function rawContentToBracketed(rawContent) {
             const source = String(rawContent || '');
             if (/\[[A-G](?:#|b)?(?:m|maj|min|dim|aug|sus|add)?\d*(?:\/[A-G](?:#|b)?)?\]/i.test(source)) return source;
@@ -2064,6 +2078,13 @@
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
                 const trimmed = line.trim();
+
+                // Los encabezados de sección nunca son nombres de acordes.
+                if (isSectionHeader(trimmed)) {
+                    output.push(line);
+                    continue;
+                }
+
                 if (trimmed && chordPattern.test(trimmed)) {
                     let next = i + 1;
                     while (next < lines.length && !lines[next].trim()) next++;
@@ -4012,6 +4033,10 @@
 
             const renderedLines = lines.map((rawLine, idx) => {
                 const trimmed = rawLine.trim();
+                if (isSectionHeader(trimmed)) {
+                    const sectionName = trimmed.replace(/^\[|\]$/g, '').replace(/:$/, '');
+                    return `<div id="song-line-${idx}" class="mt-3 mb-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">${escapeHtml(sectionName)}</div>`;
+                }
                 if (/^\[[^\]]+\]$/.test(trimmed) && !/^\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]$/.test(trimmed)) {
                     const secName = trimmed.slice(1, -1);
                     return `<div id="song-line-${idx}" class="mt-4 mb-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700">${escapeHtml(secName)}</div>`;
