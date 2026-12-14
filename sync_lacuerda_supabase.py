@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 import os
 import re
 import time
+import unicodedata
 from urllib.parse import urljoin, urlparse
 
 import psycopg
@@ -25,8 +26,7 @@ HEADERS = {
 REQUEST_TIMEOUT = 20
 REQUEST_DELAY = 1.5
 
-# No actualizar si la nueva extracción tiene menos del
-# 65 % del contenido almacenado anteriormente.
+# Protección frente a extracciones incompletas.
 MIN_CONTENT_RATIO = 0.65
 
 SQL_UPSERT = """
@@ -52,11 +52,11 @@ WHERE url = %s;
 # DESCARGA HTML
 # ============================================================
 
-def get_soup(url: str, timeout: int = REQUEST_TIMEOUT) -> BeautifulSoup:
+def get_soup(url: str) -> BeautifulSoup:
     response = requests.get(
         url,
         headers=HEADERS,
-        timeout=timeout
+        timeout=REQUEST_TIMEOUT
     )
 
     response.raise_for_status()
@@ -77,6 +77,7 @@ def get_artist_song_urls(
     soup = get_soup(artist_url)
 
     base_path = urlparse(artist_url).path.rstrip("/") + "/"
+    artist_domain = urlparse(artist_url).netloc
 
     found = []
 
@@ -89,7 +90,7 @@ def get_artist_song_urls(
 
         parsed = urlparse(full_url)
 
-        if parsed.netloc != urlparse(artist_url).netloc:
+        if parsed.netloc != artist_domain:
             continue
 
         if not parsed.path.startswith(base_path):
@@ -110,7 +111,7 @@ def get_artist_song_urls(
 
 
 # ============================================================
-# EXTRACCIÓN DE CONTENIDO
+# LIMPIEZA CONSERVADORA
 # ============================================================
 
 def normalize_newlines(text: str) -> str:
@@ -120,11 +121,41 @@ def normalize_newlines(text: str) -> str:
     return text
 
 
+def clean_content(text: str) -> str:
+    """
+    Limpia caracteres de control sin eliminar
+    los espacios iniciales de las líneas.
+    """
+
+    text = normalize_newlines(text)
+
+    lines = []
+
+    for line in text.split("\n"):
+
+        line = re.sub(
+            r"[\x00-\x08\x0b\x0c\x0e-\x1f]",
+            "",
+            line
+        )
+
+        lines.append(line.rstrip())
+
+    text = "\n".join(lines)
+
+    text = re.sub(r"\n{4,}", "\n\n\n", text)
+
+    return text.strip("\n")
+
+
+# ============================================================
+# EXTRACCIÓN DE LOS BLOQUES DE ACORDES
+# ============================================================
+
 def extract_pre_content(pre: Tag) -> str:
     """
-    Extrae texto de PRE conservando espacios y saltos.
-    Los BR se convierten en saltos de línea.
-    No se insertan saltos artificiales entre nodos.
+    Extrae un PRE conservando los espacios originales.
+    Convierte BR en saltos de línea.
     """
 
     clone_soup = BeautifulSoup(str(pre), "html.parser")
@@ -143,58 +174,21 @@ def extract_pre_content(pre: Tag) -> str:
 
     text = clone.get_text(separator="", strip=False)
 
-    return normalize_newlines(text).strip("\n")
+    return clean_content(text)
 
 
-def clean_content(text: str) -> str:
+def extract_chord_blocks(soup: BeautifulSoup) -> str:
     """
-    Limpieza conservadora.
-    Mantiene los espacios iniciales para no perder
-    la posición horizontal de los acordes.
-    """
-
-    text = normalize_newlines(text)
-
-    lines = text.split("\n")
-    cleaned = []
-
-    for line in lines:
-
-        line = re.sub(
-            r"[\x00-\x08\x0b\x0c\x0e-\x1f]",
-            "",
-            line
-        )
-
-        cleaned.append(line.rstrip())
-
-    text = "\n".join(cleaned)
-
-    text = re.sub(r"\n{4,}", "\n\n\n", text)
-
-    return text.strip("\n")
-
-
-# ============================================================
-# DETECCIÓN DE TODOS LOS BLOQUES PRE
-# ============================================================
-
-def find_song_pre_blocks(soup: BeautifulSoup) -> list[Tag]:
-    """
-    Recupera TODOS los bloques PRE de la página.
-
-    Evita quedarse únicamente con el primer bloque.
-    Elimina duplicados exactos, conservando el orden.
+    Recupera todos los bloques PRE de la página,
+    evitando duplicados exactos.
     """
 
-    selected = []
+    blocks = []
     seen = set()
 
     for pre in soup.find_all("pre"):
 
-        content = clean_content(
-            extract_pre_content(pre)
-        )
+        content = extract_pre_content(pre)
 
         if not content:
             continue
@@ -203,9 +197,244 @@ def find_song_pre_blocks(soup: BeautifulSoup) -> list[Tag]:
             continue
 
         seen.add(content)
-        selected.append(pre)
+        blocks.append(content)
 
-    return selected
+    print(f"Bloques PRE encontrados: {len(blocks)}")
+
+    for i, block in enumerate(blocks, start=1):
+        print(
+            f"  Bloque {i}: "
+            f"{len(block)} caracteres, "
+            f"{len(block.splitlines())} líneas"
+        )
+
+    return "\n\n".join(blocks)
+
+
+# ============================================================
+# EXTRACCIÓN DE LA LETRA COMPLETA
+# ============================================================
+
+def html_to_text(soup: BeautifulSoup) -> str:
+    """
+    Convierte el HTML a texto conservando los saltos
+    de línea de BR y los límites de los bloques.
+    """
+
+    clone = BeautifulSoup(str(soup), "html.parser")
+
+    for element in clone.find_all(
+        ["script", "style", "noscript", "nav", "footer"]
+    ):
+        element.decompose()
+
+    # Los saltos BR deben convertirse en saltos reales.
+    for br in clone.find_all("br"):
+        br.replace_with("\n")
+
+    # Separar bloques sin insertar saltos entre nodos inline.
+    block_tags = [
+        "p", "div", "section", "article",
+        "h1", "h2", "h3", "h4",
+        "ul", "ol", "li", "pre"
+    ]
+
+    for tag in clone.find_all(block_tags):
+        tag.insert_before("\n")
+        tag.insert_after("\n")
+
+    text = clone.get_text(separator="", strip=False)
+
+    return normalize_newlines(text)
+
+
+def extract_lyrics_section(
+    soup: BeautifulSoup,
+    title: str
+) -> str:
+    """
+    Localiza 'Letra de [título]' y recupera su contenido
+    hasta 'Video de [título]' o el siguiente bloque de navegación.
+    """
+
+    page_text = html_to_text(soup)
+
+    # Primero intentamos localizar el encabezado exacto.
+    title_pattern = re.escape(title.strip())
+
+    heading_regex = re.compile(
+        r"Letra\s+de\s+" + title_pattern,
+        re.IGNORECASE
+    )
+
+    match = heading_regex.search(page_text)
+
+    if not match:
+        # Alternativa por si LaCuerda cambia el texto del encabezado.
+        match = re.search(
+            r"Letra\s+de\s+[^\n]+",
+            page_text,
+            re.IGNORECASE
+        )
+
+    if not match:
+        print("AVISO: No se encontró el encabezado 'Letra de'.")
+        return ""
+
+    lyrics = page_text[match.end():]
+
+    # Cortar antes de la sección de vídeos.
+    stop_patterns = [
+        r"Video\s+de\s+",
+        r"Otras\s+canciones",
+        r"Artistas\s+Sugeridos",
+        r"Otras\s+canciones\s+de\s+interés",
+    ]
+
+    stop_positions = []
+
+    for pattern in stop_patterns:
+        stop = re.search(pattern, lyrics, re.IGNORECASE)
+
+        if stop:
+            stop_positions.append(stop.start())
+
+    if stop_positions:
+        lyrics = lyrics[:min(stop_positions)]
+
+    lyrics = clean_content(lyrics)
+
+    # Eliminar líneas vacías iniciales y finales.
+    lyrics = lyrics.strip()
+
+    print(
+        f"Letra completa localizada: "
+        f"{len(lyrics)} caracteres, "
+        f"{len(lyrics.splitlines())} líneas"
+    )
+
+    return lyrics
+
+
+# ============================================================
+# COMPARACIÓN Y ELIMINACIÓN DE SOLAPAMIENTOS
+# ============================================================
+
+def normalize_match_line(line: str) -> str:
+    """
+    Normaliza una línea para comparar letras aunque
+    tengan diferencias de mayúsculas, tildes o puntuación.
+    """
+
+    line = unicodedata.normalize("NFD", line.lower())
+
+    line = "".join(
+        char for char in line
+        if unicodedata.category(char) != "Mn"
+    )
+
+    return re.sub(r"[^a-z0-9]", "", line)
+
+
+def append_missing_lyrics(
+    chord_content: str,
+    lyrics_content: str
+) -> tuple[str, bool]:
+    """
+    El bloque de acordes contiene normalmente el comienzo
+    de la canción. Busca ese comienzo dentro de la letra
+    completa y añade únicamente lo que viene después.
+
+    Devuelve el contenido combinado y si encontró solapamiento.
+    """
+
+    if not chord_content:
+        return lyrics_content, False
+
+    if not lyrics_content:
+        return chord_content, False
+
+    chord_lines = chord_content.splitlines()
+    lyric_lines = lyrics_content.splitlines()
+
+    chord_normalized = [
+        normalize_match_line(line)
+        for line in chord_lines
+        if normalize_match_line(line)
+    ]
+
+    # Conservamos los índices originales para no perder
+    # los saltos de línea de la letra.
+    lyric_normalized = []
+    lyric_original_indexes = []
+
+    for index, line in enumerate(lyric_lines):
+
+        normalized = normalize_match_line(line)
+
+        if normalized:
+            lyric_normalized.append(normalized)
+            lyric_original_indexes.append(index)
+
+    if not chord_normalized or not lyric_normalized:
+        return chord_content + "\n\n" + lyrics_content, False
+
+    # Buscar el mayor prefijo de la letra que ya aparece
+    # de forma consecutiva dentro del bloque de acordes.
+    max_overlap = min(
+        len(chord_normalized),
+        len(lyric_normalized)
+    )
+
+    overlap = 0
+
+    for size in range(max_overlap, 1, -1):
+
+        prefix = lyric_normalized[:size]
+
+        found = False
+
+        for start in range(
+            len(chord_normalized) - size + 1
+        ):
+
+            if chord_normalized[start:start + size] == prefix:
+                found = True
+                break
+
+        if found:
+            overlap = size
+            break
+
+    if overlap == 0:
+        print(
+            "AVISO: No se ha detectado solapamiento "
+            "entre acordes y letra."
+        )
+
+        return chord_content + "\n\n" + lyrics_content, False
+
+    # Cortar la letra justo después de la parte ya incluida.
+    last_original_index = lyric_original_indexes[overlap - 1]
+
+    missing_part = "\n".join(
+        lyric_lines[last_original_index + 1:]
+    ).strip("\n")
+
+    print(
+        f"Solapamiento detectado: {overlap} líneas."
+    )
+
+    if not missing_part:
+        return chord_content, True
+
+    combined = (
+        chord_content.rstrip()
+        + "\n\n"
+        + missing_part
+    )
+
+    return clean_content(combined), True
 
 
 # ============================================================
@@ -226,45 +455,49 @@ def scrape_song(url: str, artist: str) -> tuple:
         else slug
     )
 
-    pre_blocks = find_song_pre_blocks(soup)
-
-    extracted_blocks = []
-
     print(f"\nAnalizando: {title}")
-    print(f"Bloques PRE encontrados: {len(pre_blocks)}")
 
-    for index, pre in enumerate(pre_blocks, start=1):
+    # 1. Recuperar acordes.
+    chord_content = extract_chord_blocks(soup)
 
-        content = clean_content(
-            extract_pre_content(pre)
-        )
+    # 2. Recuperar letra completa.
+    lyrics_content = extract_lyrics_section(
+        soup,
+        title
+    )
 
-        if not content:
-            continue
-
-        print(
-            f"  Bloque {index}: "
-            f"{len(content)} caracteres | "
-            f"{len(content.splitlines())} líneas"
-        )
-
-        if content not in extracted_blocks:
-            extracted_blocks.append(content)
-
-    if not extracted_blocks:
+    if not chord_content and not lyrics_content:
         raise ValueError(
-            "No se ha encontrado contenido en ningún bloque PRE."
+            "No se ha podido extraer ni letra ni acordes."
         )
 
-    # Combinar todos los bloques respetando su orden.
-    raw_content = "\n\n".join(extracted_blocks)
+    # 3. Combinar ambos contenidos.
+    if chord_content and lyrics_content:
+
+        raw_content, overlap_found = append_missing_lyrics(
+            chord_content,
+            lyrics_content
+        )
+
+        if not overlap_found:
+            print(
+                "AVISO: Se han combinado ambos bloques "
+                "sin eliminar posibles duplicados."
+            )
+
+    elif chord_content:
+        raw_content = chord_content
+
+    else:
+        raw_content = lyrics_content
 
     raw_content = clean_content(raw_content)
 
-    # Validaciones mínimas.
+    # 4. Validaciones.
     if len(raw_content) < 100:
         raise ValueError(
-            f"Contenido demasiado corto: {len(raw_content)} caracteres."
+            f"Contenido demasiado corto: "
+            f"{len(raw_content)} caracteres."
         )
 
     if len(raw_content.splitlines()) < 5:
@@ -272,8 +505,12 @@ def scrape_song(url: str, artist: str) -> tuple:
             "La canción contiene muy pocas líneas."
         )
 
-    print(f"TOTAL: {len(raw_content)} caracteres")
-    print(f"TOTAL: {len(raw_content.splitlines())} líneas")
+    print("\n--- FINAL DE LA EXTRACCIÓN ---")
+    print("\n".join(raw_content.splitlines()[-12:]))
+    print("------------------------------")
+
+    print(f"Total caracteres: {len(raw_content)}")
+    print(f"Total líneas: {len(raw_content.splitlines())}")
 
     return (
         slug,
@@ -401,10 +638,8 @@ def main() -> None:
                     )
 
                     if not valid:
-
                         print(f"OMITIDA: {message}")
                         skipped += 1
-
                         time.sleep(REQUEST_DELAY)
                         continue
 
