@@ -74,8 +74,21 @@
             -webkit-text-fill-color: transparent;
             animation: trasteoGifSweep 1.35s steps(12, end) infinite, trasteoNeonFlicker 1.9s infinite;
         }
+        /* Anuncios discretos: una sola línea, pequeños y sin crecer con el tamaño de texto */
+        .trasteo-mock-ad { padding: 4px 10px !important; gap: 8px !important; min-height: 0 !important; opacity: 0.72; font-size: 11px !important; line-height: 1.3 !important; }
+        .trasteo-mock-ad:hover { opacity: 1; }
+        .trasteo-mock-ad * { font-size: 11px !important; line-height: 1.3 !important; }
+        .trasteo-mock-ad .font-bold { font-weight: 600 !important; }
+        .trasteo-mock-ad .mt-0\.5 { display: none !important; }
+        .trasteo-mock-ad > div > div { gap: 6px !important; }
+        .trasteo-mock-ad span.uppercase { font-size: 9px !important; padding: 0 4px !important; letter-spacing: 0.02em; opacity: 0.8; }
+        .trasteo-mock-ad button { background: transparent !important; color: inherit !important; font-size: 0 !important; padding: 2px 0 !important; opacity: 0.75; text-decoration: underline; text-underline-offset: 2px; }
+        .trasteo-mock-ad button::after { content: var(--ad-remove-label, "Quitar anuncios"); font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+        .trasteo-mock-ad button:hover { opacity: 1; }
         /* Tamaño de texto de toda la app (Ajustes) */
         html { --ui-scale: 1; }
+        /* La cabecera mantiene su tamaño para que los botones quepan siempre en el móvil */
+        header { zoom: calc(1 / var(--ui-scale)); }
         .text-\[8px\] { font-size: calc(8px * var(--ui-scale)); }
         .text-\[9px\] { font-size: calc(9px * var(--ui-scale)); }
         .text-\[10px\] { font-size: calc(10px * var(--ui-scale)); }
@@ -973,7 +986,7 @@
                 <div id="active-setlist-songs" class="mt-1.5 space-y-1.5"></div>
             </div>
 
-            <div id="mock-ad-banner" class="trasteo-mock-ad px-3.5 lg:px-6 py-3 bg-[#FFFDF9] border-b border-[#EFE9DC] flex items-center justify-between gap-3">
+            <div id="mock-ad-banner" class="trasteo-mock-ad px-3.5 lg:px-6 py-1 bg-[#FFFDF9] border-b border-[#EFE9DC] flex items-center justify-between gap-3" aria-label="Anuncio">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                         <span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-mono text-[10px] font-extrabold uppercase shrink-0">Anuncio</span>
@@ -3070,6 +3083,7 @@ Final:
             });
         }
         function applyNewUiLanguage() {
+            try { applyAdRemoveLabel(); } catch (e) {}
             translateNode(document.body);
             if (uiLanguage && uiLanguage !== 'es' && !uiObserver) {
                 let pending = false;
@@ -5758,6 +5772,10 @@ Final:
 
         function transpose(delta) { currentTranspose += delta; renderSongView(); }
         function changeCapo(delta) { currentCapo = Math.max(0, Math.min(11, currentCapo + delta)); renderSongView(); }
+        function applyAdRemoveLabel() {
+            const L = { es: 'Quitar anuncios', en: 'Remove ads', pt: 'Remover anúncios', fr: 'Retirer les pubs', de: 'Werbung entfernen', it: 'Rimuovi annunci', zh: '移除广告', ja: '広告を消す', ko: '광고 제거', ar: 'إزالة الإعلانات' };
+            document.documentElement.style.setProperty('--ad-remove-label', JSON.stringify(L[uiLanguage] || L.es));
+        }
         function applyUiScale() {
             uiScale = Math.max(0.9, Math.min(1.4, Math.round((Number(uiScale) || 1) * 10) / 10));
             const root = document.documentElement;
