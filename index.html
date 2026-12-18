@@ -2651,7 +2651,7 @@
         }
 
         function mapSupabaseSongRow(row) {
-            const content = rawContentToBracketed(row.raw_content || '');
+            const content = normalizeSongContent(rawContentToBracketed(row.raw_content || ''));
             const firstChord = content.match(/\[([^\]]+)\]/)?.[1] || 'C';
             return {
                 id: row.id,
@@ -2855,7 +2855,7 @@ Final:
                     if (!song) return;
                     ensureSongVersions(song);
                     if (song.versions.some(x => x.id === 'sv-' + v.id)) return;
-                    song.versions.push({ id: 'sv-' + v.id, label: v.label || `Versión de ${v.submitted_by || 'Anónimo'}`, key: v.key || song.key, content: rawContentToBracketed(v.content || ''), votes: {}, submittedBy: v.submitted_by || '', submittedById: v.submitted_by_id || null });
+                    song.versions.push({ id: 'sv-' + v.id, label: v.label || `Versión de ${v.submitted_by || 'Anónimo'}`, key: v.key || song.key, content: normalizeSongContent(rawContentToBracketed(v.content || '')), votes: {}, submittedBy: v.submitted_by || '', submittedById: v.submitted_by_id || null });
                 });
             } catch (e) {}
         }
@@ -5372,7 +5372,7 @@ Final:
 
             const uniqueChords = [];
             const seenChords = new Set();
-            const lines = String(activeVer.content || '').split('\n');
+            const lines = normalizeSongContent(activeVer.content || '').split('\n');
             let chordCounter = 0;
             syncEasyModeButton();
 
@@ -6191,7 +6191,7 @@ Final:
             const song = songs.find(s => String(s.id) === String(currentSongId));
             if (!song) return;
             const activeVer = getActiveVersion(song);
-            const transposedText = (activeVer.content || '').replace(/\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g, (_, ch) => {
+            const transposedText = normalizeSongContent(activeVer.content || '').replace(/\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g, (_, ch) => {
                 return `[${formatChordDisplay(transposeChord(ch, currentTranspose))}]`;
             });
             const fullText = `${song.title} — ${song.artist || ''}\n\n${transposedText}`;
@@ -9975,6 +9975,75 @@ Final:
             return { text: text2, converted, chords: allChords };
         }
 
+        // ===================== NOTACIÓN DE ACORDES UNIFICADA =====================
+        // Las canciones subidas a veces mezclan [Am] con "Lam", "SOL7", "Fa7(131211)"... Aquí se pasa todo
+        // a un único formato interno ([Am], [G7], [F7]) y la app lo muestra en la notación que elija cada usuario.
+        const NORM_LATIN_RE = /^(do|re|mi|fa|sol|la|si)([#b]?)((?:(?:maj|min|dim|aug|sus|add|alt|m|M)|[°ø+\-]|\d{1,2}|[#b]\d{1,2}|\([^)]*\))*)(?:\/(do|re|mi|fa|sol|la|si)([#b]?))?$/i;
+        const NORM_LATIN_MAP = { do: 'C', re: 'D', mi: 'E', fa: 'F', sol: 'G', la: 'A', si: 'B' };
+        function normStripAnnotations(tok) {
+            // Quita anotaciones de posición o digitación: (5ºtraste), (3º:353433), (131211), (x02210)...
+            return String(tok || '').replace(/\(([^)]*)\)/g, (m, inner) => (/traste|fret|cejilla|capo|º|ª|:|^[\dx\-]{4,7}$/i.test(inner.trim()) ? '' : m));
+        }
+        function normChordToken(tok) {
+            const raw = importCleanToken(normStripAnnotations(tok)).trim();
+            if (!raw) return null;
+            if (IMPORT_CHORD_RE.test(raw)) return raw;
+            const m = raw.match(NORM_LATIN_RE);
+            if (!m) return null;
+            let suffix = m[3] || '';
+            // "LAM" o "SOLM" en mayúsculas sueltas suelen ser menor escrito todo en mayúsculas
+            if (/^M$/.test(suffix) && m[1] === m[1].toUpperCase()) suffix = 'm';
+            const bass = m[4] ? '/' + NORM_LATIN_MAP[m[4].toLowerCase()] + (m[5] || '') : '';
+            return NORM_LATIN_MAP[m[1].toLowerCase()] + m[2] + suffix + bass;
+        }
+        function normParseChordLine(line) {
+            if (!line || !line.trim() || /\[[^\]]*\]/.test(line)) return null;
+            const found = [];
+            const re = /\S+/g;
+            let m;
+            while ((m = re.exec(line)) !== null) {
+                const tok = m[0];
+                const chord = normChordToken(tok);
+                if (chord) {
+                    const plain = importCleanToken(normStripAnnotations(tok));
+                    found.push({ chord, col: m.index + (tok.length - tok.replace(/^[|:(]+/, '').length), latin: !IMPORT_CHORD_RE.test(plain), upper: plain === plain.toUpperCase() });
+                } else if (!IMPORT_FILLER_RE.test(tok)) {
+                    return null;
+                }
+            }
+            if (!found.length) return null;
+            // "Mi", "La", "Si" sueltos pueden ser palabras: uno solo cuenta si lleva cualidad o va en mayúsculas
+            if (found.length === 1 && found[0].latin && !found[0].upper && !/[a-z0-9#°ø+\-]/.test(found[0].chord.slice(1))) return null;
+            return found;
+        }
+        const normCache = new Map();
+        function normalizeSongContent(content) {
+            const src = String(content || '');
+            if (normCache.has(src)) return normCache.get(src);
+            const lines = src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+            const out = [];
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const chords = normParseChordLine(line);
+                if (chords) {
+                    const next = lines[i + 1];
+                    const nextIsLyric = next !== undefined && next.trim() && !normParseChordLine(next) && !/\[[^\]]*\]/.test(next);
+                    if (nextIsLyric) { out.push(importMergeLine(chords, next)); i++; }
+                    else out.push(chords.map(c => '[' + c.chord + ']').join(' '));
+                    continue;
+                }
+                // Acordes ya entre corchetes: [Lam] → [Am], [SOL7] → [G7]; las cabeceras como [Estribillo] no se tocan
+                out.push(line.replace(/\[([^\]]+)\]/g, (whole, inner) => {
+                    const c = normChordToken(inner.trim());
+                    return c ? '[' + c + ']' : whole;
+                }));
+            }
+            const result = out.join('\n');
+            if (normCache.size > 300) normCache.clear();
+            normCache.set(src, result);
+            return result;
+        }
+
         function importDetectKey(chords) {
             if (!chords.length) return null;
             const norm = c => {
@@ -10263,7 +10332,7 @@ Final:
                     title,
                     url: publicPath.url,
                     fetched_at: new Date().toISOString(),
-                    raw_content: content
+                    raw_content: normalizeSongContent(content)
                 };
                 const baseCols = 'id, slug, artist, title, url, fetched_at, raw_content, updated_at';
                 // Se intenta guardar el autor; si la columna submitted_by aún no existe en Supabase, se publica igualmente sin ella.
