@@ -176,6 +176,9 @@
             #lessons-header-btn, #tuner-header-btn, #game-header-btn, #header-more-btn, #fav-filter-btn, #profile-header-btn, #auth-header-btn { display: none !important; }
         }
         body.bn-hide #bottom-nav, body.bn-hide #bn-sheet { display: none !important; }
+        /* Pestañas de Aprende: no se aplastan y se desplazan de lado si no caben */
+        #learn-tabs { min-height: 38px; }
+        #learn-tabs > button { flex: 1 0 auto; white-space: nowrap; padding: 6px 10px; }
         /* Anuncios discretos: una sola línea, pequeños y sin crecer con el tamaño de texto */
         .trasteo-mock-ad { padding: 4px 10px !important; gap: 8px !important; min-height: 0 !important; opacity: 0.72; font-size: 11px !important; line-height: 1.3 !important; }
         .trasteo-mock-ad:hover { opacity: 1; }
@@ -2022,7 +2025,7 @@
                     <h3 class="text-sm font-extrabold text-stone-900"><i class="fa-solid fa-graduation-cap text-sky-600 mr-1.5"></i><span id="lessons-title">Aprende teoría</span></h3>
                     <button type="button" onclick="closeLessons()" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="flex gap-0.5 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-0.5 mx-4 mt-2 overflow-x-auto no-scrollbar">
+                <div id="learn-tabs" class="shrink-0 flex gap-0.5 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-0.5 mx-4 mt-2 overflow-x-auto no-scrollbar">
                     <button type="button" id="learn-tab-path" onclick="setLearnTab('path')" class="flex-1 py-1 rounded-lg text-[11px] font-bold text-stone-600"><i class="fa-solid fa-route mr-1"></i>Camino</button>
                     <button type="button" id="learn-tab-theory" onclick="setLearnTab('theory')" class="flex-1 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950"><i class="fa-solid fa-book-open mr-1"></i>Teoría</button>
                     <button type="button" id="learn-tab-rhythms" onclick="setLearnTab('rhythms')" class="flex-1 py-1 rounded-lg text-[11px] font-bold text-stone-600"><i class="fa-solid fa-drum mr-1"></i>Ritmos</button>
@@ -11986,11 +11989,13 @@ Final:
             const cycle = r.beats * r.sub;
             const sym = { D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', a: '↓', p: '↓', u: '↑', '-': '·' };
             const label = i => r.labels ? r.labels[i] : (r.sub === 1 ? String(i + 1) : (i % r.sub === 0 ? String(i / r.sub + 1) : (r.sub === 2 ? 'y' : (r.sub === 3 ? '·' : ['', 'e', 'y', 'a'][i % 4]))));
-            return `<div id="rhy-grid-${r.id}" class="flex flex-wrap gap-0.5 mt-2">${Array.from({ length: cycle }, (_, i) => {
+            // Las casillas se reparten en una sola fila (o en dos si son más de 12) para que no se descoloquen
+            const cols = cycle <= 12 ? cycle : Math.ceil(cycle / 2);
+            return `<div id="rhy-grid-${r.id}" class="grid gap-0.5 mt-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); max-width: ${cols * 44}px">${Array.from({ length: cycle }, (_, i) => {
                 const acc = r.accents.includes(i);
                 const ch = r.strum[i % r.strum.length];
-                const gap = i > 0 && i % r.sub === 0 && r.sub > 1 ? ' ml-1' : '';
-                return `<div class="rhy-step${gap} w-7 rounded-md border text-center py-0.5 ${acc ? 'border-amber-500 bg-amber-100' : 'border-[#E6DEC8] bg-white'}">
+                const gap = i > 0 && i % r.sub === 0 && r.sub > 1 ? ' rhy-beat' : '';
+                return `<div class="rhy-step${gap} min-w-0 rounded-md border text-center py-0.5 ${acc ? 'border-amber-500 bg-amber-100' : 'border-[#E6DEC8] bg-white'}">
                     <div class="text-[9px] font-mono ${acc ? 'font-extrabold text-amber-900' : 'text-stone-400'}">${escapeHtml(label(i))}</div>
                     <div class="text-sm font-extrabold ${ch === '-' ? 'text-stone-300' : 'text-stone-800'} leading-none">${sym[ch] || '·'}</div>${r.fingers ? `<div class="text-[8px] font-bold text-stone-500 leading-none mt-0.5 truncate">${escapeHtml(r.fingers[i] || '')}</div>` : ''}</div>`;
             }).join('')}</div>`;
@@ -12395,7 +12400,7 @@ Final:
         // La mano baja (↓), sube (↑), golpea (✕), pulsa el bajo con el pulgar (♩) o abre en abanico (≋).
         function handAnimSvg(id) {
             const strings = [0, 1, 2, 3, 4, 5].map(i => `<line x1="10" x2="250" y1="${14 + i * 12}" y2="${14 + i * 12}" stroke="#D6D3D1" stroke-width="${2.2 - i * 0.3}"/>`).join('');
-            return `<svg viewBox="0 0 260 96" class="w-full h-24 bg-[#2A1A10] rounded-xl" aria-label="Animación de la mano derecha">
+            return `<svg viewBox="0 -14 260 112" class="w-full h-28 bg-[#2A1A10] rounded-xl" aria-label="Animación de la mano derecha">
                 ${strings}
                 <g id="hand-${id}" style="transition: transform 0.12s ease-out; transform: translate(150px, 0px)">
                     <rect x="-18" y="-6" width="52" height="22" rx="11" fill="#F5D0A9" stroke="#C2410C" stroke-width="1.2"/>
