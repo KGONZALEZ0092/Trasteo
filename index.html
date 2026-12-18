@@ -74,6 +74,15 @@
             -webkit-text-fill-color: transparent;
             animation: trasteoGifSweep 1.35s steps(12, end) infinite, trasteoNeonFlicker 1.9s infinite;
         }
+        /* Tamaño de texto de toda la app (Ajustes) */
+        html { --ui-scale: 1; }
+        .text-\[8px\] { font-size: calc(8px * var(--ui-scale)); }
+        .text-\[9px\] { font-size: calc(9px * var(--ui-scale)); }
+        .text-\[10px\] { font-size: calc(10px * var(--ui-scale)); }
+        .text-\[11px\] { font-size: calc(11px * var(--ui-scale)); }
+        .text-\[12px\] { font-size: calc(12px * var(--ui-scale)); }
+        .text-\[13px\] { font-size: calc(13px * var(--ui-scale)); }
+        .text-\[19px\] { font-size: calc(19px * var(--ui-scale)); }
         #song-controls-mini { display: none; }
         @media (max-width: 1023px) {
             #song-controls-mini { display: flex; }
@@ -795,6 +804,10 @@
     </style>
 </head>
 <body class="bg-[#F7F4EE] text-stone-900 min-h-screen flex justify-center">
+    <div id="band-float-stop" class="hidden fixed left-1/2 -translate-x-1/2 z-50 flex items-center gap-2" style="bottom: calc(16px + env(safe-area-inset-bottom));">
+        <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); bandUserScrollUntil = Date.now() + 8000;" class="w-12 h-12 rounded-full bg-stone-900 text-white shadow-xl border border-white/20" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up"></i></button>
+        <button type="button" onclick="toggleSongBackingTrack()" class="h-12 px-5 rounded-full bg-rose-600 text-white font-extrabold shadow-xl" aria-label="Parar la banda"><i class="fa-solid fa-stop mr-2"></i>Parar banda</button>
+    </div>
     <div id="trasteo-intro-overlay" onclick="finishIntroAnimation(true)" title="Toca para saltar">
         <div id="trasteo-intro-pulse-ring"></div>
         <div id="trasteo-intro-trail"></div>
@@ -1957,11 +1970,19 @@
                             <button type="button" onclick="toggleNotationSystem(); syncSettingsControls();" id="settings-notation-btn" class="w-full py-1.5 rounded-lg bg-white border border-[#DED5C1] text-xs font-extrabold text-amber-800">C D E</button>
                         </div>
                         <div class="bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
-                            <div id="settings-fontsize-label" class="text-[11px] font-bold text-stone-700 mb-1.5">Tamaño letra</div>
+                            <div id="settings-fontsize-label" class="text-[11px] font-bold text-stone-700 mb-1.5">Tamaño de texto</div>
                             <div class="flex items-center justify-between bg-white border border-[#DED5C1] rounded-lg px-2 py-1">
-                                <button type="button" onclick="changeFontSize(-1); syncSettingsControls();" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-xs">A-</button>
-                                <span id="settings-fontsize-val" class="font-mono text-xs font-extrabold text-stone-800">15px</span>
-                                <button type="button" onclick="changeFontSize(1); syncSettingsControls();" class="w-6 h-6 rounded hover:bg-stone-100 font-bold text-xs">A+</button>
+                                <button type="button" onclick="changeUiScale(-0.1)" class="w-8 h-8 rounded hover:bg-stone-100 font-bold text-xs" aria-label="Reducir tamaño de texto">A-</button>
+                                <span id="settings-uiscale-val" class="font-mono text-xs font-extrabold text-stone-800">100%</span>
+                                <button type="button" onclick="changeUiScale(0.1)" class="w-8 h-8 rounded hover:bg-stone-100 font-bold text-sm" aria-label="Aumentar tamaño de texto">A+</button>
+                            </div>
+                            <div class="flex items-center justify-between mt-1.5 text-[10px] text-stone-500">
+                                <span id="settings-songsize-label">Solo canciones</span>
+                                <span class="flex items-center gap-1">
+                                    <button type="button" onclick="changeFontSize(-1); syncSettingsControls();" class="w-6 h-6 rounded bg-white border border-[#DED5C1] font-bold">−</button>
+                                    <span id="settings-fontsize-val" class="font-mono font-extrabold text-stone-700">15px</span>
+                                    <button type="button" onclick="changeFontSize(1); syncSettingsControls();" class="w-6 h-6 rounded bg-white border border-[#DED5C1] font-bold">+</button>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -2916,7 +2937,7 @@ Final:
                 points: 'Puntos', streak: 'Racha', accuracy: 'Precisión', ready: 'Listo',
                 hitHere: 'Golpea aquí', startPause: 'Empezar / Pausar',
                 settings: 'Configuración', language: 'Idioma', defaultInstrument: 'Instrumento',
-                notationLabel: 'Notación', fontSizeLabel: 'Tamaño letra', fontFamilyLabel: 'Tipo de fuente',
+                notationLabel: 'Notación', fontSizeLabel: 'Tamaño de texto', fontFamilyLabel: 'Tipo de fuente',
                 leftHandTitle: 'Modo zurdos', leftHandSub: 'Invierte los diagramas de acordes',
                 darkMode: 'Modo oscuro', darkModeSub: 'Fondo negro y letra blanca',
                 proPlanTitle: 'Plan Trasteo', proPlanSub: 'Activa el modo Pro sin límites',
@@ -2970,7 +2991,7 @@ Final:
                 points: 'Score', streak: 'Streak', accuracy: 'Accuracy', ready: 'Ready',
                 hitHere: 'Hit here', startPause: 'Start / Pause',
                 settings: 'Settings', language: 'Language', defaultInstrument: 'Instrument',
-                notationLabel: 'Notation', fontSizeLabel: 'Font size', fontFamilyLabel: 'Font family',
+                notationLabel: 'Notation', fontSizeLabel: 'Text size', fontFamilyLabel: 'Font family',
                 leftHandTitle: 'Left-handed mode', leftHandSub: 'Flip chord diagrams for lefties',
                 darkMode: 'Dark mode', darkModeSub: 'Black background & white text',
                 proPlanTitle: 'Trasteo Plan', proPlanSub: 'Turn on unlimited Pro mode',
@@ -3017,7 +3038,7 @@ Final:
         // ===================== INGLÉS PARA LA INTERFAZ NUEVA =====================
         // Traduce los textos fijos de las secciones nuevas cuando el idioma es inglés (las explicaciones
         // largas de lecciones y ritmos siguen en español por ahora).
-        const UI_EN = {"Cambios": "Changes", "Cambios en un minuto": "One-minute changes", "Controles": "Controls", "Reto de la semana": "Challenge of the week", "Ranking de la semana": "Weekly ranking", "Reto de la comunidad": "Community challenge", "Perfil y ranking": "Profile & ranking", "Cuenta": "Account", "Componer": "Compose", "Escalas y quintas": "Scales & fifths", "Diccionario de acordes": "Chord dictionary", "Ajustes": "Settings", "Aprende teoría": "Learn theory", "Teoría": "Theory", "Ritmos": "Rhythms", "Oído": "Ear", "Arpegios": "Arpeggios", "Camino": "Path", "Tu camino": "Your path", "Todas las lecciones": "All lessons", "Anterior": "Previous", "Siguiente": "Next", "Terminar": "Finish", "Escuchar": "Listen", "Escuchar la escala": "Listen to the scale", "Escuchar mi guitarra": "Listen to my guitar", "Dejar de escuchar": "Stop listening", "No tengo la guitarra a mano: responder una pregunta": "No guitar at hand? Answer a question instead", "Practicar (Salto)": "Practice (Jump)", "Tocar (Mástil)": "Play (Fretboard)", "Empezar": "Start", "Repetir": "Replay", "Más despacio": "Slower", "Cambiar nivel": "Change level", "¿Cuál es tu nivel?": "What is your level?", "Nunca he tocado la guitarra": "I have never played guitar", "Sé algunos acordes sueltos": "I know a few chords", "Toco canciones pero me falla el ritmo": "I play songs but my rhythm is shaky", "Toco con soltura y quiero ir más allá": "I play comfortably and want to go further", "Intervalos": "Intervals", "Tipos de acorde": "Chord types", "Notas en la tonalidad": "Notes in the key", "Entrenador de oído": "Ear trainer", "Flamenco": "Flamenco", "Latino y Sudamérica": "Latin & South America", "Pop, rock y balada": "Pop, rock & ballad", "Funk, reggae y groove": "Funk, reggae & groove", "Jazz y bossa": "Jazz & bossa", "Técnicas de mano": "Right-hand techniques", "Todos": "All", "Básicos": "Basics", "Pop y balada": "Pop & ballad", "Folk y country": "Folk & country", "Latino": "Latin", "Clásico y jazz": "Classical & jazz", "Lento": "Slow", "Normal": "Normal", "Fácil": "Easy", "Mi tono": "My key", "El tono para tu voz": "The key for your voice", "Medir mi voz": "Measure my voice", "Volver a medir mi voz": "Measure my voice again", "Aplicar a la canción": "Apply to song", "Rincón de composición": "Songwriting corner", "Apunta lo que tocas": "Write down what you play", "Escuchar lo que toco": "Listen to what I play", "Usar en mi canción": "Use in my song", "Borrar": "Clear", "Pasarla a una canción": "Turn it into a song", "Parar la Banda": "Stop the band", "Ambiente": "Mood", "Tono": "Key", "Tu canción con acordes": "Your song with chords", "Progresiones que encajan · toca una para probarla": "Progressions that fit · tap one to try it", "Denunciar": "Report", "Denunciar canción": "Report song", "Enviar denuncia": "Send report", "Sin revisar": "Unreviewed", "Sin conexión": "Offline", "Recordatorio diario": "Daily reminder", "Te avisamos para practicar y no perder la racha": "We remind you to practice and keep your streak", "Hora": "Time", "Seguir el sistema": "Follow system", "Manos libres": "Hands-free", "Tema de color": "Color theme", "Guardar": "Save", "Editar mi perfil": "Edit my profile", "Instrumento": "Instrument", "Mano": "Hand", "Diestro": "Right-handed", "Zurdo": "Left-handed", "Compartir tarjeta en historias": "Share card to stories", "Perfil": "Profile", "Ranking": "Ranking", "Clases": "Classes", "Unirme": "Join", "Crear": "Create", "Mis clases": "My classes", "Tareas": "Tasks", "Nueva tarea": "New task", "Enviar a la clase": "Send to class", "Practicar": "Practice", "Marcar hecha": "Mark done", "Hecha": "Done", "Salir": "Leave", "Puntos totales": "Total points", "Racha diaria": "Daily streak", "Canciones subidas": "Songs uploaded", "Salto Rítmico": "Rhythm Jump", "Destreza en el Mástil": "Fretboard Skills", "Canciones aportadas": "Contributed songs", "Duración": "Length", "Libre": "Free", "1 compás": "1 bar", "2 compases": "2 bars", "4 compases": "4 bars", "8 compases": "8 bars", "Clic": "Click", "Quitar última capa": "Remove last layer", "al tempo del metrónomo": "at the metronome tempo", "Grabar": "Record", "Parar": "Stop", "Pausar": "Pause", "Loop": "Loop", "Toque": "Tap", "Palmas": "Clap", "Retraso": "Delay", "Dificultad": "Difficulty", "Difícil": "Hard", "Maestro": "Master", "Trasteo PRO": "Trasteo PRO", "Mensual": "Monthly", "Gestionar o cancelar suscripción": "Manage or cancel subscription", "Guarda tus datos en la nube": "Save your data in the cloud", "Crear cuenta": "Create account", "Ahora no": "Not now", "Continuar con Google": "Continue with Google", "o con tu correo": "or with your email", "Grupo": "Group", "Código": "Code", "Desde foto": "From photo", "Otras formas de tocarlo": "Other ways to play it", "Abierto": "Open", "Tu rutina de hoy · 10 min": "Today's routine · 10 min", "Toca una de tus canciones": "Play one of your songs", "Haz el test de nivel y empieza tu camino": "Take the level test and start your path", "Tu progreso · 14 días": "Your progress · 14 days", "Minutos de práctica": "Practice minutes", "Mejor precisión (%)": "Best accuracy (%)", "Logros": "Achievements", "Más opciones": "More options", "Buscar por voz": "Voice search", "Afinaciones": "Tunings", "Referencia La4": "A4 reference", "Cuerdas de referencia": "Reference strings", "Estándar (Mi La Re Sol Si Mi)": "Standard (E A D G B E)", "Medio tono abajo (Mi♭)": "Half step down (E♭)", "Un tono abajo (Re)": "Whole step down (D)"};
+        const UI_EN = {"Parar banda": "Stop band", "Solo canciones": "Songs only", "Cambios": "Changes", "Cambios en un minuto": "One-minute changes", "Controles": "Controls", "Reto de la semana": "Challenge of the week", "Ranking de la semana": "Weekly ranking", "Reto de la comunidad": "Community challenge", "Perfil y ranking": "Profile & ranking", "Cuenta": "Account", "Componer": "Compose", "Escalas y quintas": "Scales & fifths", "Diccionario de acordes": "Chord dictionary", "Ajustes": "Settings", "Aprende teoría": "Learn theory", "Teoría": "Theory", "Ritmos": "Rhythms", "Oído": "Ear", "Arpegios": "Arpeggios", "Camino": "Path", "Tu camino": "Your path", "Todas las lecciones": "All lessons", "Anterior": "Previous", "Siguiente": "Next", "Terminar": "Finish", "Escuchar": "Listen", "Escuchar la escala": "Listen to the scale", "Escuchar mi guitarra": "Listen to my guitar", "Dejar de escuchar": "Stop listening", "No tengo la guitarra a mano: responder una pregunta": "No guitar at hand? Answer a question instead", "Practicar (Salto)": "Practice (Jump)", "Tocar (Mástil)": "Play (Fretboard)", "Empezar": "Start", "Repetir": "Replay", "Más despacio": "Slower", "Cambiar nivel": "Change level", "¿Cuál es tu nivel?": "What is your level?", "Nunca he tocado la guitarra": "I have never played guitar", "Sé algunos acordes sueltos": "I know a few chords", "Toco canciones pero me falla el ritmo": "I play songs but my rhythm is shaky", "Toco con soltura y quiero ir más allá": "I play comfortably and want to go further", "Intervalos": "Intervals", "Tipos de acorde": "Chord types", "Notas en la tonalidad": "Notes in the key", "Entrenador de oído": "Ear trainer", "Flamenco": "Flamenco", "Latino y Sudamérica": "Latin & South America", "Pop, rock y balada": "Pop, rock & ballad", "Funk, reggae y groove": "Funk, reggae & groove", "Jazz y bossa": "Jazz & bossa", "Técnicas de mano": "Right-hand techniques", "Todos": "All", "Básicos": "Basics", "Pop y balada": "Pop & ballad", "Folk y country": "Folk & country", "Latino": "Latin", "Clásico y jazz": "Classical & jazz", "Lento": "Slow", "Normal": "Normal", "Fácil": "Easy", "Mi tono": "My key", "El tono para tu voz": "The key for your voice", "Medir mi voz": "Measure my voice", "Volver a medir mi voz": "Measure my voice again", "Aplicar a la canción": "Apply to song", "Rincón de composición": "Songwriting corner", "Apunta lo que tocas": "Write down what you play", "Escuchar lo que toco": "Listen to what I play", "Usar en mi canción": "Use in my song", "Borrar": "Clear", "Pasarla a una canción": "Turn it into a song", "Parar la Banda": "Stop the band", "Ambiente": "Mood", "Tono": "Key", "Tu canción con acordes": "Your song with chords", "Progresiones que encajan · toca una para probarla": "Progressions that fit · tap one to try it", "Denunciar": "Report", "Denunciar canción": "Report song", "Enviar denuncia": "Send report", "Sin revisar": "Unreviewed", "Sin conexión": "Offline", "Recordatorio diario": "Daily reminder", "Te avisamos para practicar y no perder la racha": "We remind you to practice and keep your streak", "Hora": "Time", "Seguir el sistema": "Follow system", "Manos libres": "Hands-free", "Tema de color": "Color theme", "Guardar": "Save", "Editar mi perfil": "Edit my profile", "Instrumento": "Instrument", "Mano": "Hand", "Diestro": "Right-handed", "Zurdo": "Left-handed", "Compartir tarjeta en historias": "Share card to stories", "Perfil": "Profile", "Ranking": "Ranking", "Clases": "Classes", "Unirme": "Join", "Crear": "Create", "Mis clases": "My classes", "Tareas": "Tasks", "Nueva tarea": "New task", "Enviar a la clase": "Send to class", "Practicar": "Practice", "Marcar hecha": "Mark done", "Hecha": "Done", "Salir": "Leave", "Puntos totales": "Total points", "Racha diaria": "Daily streak", "Canciones subidas": "Songs uploaded", "Salto Rítmico": "Rhythm Jump", "Destreza en el Mástil": "Fretboard Skills", "Canciones aportadas": "Contributed songs", "Duración": "Length", "Libre": "Free", "1 compás": "1 bar", "2 compases": "2 bars", "4 compases": "4 bars", "8 compases": "8 bars", "Clic": "Click", "Quitar última capa": "Remove last layer", "al tempo del metrónomo": "at the metronome tempo", "Grabar": "Record", "Parar": "Stop", "Pausar": "Pause", "Loop": "Loop", "Toque": "Tap", "Palmas": "Clap", "Retraso": "Delay", "Dificultad": "Difficulty", "Difícil": "Hard", "Maestro": "Master", "Trasteo PRO": "Trasteo PRO", "Mensual": "Monthly", "Gestionar o cancelar suscripción": "Manage or cancel subscription", "Guarda tus datos en la nube": "Save your data in the cloud", "Crear cuenta": "Create account", "Ahora no": "Not now", "Continuar con Google": "Continue with Google", "o con tu correo": "or with your email", "Grupo": "Group", "Código": "Code", "Desde foto": "From photo", "Otras formas de tocarlo": "Other ways to play it", "Abierto": "Open", "Tu rutina de hoy · 10 min": "Today's routine · 10 min", "Toca una de tus canciones": "Play one of your songs", "Haz el test de nivel y empieza tu camino": "Take the level test and start your path", "Tu progreso · 14 días": "Your progress · 14 days", "Minutos de práctica": "Practice minutes", "Mejor precisión (%)": "Best accuracy (%)", "Logros": "Achievements", "Más opciones": "More options", "Buscar por voz": "Voice search", "Afinaciones": "Tunings", "Referencia La4": "A4 reference", "Cuerdas de referencia": "Reference strings", "Estándar (Mi La Re Sol Si Mi)": "Standard (E A D G B E)", "Medio tono abajo (Mi♭)": "Half step down (E♭)", "Un tono abajo (Re)": "Whole step down (D)"};
         const uiDictCache = {};
         function uiDictFor(lang) {
             if (!uiDictCache[lang]) uiDictCache[lang] = Object.assign({}, UI_EN, UI_TR[lang] || {});
@@ -3250,6 +3271,7 @@ Final:
         let songStats = {};
         let songNotes = {};
         let fontSizePx = 15;
+        let uiScale = 1;   // tamaño de toda la app (0.9 – 1.4)
         let fontFamilyKey = 'sans';
         let scrollInterval = null;
         let scrollSpeedMultiplier = 1.0;
@@ -3741,6 +3763,13 @@ Final:
 
         // ===================== LETRA QUE AVANZA CON LA BANDA =====================
         let bandChordEls = [];
+        // Si tocas o desplazas la pantalla, la letra deja de seguir a la banda durante 8 s
+        let bandUserScrollUntil = 0;
+        (function watchManualScroll() {
+            const pause = () => { bandUserScrollUntil = Date.now() + 8000; };
+            ['touchstart', 'touchmove', 'wheel'].forEach(ev => window.addEventListener(ev, pause, { passive: true }));
+            window.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) pause(); });
+        })();
         let bandSeqOverride = null;
         function bandSeqIndex(barIdx, stepInBar, barSteps) {
             const half = bandChordsPerBar === 2 && stepInBar >= barSteps / 2 ? 1 : 0;
@@ -3758,6 +3787,7 @@ Final:
             el.classList.add('chord-token-live');
             el.closest('[id^="song-line-"]')?.classList.add('song-line-live');
             if (scrollInterval) return;   // con el auto-scroll en marcha no se mueve la página
+            if (Date.now() < bandUserScrollUntil) return;   // el usuario está moviendo la página: no le peleamos el scroll
             const r = el.getBoundingClientRect();
             if (r.top < window.innerHeight * 0.2 || r.bottom > window.innerHeight * 0.72) {
                 try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
@@ -4502,6 +4532,7 @@ Final:
                     if (p.notation) notationSystem = p.notation;
                     if (typeof p.leftHanded === 'boolean') leftHanded = p.leftHanded;
                     if (p.fontSizePx) fontSizePx = p.fontSizePx;
+                    if (p.uiScale) { uiScale = p.uiScale; applyUiScale(); }
                     if (p.fontFamilyKey && FONT_FAMILY_MAP[p.fontFamilyKey]) fontFamilyKey = p.fontFamilyKey;
                     if (p.uiLanguage && I18N[p.uiLanguage]) uiLanguage = p.uiLanguage;
                     if (typeof p.darkMode === 'boolean') darkMode = p.darkMode;
@@ -4589,6 +4620,7 @@ Final:
                         notation: notationSystem,
                         leftHanded,
                         fontSizePx,
+                        uiScale,
                         fontFamilyKey,
                         scrollSpeedMultiplier,
                         uiLanguage,
@@ -4747,7 +4779,7 @@ Final:
             maybeRemindGuestToRegister();
             try {
                 localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({
-                    instrument: currentInstrument, notation: notationSystem, leftHanded, fontSizePx, fontFamilyKey,
+                    instrument: currentInstrument, notation: notationSystem, leftHanded, fontSizePx, uiScale, fontFamilyKey,
                     scrollSpeedMultiplier, uiLanguage, darkMode, isProMode, accentTheme, handsFreeEnabled, followSystemDark, baseSongMeta: baseSongMetaById
                 }));
             } catch (e) {}
@@ -4775,6 +4807,7 @@ Final:
                 if (prefs.notation) notationSystem = prefs.notation;
                 if (typeof prefs.leftHanded === 'boolean') leftHanded = prefs.leftHanded;
                 if (prefs.fontSizePx) fontSizePx = prefs.fontSizePx;
+                if (prefs.uiScale) { uiScale = prefs.uiScale; applyUiScale(); }
                 if (prefs.fontFamilyKey && FONT_FAMILY_MAP[prefs.fontFamilyKey]) fontFamilyKey = prefs.fontFamilyKey;
                 if (prefs.scrollSpeedMultiplier) scrollSpeedMultiplier = prefs.scrollSpeedMultiplier;
                 if (prefs.uiLanguage && I18N[prefs.uiLanguage]) uiLanguage = prefs.uiLanguage;
@@ -5242,6 +5275,7 @@ Final:
         }
 
         function goBackToList() {
+            setTimeout(() => { try { updateBandFloat(); } catch (e) {} }, 0);
             stopScroll();
             stopMetronome();
             stopAutoTrainer();
@@ -5307,7 +5341,7 @@ Final:
                 const chordMatches = [...rawLine.matchAll(/\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g)];
                 if (!chordMatches.length) {
                     if (chordsOnlyMode) return '';
-                    return `<div id="song-line-${idx}" class="lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(rawLine || ' ')}</div>`;
+                    return `<div id="song-line-${idx}" class="lyric-line" style="font-size:${Math.round(fontSizePx * uiScale)}px">${escapeHtml(rawLine || ' ')}</div>`;
                 }
 
                 let chordRow = '';
@@ -5331,8 +5365,8 @@ Final:
 
                 return `
                     <div id="song-line-${idx}" class="mb-2">
-                        <div class="chord-line" style="font-size:${Math.max(12, fontSizePx - 1)}px">${chordRow}</div>
-                        ${chordsOnlyMode ? '' : `<div class="lyric-line" style="font-size:${fontSizePx}px">${escapeHtml(lyricRow)}</div>`}
+                        <div class="chord-line" style="font-size:${Math.round(Math.max(12, fontSizePx - 1) * uiScale)}px">${chordRow}</div>
+                        ${chordsOnlyMode ? '' : `<div class="lyric-line" style="font-size:${Math.round(fontSizePx * uiScale)}px">${escapeHtml(lyricRow)}</div>`}
                     </div>
                 `;
             }).join('');
@@ -5478,6 +5512,8 @@ Final:
             if (notBtn) notBtn.textContent = notationSystem === 'english' ? 'C D E' : 'Do Re Mi';
             const fsVal = document.getElementById('settings-fontsize-val');
             if (fsVal) fsVal.textContent = `${fontSizePx}px`;
+            const usVal = document.getElementById('settings-uiscale-val');
+            if (usVal) usVal.textContent = `${Math.round(uiScale * 100)}%`;
             const lhBtn = document.getElementById('lefthand-settings-toggle-btn');
             const lhKnob = document.getElementById('lefthand-settings-toggle-knob');
             if (lhBtn && lhKnob) {
@@ -5514,6 +5550,7 @@ Final:
                     notation: notationSystem,
                     leftHanded,
                     fontSizePx,
+                    uiScale,
                     fontFamilyKey,
                     scrollSpeedMultiplier,
                     uiLanguage,
@@ -5564,6 +5601,7 @@ Final:
                         if (data.prefs.fontSizePx) {
                             fontSizePx = data.prefs.fontSizePx;
                         }
+                        if (data.prefs.uiScale) { uiScale = data.prefs.uiScale; applyUiScale(); }
                     }
                     renderTagFilterBar();
                     renderSetlistsPanel();
@@ -5720,6 +5758,20 @@ Final:
 
         function transpose(delta) { currentTranspose += delta; renderSongView(); }
         function changeCapo(delta) { currentCapo = Math.max(0, Math.min(11, currentCapo + delta)); renderSongView(); }
+        function applyUiScale() {
+            uiScale = Math.max(0.9, Math.min(1.4, Math.round((Number(uiScale) || 1) * 10) / 10));
+            const root = document.documentElement;
+            root.style.setProperty('--ui-scale', String(uiScale));
+            root.style.fontSize = uiScale === 1 ? '' : `${16 * uiScale}px`;
+        }
+        function changeUiScale(delta) {
+            uiScale = Math.round((uiScale + delta) * 10) / 10;
+            applyUiScale();
+            savePrefs();
+            syncSettingsControls();
+            if (currentSongId) renderSongView(); else renderList();
+            showToast(`${t('fontSizeLabel')}: ${Math.round(uiScale * 100)}%`);
+        }
         function changeFontSize(delta) {
             fontSizePx = Math.max(12, Math.min(28, fontSizePx + delta));
             savePrefs();
@@ -12024,7 +12076,16 @@ Final:
             try { localStorage.setItem('trasteo_song_controls_collapsed', songControlsCollapsedPref() ? '0' : '1'); } catch (e) {}
             applySongControlsCollapsed();
         }
+        function updateBandFloat() {
+            const big = document.getElementById('song-backing-btn');
+            const fl = document.getElementById('band-float-stop');
+            if (!fl) return;
+            const playing = !!big && /fa-stop/.test(big.innerHTML);
+            const inSong = !document.getElementById('view-song')?.classList.contains('hidden');
+            fl.classList.toggle('hidden', !(playing && inSong));
+        }
         function updateSongControlsSummary() {
+            try { updateBandFloat(); } catch (e) {}
             const s = document.getElementById('song-controls-summary');
             if (!s) return;
             const key = document.getElementById('transpose-label')?.textContent.trim() || '';
