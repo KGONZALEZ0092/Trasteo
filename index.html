@@ -1301,13 +1301,13 @@
                 <main id="song-content" class="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto"></main>
             </div>
 
-            <div id="fullscreen-floating-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-black/90 text-white border border-zinc-700 rounded-2xl px-3 py-2 shadow-xl flex items-center gap-2">
+            <div id="fullscreen-floating-bar" class="hidden fixed left-1/2 -translate-x-1/2 z-[70] bg-black/90 text-white border border-zinc-700 rounded-2xl px-2.5 py-2 shadow-xl flex items-center gap-1.5 max-w-[calc(100vw-16px)]" style="bottom: calc(12px + env(safe-area-inset-bottom));">
                 <button type="button" onclick="changeFontSize(-1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">A-</button>
                 <button type="button" onclick="changeFontSize(1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">A+</button>
                 <button type="button" onclick="transpose(-1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">-½</button>
                 <button type="button" onclick="transpose(1)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs">+½</button>
-                <button type="button" onclick="toggleScroll()" class="w-9 h-9 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-play"></i></button>
-                <button type="button" id="fs-exit-btn" onclick="toggleFullscreenMode()" class="px-2.5 h-8 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-semibold">Salir</button>
+                <button type="button" onclick="toggleScroll(); syncFullscreenBar();" class="w-10 h-10 rounded-xl bg-amber-500 text-zinc-950 font-bold text-sm flex items-center justify-center" aria-label="Iniciar o pausar el desplazamiento"><i id="fs-play-icon" class="fa-solid fa-play"></i></button>
+                <button type="button" id="fs-exit-btn" onclick="toggleFullscreenMode()" class="px-3 h-10 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i class="fa-solid fa-compress mr-1"></i>Salir</button>
             </div>
         </div>
 
@@ -5320,6 +5320,7 @@ Final:
         }
 
         function goBackToList() {
+            if (document.body.classList.contains('fullscreen-active')) { try { toggleFullscreenMode(); } catch (e) {} }
             setTimeout(() => { try { updateBandFloat(); } catch (e) {} }, 0);
             stopScroll();
             stopMetronome();
@@ -5863,9 +5864,21 @@ Final:
             }
         }
         function toggleFullscreenMode() {
-            document.body.classList.toggle('fullscreen-active');
-            document.getElementById('fullscreen-floating-bar')?.classList.toggle('hidden');
+            const bar = document.getElementById('fullscreen-floating-bar');
+            // La vista de canción tiene animaciones con transform: dentro de ella "fixed" deja de ser flotante.
+            // Por eso la barra vive directamente en <body>.
+            if (bar && bar.parentElement !== document.body) document.body.appendChild(bar);
+            const on = document.body.classList.toggle('fullscreen-active');
+            bar?.classList.toggle('hidden', !on);
+            syncFullscreenBar();
         }
+        function syncFullscreenBar() {
+            const ic = document.getElementById('fs-play-icon');
+            if (ic) ic.className = 'fa-solid ' + (scrollInterval ? 'fa-pause' : 'fa-play');
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && document.body.classList.contains('fullscreen-active')) toggleFullscreenMode();
+        });
         function openYoutubeTutorial(e) {
             e.preventDefault();
             const song = songs.find(s => String(s.id) === String(currentSongId));
@@ -9077,10 +9090,13 @@ Final:
             try {
                 const ctx = ensureAudio();
                 if (!ctx) return false;
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+                // Cancelación de eco activada: el navegador resta del micrófono lo que suena por el altavoz (metrónomo y
+                // acompañamiento), así las palmadas se oyen aunque coincidan con el clic del tiempo.
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+                if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
                 const source = ctx.createMediaStreamSource(stream);
                 const analyser = ctx.createAnalyser();
-                analyser.fftSize = 1024;
+                analyser.fftSize = 512;
                 analyser.smoothingTimeConstant = 0;
                 source.connect(analyser);
                 rcMicStream = stream; rcMicSource = source; rcMicAnalyser = analyser;
@@ -9108,7 +9124,12 @@ Final:
             for (let i = 0; i < rcMicBuf.length; i++) { const a = Math.abs(rcMicBuf[i]); if (a > peak) peak = a; }
             rcMicLevel = rcMicLevel * 0.8 + peak * 0.2;
             const nowS = performance.now() / 1000;
-            const onset = peak > 0.12 && peak > rcMicBase * 3.2 && nowS - rcMicLastOnset > 0.12 && nowS > rcMicMuteUntil;
+            // Antes se ignoraba el micrófono mientras sonaba el metrónomo, justo cuando cae la palmada.
+            // Ahora, mientras suena algo nuestro, solo se exige un golpe más fuerte.
+            const strict = nowS < rcMicMuteUntil;
+            const minPeak = strict ? 0.16 : 0.05;
+            const ratio = strict ? 5 : 3;
+            const onset = peak > minPeak && peak > rcMicBase * ratio && nowS - rcMicLastOnset > 0.1;
             rcMicBase = rcMicBase * 0.96 + Math.min(peak, rcMicBase * 2.5 + 0.02) * 0.04;
             if (onset) { rcMicLastOnset = nowS; return true; }
             return false;
@@ -12198,6 +12219,8 @@ Final:
             const big = document.getElementById('song-backing-btn');
             const fl = document.getElementById('band-float-stop');
             if (!fl) return;
+            if (fl.parentElement !== document.body) document.body.appendChild(fl);
+            fl.style.bottom = document.body.classList.contains('fullscreen-active') ? 'calc(72px + env(safe-area-inset-bottom))' : 'calc(16px + env(safe-area-inset-bottom))';
             const playing = !!big && /fa-stop/.test(big.innerHTML);
             const inSong = !document.getElementById('view-song')?.classList.contains('hidden');
             fl.classList.toggle('hidden', !(playing && inSong));
