@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#09090B">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +16,7 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Ccircle cx='32' cy='34' r='12' fill='none' stroke='%23FBBF24' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='34' r='8.5' fill='none' stroke='%23F59E0B' stroke-width='1.5'/%3E%3Cpath d='M25 6h14M27 6v48M29 6v48M31 6v48M33 6v48M35 6v48M37 6v48' stroke='%23FDE68A' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Ccircle cx='32' cy='34' r='12' fill='none' stroke='%23FBBF24' stroke-width='2.6'/%3E%3Cpath d='M25 6h14M28 6v48M32 6v48M36 6v48' stroke='%23FDE68A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { theme: { extend: { colors: { amber: {
@@ -140,8 +142,13 @@
         body.dark-mode #discover-bar .text-stone-900 { color: #F5F5F4 !important; }
         #welcome-popup { transform: translate(-50%, 140%); opacity: 0; transition: transform .35s cubic-bezier(.2,1.2,.4,1), opacity .25s ease; }
         #welcome-popup.welcome-in { transform: translate(-50%, 0); opacity: 1; }
+        /* iPhone como app: la barra de estado no tapa el contenido */
+        :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+        body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: #000; z-index: 95; pointer-events: none; }
+        #app-shell { padding-top: var(--sat); }
+        #view-song header.sticky { top: var(--sat); }
         /* Barra de navegación inferior en el móvil */
-        #bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(9,9,11,0.96); backdrop-filter: blur(8px); border-top: 1px solid #27272a; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+        #bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(9,9,11,0.96); backdrop-filter: blur(8px); border-top: 1px solid #27272a; padding: 4px 4px calc(6px + max(var(--sab), 0px)); }
         #bottom-nav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 56px; color: #a1a1aa; }
         #bottom-nav .bn-tile { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; background: #18181b; border: 1px solid #3f3f46; transition: transform .15s, box-shadow .2s, border-color .2s, background-color .2s; }
         #bottom-nav .bn-tile-main { background: rgb(var(--ac-400)); border-color: rgb(var(--ac-300)); color: #09090b; }
@@ -162,7 +169,7 @@
         @media (max-width: 1023px) {
             #bottom-nav { display: flex; }
             #bn-sheet:not(.hidden) { display: flex; }
-            body:not(.bn-hide) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+            body:not(.bn-hide) { padding-bottom: calc(70px + var(--sab)); }
             body:not(.bn-hide) #create-song-header-btn { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
             body:not(.bn-hide) #toast-msg, body:not(.bn-hide) #welcome-popup, body:not(.bn-hide) #guest-save-hint { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
             body:not(.bn-hide) #band-float-stop { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
@@ -1016,7 +1023,7 @@
     <div id="app-shell" class="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8]">
         <!-- VISTA 1: LISTADO -->
         <div id="view-list" class="flex-1 flex flex-col">
-            <header class="sticky top-0 z-20 bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2">
+            <header class="relative z-20 bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2">
                 <div id="header-more-menu" role="menu" class="hidden lg:hidden absolute right-3 top-12 z-30 w-56 bg-zinc-950 border border-zinc-700 rounded-2xl shadow-2xl p-1.5 text-sm">
                     <button type="button" role="menuitem" onclick="toggleHeaderMoreMenu(); openProfile()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-zinc-800 text-left"><i class="fa-solid fa-trophy text-amber-400 w-4"></i>Perfil y ranking</button>
                     <button type="button" role="menuitem" onclick="toggleHeaderMoreMenu(); openAuthModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-zinc-800 text-left"><i class="fa-solid fa-user text-amber-400 w-4"></i>Cuenta</button>
@@ -4624,6 +4631,7 @@ Final:
 
         function registerPwaManifest() {
             try {
+                if (document.querySelector('link[rel="manifest"]')) throw new Error('manifest estático presente');
                 const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Ccircle cx='32' cy='34' r='12' fill='none' stroke='%23FBBF24' stroke-width='2.6'/%3E%3Cpath d='M25 6h14M28 6v48M32 6v48M36 6v48' stroke='%23FDE68A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E";
                 const manifest = {
                     name: 'Trasteo — Estudio y Cancionero',
