@@ -83,6 +83,28 @@
             header button.w-7.h-7 { width: 40px; height: 40px; font-size: 17px; border-radius: 12px; }
             header .gap-1 { gap: 8px; }
         }
+        /* Escritorio: vista de canción con controles y diagramas más grandes y claros */
+        @media (min-width: 1024px) {
+            #view-song > div:first-child button.w-7.h-7, #back-list-btn { width: 38px; height: 38px; font-size: 15px; border-radius: 11px; }
+            #header-scroll-group button { height: 38px; font-size: 13px; min-width: 30px; }
+            #song-title { font-size: 20px !important; }
+            #song-artist { font-size: 14px !important; }
+            #song-controls-bar { padding: 12px 14px !important; }
+            #song-controls-bar > div { gap: 8px !important; flex-wrap: wrap !important; overflow: visible !important; justify-content: flex-start !important; }
+            #song-controls-bar > div > div, #instrument-tabs { flex-wrap: wrap; overflow: visible !important; }
+            #song-controls-bar > div + div { margin-top: 8px !important; }
+            #song-controls-bar button { min-height: 34px; min-width: 34px; font-size: 13px !important; font-weight: 700; padding-left: 10px; padding-right: 10px; border-radius: 10px; justify-content: center; }
+            #song-controls-bar span { font-size: 13px !important; }
+            #song-controls-bar i { font-size: 13px; }
+            #song-controls-bar .border { border-color: #CFC5AE; }
+            #instrument-tabs { gap: 6px; }
+            #song-chords-title, #song-chords-strip-hint { font-size: 12px !important; }
+            #toggle-chord-diagrams-btn { font-size: 12px !important; padding: 4px 10px !important; border-radius: 8px; }
+            #chord-diagrams-row { gap: 10px !important; }
+            #chord-diagrams-row > div { padding: 10px 10px 8px !important; border-radius: 14px !important; }
+            #chord-diagrams-row > div > span { font-size: 16px !important; margin-bottom: 4px !important; }
+            #chord-diagrams-row svg { width: 104px !important; height: auto !important; }
+        }
         /* Anuncios discretos: una sola línea, pequeños y sin crecer con el tamaño de texto */
         .trasteo-mock-ad { padding: 4px 10px !important; gap: 8px !important; min-height: 0 !important; opacity: 0.72; font-size: 11px !important; line-height: 1.3 !important; }
         .trasteo-mock-ad:hover { opacity: 1; }
