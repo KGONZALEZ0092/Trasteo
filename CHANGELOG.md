@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 5, segunda parte] · 19/12/2026 · Setlists, Modo Bolo y diagramas en la v3
+- Diagramas de acordes (tira, instrumentos y ventana de acorde con sonido), idénticos a la app actual.
+- Setlists (crear, borrar con deshacer, añadir, ordenar, buscar, tono por canción), compartidas con la app actual.
+- Modo Bolo, pantalla completa, auto-scroll, pantalla siempre encendida, manos libres y tutorial en YouTube.
+- Pruebas: diagramas y setlists unitarias (70 en total) y `tools/qa/v3-setlists.js` (28/28 en navegador).
+
 ## [Fase 1 · bloque 5, primera parte] · 19/12/2026 · Lista y canción en la v3
 - Lista de canciones (catálogo, búsqueda, favoritas, recientes, etiquetas) y vista de canción (transposición, cejilla, versión fácil, notación, tamaño de letra, solo acordes, versiones), con el mismo aspecto que la app actual.
 - Aviso comprensible y botón «Reintentar» si el catálogo no carga (B4).

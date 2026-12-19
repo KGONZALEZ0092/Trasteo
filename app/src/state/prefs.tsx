@@ -6,6 +6,8 @@ import { loadLanguage, spanish } from '../i18n/languages';
 import type { Translator } from '../i18n/translate';
 import { applyAppearance, resolveDark, systemPrefersDark } from '../ui/theme';
 
+export interface ToastAction { label: string; run(): void }
+
 interface PrefsApi {
   /** Almacenamiento local compartido con la app actual. */
   store: LocalStore;
@@ -14,8 +16,10 @@ interface PrefsApi {
   dark: boolean;
   tr: Translator;
   update(patch: Partial<Prefs>): void;
-  toast(message: string): void;
+  /** Aviso flotante; con `action` muestra un botón (p. ej. «Deshacer») y dura 6 s, como showUndoToast. */
+  toast(message: string, action?: ToastAction): void;
   toastMessage: string | null;
+  toastAction: ToastAction | null;
   /** Aviso cuando el navegador no deja guardar (modo privado o almacenamiento lleno). */
   saveFailed: boolean;
 }
@@ -41,6 +45,7 @@ export function PrefsProvider({ children, store }: { children: ReactNode; store?
   const [systemDark, setSystemDark] = useState<boolean>(systemPrefersDark);
   const [tr, setTr] = useState<Translator>(spanish);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastAction, setToastAction] = useState<ToastAction | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -84,13 +89,14 @@ export function PrefsProvider({ children, store }: { children: ReactNode; store?
     setSaveFailed(!local.updatePrefs(patch));
   }, [local]);
 
-  const toast = useCallback((message: string) => {
+  const toast = useCallback((message: string, action?: ToastAction) => {
     setToastMessage(message);
+    setToastAction(action ?? null);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToastMessage(null), 2200);
+    toastTimer.current = setTimeout(() => { setToastMessage(null); setToastAction(null); }, action ? 6000 : 2200);
   }, []);
 
-  const api = useMemo(() => ({ store: local, prefs, dark, tr, update, toast, toastMessage, saveFailed }), [local, prefs, dark, tr, update, toast, toastMessage, saveFailed]);
+  const api = useMemo(() => ({ store: local, prefs, dark, tr, update, toast, toastMessage, toastAction, saveFailed }), [local, prefs, dark, tr, update, toast, toastMessage, toastAction, saveFailed]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

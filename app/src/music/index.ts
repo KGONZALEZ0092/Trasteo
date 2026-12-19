@@ -6,3 +6,4 @@ export * from './easy';
 export * from './songFormat';
 export * from './songLayout';
 export * from './text';
+export * from './diagram';

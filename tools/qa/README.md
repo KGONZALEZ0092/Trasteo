@@ -45,3 +45,13 @@ Con Supabase simulado, compara el orden de la lista y de una búsqueda, y el tex
 (cd app && npm run build)
 OUT=/ruta/capturas node tools/qa/v3-songs.js
 ```
+
+## v3-songs.js y v3-setlists.js · Lista, canción, setlists y Modo Bolo
+
+Comparan la v3 (`app/dist`) con `index.html` en escritorio e iPhone 13, con Supabase simulado (`lib.js`
+sirve ambas versiones en `http://app.local`). `v3-songs.js`: orden de la lista y texto de las canciones en
+7 estados. `v3-setlists.js`: diagramas, setlists en los dos sentidos, tono por setlist, Modo Bolo y auto-scroll.
+
+```bash
+(cd app && npm run build) && node tools/qa/v3-setlists.js
+```
