@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 4] · 19/12/2026 · Ajustes e idiomas en la v3 (la app publicada no cambia)
+- Idiomas: diccionarios extraídos de `index.html` (10 idiomas) y traslado de `t()`/`uiTr()`, con carga bajo demanda.
+- Preferencias compartidas con la app actual (`trasteo_prefs_v1`) y aplicación del aspecto (oscuro, tema, escala, fuente, RTL).
+- Componentes base: ventana, interruptor y aviso. Primera pantalla real: Ajustes, con el mismo aspecto que la actual.
+- Pruebas: 14 nuevas (52 en total) y `tools/qa/v3-settings.js`, comparación en navegador con la app actual.
+
 ## [Fase 1 · bloque 3 + H8] · 19/12/2026
 - **H8 (preparado, no ejecutado en producción):** SQL de `user_setlists` y `user_song_notes` con RLS (`supabase/migrations`) y parche de 7 líneas en `index.html` para no perder la transposición por canción de las setlists al sincronizar. Publicar el parche ANTES de ejecutar el SQL.
 - Capa de datos de la v3 (`app/src/data/`): catálogo por páginas, errores visibles, almacenamiento local compartido con la app actual y sincronización de favoritas, notas y setlists.

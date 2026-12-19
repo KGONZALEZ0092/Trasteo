@@ -1,0 +1,173 @@
+// Ajustes: traslado del modal #settings-modal de index.html, con el mismo marcado y las mismas clases.
+// Solo incluye lo que ya funciona en la v3. Lo demás (instalar app, recordatorio, plan PRO, copia de
+// seguridad, contacto y café) se añadirá en el bloque donde se traslade esa función: ver la matriz de paridad.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { FontFamilyKey, Instrument } from '../../data/localStore';
+import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
+import { usePrefs } from '../../state/prefs';
+import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
+import { Modal } from '../Modal';
+import { Toggle } from '../Toggle';
+
+const INSTRUMENTS: { value: Instrument; es: string }[] = [
+  { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
+];
+const FONTS: { value: FontFamilyKey; es: string }[] = [
+  { value: 'sans', es: 'Sans (Inter)' }, { value: 'mono', es: 'Monoespaciada (JetBrains Mono)' },
+  { value: 'serif', es: 'Clásica (Merriweather)' }, { value: 'system', es: 'Sistema' },
+];
+const ACCENT_KEYS = { amber: 'themeAmber', coral: 'themeCoral', ocean: 'themeOcean', violet: 'themeViolet', lime: 'themeLime' } as const;
+
+const BOX = 'bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5';
+const SELECT = 'w-full bg-white border border-[#DED5C1] rounded-xl px-2.5 py-2 text-xs font-semibold text-stone-800';
+
+function SwitchRow({ title, sub, children, extra }: { title: string; sub: string; children: ReactNode; extra?: ReactNode }) {
+  return (
+    <div className={`flex items-center justify-between gap-3 ${BOX}`}>
+      <div className="min-w-0">
+        <div className="text-xs font-bold text-stone-900">{title}</div>
+        <div className="text-[11px] text-stone-500">{sub}</div>
+        {extra}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function SettingsModal({ open, onClose }: { open: boolean; onClose(): void }) {
+  const { prefs, dark, tr, update, toast } = usePrefs();
+  const { t, tx } = tr;
+  const [lastKey, setLastKey] = useState<string | null>(null);
+
+  // Prueba de manos libres: con Ajustes abierto, muestra la última tecla o pedal pulsado.
+  useEffect(() => {
+    if (!open) { setLastKey(null); return; }
+    const onKey = (e: KeyboardEvent) => setLastKey(e.key === ' ' ? 'Space' : e.key);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // Igual que setUiLanguage(): aviso «Idioma actualizado» ya en el idioma nuevo, cuando termina de cargarse.
+  const shownLang = useRef(tr.lang);
+  useEffect(() => {
+    if (shownLang.current === tr.lang) return;
+    shownLang.current = tr.lang;
+    if (open) toast(t('langUpdated'));
+  }, [tr.lang, open, toast, t]);
+
+  const changeUiScale = (delta: number) => {
+    const uiScale = clampUiScale(Math.round((prefs.uiScale + delta) * 10) / 10);
+    update({ uiScale });
+    toast(`${t('fontSizeLabel')}: ${Math.round(uiScale * 100)}%`);
+  };
+  const changeFontSize = (delta: number) => {
+    const fontSizePx = clampSongFontSize(prefs.fontSizePx + delta);
+    update({ fontSizePx });
+    toast(`Tamaño de letra: ${fontSizePx}px`);
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} labelledBy="settings-title"
+      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl max-h-[88vh] overflow-y-auto">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <i className="fa-solid fa-gear text-amber-600 text-sm" aria-hidden="true"></i>
+          <h3 id="settings-title" className="text-sm font-bold">{t('settings')}</h3>
+        </div>
+        <button type="button" onClick={onClose} className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title={tx('Cerrar')} aria-label={tx('Cerrar')}>
+          <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label htmlFor="ui-lang-select" className="block text-[11px] font-bold text-stone-600 mb-1">{t('language')}</label>
+            <select id="ui-lang-select" className={SELECT} value={prefs.uiLanguage}
+              onChange={(e) => { update({ uiLanguage: e.target.value as LanguageCode }); }}>
+              {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="settings-default-inst" className="block text-[11px] font-bold text-stone-600 mb-1">{t('defaultInstrument')}</label>
+            <select id="settings-default-inst" className={SELECT} value={prefs.instrument}
+              onChange={(e) => update({ instrument: e.target.value as Instrument })}>
+              {INSTRUMENTS.map((i) => <option key={i.value} value={i.value}>{t(i.value) !== i.value ? t(i.value) : tx(i.es)}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className={BOX}>
+            <div className="text-[11px] font-bold text-stone-700 mb-1.5">{t('notationLabel')}</div>
+            <button type="button" onClick={() => update({ notation: prefs.notation === 'english' ? 'latin' : 'english' })}
+              className="w-full py-1.5 rounded-lg bg-white border border-[#DED5C1] text-xs font-extrabold text-amber-800">
+              {prefs.notation === 'english' ? 'C D E' : 'Do Re Mi'}
+            </button>
+          </div>
+          <div className={BOX}>
+            <div className="text-[11px] font-bold text-stone-700 mb-1.5">{t('fontSizeLabel')}</div>
+            <div className="flex items-center justify-between bg-white border border-[#DED5C1] rounded-lg px-2 py-1">
+              <button type="button" onClick={() => changeUiScale(-0.1)} className="w-8 h-8 rounded hover:bg-stone-100 font-bold text-xs" aria-label={tx('Reducir tamaño de texto')}>A-</button>
+              <span className="font-mono text-xs font-extrabold text-stone-800">{Math.round(clampUiScale(prefs.uiScale) * 100)}%</span>
+              <button type="button" onClick={() => changeUiScale(0.1)} className="w-8 h-8 rounded hover:bg-stone-100 font-bold text-sm" aria-label={tx('Aumentar tamaño de texto')}>A+</button>
+            </div>
+            <div className="flex items-center justify-between mt-1.5 text-[10px] text-stone-500">
+              <span>{tx('Solo canciones')}</span>
+              <span className="flex items-center gap-1">
+                <button type="button" onClick={() => changeFontSize(-1)} className="w-6 h-6 rounded bg-white border border-[#DED5C1] font-bold">−</button>
+                <span className="font-mono font-extrabold text-stone-700">{prefs.fontSizePx}px</span>
+                <button type="button" onClick={() => changeFontSize(1)} className="w-6 h-6 rounded bg-white border border-[#DED5C1] font-bold">+</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className={BOX}>
+          <label htmlFor="settings-font-family" className="block text-[11px] font-bold text-stone-700 mb-1.5">{t('fontFamilyLabel')}</label>
+          <select id="settings-font-family" className={SELECT} value={prefs.fontFamilyKey}
+            onChange={(e) => { const k = e.target.value as FontFamilyKey; update({ fontFamilyKey: k }); toast(`Fuente: ${k}`); }}>
+            {FONTS.map((f) => <option key={f.value} value={f.value}>{tx(f.es)}</option>)}
+          </select>
+        </div>
+
+        <SwitchRow title={t('leftHandTitle')} sub={t('leftHandSub')}>
+          <Toggle on={prefs.leftHanded} label={t('leftHandTitle')}
+            onChange={() => { const on = !prefs.leftHanded; update({ leftHanded: on }); toast(t(on ? 'leftHandOn' : 'leftHandOff')); }} />
+        </SwitchRow>
+
+        <SwitchRow title={t('darkMode')} sub={t('darkModeSub')}>
+          <Toggle on={dark} dimmed={prefs.followSystemDark} label={t('darkMode')}
+            onChange={() => update({ followSystemDark: false, darkMode: !dark })} />
+        </SwitchRow>
+
+        <SwitchRow title={t('followSysTitle')} sub={t('followSysSub')}>
+          <Toggle on={prefs.followSystemDark} label={t('followSysTitle')}
+            onChange={() => update(prefs.followSystemDark ? { followSystemDark: false, darkMode: dark } : { followSystemDark: true })} />
+        </SwitchRow>
+
+        <SwitchRow title={t('hfTitle')} sub={t('hfSub')}
+          extra={<div className="text-[10px] font-mono text-stone-500 mt-1">{lastKey ? `${t('hfLastKey')}: ${lastKey}` : t('hfTest')}</div>}>
+          <Toggle on={prefs.handsFreeEnabled} label={t('hfTitle')} onChange={() => update({ handsFreeEnabled: !prefs.handsFreeEnabled })} />
+        </SwitchRow>
+
+        <div className={`${BOX} space-y-2`}>
+          <div>
+            <div className="text-xs font-bold text-stone-900">{t('themeTitle')}</div>
+            <div className="text-[11px] text-stone-500">{t('themeSub')}</div>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t('themeTitle')}>
+            {ACCENT_THEMES.map((key) => (
+              <button key={key} type="button" data-accent={key} role="radio" aria-checked={prefs.accentTheme === key}
+                onClick={() => update({ accentTheme: key })}
+                className="accent-swatch flex flex-col items-center gap-1 py-1.5 rounded-xl border-2 border-[#E6DEC8] bg-[#FFFDF9] transition">
+                <span className="w-8 h-8 rounded-full shadow-sm" style={{ background: 'linear-gradient(135deg, rgb(var(--ac-300)), rgb(var(--ac-600)))' }}></span>
+                <span className="text-[10px] font-bold text-stone-700 leading-none">{t(ACCENT_KEYS[key])}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}
