@@ -17,7 +17,7 @@ export const LEGACY_FUNCTIONS = [
   'rawContentToBracketed', 'importCleanToken', 'importNormalizeChord', 'importParseChordLine', 'importMergeLine', 'convertChordsOverLyrics',
   'importDetectKey', 'normStripAnnotations', 'normChordToken', 'normParseChordLine', 'normalizeSongContent', 'transposeTabLine',
   'normalizeTextForMatch', 'slugifyPublicPath', 'displaySongTitle', 'mapSupabaseSongRow', 'ensureSongVersions',
-  'buildChordDiagramSvg',
+  'buildChordDiagramSvg', 'encodeShareToken', 'decodeShareToken', 'cleanTagLabel',
 ] as const;
 
 const LEGACY_CONSTS = [
@@ -53,7 +53,7 @@ export function loadLegacy(): Legacy {
   if (missing.length) throw new Error('No se encuentran en index.html: ' + missing.join(', '));
   const code = `var notationSystem = 'english';\nvar leftHanded = false;\nfunction acHex(shade) { return '#AC' + shade; }\n${chunks.join('\n')}\n` +
     `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, setLeftHanded(on) { leftHanded = on; }, ${LEGACY_FUNCTIONS.join(', ')} };`;
-  const ctx = vm.createContext({});
+  const ctx = vm.createContext({ TextEncoder, TextDecoder, btoa, atob });
   vm.runInContext(code, ctx, { filename: 'index.html (legacy)' });
   cached = (ctx as { __legacy: Legacy }).__legacy;
   return cached;

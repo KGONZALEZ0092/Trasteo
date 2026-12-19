@@ -51,6 +51,7 @@ OUT=/ruta/capturas node tools/qa/v3-songs.js
 Comparan la v3 (`app/dist`) con `index.html` en escritorio e iPhone 13, con Supabase simulado (`lib.js`
 sirve ambas versiones en `http://app.local`). `v3-songs.js`: orden de la lista y texto de las canciones en
 7 estados. `v3-setlists.js`: diagramas, setlists en los dos sentidos, tono por setlist, Modo Bolo y auto-scroll.
+`v3-nav.js`: barra inferior y cabecera (puente con la app actual), compartir, notas, etiquetas, copiar y denunciar.
 
 ```bash
 (cd app && npm run build) && node tools/qa/v3-setlists.js

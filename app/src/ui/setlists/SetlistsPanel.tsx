@@ -6,6 +6,9 @@ import type { Song } from '../../data/types';
 import { changeTranspose, moveSong, newSetlist, playableIds, removeSong, songTranspose } from '../../features/library/setlists';
 import { normalizeTextForMatch } from '../../music/text';
 import { useLibrary } from '../../state/library';
+import { bestVotedVersion } from '../../features/library/filterSongs';
+import { shareSetlist, type SharePayload } from '../../features/song/share';
+import { ShareModal } from '../share/ShareModal';
 import { usePrefs } from '../../state/prefs';
 
 export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
@@ -19,6 +22,13 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
   const [q, setQ] = useState('');
   const byId = new Map(songs.map((s) => [String(s.id), s] as const));
   const current = setlists.find((s) => s.id === activeId) ?? setlists[0];
+  const [share, setShare] = useState<SharePayload | null>(null);
+  // shareActiveSetlist: cada canción con su versión mejor votada.
+  const shareCurrent = () => {
+    if (!current) return;
+    const items = current.songIds.map((id) => byId.get(String(id))).filter((s): s is Song => !!s).map((song) => ({ song, version: bestVotedVersion(song) }));
+    setShare(shareSetlist(current.name, items));
+  };
 
   const create = () => {
     const n = name.trim();
@@ -81,7 +91,12 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
             <span className="font-extrabold text-amber-950"><i className="fa-solid fa-bolt text-amber-600 mr-1" aria-hidden="true"></i>{tx('Modo Bolo')}</span>
             <span className="text-[11px] text-amber-800 ml-1 truncate">{tx('Secuencia continua con pantalla activa')}</span>
           </div>
-          <button type="button" onClick={() => onStartGig(current.id)} className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold transition shrink-0">{tx('Empezar bolo')}</button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={shareCurrent} className="px-2 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold transition" title={tx('Compartir setlist')}>
+              <i className="fa-solid fa-share-nodes mr-0.5" aria-hidden="true"></i>{tx('Compartir')}
+            </button>
+            <button type="button" onClick={() => onStartGig(current.id)} className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold transition">{tx('Empezar bolo')}</button>
+          </div>
         </div>
       )}
       {current && all.length > 0 && (
@@ -121,6 +136,7 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
               })}
         </div>
       )}
+      <ShareModal payload={share} onClose={() => setShare(null)} />
     </div>
   );
 }
