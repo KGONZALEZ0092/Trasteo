@@ -35,3 +35,13 @@ npm i --no-save playwright @supabase/supabase-js@2 @fortawesome/fontawesome-free
 (cd app && npx tailwindcss -c /ruta/tailwind.config.cjs -i /ruta/in.css -o /ruta/legacy-tw.css)
 LEGACY_TW_CSS=/ruta/legacy-tw.css OUT=/ruta/capturas node tools/qa/v3-settings.js
 ```
+
+## v3-songs.js · Lista y canción de la v3 frente a la app actual
+
+Con Supabase simulado, compara el orden de la lista y de una búsqueda, y el texto de 4 canciones línea a línea
+(acordes y letra) en 7 estados seguidos. No necesita el CSS de Tailwind.
+
+```bash
+(cd app && npm run build)
+OUT=/ruta/capturas node tools/qa/v3-songs.js
+```

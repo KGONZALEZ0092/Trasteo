@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 5, primera parte] · 19/12/2026 · Lista y canción en la v3
+- Lista de canciones (catálogo, búsqueda, favoritas, recientes, etiquetas) y vista de canción (transposición, cejilla, versión fácil, notación, tamaño de letra, solo acordes, versiones), con el mismo aspecto que la app actual.
+- Aviso comprensible y botón «Reintentar» si el catálogo no carga (B4).
+- Pruebas: 11 unitarias nuevas y `tools/qa/v3-songs.js` (texto de las canciones idéntico a la app actual en 56 casos).
+
 ## [Publicación] · 19/12/2026 · Flujo de GitHub Pages
 - `.github/workflows/pages.yml`: publica la app actual en `/Trasteo/` y la vista previa de la v3 en `/Trasteo/v3/` (requiere origen «GitHub Actions» en Settings → Pages).
 
