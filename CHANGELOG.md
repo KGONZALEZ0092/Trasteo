@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Publicación] · 19/12/2026 · Flujo de GitHub Pages
+- `.github/workflows/pages.yml`: publica la app actual en `/Trasteo/` y la vista previa de la v3 en `/Trasteo/v3/` (requiere origen «GitHub Actions» en Settings → Pages).
+
 ## [Decisión B14] · 19/12/2026 · Eliminado el scraper de LaCuerda
 - Workflow «Sincronizar canciones a Supabase» desactivado en GitHub (deja de ejecutarse cada lunes).
 - Borrados `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt`.

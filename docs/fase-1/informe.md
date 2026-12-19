@@ -112,7 +112,7 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 
 ## Bloqueos y decisiones pendientes
-1. **Publicación de la vista previa en `/Trasteo/v3/`:** GitHub Pages publica hoy la rama tal cual. Para publicar la versión compilada hay que pasar Pages a «GitHub Actions» y que ese mismo flujo publique también la app actual en la raíz. Es un cambio de configuración del repositorio que debes autorizar (y hacer tú en *Settings → Pages*).
+1. **Publicación de la vista previa en `/Trasteo/v3/`:** preparado `.github/workflows/pages.yml`, que publica la app actual en la raíz (los mismos archivos que hoy: `index.html`, `index1.html`, `sw.js`, `manifest.json`, `icons/`) y la v3 compilada en `/Trasteo/v3/`. Probado en local montando la web igual que el flujo: la v3 carga bajo el service worker de la app actual sin errores. Para activarlo: en *Settings → Pages* poner el origen en «GitHub Actions» y fusionar esta rama en `main`.
 2. **H8:** fusionar esta rama (publica el parche de `index.html`) y, después, ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
 
 ## Instrucciones para continuar
