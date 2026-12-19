@@ -60,6 +60,31 @@ Pospuesto al bloque 12 (PWA y offline), con justificación: **IndexedDB** para c
 - Almacenamiento: lectura del formato actual, conservación de campos ajenos y de otros usuarios, datos corruptos y almacenamiento bloqueado sin errores ni borrados.
 - **Supabase real, solo lectura** (`tests/live.test.ts`, `TRASTEO_LIVE=1`): con páginas de 3 se obtienen las mismas 10 canciones que en una sola petición; el filtro de ocultas funciona en el servidor real; como visitante, `song_versions` devuelve `42501` y se informa como aviso.
 
+## Bloque 4 · Interfaz base, Ajustes e idiomas ✅ (parcial: cabecera completa, barra inferior y menú «Más» van con el bloque 5)
+**Objetivo:** primera pantalla real de la v3 con el mismo aspecto que la actual, y la infraestructura común (idiomas, avisos, ventanas, tema) que usarán las demás.
+
+**Cambios**
+- **Idiomas** (`src/i18n/`): los diccionarios de la app actual se extraen tal cual de `index.html` con `scripts/extract-i18n.mjs` (10 idiomas, 149 textos con clave y 1.149 frases traducidas por texto). Se traslada la lógica de `t()` y `uiTr()`, incluidas sus reglas de números y separadores. El español va incluido; los demás idiomas se descargan solo si se eligen.
+- **Preferencias** (`src/state/prefs.tsx`): estado común que lee y escribe `trasteo_prefs_v1`, la misma clave que la app actual. Conserva los campos que la v3 no usa (p. ej. velocidad de auto-scroll), se sincroniza si la otra versión cambia algo en otra pestaña y avisa si el navegador no deja guardar.
+- **Aspecto** (`src/ui/theme.ts`): traslado de `applyDarkMode`, `applyAccentTheme`, `applyUiScale` y `applyFontFamily`, con los mismos límites, clases y atributos; también idioma y dirección del texto (árabe de derecha a izquierda).
+- **Componentes base:** `Modal` (cierra al pulsar fuera o con Escape y devuelve el foco), `Toggle` (mismas clases que los interruptores actuales) y `Toast` (mismo aviso flotante).
+- **Ajustes** (`src/ui/settings/SettingsModal.tsx`): mismo marcado y clases que `#settings-modal`. Funciona: idioma, instrumento, notación, escala de la interfaz (A-/A+), letra de canciones, tipo de fuente, modo zurdos, modo oscuro, seguir el sistema, manos libres (con prueba de tecla o pedal) y tema de color, con los mismos avisos que la app actual.
+- **No incluidos todavía** (se añadirán con la función correspondiente, para no dejar botones sin efecto): instalar como app (bloque 12), recordatorio diario (bloque 8), plan PRO (bloque 10), copia de seguridad (bloque 6), contacto (bloque 6) e «Invítame a un café» (bloque 6; hoy está oculto en la app actual).
+- **Diferencia temporal:** en la app actual el engranaje de la cabecera solo se ve en escritorio y en el móvil se llega a Ajustes por el menú «Más». Hasta trasladar ese menú (bloque 5), en la v3 el engranaje se ve en todos los tamaños.
+- Mejoras de accesibilidad sin cambio visual: la ventana se anuncia como diálogo, los interruptores llevan nombre y el botón de cerrar tiene etiqueta.
+
+**Pruebas (resultados reales)**
+| Prueba | Resultado |
+|---|---|
+| Equivalencia de `t()` y de la traducción por texto con las funciones originales, en los 10 idiomas (`tests/i18n.test.ts`) | ✅ 10/10 |
+| Límites de escala y letra, «Seguir el sistema» y tabla de fuentes frente a `index.html` (`tests/theme.test.ts`) | ✅ 4/4; al cambiar un límite a propósito la prueba falla |
+| Suite completa (`npm test`) y `npm run build` | ✅ 52 pruebas (3 opcionales omitidas); JS 246 KB (78 KB gzip) + idiomas aparte |
+| **Navegador** (`tools/qa/v3-settings.js`, escritorio 1366×900 e iPhone 13): ancho, fondo, bordes, radio y relleno del panel, interruptores, desplegables y muestras de color de la v3 frente a la app actual, en claro y oscuro | ✅ idénticos en los 4 casos; 0 errores de JavaScript |
+| Cambios hechos en la v3 (11 ajustes) leídos por la app actual | ✅ todos, y se conservan campos ajenos (`scrollSpeedMultiplier`, campos desconocidos) |
+| Cambios hechos en la app actual (árabe, tema violeta, oscuro, seguir el sistema) leídos por la v3 | ✅ incluida la dirección de derecha a izquierda |
+
+Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la comparación se generó el CSS de `index.html` con el Tailwind 3 local y la misma configuración de colores. Las fuentes de Google tampoco cargan allí, así que ambas versiones se compararon con la misma fuente de respaldo.
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 
@@ -98,4 +123,4 @@ npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
 ```
-**Siguiente bloque (4):** interfaz base en React (cabecera, barra inferior, modales, avisos, ajustes, temas, modo oscuro e idiomas), extrayendo los textos de los diccionarios actuales, con capturas comparadas contra la app actual.
+**Siguiente bloque (5):** lista de canciones → vista de canción → setlists y Modo Bolo, con la cabecera completa, la barra inferior y el menú «Más».

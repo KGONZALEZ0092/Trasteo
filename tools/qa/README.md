@@ -20,3 +20,18 @@ Para regenerar `handlers.txt` después de cambiar el HTML:
 ```bash
 grep -o 'onclick="[a-zA-Z]*(' index.html | sed 's/onclick="//;s/($//' | sort -u > tools/qa/handlers.txt
 ```
+
+## v3-settings.js · Ajustes de la v3 frente a la app actual
+
+Compara el modal de Ajustes de `app/` con el de `index.html` (medidas, colores, claro/oscuro, escritorio e
+iPhone 13) y comprueba que las preferencias pasan de una versión a otra en los dos sentidos. Como el CDN de
+Tailwind no es accesible en el entorno de pruebas, primero se genera el CSS de `index.html` con el Tailwind 3
+local y la misma configuración de colores:
+
+```bash
+(cd app && npm run build)
+npm i --no-save playwright @supabase/supabase-js@2 @fortawesome/fontawesome-free@6.4.0
+# tailwind.config.cjs: content ['index.html'] y colors.amber → rgb(var(--ac-N) / <alpha-value>)
+(cd app && npx tailwindcss -c /ruta/tailwind.config.cjs -i /ruta/in.css -o /ruta/legacy-tw.css)
+LEGACY_TW_CSS=/ruta/legacy-tw.css OUT=/ruta/capturas node tools/qa/v3-settings.js
+```
