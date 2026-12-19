@@ -1,0 +1,143 @@
+// Lista de canciones: traslado de #view-list y renderList() de index.html (mismo marcado y clases).
+// Solo están los controles que ya funcionan en la v3; los demás llegan en sus bloques (ver informe).
+import { useMemo, useRef, useState } from 'react';
+import { availableTags, filterSongs, isSongUnreviewed, type ListTab } from '../../features/library/filterSongs';
+import { formatChordDisplay } from '../../music/notes';
+import { displaySongTitle } from '../../music/text';
+import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
+import { usePrefs } from '../../state/prefs';
+import { BrandMark } from '../BrandMark';
+
+const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
+const TAB_ON = 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition';
+const TAB_OFF = 'px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 transition';
+
+export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string | number): void; onOpenSettings(): void }) {
+  const { prefs, tr, toast } = usePrefs();
+  const { t, tx } = tr;
+  const { songs, status, reload, favorites, toggleFavorite, stats } = useLibrary();
+  const [query, setQuery] = useState('');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [tab, setTab] = useState<ListTab>('all');
+  const [tag, setTag] = useState('');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const countRef = useRef<HTMLDivElement>(null);
+
+  const items = useMemo(() => filterSongs(songs, { query, favoritesOnly, favorites, tag, tab, stats }), [songs, query, favoritesOnly, favorites, tag, tab, stats]);
+  const tags = useMemo(() => availableTags(songs), [songs]);
+
+  const onFav = (id: string | number) => {
+    if (!toggleFavorite(id)) toast(tx(`Límite de ${FREE_FAVORITES_LIMIT} favoritos alcanzado en la versión gratis. Activa PRO para ilimitados.`));
+  };
+
+  let statusMsg: { text: string; error: boolean } | null = null;
+  if (status.kind === 'loading') statusMsg = { text: tx('Conectando con el catálogo público…'), error: false };
+  else if (status.kind === 'error') statusMsg = {
+    text: status.offline ? tx('Sin conexión: no se ha podido cargar el catálogo. Tienes la canción de prueba mientras tanto.')
+      : tx('No se ha podido cargar el catálogo de canciones. Tienes la canción de prueba mientras tanto.'), error: !status.offline,
+  };
+  else if (status.empty) statusMsg = { text: tx('La conexión funciona, pero public.songs no contiene canciones todavía. Tienes una canción de prueba para ir probando.'), error: false };
+
+  return (
+    <div className="flex-1 flex flex-col">
+      <header className="app-bar relative z-20 bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-4">
+          <div className="flex items-center gap-2 min-w-0 shrink-0 w-full lg:w-auto">
+            <BrandMark />
+            <div className="flex items-center gap-1.5 lg:gap-1 shrink-0 ml-auto lg:ml-0">
+              <button type="button" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); }}
+                className={favoritesOnly ? 'w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 active:scale-95 flex items-center justify-center border border-amber-300 transition text-xs' : 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs'}
+                title={tx('Favoritas')} aria-label={tx('Favoritas')} aria-pressed={favoritesOnly}>
+                <i className="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
+              </button>
+              <button type="button" onClick={onOpenSettings} className={HDR_BTN} title={t('settings')} aria-label={t('settings')}>
+                <i className="fa-solid fa-gear text-amber-300" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div className="relative w-full lg:flex-1 min-w-0 xl:min-w-[320px] lg:max-w-lg">
+            <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs" aria-hidden="true"></i>
+            <input ref={searchRef} type="text" id="search-input" value={query} aria-label={t('searchPlaceholder')}
+              onChange={(e) => { setQuery(e.target.value); if (e.target.value) countRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }}
+              placeholder={t('searchPlaceholder')}
+              className="w-full bg-zinc-900 text-white placeholder-zinc-400 rounded-xl pl-9 pr-16 py-1.5 text-sm border border-zinc-800 focus:outline-none focus:border-amber-500 transition" />
+            {query && (
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); searchRef.current?.focus(); }}
+                className="absolute right-9 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white text-sm"
+                title={tx('Limpiar búsqueda')} aria-label={tx('Limpiar búsqueda')}>
+                <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[11px] shrink-0 lg:pr-2">
+            <button type="button" onClick={() => setTab('all')} className={tab === 'all' ? TAB_ON : TAB_OFF} aria-pressed={tab === 'all'}>{t('tabAll')}</button>
+            <button type="button" onClick={() => setTab('recent')} className={tab === 'recent' ? TAB_ON : TAB_OFF} aria-pressed={tab === 'recent'}>{t('tabRecent')}</button>
+          </div>
+        </div>
+      </header>
+
+      {tags.length > 0 && (
+        <div className="px-3 lg:px-6 py-1.5 bg-[#FAF7F2] border-b border-[#EFE9DC] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onClick={() => setTag('')} className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 transition ${!tag ? 'bg-stone-900 text-white' : 'bg-white border border-[#DED5C1] text-stone-600 hover:bg-amber-50'}`}>{t('tabAll')}</button>
+          {tags.map((tg) => (
+            <button key={tg} type="button" onClick={() => setTag(tg)} className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 transition ${tag === tg ? 'bg-amber-600 text-white' : 'bg-white border border-[#DED5C1] text-stone-700 hover:bg-amber-50'}`}>#{tg}</button>
+          ))}
+        </div>
+      )}
+
+      <div ref={countRef} className="px-3 lg:px-6 py-1.5 text-center lg:text-left text-[11px] font-semibold text-stone-500 bg-[#FAF7F2] border-b border-[#EFE9DC] tabular-nums" aria-live="polite">
+        {items.length} {items.length === 1 ? t('songsFoundSingle') : t('songsFoundPlural')}
+      </div>
+
+      {statusMsg && (
+        <div role="status" aria-live="polite" className={`mx-3 lg:mx-6 mt-2 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 ${statusMsg.error ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+          <span>{statusMsg.text}</span>
+          {status.kind === 'error' && (
+            <button type="button" onClick={reload} className="shrink-0 px-2 py-1 rounded-lg bg-white border border-current text-[11px] font-bold">{tx('Reintentar')}</button>
+          )}
+        </div>
+      )}
+
+      {items.length > 0 ? (
+        <main className="flex-1 divide-y divide-[#EFE9DC] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:p-6 lg:content-start pb-20">
+          {items.map(({ song, lyricHit }) => {
+            const isFav = favorites.has(String(song.id));
+            const verCount = song.versions?.length || 1;
+            return (
+              <div key={String(song.id)} role="button" tabIndex={0} onClick={() => onOpenSong(song.id)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenSong(song.id); } }}
+                className="px-3 py-2 lg:px-3.5 lg:py-3 lg:rounded-2xl lg:border lg:border-[#E6DEC8] lg:bg-white hover:bg-amber-50/60 cursor-pointer flex items-center justify-between gap-2.5 transition">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-bold text-[13px] text-stone-900 truncate leading-snug">{displaySongTitle(song)}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-extrabold shrink-0">{formatChordDisplay(song.key || 'C', prefs.notation)}</span>
+                    {(song.tags || []).slice(0, 2).map((tg) => <span key={tg} className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 text-[9px] font-bold shrink-0">#{tg}</span>)}
+                    {verCount > 1 && <span className="text-[10px] font-semibold text-stone-400 shrink-0">{verCount} vers.</span>}
+                    {query && lyricHit && <span className="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200 text-[9px] font-bold shrink-0" title={tx('La búsqueda aparece en la letra')}><i className="fa-solid fa-quote-left mr-0.5" aria-hidden="true"></i>{tx('En la letra')}</span>}
+                    {isSongUnreviewed(song) && <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9px] font-bold shrink-0" title={tx('Aún nadie la ha votado')}>{tx('Sin revisar')}</span>}
+                  </div>
+                  <div className="text-[11px] text-stone-500 truncate leading-tight">{song.artist || ''}</div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); onFav(song.id); }}
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${isFav ? 'text-amber-400' : 'text-stone-300 hover:text-amber-400'} transition`}
+                    title={tx('Favorita')} aria-label={tx('Favorita')} aria-pressed={isFav}>
+                    <i className={`fa-${isFav ? 'solid' : 'regular'} fa-star`} aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </main>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-500">
+          <i className="fa-solid fa-music text-2xl mb-2 text-stone-400" aria-hidden="true"></i>
+          <p className="text-sm font-medium text-stone-700">{t('emptyTitle')}</p>
+          <p className="text-xs text-stone-400 mt-1">{tx('Prueba con otro término o crea una canción nueva.')}</p>
+        </div>
+      )}
+    </div>
+  );
+}
