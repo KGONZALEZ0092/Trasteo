@@ -9,7 +9,8 @@ import { Toast } from './ui/Toast';
 function Shell() {
   const { tr, saveFailed } = usePrefs();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const currentApp = new URL('../', window.location.href).href;
+  // Dirección de la app actual: por defecto la carpeta superior (/Trasteo/); se puede fijar al compilar.
+  const currentApp = import.meta.env.VITE_LEGACY_APP_URL || new URL('../', window.location.href).href;
   return (
     <div className="w-full min-h-screen flex flex-col">
       <header className="app-bar relative z-20 bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2">
