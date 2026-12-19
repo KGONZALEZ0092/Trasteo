@@ -107,7 +107,9 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 - Observación (sin cambios): al transponer, `C#m` en tonalidad con bemoles se escribe `Gbm` / `Dbm` (es la ortografía de la app actual, a revisar en la Fase 2 junto con la simplificación).
 
 ## Errores pendientes (de la Fase 0, sin cambios)
-B1 (eliminar cuenta), B19 (sincronización de setlists y notas), B14 (scraper) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
+**B14 (scraper de LaCuerda): resuelto por decisión tuya (19/12/2026).** El workflow `Sincronizar canciones a Supabase` está desactivado en GitHub (ya no se ejecutará los lunes) y se han borrado `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt` (solo los usaba el scraper). Quedan por decidir las 10 canciones que ya importó y el secreto `DATABASE_URL` del repositorio.
+
+B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 
 ## Bloqueos y decisiones pendientes
 1. **Publicación de la vista previa en `/Trasteo/v3/`:** GitHub Pages publica hoy la rama tal cual. Para publicar la versión compilada hay que pasar Pages a «GitHub Actions» y que ese mismo flujo publique también la app actual en la raíz. Es un cambio de configuración del repositorio que debes autorizar (y hacer tú en *Settings → Pages*).
