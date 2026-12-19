@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09090B">
+    <meta name="robots" content="noindex">
+    <title>Trasteo 3.0 · vista previa técnica</title>
+    <!-- Mismas fuentes e iconos que la app actual (se autoalojarán más adelante en la Fase 1). -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        // Igual que la app actual: aplica el tema de acento guardado antes de pintar.
+        try {
+            var __p = JSON.parse(localStorage.getItem('trasteo_prefs_v1') || '{}');
+            if (/^(amber|coral|ocean|violet|lime)$/.test(__p.accentTheme || '')) document.documentElement.setAttribute('data-accent', __p.accentTheme);
+        } catch (e) {}
+    </script>
+</head>
+<body class="bg-[#F7F4EE] text-stone-900 min-h-screen flex justify-center">
+    <div id="root" class="w-full"></div>
+    <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

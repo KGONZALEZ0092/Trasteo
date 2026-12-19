@@ -1,0 +1,62 @@
+// Carga funciones de la app actual (../index.html) en un contexto aislado de Node para compararlas
+// con su traslado a TypeScript. Se extraen por nombre con un analizador de JavaScript (acorn),
+// sin ejecutar el resto del script (que necesita el DOM).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import vm from 'node:vm';
+import { parse } from 'acorn';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const LEGACY_HTML = resolve(here, '../../index.html');
+
+export const LEGACY_FUNCTIONS = [
+  'normalizeRoot', 'parseChordSymbol', 'transposeChord', 'keyUsesFlats', 'spellPc', 'respellChord', 'formatChordDisplay', 'noteToFreq',
+  'getChordNotes', 'chordPitchClasses', 'chordQualityKey', 'getChordVoicings', 'getChordFretShape', 'voicingFreqs', 'ukuleleShape', 'bassShape',
+  'simplifyChord', 'easyScore', 'bestEasyCapo',
+  'rawContentToBracketed', 'importCleanToken', 'importNormalizeChord', 'importParseChordLine', 'importMergeLine', 'convertChordsOverLyrics',
+  'importDetectKey', 'normStripAnnotations', 'normChordToken', 'normParseChordLine', 'normalizeSongContent', 'transposeTabLine',
+  'normalizeTextForMatch', 'slugifyPublicPath', 'displaySongTitle', 'mapSupabaseSongRow', 'ensureSongVersions',
+] as const;
+
+const LEGACY_CONSTS = [
+  'SHARP_NOTES', 'FLAT_TO_SHARP', 'NOTE_TO_LATIN', 'FLAT_NOTES', 'FLAT_TO_LATIN', 'CHORD_SHAPES_GUITAR', 'GTR_OPEN_MIDI', 'OPEN_VOICINGS',
+  'E_SHAPES', 'A_SHAPES', 'UKE_TUNING', 'BASS_TUNING', 'UKE_COMMON', 'EASY_CHORDS', 'IMPORT_CHORD_RE', 'IMPORT_LATIN_RE', 'IMPORT_LATIN_MAP',
+  'IMPORT_FILLER_RE', 'NORM_LATIN_RE', 'NORM_LATIN_MAP', 'normCache',
+];
+
+type AnyFn = (...args: never[]) => unknown;
+export type Legacy = Record<(typeof LEGACY_FUNCTIONS)[number], AnyFn> & { setNotation(n: 'english' | 'latin'): void };
+
+let cached: Legacy | null = null;
+
+export function loadLegacy(): Legacy {
+  if (cached) return cached;
+  const html = readFileSync(LEGACY_HTML, 'utf8');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+  const main = scripts.reduce((a, b) => (b.length > a.length ? b : a));
+  const ast = parse(main, { ecmaVersion: 'latest', sourceType: 'script' }) as unknown as {
+    body: { type: string; start: number; end: number; id?: { name: string }; declarations?: { id: { name?: string } }[] }[];
+  };
+  const wanted = new Set<string>([...LEGACY_FUNCTIONS, ...LEGACY_CONSTS]);
+  const found = new Set<string>();
+  const chunks: string[] = [];
+  for (const node of ast.body) {
+    const names = node.type === 'FunctionDeclaration' ? [node.id!.name] : node.type === 'VariableDeclaration' ? node.declarations!.map((d) => d.id.name ?? '') : [];
+    const hit = names.filter((n) => wanted.has(n));
+    if (!hit.length) continue;
+    hit.forEach((n) => found.add(n));
+    chunks.push(main.slice(node.start, node.end));
+  }
+  const missing = [...wanted].filter((n) => !found.has(n));
+  if (missing.length) throw new Error('No se encuentran en index.html: ' + missing.join(', '));
+  const code = `var notationSystem = 'english';\n${chunks.join('\n')}\n` +
+    `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, ${LEGACY_FUNCTIONS.join(', ')} };`;
+  const ctx = vm.createContext({});
+  vm.runInContext(code, ctx, { filename: 'index.html (legacy)' });
+  cached = (ctx as { __legacy: Legacy }).__legacy;
+  return cached;
+}
+
+/** Convierte valores del contexto aislado (arrays y objetos de otro «realm») para compararlos. */
+export const plain = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
