@@ -1,0 +1,28 @@
+// Equivalencia sobre canciones reales del catálogo. Opcional: solo se ejecuta si TRASTEO_CATALOG_JSON apunta a un
+// JSON [{ title, raw_content }] descargado de Supabase. Las letras no se guardan en el repositorio (derechos de autor).
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import * as M from '../src/music';
+import { loadLegacy, plain } from './legacy';
+
+const file = process.env.TRASTEO_CATALOG_JSON;
+const songs: { title: string; raw_content: string | null }[] = file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+
+describe.skipIf(!songs.length)('equivalencia con index.html · catálogo real', () => {
+  const L = loadLegacy();
+  const call = (fn: (...a: never[]) => unknown, ...args: unknown[]) => plain((fn as (...a: unknown[]) => unknown)(...args));
+  it(`procesa igual las ${songs.length} canciones (formato, versión fácil, conversión, tablaturas)`, () => {
+    for (const s of songs) {
+      const raw = s.raw_content ?? '';
+      const bracketed = M.rawContentToBracketed(raw);
+      expect(bracketed, s.title).toBe(call(L.rawContentToBracketed, raw));
+      const norm = M.normalizeSongContent(bracketed);
+      expect(norm, s.title).toBe(call(L.normalizeSongContent, bracketed));
+      expect(M.convertChordsOverLyrics(raw), s.title).toEqual(call(L.convertChordsOverLyrics, raw));
+      for (const t of [-5, -2, 0, 1, 3, 7]) expect(M.bestEasyCapo(norm, t), s.title).toBe(call(L.bestEasyCapo, norm, t));
+      for (const line of norm.split('\n')) for (const t of [-2, 3]) expect(M.transposeTabLine(line, t)).toBe(call(L.transposeTabLine, line, t));
+      const chords = [...norm.matchAll(M.SONG_CHORD_RE)].map((m) => m[1]!);
+      for (const c of chords) for (const t of [-3, 2, 5]) expect(M.transposeChord(c, t)).toBe(call(L.transposeChord, c, t));
+    }
+  });
+});

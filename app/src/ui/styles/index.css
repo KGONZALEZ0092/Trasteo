@@ -1,0 +1,6 @@
+@import './accent-themes.css';
+@import './legacy.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

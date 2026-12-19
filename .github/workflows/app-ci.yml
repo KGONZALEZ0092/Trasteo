@@ -1,0 +1,27 @@
+name: Trasteo 3.0 · comprobaciones
+
+# Comprueba la nueva app (app/) en cada envío: tipos, pruebas (incluidas las de equivalencia con
+# index.html) y compilación. No publica nada: la app actual sigue desplegándose como siempre.
+on:
+  push:
+    paths: ['app/**', 'index.html', '.github/workflows/app-ci.yml']
+  pull_request:
+    paths: ['app/**', 'index.html', '.github/workflows/app-ci.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
