@@ -1,7 +1,8 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Song } from '../../data/types';
 import { bestVotedVersion, isSongUnreviewed, versionVoteScore } from '../../features/library/filterSongs';
 import { bestEasyCapo } from '../../music/easy';
@@ -11,22 +12,109 @@ import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { clampSongFontSize, clampUiScale } from '../theme';
+import type { Instrument } from '../../data/localStore';
+import { ChordDiagram } from '../chords/ChordDiagram';
+import { ChordModal } from '../chords/ChordModal';
+
+const INSTRUMENTS: { value: Instrument; es: string }[] = [
+  { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
+];
 
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 transition text-[11px]';
 const SMALL = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-stone-800 border border-[#DED5C1] hover:bg-stone-100';
 
-export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
+export interface GigInfo { name: string; pos: number; total: number; step(delta: number): void; exit(): void }
+
+const scrollDelay = (mult: number) => Math.max(15, Math.round(45 / mult));
+
+function youtubeSearchUrl(song: Song): string {
+  const title = String(song.title || '').replace(new RegExp('\\s+' + String(song.artist || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i'), '');
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${song.artist || ''} acordes guitarra tutorial`)}`;
+}
+
+export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAddToSetlist, fullscreen, setFullscreen }: {
+  song: Song; onBack(): void; initialTranspose?: number; gig?: GigInfo | null; onAddToSetlist(song: Song): void;
+  /** Pantalla completa: vive en App para que se mantenga al pasar de canción en el Modo Bolo. */
+  fullscreen: boolean; setFullscreen(on: boolean): void;
+}) {
   const { prefs, update, tr, toast, store } = usePrefs();
   const { t, tx } = tr;
   const { favorites, toggleFavorite } = useLibrary();
   const [versionId, setVersionId] = useState(() => bestVotedVersion(song).id);
   const version = song.versions.find((v) => v.id === versionId) ?? bestVotedVersion(song);
-  const [transpose, setTranspose] = useState(0);
+  const [transpose, setTranspose] = useState(initialTranspose);
   const [easy, setEasy] = useState(() => store.readEasyMode());
-  const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, 0) : 0));
+  const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, initialTranspose) : 0));
   const [chordsOnly, setChordsOnly] = useState(false);
+  // Instrumento de esta canción: empieza en el de Ajustes y cambiarlo aquí no cambia el guardado (setInstrument(x, false)).
+  const [instrument, setInstrument] = useState<Instrument>(prefs.instrument);
+  const [hideStrip, setHideStrip] = useState(false);
+  const [modalChord, setModalChord] = useState<string | null>(null);
 
   useEffect(() => { window.scrollTo?.(0, 0); }, [song.id]);
+
+  // ---------- Auto-scroll (toggleScroll / changeScrollSpeed) ----------
+  const [scrolling, setScrolling] = useState(false);
+  const speed = prefs.scrollSpeedMultiplier;
+  useEffect(() => {
+    if (!scrolling) return;
+    const id = setInterval(() => window.scrollBy(0, 1), scrollDelay(speed));
+    return () => clearInterval(id);
+  }, [scrolling, speed]);
+  const changeScrollSpeed = (d: number) => update({ scrollSpeedMultiplier: Math.max(0.25, Math.min(3, +(speed + d).toFixed(2))) });
+
+  // ---------- Pantalla completa (toggleFullscreenMode): la app oculta cabecera y controles ----------
+  useEffect(() => {
+    document.body.classList.toggle('fullscreen-active', fullscreen);
+    return () => document.body.classList.remove('fullscreen-active');
+  }, [fullscreen]);
+
+  // ---------- Pantalla siempre encendida mientras se ve una canción (enableSongWakeLock) ----------
+  useEffect(() => {
+    let sentinel: { release(): Promise<void> } | null = null;
+    let alive = true;
+    const nav = navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } };
+    nav.wakeLock?.request('screen').then((s) => { if (alive) sentinel = s; else void s.release(); }, () => {});
+    return () => { alive = false; void sentinel?.release().catch(() => {}); };
+  }, []);
+
+  // ---------- Manos libres: teclado o pedal ----------
+  const keyState = useRef({ scrolling, speed, gig, fullscreen });
+  keyState.current = { scrolling, speed, gig, fullscreen };
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const st = keyState.current;
+      if (ev.key === 'Escape' && st.fullscreen && !document.querySelector('[role=dialog]')) { setFullscreen(false); return; }
+      if (!prefs.handsFreeEnabled) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (document.querySelector('[role=dialog]')) return;
+      const tgt = ev.target as HTMLElement | null;
+      const tag = tgt?.tagName || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || tgt?.isContentEditable) return;
+      const k = ev.key;
+      let handled = false;
+      if (k === 'ArrowRight' || k === 'PageDown' || k === 'MediaTrackNext') {
+        if (st.gig) { if (!ev.repeat) { st.gig.step(1); window.scrollTo(0, 0); } handled = true; }
+      } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'MediaTrackPrevious') {
+        if (st.gig) { if (!ev.repeat) { st.gig.step(-1); window.scrollTo(0, 0); } handled = true; }
+      } else if (k === ' ' || k === 'Spacebar' || k === 'MediaPlayPause') {
+        if (k === 'MediaPlayPause' || !/^(BUTTON|A)$/.test(tag)) {
+          if (!ev.repeat) { const on = !st.scrolling; setScrolling(on); toast(tx(on ? 'Auto-scroll activado' : 'Auto-scroll en pausa')); }
+          handled = true;
+        }
+      } else if ((k === 'ArrowUp' || k === 'ArrowDown') && st.scrolling) {
+        if (!ev.repeat) {
+          const next = Math.max(0.25, Math.min(3, +(st.speed + (k === 'ArrowUp' ? 0.25 : -0.25)).toFixed(2)));
+          update({ scrollSpeedMultiplier: next });
+          toast(tx(`Velocidad ${next.toFixed(2)}x`));
+        }
+        handled = true;
+      }
+      if (handled) ev.preventDefault();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [prefs.handsFreeEnabled, toast, tx, update]);
 
   // En el móvil los controles van plegados bajo «Controles» (preferencia compartida con la app actual).
   const [collapsed, setCollapsed] = useState(() => {
@@ -76,11 +164,13 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
 
   const verAuthor = version.submittedBy || song.submittedBy || '';
   const chordToken = (ch: string, shown: string, key: string | number) => (
-    <span key={key} className="chord-token" data-ch={ch}>{shown}</span>
+    <span key={key} className="chord-token" data-ch={ch} role="button" tabIndex={0} onClick={() => setModalChord(ch)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setModalChord(ch); } }}>{shown}</span>
   );
+  const toggleLeftHanded = () => { const on = !prefs.leftHanded; update({ leftHanded: on }); toast(t(on ? 'leftHandOn' : 'leftHandOff')); };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div id="view-song" className="flex-1 flex flex-col">
       <header className="app-bar sticky top-0 z-20 bg-black text-white border-b border-zinc-800 px-2 lg:px-6 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
         <button type="button" onClick={onBack} className={`${HDR_BTN} text-zinc-100 shrink-0`} title={tx('Volver')} aria-label={tx('Volver')}>
           <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -92,11 +182,46 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0 ml-auto lg:ml-0">
+          <button type="button" onClick={() => onAddToSetlist(song)} className={`${HDR_BTN} text-zinc-200`} title={tx('Añadir a setlist')} aria-label={tx('Añadir a setlist')}>
+            <i className="fa-solid fa-list-ul" aria-hidden="true"></i>
+          </button>
           <button type="button" onClick={onFav} className={`${HDR_BTN} text-zinc-300`} title={tx('Favorita')} aria-label={tx('Favorita')} aria-pressed={isFav}>
             <i className={`fa-${isFav ? 'solid' : 'regular'} fa-star ${isFav ? 'text-amber-400' : ''}`} aria-hidden="true"></i>
           </button>
+          <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg overflow-hidden">
+            <button type="button" onClick={() => changeScrollSpeed(-0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Reducir velocidad scroll')} aria-label={tx('Reducir velocidad scroll')}>-</button>
+            <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className={`h-7 px-1.5 hover:bg-zinc-800 active:scale-95 flex items-center justify-center gap-1 text-zinc-100 transition text-[11px] ${scrolling ? 'bg-amber-500/25' : ''}`} title="Auto-Scroll" aria-label="Auto-Scroll">
+              <i className="fa-solid fa-angles-down text-amber-400 text-[10px]" aria-hidden="true"></i>
+              <span className="font-bold text-[11px] text-amber-300 tabular-nums">{speed.toFixed(1)}x</span>
+            </button>
+            <button type="button" onClick={() => changeScrollSpeed(0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Aumentar velocidad scroll')} aria-label={tx('Aumentar velocidad scroll')}>+</button>
+          </div>
+          <a href={youtubeSearchUrl(song)} target="_blank" rel="noopener noreferrer" className="w-7 h-7 rounded-lg bg-red-600 hover:bg-red-700 active:scale-95 text-white flex items-center justify-center transition text-[11px]" title={tx('Tutorial en YouTube')} aria-label={tx('Tutorial en YouTube')}>
+            <i className="fa-brands fa-youtube" aria-hidden="true"></i>
+          </a>
+          <button type="button" onClick={() => setFullscreen(true)} className={`${HDR_BTN} text-amber-400`} title={tx('Pantalla completa')} aria-label={tx('Pantalla completa')}>
+            <i className="fa-solid fa-expand" aria-hidden="true"></i>
+          </button>
         </div>
       </header>
+
+      {gig && (
+        <div className="bg-amber-500 text-zinc-950 px-3 lg:px-6 py-1.5 flex items-center justify-between gap-2 border-b border-amber-600">
+          <button type="button" onClick={() => gig.step(-1)} disabled={gig.pos <= 0} className="px-2 py-0.5 rounded-lg bg-zinc-950 text-amber-300 disabled:opacity-40 text-[11px] font-extrabold flex items-center gap-1 transition">
+            <i className="fa-solid fa-chevron-left" aria-hidden="true"></i><span>{tx('Ant.')}</span>
+          </button>
+          <div className="text-center min-w-0 flex-1">
+            <div className="text-[10px] font-extrabold uppercase tracking-wider truncate">{`${tx('Modo Bolo')} · ${gig.name}`}</div>
+            <div className="font-mono text-[11px] font-extrabold">{gig.pos + 1} / {gig.total}</div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={() => gig.step(1)} disabled={gig.pos >= gig.total - 1} className="px-2 py-0.5 rounded-lg bg-zinc-950 text-amber-300 disabled:opacity-40 text-[11px] font-extrabold flex items-center gap-1 transition">
+              <span>{tx('Sig.')}</span><i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" onClick={gig.exit} className="px-2 py-0.5 rounded-lg bg-amber-200 hover:bg-amber-100 text-zinc-950 text-[10px] font-extrabold transition" title={tx('Salir de Modo Bolo')}>{tx('Salir')}</button>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-10 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto lg:border-l lg:border-[#E6DEC8] bg-[#FAF7F2]/60">
@@ -122,6 +247,25 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
                 </div>
               </div>
             )}
+            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
+              <div id="instrument-tabs" className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" role="group" aria-label={t('defaultInstrument')}>
+                {INSTRUMENTS.map((i) => (
+                  <button key={i.value} type="button" onClick={() => setInstrument(i.value)} aria-pressed={instrument === i.value}
+                    className={instrument === i.value ? 'inst-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-600 text-white shrink-0' : 'inst-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0'}>
+                    {t(i.value) !== i.value ? t(i.value) : tx(i.es)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <button type="button" onClick={() => update({ notation: prefs.notation === 'english' ? 'latin' : 'english' })} className={SMALL} title={tx('Cambiar notación')}>
+                  {prefs.notation === 'english' ? 'C D E' : 'Do Re Mi'}
+                </button>
+                <button type="button" onClick={toggleLeftHanded} aria-pressed={prefs.leftHanded} title={t('leftHandTitle')} aria-label={t('leftHandTitle')}
+                  className={prefs.leftHanded ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white border border-amber-700' : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white text-stone-700 border border-[#DED5C1] hover:bg-stone-100'}>
+                  <i className="fa-solid fa-hand" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
             <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1 text-[11px]">
               <div className="flex items-center gap-0.5 bg-white border border-[#DED5C1] rounded-md px-0.5 py-0.5 shrink-0">
                 <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Bajar medio tono')} aria-label={tx('Bajar medio tono')}>-½</button>
@@ -144,10 +288,31 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
               </div>
               <button type="button" onClick={() => setChordsOnly((v) => !v)} aria-pressed={chordsOnly} title={tx('Solo acordes')}
                 className={`px-1.5 py-0.5 rounded-md border font-semibold text-[10px] shrink-0 ${chordsOnly ? 'bg-amber-500 text-zinc-950 border-amber-500' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx('Acordes')}</button>
-              <button type="button" onClick={() => update({ notation: prefs.notation === 'english' ? 'latin' : 'english' })} className={SMALL} title={tx('Cambiar notación')}>
-                {prefs.notation === 'english' ? 'C D E' : 'Do Re Mi'}
+            </div>
+          </div>
+
+          <div id="chord-strip" className="px-2 py-1 border-b lg:border-b-0 border-[#EFE9DC] bg-[#FFFDF9] lg:bg-transparent">
+            <div className="flex items-center justify-between gap-2 mb-0.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Acordes')}</span>
+                <span className="text-[9px] text-stone-400 truncate">· {tx('Toca para oír')}</span>
+              </div>
+              <button type="button" onClick={() => setHideStrip((v) => !v)} aria-expanded={!hideStrip}
+                className="px-1.5 py-0.2 rounded bg-[#F7F4EE] hover:bg-amber-50 border border-[#DED5C1] text-[9px] font-bold text-stone-700 shrink-0 transition" title={tx('Mostrar u ocultar diagramas')}>
+                <i className={hideStrip ? 'fa-solid fa-eye mr-0.5' : 'fa-solid fa-eye-slash mr-0.5'} aria-hidden="true"></i><span>{hideStrip ? tx('Mostrar') : tx('Ocultar')}</span>
               </button>
             </div>
+            {!hideStrip && (
+              <div className="flex lg:flex-wrap gap-1 overflow-x-auto lg:overflow-visible no-scrollbar">
+                {layout.uniqueChords.map((ch) => (
+                  <button key={ch} type="button" onClick={() => setModalChord(ch)} aria-label={show(ch)}
+                    className="p-1.5 rounded-lg border border-[#E6DEC8] bg-white hover:border-amber-400 cursor-pointer flex flex-col items-center shrink-0 transition">
+                    <span className="text-[11px] font-extrabold text-amber-800 mb-0.5 leading-none">{show(ch)}</span>
+                    <ChordDiagram chord={ch} inst={instrument} compact leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -184,6 +349,19 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
           </div>
         </main>
       </div>
+      {fullscreen && createPortal(
+        <div className="fixed left-1/2 -translate-x-1/2 z-[70] bg-black/90 text-white border border-zinc-700 rounded-2xl px-2.5 py-2 shadow-xl flex items-center gap-1.5 max-w-[calc(100vw-16px)]" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
+          <button type="button" onClick={() => changeFontSize(-1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Reducir letra')}>A-</button>
+          <button type="button" onClick={() => changeFontSize(1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Aumentar letra')}>A+</button>
+          <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Bajar medio tono')}>-½</button>
+          <button type="button" onClick={() => setTranspose((n) => n + 1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Subir medio tono')}>+½</button>
+          <button type="button" onClick={() => setScrolling((v) => !v)} className="w-10 h-10 rounded-xl bg-amber-500 text-zinc-950 font-bold text-sm flex items-center justify-center" aria-label={tx('Iniciar o pausar el desplazamiento')}>
+            <i className={`fa-solid ${scrolling ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
+          </button>
+          <button type="button" onClick={() => setFullscreen(false)} className="px-3 h-10 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i className="fa-solid fa-compress mr-1" aria-hidden="true"></i>{tx('Salir')}</button>
+        </div>, document.body,
+      )}
+      <ChordModal chord={modalChord} instrument={instrument} onClose={() => setModalChord(null)} />
     </div>
   );
 }

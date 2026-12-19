@@ -85,14 +85,22 @@ Pospuesto al bloque 12 (PWA y offline), con justificación: **IndexedDB** para c
 
 Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la comparación se generó el CSS de `index.html` con el Tailwind 3 local y la misma configuración de colores. Las fuentes de Google tampoco cargan allí, así que ambas versiones se compararon con la misma fuente de respaldo.
 
-## Bloque 5 · Lista y vista de canción 🟡 (primera parte publicada)
+## Bloque 5 · Lista, canción, setlists y Modo Bolo 🟡 (dos partes publicadas)
 **Hecho**
 - **Lista** (`src/ui/list/ListView.tsx`, `src/features/library/`): catálogo desde Supabase (por páginas, sin ocultas), canción de prueba siempre disponible, búsqueda sin tildes en título, artista, etiquetas y letra (las coincidencias en la letra van al final, con la marca «En la letra»), favoritas (filtro y estrella, límite de 100 de la versión gratuita), pestañas Todas/Recientes, etiquetas, contador y marca «Sin revisar».
 - **Canción** (`src/ui/song/SongView.tsx`): letra y acordes con el mismo marcado que la app actual, transposición, cejilla, versión fácil (con cejilla sugerida), notación, tamaño de letra, «Solo acordes», selector de versiones y favorita. En el móvil los controles se pliegan bajo «Controles», como en la actual.
 - **Navegación:** al abrir una canción se añade al historial; el botón «Atrás» del móvil vuelve a la lista. Se guardan las estadísticas de uso (recientes) en la misma clave que la app actual.
 - **Mejora (B4):** si el catálogo no carga, el aviso es comprensible y tiene botón «Reintentar», en lugar del mensaje técnico actual.
 
-**Pendiente en este bloque:** setlists y Modo Bolo, diagramas de acordes y ventana de acorde, instrumento, auto-scroll, pantalla completa, compartir, notas, votos, denuncias, metrónomo y banda (bloque 11), etiquetas y tono propios (`trasteo_base_song_meta_v1`), cabecera completa, barra inferior y menú «Más». Mientras tanto, la v3 no muestra esos botones.
+**Segunda parte (setlists, Modo Bolo y diagramas)**
+- **Diagramas de acordes** (`src/music/diagram.ts`): traslado literal de `buildChordDiagramSvg` (guitarra, ukelele, bajo y piano; zurdos). Tira de acordes con «Ocultar/Mostrar», pestañas de instrumento y **ventana de acorde** (notas, diagrama, otras formas de tocarlo, «Golpe» y «Arpegio» con el mismo sintetizador de la app actual, `src/audio/synth.ts`).
+- **Setlists** (`src/features/library/setlists.ts`, `src/ui/setlists/`): pestaña «Setlists» en la lista, crear y borrar (con «Deshacer»), añadir/quitar canciones desde la lista o desde la canción, ordenar, buscar dentro del setlist y **tono por canción** dentro del setlist. Misma clave y formato que la app actual (`trasteo_setlists_v1`): lo que crees en una versión aparece en la otra.
+- **Modo Bolo:** barra con anterior/siguiente, posición y «Salir» (vuelve al setlist); empieza en pantalla completa y aplica el tono de cada canción en el setlist.
+- **Pantalla completa** con la barra flotante (A-, A+, -½, +½, auto-scroll, Salir) y salida con Escape; **auto-scroll** con velocidad guardada (0,25x–3x); **pantalla siempre encendida** mientras se ve una canción (si el navegador lo permite); **manos libres** (flechas, Re Pág/Av Pág, espacio y teclas multimedia, como en la actual); enlace al **tutorial en YouTube**.
+- Mejora: al comparar canciones de un setlist, la v3 trata siempre los ids como texto (la app actual mezcla número y texto en algunos sitios).
+- **Setlists de grupo:** la v3 las muestra y permite tocarlas en Modo Bolo, pero no editarlas hasta el bloque 10 (avisa de que se editan en la app actual). Tampoco sincroniza el Modo Bolo entre integrantes (bloque 10).
+
+**Pendiente en este bloque:** compartir, notas, votos, denuncias, metrónomo y banda (bloque 11), etiquetas y tono propios (`trasteo_base_song_meta_v1`), cabecera completa, barra inferior y menú «Más». Mientras tanto, la v3 no muestra esos botones.
 **Limitación temporal:** la v3 todavía no inicia sesión (bloque 6); las favoritas que marques en ella se guardan en el dispositivo y no se suben a tu cuenta.
 
 **Pruebas (resultados reales)**
@@ -103,6 +111,10 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | Texto de 4 canciones (de prueba, con corchetes, con acordes encima de la letra y tablatura, y con bemoles) línea a línea en 7 estados seguidos (base, +2 semitonos, cejilla 3, Do Re Mi, −5, solo acordes, fácil), además del tono y la cejilla mostrados | ✅ idénticos en los 56 casos; 0 errores de JavaScript |
 | Prueba de que detecta fallos: se cambió a propósito la separación entre acordes | ✅ 8 casos fallaron; al restaurar, todo verde |
 | Botón «Atrás» del navegador desde una canción | ✅ vuelve a la lista |
+| Unitarias de diagramas (`tests/diagram.test.ts`: SVG idéntico a la app actual en 18 acordes × 4 instrumentos × 3 modos, diestro y zurdo) y de setlists (`tests/setlists.test.ts`) | ✅ 70 pasan en total (3 omitidas: necesitan el catálogo real en local) |
+| **Navegador** (`tools/qa/v3-setlists.js`, escritorio e iPhone 13): tira de diagramas y ventana de acorde con SVG idéntico; setlist creada en la v3 guardada en el formato de la actual y leída por ella; setlist creada en la actual leída por la v3; abrir desde setlist con su tono da el mismo texto que la actual; Modo Bolo (pantalla completa, 1/2 → 2/2, flecha izquierda, Escape, «Salir» al setlist); auto-scroll avanza, se pausa y guarda 1,5x | ✅ 28/28; 0 errores de JavaScript |
+| Prueba de que detecta fallos: se anuló a propósito el tono por canción del setlist | ✅ 6 comprobaciones fallaron; al restaurar, 28/28 |
+| Repetición de `tools/qa/v3-songs.js` | ✅ 56/56 idénticos |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.

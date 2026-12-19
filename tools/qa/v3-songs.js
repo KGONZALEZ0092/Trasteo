@@ -6,34 +6,8 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs'); const path = require('path');
 const S = process.env.OUT || require('os').tmpdir(); // capturas
 const ROOT = path.resolve(__dirname, '../..');
-const SUPA = fs.readFileSync(require.resolve('@supabase/supabase-js/dist/umd/supabase.js'));
-const FA = path.dirname(require.resolve('@fortawesome/fontawesome-free/package.json'));
-const type = (f) => f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.json') ? 'application/json' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
-async function routes(page) {
-  await page.route('**/*', async (route) => {
-    const u = new URL(route.request().url());
-    if (u.hostname === 'app.local') {
-      let f;
-      if (u.pathname.startsWith('/Trasteo/v3/')) { const rel = u.pathname.slice('/Trasteo/v3/'.length) || 'index.html'; f = path.join(ROOT, 'app/dist', rel); }
-      else if (u.pathname.startsWith('/Trasteo/')) { const rel = u.pathname.slice('/Trasteo/'.length) || 'index.html'; f = path.join(ROOT, rel); }
-      if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ body: fs.readFileSync(f), contentType: type(f) });
-      return route.fulfill({ status: 404, body: '' });
-    }
-    if (u.hostname === 'cdnjs.cloudflare.com' && u.pathname.includes('font-awesome')) {
-      const rel = u.pathname.split('/6.4.0/')[1]; const f = path.join(FA, rel);
-      if (fs.existsSync(f)) return route.fulfill({ body: fs.readFileSync(f), contentType: type(f) });
-    }
-    if (u.hostname === 'cdn.jsdelivr.net' && u.pathname.includes('supabase-js')) return route.fulfill({ body: SUPA, contentType: 'text/javascript' });
-    if (u.hostname === 'cdn.tailwindcss.com') return route.fulfill({ contentType: 'text/javascript', body: 'window.tailwind={config:{}};' });
-    if (u.hostname.endsWith('supabase.co')) {
-      if (u.pathname === '/rest/v1/songs') return route.fulfill({ body: JSON.stringify(SONGS), contentType: 'application/json' });
-      if (u.pathname.startsWith('/rest/v1/')) return route.fulfill({ body: '[]', contentType: 'application/json' });
-      return route.fulfill({ status: 401, body: '{}', contentType: 'application/json' });
-    }
-    return route.fulfill({ status: 503, body: '' });
-  });
-}
-
+const { routes: serve } = require('./lib');
+const routes = (page) => serve(page, SONGS);
 const SONGS = [
  { id: 11, slug: 's1', artist: 'Prueba', title: 'Canción Uno', url: 'u1', raw_content: '[Am]Hola que [F]tal\n[C]esto es una [G]prueba\n\nEstribillo:\n[Dm]La la [E7]la\n[Bm7b5]raro [C#m]sost [Bb]bem', submitted_by: 'ana', submitted_by_id: null, hidden: false },
  { id: 12, slug: 's2', artist: 'Otra', title: 'Bajo la Luna', url: 'u2', raw_content: 'Bm        G\nTexto con acordes encima\nF#m  D/F#\nsegunda línea\n\ne|---0---2---|\nB|---1---3---|', submitted_by: null, submitted_by_id: null, hidden: false },

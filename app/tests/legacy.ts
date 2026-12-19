@@ -17,6 +17,7 @@ export const LEGACY_FUNCTIONS = [
   'rawContentToBracketed', 'importCleanToken', 'importNormalizeChord', 'importParseChordLine', 'importMergeLine', 'convertChordsOverLyrics',
   'importDetectKey', 'normStripAnnotations', 'normChordToken', 'normParseChordLine', 'normalizeSongContent', 'transposeTabLine',
   'normalizeTextForMatch', 'slugifyPublicPath', 'displaySongTitle', 'mapSupabaseSongRow', 'ensureSongVersions',
+  'buildChordDiagramSvg',
 ] as const;
 
 const LEGACY_CONSTS = [
@@ -26,7 +27,7 @@ const LEGACY_CONSTS = [
 ];
 
 type AnyFn = (...args: never[]) => unknown;
-export type Legacy = Record<(typeof LEGACY_FUNCTIONS)[number], AnyFn> & { setNotation(n: 'english' | 'latin'): void };
+export type Legacy = Record<(typeof LEGACY_FUNCTIONS)[number], AnyFn> & { setNotation(n: 'english' | 'latin'): void; setLeftHanded(on: boolean): void };
 
 let cached: Legacy | null = null;
 
@@ -50,8 +51,8 @@ export function loadLegacy(): Legacy {
   }
   const missing = [...wanted].filter((n) => !found.has(n));
   if (missing.length) throw new Error('No se encuentran en index.html: ' + missing.join(', '));
-  const code = `var notationSystem = 'english';\n${chunks.join('\n')}\n` +
-    `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, ${LEGACY_FUNCTIONS.join(', ')} };`;
+  const code = `var notationSystem = 'english';\nvar leftHanded = false;\nfunction acHex(shade) { return '#AC' + shade; }\n${chunks.join('\n')}\n` +
+    `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, setLeftHanded(on) { leftHanded = on; }, ${LEGACY_FUNCTIONS.join(', ')} };`;
   const ctx = vm.createContext({});
   vm.runInContext(code, ctx, { filename: 'index.html (legacy)' });
   cached = (ctx as { __legacy: Legacy }).__legacy;
