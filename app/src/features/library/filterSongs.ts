@@ -3,7 +3,7 @@ import type { Song, SongVersion } from '../../data/types';
 import type { SongStats } from '../../data/localStore';
 import { normalizeTextForMatch } from '../../music/text';
 
-export type ListTab = 'all' | 'recent';
+export type ListTab = 'all' | 'recent' | 'setlists';
 
 export interface ListFilter {
   query: string;

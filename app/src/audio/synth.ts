@@ -1,0 +1,53 @@
+// Sonido básico de la app actual (ensureAudio, getStudioBus, playAcousticString, playChordAudio): una onda
+// triangular con ataque y caída. El motor con instrumentos reales llegará en la Fase 4.
+import { getChordNotes } from '../music/chords';
+import { noteToFreq } from '../music/notes';
+import { voicingFreqs, type FretShape } from '../music/voicings';
+
+let ctx: AudioContext | null = null;
+let bus: { ctx: AudioContext; input: GainNode } | null = null;
+
+export function ensureAudio(): AudioContext | null {
+  if (!ctx) {
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctor) ctx = new Ctor();
+  }
+  if (ctx && ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+function studioBus(c: AudioContext) {
+  if (bus && bus.ctx === c) return bus;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.85, c.currentTime);
+  gain.connect(c.destination);
+  bus = { ctx: c, input: gain };
+  return bus;
+}
+
+export function playAcousticString(freq: number, duration = 0.8, delay = 0, velocity = 0.12): void {
+  const c = ensureAudio();
+  if (!c) return;
+  const b = studioBus(c);
+  const now = c.currentTime + Math.max(0, delay);
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(Math.max(32, Math.min(4200, freq)), now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(velocity, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(b.input);
+  osc.start(now);
+  osc.stop(now + duration + 0.04);
+}
+
+/** playChordAudio: con guitarra suena la digitación elegida; con otros instrumentos, las notas del acorde. */
+export function playChord(chord: string, guitarShape: FretShape | null, arpeggio = false): void {
+  if (guitarShape) {
+    voicingFreqs(guitarShape).forEach((f, i) => playAcousticString(f, 1.1, arpeggio ? i * 0.12 : i * 0.018, 0.1));
+    return;
+  }
+  getChordNotes(chord).forEach((n, i) => playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), 0.85, arpeggio ? i * 0.14 : i * 0.02, 0.11));
+}

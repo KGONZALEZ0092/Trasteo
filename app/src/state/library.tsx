@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { getSupabase } from '../data/supabase';
 import { loadCatalog } from '../data/songs';
 import type { Song } from '../data/types';
-import type { SongStats } from '../data/localStore';
+import type { Setlist, SongStats } from '../data/localStore';
 import { buildDemoSong } from '../features/library/demoSong';
 import { usePrefs } from './prefs';
 
@@ -21,6 +21,9 @@ interface LibraryApi {
   toggleFavorite(id: string | number): boolean;
   stats: Record<string, SongStats>;
   recordOpened(id: string | number): void;
+  setlists: Setlist[];
+  /** Cambia las setlists y las guarda en trasteo_setlists_v1 (solo en el dispositivo hasta el bloque 6). */
+  updateSetlists(fn: (cur: Setlist[]) => Setlist[]): void;
 }
 
 const Ctx = createContext<LibraryApi | null>(null);
@@ -36,6 +39,7 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(store.readFavorites(userKey)));
   const [stats, setStats] = useState<Record<string, SongStats>>(() => store.readStats());
   const [attempt, setAttempt] = useState(0);
+  const [setlists, setSetlists] = useState<Setlist[]>(() => store.readSetlists());
 
   useEffect(() => {
     let cancelled = false;
@@ -61,6 +65,7 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     const onStorage = (e: StorageEvent) => {
       if (e.key === 'trasteo_favs_v1') setFavorites(new Set(store.readFavorites(store.currentUserKey())));
       if (e.key === 'trasteo_stats_v1') setStats(store.readStats());
+      if (e.key === 'trasteo_setlists_v1') setSetlists(store.readSetlists());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -84,10 +89,17 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     setStats(store.readStats());
   }, [store]);
 
+  const updateSetlists = useCallback((fn: (cur: Setlist[]) => Setlist[]) => {
+    // Se parte de lo guardado, por si la app actual lo cambió en otra pestaña.
+    const next = fn(store.readSetlists());
+    store.writeSetlists(next);
+    setSetlists(next);
+  }, [store]);
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened }),
-    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened]);
+  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists }),
+    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

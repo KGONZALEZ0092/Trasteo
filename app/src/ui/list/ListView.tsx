@@ -7,18 +7,29 @@ import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { BrandMark } from '../BrandMark';
+import { SetlistsPanel } from '../setlists/SetlistsPanel';
+import { hasSong } from '../../features/library/setlists';
+import type { Song } from '../../data/types';
 
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
 const TAB_ON = 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition';
 const TAB_OFF = 'px-2.5 py-1 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 transition';
 
-export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string | number): void; onOpenSettings(): void }) {
+export interface ListNav {
+  tab: ListTab; setTab(t: ListTab): void;
+  activeSetlistId: string | null; setActiveSetlistId(id: string | null): void;
+  openFromSetlist(setlistId: string, songId: string | number): void;
+  startGig(setlistId: string): void;
+  addToSetlist(song: Song): void;
+}
+
+export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; nav: ListNav }) {
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
-  const { songs, status, reload, favorites, toggleFavorite, stats } = useLibrary();
+  const { songs, status, reload, favorites, toggleFavorite, stats, setlists } = useLibrary();
   const [query, setQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [tab, setTab] = useState<ListTab>('all');
+  const { tab, setTab } = nav;
   const [tag, setTag] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const countRef = useRef<HTMLDivElement>(null);
@@ -45,7 +56,7 @@ export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string
           <div className="flex items-center gap-2 min-w-0 shrink-0 w-full lg:w-auto">
             <BrandMark />
             <div className="flex items-center gap-1.5 lg:gap-1 shrink-0 ml-auto lg:ml-0">
-              <button type="button" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); }}
+              <button type="button" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on && tab !== 'all') setTab('all'); }}
                 className={favoritesOnly ? 'w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 active:scale-95 flex items-center justify-center border border-amber-300 transition text-xs' : 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs'}
                 title={tx('Favoritas')} aria-label={tx('Favoritas')} aria-pressed={favoritesOnly}>
                 <i className="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
@@ -74,9 +85,14 @@ export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string
           <div className="flex items-center gap-1.5 text-[11px] shrink-0 lg:pr-2">
             <button type="button" onClick={() => setTab('all')} className={tab === 'all' ? TAB_ON : TAB_OFF} aria-pressed={tab === 'all'}>{t('tabAll')}</button>
             <button type="button" onClick={() => setTab('recent')} className={tab === 'recent' ? TAB_ON : TAB_OFF} aria-pressed={tab === 'recent'}>{t('tabRecent')}</button>
+            <button type="button" onClick={() => setTab('setlists')} className={tab === 'setlists' ? TAB_ON : TAB_OFF} aria-pressed={tab === 'setlists'}>{t('tabSetlists')}</button>
           </div>
         </div>
       </header>
+
+      {tab === 'setlists' && (
+        <SetlistsPanel activeId={nav.activeSetlistId} onSelect={nav.setActiveSetlistId} onOpenSong={nav.openFromSetlist} onStartGig={nav.startGig} />
+      )}
 
       {tags.length > 0 && (
         <div className="px-3 lg:px-6 py-1.5 bg-[#FAF7F2] border-b border-[#EFE9DC] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -104,6 +120,7 @@ export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string
         <main className="flex-1 divide-y divide-[#EFE9DC] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:p-6 lg:content-start pb-20">
           {items.map(({ song, lyricHit }) => {
             const isFav = favorites.has(String(song.id));
+            const inSetlist = setlists.some((sl) => hasSong(sl, song.id));
             const verCount = song.versions?.length || 1;
             return (
               <div key={String(song.id)} role="button" tabIndex={0} onClick={() => onOpenSong(song.id)}
@@ -121,6 +138,11 @@ export function ListView({ onOpenSong, onOpenSettings }: { onOpenSong(id: string
                   <div className="text-[11px] text-stone-500 truncate leading-tight">{song.artist || ''}</div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
+                  <button type="button" onClick={(e) => { e.stopPropagation(); nav.addToSetlist(song); }}
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${inSetlist ? 'text-amber-600 bg-amber-50' : 'text-stone-400 hover:text-amber-700 hover:bg-stone-100'} transition`}
+                    title={tx('Añadir a setlist')} aria-label={tx('Añadir a setlist')}>
+                    <i className="fa-solid fa-list-ul" aria-hidden="true"></i>
+                  </button>
                   <button type="button" onClick={(e) => { e.stopPropagation(); onFav(song.id); }}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${isFav ? 'text-amber-400' : 'text-stone-300 hover:text-amber-400'} transition`}
                     title={tx('Favorita')} aria-label={tx('Favorita')} aria-pressed={isFav}>
