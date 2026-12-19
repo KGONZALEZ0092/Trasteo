@@ -28,6 +28,16 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
 
   useEffect(() => { window.scrollTo?.(0, 0); }, [song.id]);
 
+  // En el móvil los controles van plegados bajo «Controles» (preferencia compartida con la app actual).
+  const [collapsed, setCollapsed] = useState(() => {
+    try { const v = window.localStorage.getItem('trasteo_song_controls_collapsed'); return v === null ? true : v === '1'; } catch { return true; }
+  });
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { window.localStorage.setItem('trasteo_song_controls_collapsed', next ? '1' : '0'); } catch { /* sin almacenamiento */ }
+  };
+
   const shift = transpose - capo;
   const tk = targetKey(version.key || song.key || 'C', shift);
   const show = (ch: string) => formatChordDisplay(ch, prefs.notation);
@@ -90,7 +100,14 @@ export function SongView({ song, onBack }: { song: Song; onBack(): void }) {
 
       <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-10 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto lg:border-l lg:border-[#E6DEC8] bg-[#FAF7F2]/60">
-          <div className="bg-[#F7F4EE] border-b border-[#E6DEC8] px-2 py-1 space-y-1">
+          <div id="song-controls-bar" className={`bg-[#F7F4EE] border-b border-[#E6DEC8] px-2 py-1 space-y-1 ${collapsed ? 'ctl-collapsed' : ''}`}>
+            <div id="song-controls-mini" className="flex items-center gap-1.5">
+              <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} className="flex items-center gap-1.5 px-2.5 rounded-lg bg-white border border-[#DED5C1] text-stone-800 font-bold">
+                <i className="fa-solid fa-sliders text-amber-700" aria-hidden="true"></i><span>{tx('Controles')}</span>
+                <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'} text-[10px] text-stone-500`} aria-hidden="true"></i>
+              </button>
+              <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{[`Tono ${show(tk.key)}`, capo ? `Cejilla ${capo}` : ''].filter(Boolean).join(' · ')}</span>
+            </div>
             {song.versions.length > 1 && (
               <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5 text-[10px]">
                 <div className="flex items-center gap-1 flex-1 min-w-0">
