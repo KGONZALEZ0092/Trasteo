@@ -1,0 +1,33 @@
+# Registro de cambios
+
+## [Publicación] · 19/12/2026 · Flujo de GitHub Pages
+- `.github/workflows/pages.yml`: publica la app actual en `/Trasteo/` y la vista previa de la v3 en `/Trasteo/v3/` (requiere origen «GitHub Actions» en Settings → Pages).
+
+## [Decisión B14] · 19/12/2026 · Eliminado el scraper de LaCuerda
+- Workflow «Sincronizar canciones a Supabase» desactivado en GitHub (deja de ejecutarse cada lunes).
+- Borrados `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt`.
+- No se ha tocado la base de datos: las 10 canciones ya importadas se quedan como están, por decisión del propietario.
+
+## [Fase 1 · bloque 4] · 19/12/2026 · Ajustes e idiomas en la v3 (la app publicada no cambia)
+- Idiomas: diccionarios extraídos de `index.html` (10 idiomas) y traslado de `t()`/`uiTr()`, con carga bajo demanda.
+- Preferencias compartidas con la app actual (`trasteo_prefs_v1`) y aplicación del aspecto (oscuro, tema, escala, fuente, RTL).
+- Componentes base: ventana, interruptor y aviso. Primera pantalla real: Ajustes, con el mismo aspecto que la actual.
+- Pruebas: 14 nuevas (52 en total) y `tools/qa/v3-settings.js`, comparación en navegador con la app actual.
+
+## [Fase 1 · bloque 3 + H8] · 19/12/2026
+- **H8 (preparado, no ejecutado en producción):** SQL de `user_setlists` y `user_song_notes` con RLS (`supabase/migrations`) y parche de 7 líneas en `index.html` para no perder la transposición por canción de las setlists al sincronizar. Publicar el parche ANTES de ejecutar el SQL.
+- Capa de datos de la v3 (`app/src/data/`): catálogo por páginas, errores visibles, almacenamiento local compartido con la app actual y sincronización de favoritas, notas y setlists.
+- Pruebas: 10 de seguridad SQL, prueba en navegador de H8, 14 pruebas de la capa de datos y prueba de solo lectura contra el Supabase real.
+
+## [Fase 1 · bloques 1-2] · 19/12/2026 · Base de Trasteo 3.0 (la app publicada no cambia)
+- Nuevo proyecto `app/` (Vite, React, TypeScript, Tailwind 3.4, Vitest) con los estilos de la app actual copiados literalmente.
+- Núcleo musical trasladado a TypeScript (`app/src/music/`): transposición, notación, acordes, digitaciones, versión fácil, formatos de canción y modelo de línea de canción.
+- Pruebas de equivalencia que comparan cada función con la original de `index.html` (24 pruebas; también verificado con el catálogo real).
+- Integración continua: `.github/workflows/app-ci.yml`.
+- Detectado B22: la vista de canción no reconoce acordes como `[Bm7b5]` o `[C°]` (documentado; corrección prevista en la Fase 2).
+
+## [Fase 0] · 19/12/2026 · Auditoría (sin cambios en la app)
+- Añadido `docs/fase-0/`: informe de auditoría, propuesta de arquitectura, riesgos y plan de trabajo.
+- Añadido `tools/qa/smoke-v2.js`: prueba de humo automatizada (escritorio y móvil) de la app actual.
+- Comprobaciones de solo lectura en el Supabase de producción: las tablas `user_setlists`, `user_song_notes` y `custom_songs` no existen (la sincronización de setlists y notas no funciona).
+- `index.html`, `sw.js` y `manifest.json` no se han modificado.

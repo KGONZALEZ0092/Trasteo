@@ -4876,18 +4876,22 @@ Final:
                         user_id: cloudUserId,
                         name: sl.name,
                         song_ids: Array.isArray(sl.songIds) ? sl.songIds : [],
+                        song_meta: (sl.songMeta && typeof sl.songMeta === 'object') ? sl.songMeta : {},
                         updated_at: new Date().toISOString()
                     }));
                     await supabaseClient.from('user_setlists').upsert(slRows, { onConflict: 'id' });
                 }
                 const { data: slData } = await supabaseClient
                     .from('user_setlists')
-                    .select('id, name, song_ids')
+                    .select('id, name, song_ids, song_meta')
                     .eq('user_id', cloudUserId);
                 if (Array.isArray(slData) && slData.length) {
                     const mapSl = new Map(setlists.map(s => [s.id, s]));
                     slData.forEach(row => {
-                        mapSl.set(row.id, { id: row.id, name: row.name, songIds: Array.isArray(row.song_ids) ? row.song_ids : [] });
+                        // Se conserva lo que solo existe en local (p. ej. songMeta: transposición por canción) si la nube no lo trae
+                        const prev = mapSl.get(row.id) || {};
+                        const cloudMeta = (row.song_meta && typeof row.song_meta === 'object') ? row.song_meta : null;
+                        mapSl.set(row.id, { ...prev, id: row.id, name: row.name, songIds: Array.isArray(row.song_ids) ? row.song_ids : [], songMeta: cloudMeta && Object.keys(cloudMeta).length ? cloudMeta : (prev.songMeta || {}) });
                     });
                     setlists = Array.from(mapSl.values());
                     if (!setlists.some(s => s.id === activeSetlistId)) activeSetlistId = setlists[0]?.id || null;
@@ -4974,6 +4978,7 @@ Final:
                     user_id: cloudUserId,
                     name: sl.name,
                     song_ids: Array.isArray(sl.songIds) ? sl.songIds : [],
+                    song_meta: (sl.songMeta && typeof sl.songMeta === 'object') ? sl.songMeta : {},
                     updated_at: new Date().toISOString()
                 }, { onConflict: 'id' });
             } catch (e) {}
