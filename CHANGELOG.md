@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 5, tercera parte] · 19/12/2026 · Navegación y herramientas de la canción en la v3
+- Barra inferior del móvil, hojas de opciones y botones de cabecera; lo no migrado abre la app actual en esa pantalla (`?vista=…`).
+- `index.html`: 3 líneas para abrir perfil, cuenta, «¿Qué puedo tocar?», peticiones, componer y diccionario por dirección (sin cambios visibles).
+- Compartir canción y setlist, etiquetas propias (arreglo B23), notas, entrenador, copiar, imprimir y denunciar.
+- Pruebas: 75 unitarias, `tools/qa/v3-nav.js` 31/31 y regresión completa.
+- El secreto `DATABASE_URL` del repositorio ya está borrado.
+
 ## [Fase 1 · bloque 5, segunda parte] · 19/12/2026 · Setlists, Modo Bolo y diagramas en la v3
 - Diagramas de acordes (tira, instrumentos y ventana de acorde con sonido), idénticos a la app actual.
 - Setlists (crear, borrar con deshacer, añadir, ordenar, buscar, tono por canción), compartidas con la app actual.
