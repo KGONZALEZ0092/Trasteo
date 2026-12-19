@@ -21,7 +21,7 @@
 
 1. **Acceso a Supabase para terminar la auditoría** (una de las opciones de §6 del informe de auditoría).
 2. **Stripe**: ¿está en modo *test* o *live*? ¿Hay suscriptores reales? (Si los hay, el flujo PRO actual no se toca.)
-3. **Scraper de LaCuerda**: ¿lo pausamos ya (desactivar el `schedule` del workflow)?
+3. **Scraper de LaCuerda**: ✅ **decidido (19/12/2026): eliminarlo.** Workflow desactivado en GitHub y archivos borrados en la rama de trabajo.
 4. **Anuncio simulado de Elixir**: ¿lo retiramos o lo sustituimos por un hueco «Hazte PRO» propio hasta tener publicidad real?
 5. **`index1.html`**: ¿autorizas retirarlo de la web publicada? (Queda en el historial de Git.)
 6. **Hotfixes en la app actual** (§3): ¿autorizas aplicarlos ya en la versión publicada?
