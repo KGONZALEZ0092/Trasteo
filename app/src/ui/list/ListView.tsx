@@ -6,6 +6,7 @@ import { formatChordDisplay } from '../../music/notes';
 import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
+import { openInLegacy } from '../nav/legacy';
 import { BrandMark } from '../BrandMark';
 import { SetlistsPanel } from '../setlists/SetlistsPanel';
 import { hasSong } from '../../features/library/setlists';
@@ -21,6 +22,7 @@ export interface ListNav {
   openFromSetlist(setlistId: string, songId: string | number): void;
   startGig(setlistId: string): void;
   addToSetlist(song: Song): void;
+  favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
 export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; nav: ListNav }) {
@@ -28,7 +30,7 @@ export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: s
   const { t, tx } = tr;
   const { songs, status, reload, favorites, toggleFavorite, stats, setlists } = useLibrary();
   const [query, setQuery] = useState('');
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const { favoritesOnly, setFavoritesOnly } = nav;
   const { tab, setTab } = nav;
   const [tag, setTag] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -56,12 +58,36 @@ export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: s
           <div className="flex items-center gap-2 min-w-0 shrink-0 w-full lg:w-auto">
             <BrandMark />
             <div className="flex items-center gap-1.5 lg:gap-1 shrink-0 ml-auto lg:ml-0">
-              <button type="button" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on && tab !== 'all') setTab('all'); }}
+              <button type="button" id="fav-filter-btn" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on && tab !== 'all') setTab('all'); }}
                 className={favoritesOnly ? 'w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 active:scale-95 flex items-center justify-center border border-amber-300 transition text-xs' : 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs'}
                 title={tx('Favoritas')} aria-label={tx('Favoritas')} aria-pressed={favoritesOnly}>
                 <i className="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
               </button>
-              <button type="button" onClick={onOpenSettings} className={HDR_BTN} title={t('settings')} aria-label={t('settings')}>
+              <button type="button" id="lessons-header-btn" onClick={() => openInLegacy('aprende')} className={`${HDR_BTN} text-zinc-100`} title={tx('Aprende teoría')} aria-label={tx('Aprende teoría')}>
+                <i className="fa-solid fa-graduation-cap text-sky-400" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="profile-header-btn" onClick={() => openInLegacy('perfil')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Perfil y ranking')} aria-label={tx('Perfil y ranking')}>
+                <i className="fa-solid fa-trophy text-amber-400" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="auth-header-btn" onClick={() => openInLegacy('cuenta')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Cuenta y favoritos')} aria-label={tx('Cuenta y favoritos')}>
+                <i className="fa-solid fa-user text-amber-400" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="scales-header-btn" onClick={() => openInLegacy('escalas')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Escalas y Círculo de Quintas')} aria-label={tx('Escalas y Círculo de Quintas')}>
+                <i className="fa-solid fa-layer-group" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="chord-dict-header-btn" onClick={() => openInLegacy('diccionario')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Diccionario de acordes y arpegios')} aria-label={tx('Diccionario de acordes y arpegios')}>
+                <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="tuner-header-btn" onClick={() => openInLegacy('afinador')} className="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title={tx('Afinador')} aria-label={tx('Afinador')}>
+                <i className="fa-solid fa-wave-square" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="game-header-btn" onClick={() => openInLegacy('mastil')} className={`${HDR_BTN} text-emerald-400`} title={tx('Reto de Destreza')} aria-label={tx('Reto de Destreza')}>
+                <i className="fa-solid fa-gamepad" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="composer-header-btn" onClick={() => openInLegacy('componer')} className={`hidden lg:flex ${HDR_BTN} text-pink-400`} title={tx('Componer')} aria-label={tx('Componer')}>
+                <i className="fa-solid fa-pen-nib" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="settings-header-btn" onClick={onOpenSettings} className={`hidden lg:flex ${HDR_BTN}`} title={t('settings')} aria-label={t('settings')}>
                 <i className="fa-solid fa-gear text-amber-300" aria-hidden="true"></i>
               </button>
             </div>

@@ -46,7 +46,10 @@ async function measure(page, which) {
   }, panelSel[which]);
 }
 async function openLegacy(page) { await page.goto('http://app.local/Trasteo/', { waitUntil: 'load' }); await page.waitForTimeout(2500); await page.evaluate(() => { document.getElementById('intro-overlay')?.remove(); openSettingsModal(); }); await page.waitForTimeout(400); }
-async function openV3(page) { await page.goto('http://app.local/Trasteo/v3/', { waitUntil: 'load' }); await page.waitForTimeout(800); await page.click('header button[aria-label]'); await page.waitForTimeout(400); }
+async function openV3(page) { await page.goto('http://app.local/Trasteo/v3/', { waitUntil: 'load' }); await page.waitForTimeout(800); // Como en la app actual: en escritorio, el engranaje de la cabecera; en el móvil, «Cuenta → Ajustes» de la barra inferior.
+  if (await page.locator('#settings-header-btn').isVisible()) await page.click('#settings-header-btn');
+  else { await page.click('#bottom-nav [data-bn="me"]'); await page.waitForTimeout(250); await page.click('#bn-sheet .bn-panel > div:last-child > button:last-child'); }
+  await page.waitForTimeout(400); }
 (async () => {
   const b = await chromium.launch(); const results = {};
   for (const [label, opts] of [['desktop', { viewport: { width: 1366, height: 900 } }], ['mobile', devices['iPhone 13']]]) {

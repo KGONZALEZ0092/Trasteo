@@ -24,6 +24,20 @@ interface LibraryApi {
   setlists: Setlist[];
   /** Cambia las setlists y las guarda en trasteo_setlists_v1 (solo en el dispositivo hasta el bloque 6). */
   updateSetlists(fn: (cur: Setlist[]) => Setlist[]): void;
+  /** Etiquetas propias de una canción (trasteo_base_song_meta_v1; la app actual las aplica igual). */
+  setSongTags(id: string | number, tags: string[]): void;
+  /** Notas personales por canción (trasteo_notes_v1, solo en el dispositivo hasta el bloque 6). */
+  notes: Record<string, string>;
+  setNote(id: string | number, text: string): void;
+}
+
+type BaseMeta = Record<string, Record<string, unknown>>;
+/** applyBaseSongMeta de la app actual: las etiquetas guardadas sustituyen a las de la canción. */
+function withBaseMeta(songs: Song[], meta: BaseMeta): Song[] {
+  return songs.map((s) => {
+    const tags = meta[String(s.id)]?.tags;
+    return Array.isArray(tags) ? { ...s, tags: tags.map(String) } : s;
+  });
 }
 
 const Ctx = createContext<LibraryApi | null>(null);
@@ -34,7 +48,10 @@ const defaultLoader: CatalogLoader = () => loadCatalog(getSupabase());
 export function LibraryProvider({ children, loader = defaultLoader }: { children: ReactNode; loader?: CatalogLoader }) {
   const { store } = usePrefs();
   const userKey = store.currentUserKey();
-  const [songs, setSongs] = useState<Song[]>(() => [buildDemoSong()]);
+  const [rawSongs, setSongs] = useState<Song[]>(() => [buildDemoSong()]);
+  const [baseMeta, setBaseMeta] = useState<BaseMeta>(() => store.readBaseMeta());
+  const [notes, setNotes] = useState<Record<string, string>>(() => store.readNotes());
+  const songs = useMemo(() => withBaseMeta(rawSongs, baseMeta), [rawSongs, baseMeta]);
   const [status, setStatus] = useState<CatalogStatus>({ kind: 'loading' });
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(store.readFavorites(userKey)));
   const [stats, setStats] = useState<Record<string, SongStats>>(() => store.readStats());
@@ -66,6 +83,8 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
       if (e.key === 'trasteo_favs_v1') setFavorites(new Set(store.readFavorites(store.currentUserKey())));
       if (e.key === 'trasteo_stats_v1') setStats(store.readStats());
       if (e.key === 'trasteo_setlists_v1') setSetlists(store.readSetlists());
+      if (e.key === 'trasteo_base_song_meta_v1') setBaseMeta(store.readBaseMeta());
+      if (e.key === 'trasteo_notes_v1') setNotes(store.readNotes());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -96,10 +115,24 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     setSetlists(next);
   }, [store]);
 
+  const setSongTags = useCallback((id: string | number, tags: string[]) => {
+    const meta = store.readBaseMeta();
+    meta[String(id)] = { ...(meta[String(id)] || {}), tags };
+    store.writeBaseMeta(meta);
+    setBaseMeta(meta);
+  }, [store]);
+
+  const setNote = useCallback((id: string | number, text: string) => {
+    const cur = store.readNotes();
+    cur[String(id)] = text;
+    store.writeNotes(cur);
+    setNotes(cur);
+  }, [store]);
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists }),
-    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists]);
+  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote }),
+    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

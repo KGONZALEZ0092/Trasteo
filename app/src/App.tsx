@@ -11,6 +11,7 @@ import { ListView } from './ui/list/ListView';
 import { SettingsModal } from './ui/settings/SettingsModal';
 import { SongView } from './ui/song/SongView';
 import { Toast } from './ui/Toast';
+import { BottomNav } from './ui/nav/BottomNav';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -27,6 +28,7 @@ function Shell() {
   const [setlistTarget, setSetlistTarget] = useState<Song | null>(null);
   // Contexto de apertura: desde qué setlist se abrió (para su tono) y si estamos en Modo Bolo.
   const [fullscreen, setFullscreen] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
@@ -82,7 +84,12 @@ function Shell() {
     exit: () => { setFullscreen(false); setTab('setlists'); setActiveSetlistId(ctxSetlist.id); back(); },
   } : null;
 
-  const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget };
+  const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget, favoritesOnly, setFavoritesOnly };
+
+  // Barra inferior (bnGo): «Canciones» quita el filtro de favoritas y vuelve a la lista; «Favoritos» lo alterna.
+  const toList = () => { if (songId) back(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const bnSongs = () => { setFavoritesOnly(false); toList(); };
+  const bnFavs = () => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); toList(); };
 
   return (
     <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
@@ -93,6 +100,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} nav={nav} />
       )}
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <Toast />

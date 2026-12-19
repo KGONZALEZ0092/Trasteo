@@ -85,7 +85,7 @@ Pospuesto al bloque 12 (PWA y offline), con justificación: **IndexedDB** para c
 
 Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la comparación se generó el CSS de `index.html` con el Tailwind 3 local y la misma configuración de colores. Las fuentes de Google tampoco cargan allí, así que ambas versiones se compararon con la misma fuente de respaldo.
 
-## Bloque 5 · Lista, canción, setlists y Modo Bolo 🟡 (dos partes publicadas)
+## Bloque 5 · Lista, canción, setlists, Modo Bolo y navegación 🟡 (tres partes publicadas)
 **Hecho**
 - **Lista** (`src/ui/list/ListView.tsx`, `src/features/library/`): catálogo desde Supabase (por páginas, sin ocultas), canción de prueba siempre disponible, búsqueda sin tildes en título, artista, etiquetas y letra (las coincidencias en la letra van al final, con la marca «En la letra»), favoritas (filtro y estrella, límite de 100 de la versión gratuita), pestañas Todas/Recientes, etiquetas, contador y marca «Sin revisar».
 - **Canción** (`src/ui/song/SongView.tsx`): letra y acordes con el mismo marcado que la app actual, transposición, cejilla, versión fácil (con cejilla sugerida), notación, tamaño de letra, «Solo acordes», selector de versiones y favorita. En el móvil los controles se pliegan bajo «Controles», como en la actual.
@@ -100,7 +100,16 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 - Mejora: al comparar canciones de un setlist, la v3 trata siempre los ids como texto (la app actual mezcla número y texto en algunos sitios).
 - **Setlists de grupo:** la v3 las muestra y permite tocarlas en Modo Bolo, pero no editarlas hasta el bloque 10 (avisa de que se editan en la app actual). Tampoco sincroniza el Modo Bolo entre integrantes (bloque 10).
 
-**Pendiente en este bloque:** compartir, notas, votos, denuncias, metrónomo y banda (bloque 11), etiquetas y tono propios (`trasteo_base_song_meta_v1`), cabecera completa, barra inferior y menú «Más». Mientras tanto, la v3 no muestra esos botones.
+**Tercera parte (navegación y herramientas de la canción)**
+- **Barra inferior del móvil** (Canciones, Favoritos, Aprende, Afinador, Juegos, Útiles, Cuenta) con sus hojas de opciones, y **todos los botones de la cabecera** de la app actual (`src/ui/nav/`). Se oculta en pantalla completa y en Modo Bolo, como en la actual.
+- **Puente con la app actual:** lo que la v3 aún no tiene (afinador, Aprende, juegos, escalas, diccionario, «¿Qué puedo tocar?», componer, perfil, cuenta, peticiones) abre la app actual directamente en esa pantalla con `?vista=…`. Para ello se añadieron a `index.html` 3 líneas que abren también perfil, cuenta, «¿Qué puedo tocar?», peticiones, componer y diccionario por dirección (antes solo afinador, escalas, juegos y Aprende). No cambia nada visible en la app actual. Ajustes se abre en la v3.
+- El menú «Más» de la cabecera (`#header-more-menu`) **no se traslada**: en la app actual nunca llega a verse (en móvil lo oculta la barra inferior y en escritorio es `lg:hidden`); todas sus opciones están en la barra inferior y en la cabecera.
+- **Compartir** canción y setlist con el mismo enlace y código que la actual (`src/features/song/share.ts`); el enlace apunta a la app actual, que es la que los importa.
+- **Herramientas de la canción:** «Más» (versiones y **etiquetas propias**), **entrenador** de acordes (Siguiente / Auto 4s), **notas personales**, **copiar** e **imprimir**; **denunciar** (misma fila en `song_reports` que la actual, sin sesión).
+- **Arreglo B23 (app actual, nuevo):** las etiquetas que se añaden a una canción del catálogo en la app actual se pierden al recargar (se guardan en una clave que se borra al arrancar). La v3 las guarda en `trasteo_base_song_meta_v1`, que la app actual ya sabe leer: las etiquetas añadidas en la v3 se conservan y también se ven en la actual.
+- Pequeña mejora: el entrenador empieza por el primer acorde (en la actual el primer «Siguiente» salta al segundo).
+
+**Pendiente en este bloque:** votar versiones y «+ Versión» (necesitan sesión: bloque 6), compartir setlist con el grupo (bloque 10), metrónomo y banda (bloque 11).
 **Limitación temporal:** la v3 todavía no inicia sesión (bloque 6); las favoritas que marques en ella se guardan en el dispositivo y no se suben a tu cuenta.
 
 **Pruebas (resultados reales)**
@@ -115,6 +124,10 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | **Navegador** (`tools/qa/v3-setlists.js`, escritorio e iPhone 13): tira de diagramas y ventana de acorde con SVG idéntico; setlist creada en la v3 guardada en el formato de la actual y leída por ella; setlist creada en la actual leída por la v3; abrir desde setlist con su tono da el mismo texto que la actual; Modo Bolo (pantalla completa, 1/2 → 2/2, flecha izquierda, Escape, «Salir» al setlist); auto-scroll avanza, se pausa y guarda 1,5x | ✅ 28/28; 0 errores de JavaScript |
 | Prueba de que detecta fallos: se anuló a propósito el tono por canción del setlist | ✅ 6 comprobaciones fallaron; al restaurar, 28/28 |
 | Repetición de `tools/qa/v3-songs.js` | ✅ 56/56 idénticos |
+| Unitarias de compartir, copiar y etiquetas (`tests/share.test.ts`: token idéntico al de `encodeShareToken` y descodificable por la actual) | ✅ 5/5 (75 en total) |
+| **Navegador** (`tools/qa/v3-nav.js`, escritorio e iPhone 13): barra inferior, hojas y cabecera; «Afinador», «Diccionario», «Aprende» y «Perfil» abren la app actual en esa pantalla; Ajustes abre los de la v3; copiar igual que la actual; nota y etiqueta de la v3 vistas por la actual; misma denuncia que la actual; la actual importa la canción y el setlist compartidos desde la v3; barra oculta en Modo Bolo | ✅ 31/31; 0 errores de JavaScript |
+| Prueba de que detecta fallos: copiar sin transponer y etiquetas sin guardar | ✅ 4 comprobaciones fallaron; al restaurar, 31/31 |
+| Regresión: `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos (se corrigió la forma de abrir Ajustes en la prueba, que fallaba desde la primera parte del bloque), `smoke-v2.js` de la app actual sin errores | ✅ |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
@@ -138,7 +151,9 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 - Observación (sin cambios): al transponer, `C#m` en tonalidad con bemoles se escribe `Gbm` / `Dbm` (es la ortografía de la app actual, a revisar en la Fase 2 junto con la simplificación).
 
 ## Errores pendientes (de la Fase 0, sin cambios)
-**B14 (scraper de LaCuerda): resuelto por decisión tuya (19/12/2026).** El workflow `Sincronizar canciones a Supabase` está desactivado en GitHub (ya no se ejecutará los lunes) y se han borrado `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt` (solo los usaba el scraper). Las 10 canciones que ya importó se quedan como están (decisión tuya, 19/12/2026). Pendiente: borrar el secreto `DATABASE_URL` del repositorio (lo haces tú en *Settings → Secrets and variables → Actions*).
+**B14 (scraper de LaCuerda): resuelto por decisión tuya (19/12/2026).** El workflow `Sincronizar canciones a Supabase` está desactivado en GitHub (ya no se ejecutará los lunes) y se han borrado `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt` (solo los usaba el scraper). Las 10 canciones que ya importó se quedan como están (decisión tuya, 19/12/2026). El secreto `DATABASE_URL` ya está borrado.
+
+**Secreto `DATABASE_URL`: borrado por ti (19/12/2026).**
 
 B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 

@@ -13495,8 +13495,11 @@ Final:
                 setTimeout(() => {
                     const v = new URLSearchParams(location.search).get('vista') || '';
                     const map = { afinador: 'openTuner', escalas: 'openScales', mastil: 'openGuitarHeroGame', salto: 'openRhythmCubeGame' };
+                    // Ventanas que abre Trasteo 3.0 (/v3/) mientras aún no las tiene: se abren y la dirección vuelve a la de inicio
+                    const modals = { perfil: 'openProfile', cuenta: 'openAuthModal', tocar: 'openPlayable', peticiones: 'openRequests', componer: 'openComposer', diccionario: 'openChordExplorerModal' };
                     try {
                         if (map[v]) window[map[v]]();
+                        else if (modals[v] && typeof window[modals[v]] === 'function') { window[modals[v]](); history.replaceState(history.state, '', navBaseUrl()); }
                         else if (v.startsWith('aprende')) openLessons(v.split('-')[1] || undefined);
                     } catch (e) {}
                 }, 400);

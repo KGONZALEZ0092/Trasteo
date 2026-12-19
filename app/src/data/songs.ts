@@ -137,3 +137,19 @@ export async function loadCatalog(sb: SupabaseClient, pageSize = PAGE_SIZE): Pro
   if (scores.ok) attachScores(songs, scores.value); else warnings.push({ source: 'scores', error: scores.error });
   return ok({ songs, warnings });
 }
+
+/** Denuncia de una canción (submitReport de la app actual). Se permite sin sesión: reporter_key identifica el dispositivo. */
+export interface SongReport { songId: string; versionId: string | null; reason: string; details: string; contact: string; reporterId: string | null; reporterKey: string }
+export async function submitSongReport(sb: SupabaseClient, r: SongReport): Promise<Result<void>> {
+  try {
+    const { error } = await sb.from('song_reports').insert({
+      song_id: r.songId,
+      version_id: r.versionId && r.versionId.startsWith('sv-') ? r.versionId.slice(3) : null,
+      reason: r.reason, details: r.details || null, contact: r.contact || null,
+      reporter_id: r.reporterId, reporter_key: r.reporterKey,
+    });
+    // Igual que la actual: una denuncia repetida del mismo dispositivo cuenta como enviada.
+    if (error && !/duplicate|unique/i.test(error.message || '')) return fail(error);
+    return ok(undefined);
+  } catch (e) { return fail(e); }
+}

@@ -1,0 +1,28 @@
+// Accesos de la barra inferior (BN_SHEETS de la app actual), la cabecera y el menú «Más».
+import type { LegacyView } from './legacy';
+
+/** 'settings' es nativo de la v3; el resto abre la app actual. */
+export type NavTarget = LegacyView | 'settings';
+export interface SheetItem { icon: string; color: string; label: string; sub: string; target: NavTarget }
+
+export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items: SheetItem[] }> = {
+  games: { title: 'Juegos', items: [
+    { icon: 'fa-cube', color: 'text-amber-500', label: 'Salto rítmico', sub: 'Entrena el ritmo, también con palmas', target: 'salto' },
+    { icon: 'fa-gamepad', color: 'text-emerald-500', label: 'Destreza en el Mástil', sub: 'Toca a tiempo con tu guitarra', target: 'mastil' },
+    { icon: 'fa-stopwatch', color: 'text-sky-500', label: 'Cambios en un minuto', sub: 'Cambia de acorde lo más rápido que puedas', target: 'aprende-changes' },
+    { icon: 'fa-ear-listen', color: 'text-violet-500', label: 'Entrenador de oído', sub: 'Intervalos y acordes', target: 'aprende-ear' },
+  ] },
+  tools: { title: 'Herramientas', items: [
+    { icon: 'fa-wave-square', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },
+    { icon: 'fa-book-open', color: 'text-amber-500', label: 'Diccionario de acordes', sub: 'Acordes, formas y arpegios', target: 'diccionario' },
+    { icon: 'fa-layer-group', color: 'text-emerald-500', label: 'Escalas y quintas', sub: 'Escalas, círculo de quintas y looper', target: 'escalas' },
+    { icon: 'fa-unlock-keyhole', color: 'text-amber-600', label: '¿Qué puedo tocar?', sub: 'Canciones con tus acordes', target: 'tocar' },
+    { icon: 'fa-pen-nib', color: 'text-pink-500', label: 'Componer', sub: 'Progresiones y apunta lo que tocas', target: 'componer' },
+  ] },
+  me: { title: 'Cuenta y perfil', items: [
+    { icon: 'fa-trophy', color: 'text-amber-500', label: 'Perfil y ranking', sub: 'Puntos, insignias y récords', target: 'perfil' },
+    { icon: 'fa-user', color: 'text-sky-500', label: 'Cuenta', sub: 'Iniciar sesión, favoritos y sincronización', target: 'cuenta' },
+    { icon: 'fa-hand-holding-heart', color: 'text-rose-500', label: 'Peticiones', sub: 'Pide o sube canciones', target: 'peticiones' },
+    { icon: 'fa-gear', color: 'text-stone-500', label: 'Ajustes', sub: 'Idioma, tema, tamaño de texto…', target: 'settings' },
+  ] },
+};
