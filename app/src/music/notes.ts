@@ -1,8 +1,8 @@
-// Notas, raíces de acordes, transposición y notación (americana / latina).
+// Notas, raíces de acordes, transposición y notación (americana (english) / latina).
 // Traslado fiel de index.html (commit 2143231): normalizeRoot, parseChordSymbol, transposeChord,
 // keyUsesFlats, spellPc, respellChord, formatChordDisplay, noteToFreq.
 
-export type NotationSystem = 'american' | 'latin';
+export type NotationSystem = 'english' | 'latin';
 
 export const SHARP_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
 export const FLAT_NOTES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const;

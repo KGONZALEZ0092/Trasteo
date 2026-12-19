@@ -1,6 +1,6 @@
 # Trasteo 3.0 · Fase 1 · Informe de progreso
 
-Estado: **en curso**. Bloques 1 y 2 de 12 del plan ([03-riesgos-y-plan.md §4](../fase-0/03-riesgos-y-plan.md)).
+Estado: **en curso**. Bloques 1, 2 y 3 de 12 del plan, más el arreglo H8 ([03-riesgos-y-plan.md §4](../fase-0/03-riesgos-y-plan.md)).
 
 ## Objetivo de la fase
 Nueva base tecnológica (TypeScript, React, Vite, Tailwind) con **paridad funcional** con la app actual. Sin funciones nuevas.
@@ -33,7 +33,37 @@ La app publicada (`index.html`) no se ha tocado.
 
 Única diferencia de diseño: la notación (americana/latina) se pasa como parámetro en vez de leerse de una variable global.
 
-## Pruebas ejecutadas (resultados reales)
+## Bloque 3 · Capa de datos ✅
+
+**Decisión de arquitectura: compatibilidad total del almacenamiento local en lugar de migración.**
+La app actual (`/Trasteo/`) y la v3 (`/Trasteo/v3/`) están en el mismo dominio y **comparten `localStorage`**. La v3 lee y escribe las mismas claves `trasteo_*` con el mismo formato. Así no hay migración ni riesgo de pérdida, y el usuario puede ir y volver entre versiones. Además: nunca se borra una clave, un dato corrupto no rompe la app, y al escribir se conservan los campos que la v3 no conoce. Única diferencia deliberada: `isProMode` guardado en el dispositivo se ignora, porque el PRO lo decide el servidor.
+
+**Cambios** (`app/src/data/`)
+
+| Archivo | Contenido |
+|---|---|
+| `config.ts`, `supabase.ts` | Cliente de Supabase con **versión fija** (2.120.1; corrige el origen de B1/B12) y la clave publicable. |
+| `result.ts` | Tipo `Result`: **ningún error del servidor se oculta** (B19). Distingue «sin conexión» de «fallo del servidor». |
+| `songs.ts` | Catálogo **por páginas de 1.000** (corrige B2), filtro de ocultas también en el servidor (B3), reintento sin columnas opcionales como la app actual, versiones públicas y puntuaciones (también paginadas). Si faltan permisos para versiones (B21), carga igual y devuelve un aviso. |
+| `localStore.ts` | Lectura/escritura compatible de usuario, preferencias, favoritas, setlists, notas, estadísticas y versión fácil. |
+| `userData.ts` | Favoritas, notas y setlists en la nube (formato H8, con `song_meta`), y la fusión nube/local que conserva lo local. |
+
+Pospuesto al bloque 12 (PWA y offline), con justificación: **IndexedDB** para canciones sin conexión. Hasta entonces la v3 no tiene pantallas que lo necesiten, y meterlo ahora sería añadir una dependencia sin uso.
+
+**Pruebas del bloque 3** (`tests/data.test.ts`, con el cliente real de supabase-js contra un PostgREST simulado en memoria)
+- Equivalencia: `mapSongRow` da exactamente lo mismo que `mapSupabaseSongRow` + `ensureSongVersions` de `index.html`.
+- 2.345 canciones → 3 peticiones (`offset` 0/1000/2000), ordenadas, sin las 24 ocultas.
+- Base de datos sin columnas opcionales → reintenta sin ellas.
+- Invitado sin permiso para versiones → carga las canciones y avisa (`42501`).
+- Tabla inexistente (situación real de hoy) → error `PGRST205` devuelto, no ocultado.
+- Setlists con `song_meta`, notas (borrado al vaciar) y favoritas (unión local + nube).
+- Almacenamiento: lectura del formato actual, conservación de campos ajenos y de otros usuarios, datos corruptos y almacenamiento bloqueado sin errores ni borrados.
+- **Supabase real, solo lectura** (`tests/live.test.ts`, `TRASTEO_LIVE=1`): con páginas de 3 se obtienen las mismas 10 canciones que en una sola petición; el filtro de ocultas funciona en el servidor real; como visitante, `song_versions` devuelve `42501` y se informa como aviso.
+
+## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
+Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
+
+## Pruebas ejecutadas de los bloques 1 y 2 (resultados reales)
 
 | Prueba | Resultado |
 |---|---|
@@ -56,7 +86,7 @@ B1 (eliminar cuenta), B19 (sincronización de setlists y notas), B14 (scraper) y
 
 ## Bloqueos y decisiones pendientes
 1. **Publicación de la vista previa en `/Trasteo/v3/`:** GitHub Pages publica hoy la rama tal cual. Para publicar la versión compilada hay que pasar Pages a «GitHub Actions» y que ese mismo flujo publique también la app actual en la raíz. Es un cambio de configuración del repositorio que debes autorizar (y hacer tú en *Settings → Pages*).
-2. **Bloque 3 (datos y Supabase):** puedo empezar la capa de datos y la migración de `localStorage`, pero las setlists y notas en la nube dependen de crear las tablas que faltan (H8).
+2. **H8:** fusionar esta rama (publica el parche de `index.html`) y, después, ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
 
 ## Instrucciones para continuar
 ```bash
@@ -68,4 +98,4 @@ npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
 ```
-**Siguiente bloque (3):** `src/data/`: cliente de Supabase con versión fija, repositorio de canciones con paginación, migración de las 33 claves `trasteo_*` de `localStorage` (sin borrarlas) e IndexedDB para el modo sin conexión.
+**Siguiente bloque (4):** interfaz base en React (cabecera, barra inferior, modales, avisos, ajustes, temas, modo oscuro e idiomas), extrayendo los textos de los diccionarios actuales, con capturas comparadas contra la app actual.
