@@ -25,6 +25,7 @@
 4. **Anuncio simulado de Elixir**: ¿lo retiramos o lo sustituimos por un hueco «Hazte PRO» propio hasta tener publicidad real?
 5. **`index1.html`**: ¿autorizas retirarlo de la web publicada? (Queda en el historial de Git.)
 6. **Hotfixes en la app actual** (§3): ¿autorizas aplicarlos ya en la versión publicada?
+8. **Invitados**: ¿deben poder ver versiones alternativas y peticiones sin iniciar sesión? (B21)
 7. **URL de vista previa** de la v3: ¿te vale `/Trasteo/v3/`?
 
 ## 3. Hotfixes propuestos para la app actual (Fase 0, pendientes de tu autorización)
@@ -38,8 +39,9 @@ Son cambios pequeños, localizados y reversibles; no cambian el aspecto.
 | H3 | B4 | Mensaje comprensible sin conexión («Sin conexión. Cuando vuelvas a tener internet se cargará el cancionero.»); el detalle técnico, solo en la consola. |
 | H4 | B5 | Quitar el registro de «cuentas locales» con contraseña; si Supabase no carga, pedir que se reintente. |
 | H5 | B6 | Quitar `trasteo_fix.html` de la precarga y subir la versión de la caché. |
-| H6 | B2 (si se confirma) | Cargar el catálogo en páginas de 1.000 hasta completarlo (solución mínima; la definitiva va en la Fase 1). |
+| H6 | B2 (preventivo: hoy hay 10 canciones) | Cargar el catálogo en páginas de 1.000 hasta completarlo (solución mínima; la definitiva va en la Fase 1). |
 | H7 | B13 | Mínimo de 6 caracteres en el registro, alineado con Supabase. |
+| H8 | B19 | **Crear en Supabase las tablas `user_setlists` y `user_song_notes`** con RLS (`user_id = auth.uid()` en lectura y escritura) y comprobar los errores de sincronización en el cliente para avisar al usuario. Es un cambio de base de datos: requiere tu autorización y acceso, o que ejecutes tú el SQL que te prepare. |
 
 ## 4. Plan de trabajo por fases
 
@@ -50,6 +52,7 @@ Cada fase termina con: objetivo, cambios, archivos, dependencias, pruebas ejecut
 - [x] Prueba de humo automatizada en móvil y escritorio (`tools/qa/smoke-v2.js`)
 - [x] Propuesta de arquitectura ([02-arquitectura.md](02-arquitectura.md))
 - [x] Riesgos y plan (este documento)
+- [x] Comprobaciones de solo lectura en producción como anónimo (catálogo, permisos por tabla)
 - [ ] Auditoría de Supabase: esquema, RLS, RPC, Edge Functions → exportar a `supabase/`
 - [ ] Hotfixes H1–H7 (tras tu autorización)
 - [ ] Prueba manual en dispositivo real: micrófono (afinador, Destreza, palmas, looper), audio de la banda, instalación PWA en iOS y Android
