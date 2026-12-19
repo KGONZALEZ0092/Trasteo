@@ -3,6 +3,12 @@
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { playChord } from '../../audio/synth';
+import { songCopyText } from '../../features/song/copyText';
+import { shareSong, type SharePayload } from '../../features/song/share';
+import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
+import { ShareModal } from '../share/ShareModal';
+import { ReportModal } from './ReportModal';
 import type { Song } from '../../data/types';
 import { bestVotedVersion, isSongUnreviewed, versionVoteScore } from '../../features/library/filterSongs';
 import { bestEasyCapo } from '../../music/easy';
@@ -39,7 +45,7 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
 }) {
   const { prefs, update, tr, toast, store } = usePrefs();
   const { t, tx } = tr;
-  const { favorites, toggleFavorite } = useLibrary();
+  const { favorites, toggleFavorite, setSongTags, notes, setNote } = useLibrary();
   const [versionId, setVersionId] = useState(() => bestVotedVersion(song).id);
   const version = song.versions.find((v) => v.id === versionId) ?? bestVotedVersion(song);
   const [transpose, setTranspose] = useState(initialTranspose);
@@ -50,6 +56,12 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
   const [instrument, setInstrument] = useState<Instrument>(prefs.instrument);
   const [hideStrip, setHideStrip] = useState(false);
   const [modalChord, setModalChord] = useState<string | null>(null);
+  const [share, setShare] = useState<SharePayload | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [metaOpen, setMetaOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [trainerOpen, setTrainerOpen] = useState(false);
+  const [tagInput, setTagInput] = useState('');
 
   useEffect(() => { window.scrollTo?.(0, 0); }, [song.id]);
 
@@ -130,6 +142,37 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
   const tk = targetKey(version.key || song.key || 'C', shift);
   const show = (ch: string) => formatChordDisplay(ch, prefs.notation);
   const layout = useMemo(() => layoutSong(version.content || '', { shift, flats: tk.flats, easy }), [version.content, shift, tk.flats, easy]);
+
+  // ---------- Entrenador (toggleTrainerMode / stepTrainer / toggleAutoTrainer): recorre los acordes de la canción ----------
+  const trainerChords = layout.uniqueChords.length ? layout.uniqueChords : ['C', 'G', 'Am', 'F'];
+  const [trainerIdx, setTrainerIdx] = useState(-1);
+  const [trainerAuto, setTrainerAuto] = useState(false);
+  const trainerRef = useRef(trainerChords);
+  trainerRef.current = trainerChords;
+  const stepTrainer = () => setTrainerIdx((i) => {
+    const list = trainerRef.current;
+    const next = (i + 1) % list.length;
+    playChord(list[next]!, null, false);
+    return next;
+  });
+  const stepRef = useRef(stepTrainer);
+  stepRef.current = stepTrainer;
+  useEffect(() => {
+    if (!trainerAuto) return;
+    const id = setInterval(() => stepRef.current(), 4000);
+    return () => clearInterval(id);
+  }, [trainerAuto]);
+
+  const copySong = async () => {
+    try { await navigator.clipboard.writeText(songCopyText(song.title, song.artist, version.content, transpose, prefs.notation)); } catch { /* como la actual */ }
+    toast(t('copiedOk'));
+  };
+  const addSongTag = () => {
+    const next = addTag(song.tags, tagInput);
+    if (!cleanTagLabel(tagInput)) { toast(tx('Escribe una etiqueta')); return; }
+    if (next !== song.tags) setSongTags(song.id, next);
+    setTagInput('');
+  };
   const scale = clampUiScale(prefs.uiScale);
   const fsL = Math.round(prefs.fontSizePx * scale);
   const fsC = Math.round(Math.max(12, prefs.fontSizePx - 1) * scale);
@@ -182,6 +225,9 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0 ml-auto lg:ml-0">
+          <button type="button" onClick={() => setShare(shareSong(song, version))} className={`${HDR_BTN} text-emerald-400`} title={tx('Compartir')} aria-label={tx('Compartir')}>
+            <i className="fa-solid fa-share-nodes" aria-hidden="true"></i>
+          </button>
           <button type="button" onClick={() => onAddToSetlist(song)} className={`${HDR_BTN} text-zinc-200`} title={tx('Añadir a setlist')} aria-label={tx('Añadir a setlist')}>
             <i className="fa-solid fa-list-ul" aria-hidden="true"></i>
           </button>
@@ -233,20 +279,6 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
               </button>
               <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{[`Tono ${show(tk.key)}`, capo ? `Cejilla ${capo}` : ''].filter(Boolean).join(' · ')}</span>
             </div>
-            {song.versions.length > 1 && (
-              <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5 text-[10px]">
-                <div className="flex items-center gap-1 flex-1 min-w-0">
-                  <i className="fa-solid fa-code-branch text-amber-700 text-[10px] shrink-0" aria-hidden="true"></i>
-                  <select value={version.id} onChange={(e) => setVersionId(e.target.value)} aria-label={tx('Versiones')}
-                    className="flex-1 min-w-0 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-stone-800 truncate focus:outline-none focus:border-amber-600">
-                    {song.versions.map((v, idx) => {
-                      const sc = versionVoteScore(v);
-                      return <option key={v.id} value={v.id}>{`${v.label || `${t('versionWord')} ${idx + 1}`} (${sc >= 0 ? '+' + sc : sc})`}</option>;
-                    })}
-                  </select>
-                </div>
-              </div>
-            )}
             <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
               <div id="instrument-tabs" className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" role="group" aria-label={t('defaultInstrument')}>
                 {INSTRUMENTS.map((i) => (
@@ -289,7 +321,69 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
               <button type="button" onClick={() => setChordsOnly((v) => !v)} aria-pressed={chordsOnly} title={tx('Solo acordes')}
                 className={`px-1.5 py-0.5 rounded-md border font-semibold text-[10px] shrink-0 ${chordsOnly ? 'bg-amber-500 text-zinc-950 border-amber-500' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx('Acordes')}</button>
             </div>
+            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-end gap-1 text-[10px]">
+              <div className="flex items-center gap-1 shrink-0">
+                <button type="button" onClick={() => setMetaOpen((v) => !v)} aria-expanded={metaOpen} title={tx('Versiones y etiquetas')}
+                  className={metaOpen ? 'px-1.5 py-0.5 rounded-md bg-amber-600 border border-amber-700 text-white font-bold flex items-center gap-1 transition' : 'px-1.5 py-0.5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-bold flex items-center gap-1 hover:bg-amber-50 transition'}>
+                  <i className={`fa-solid fa-sliders text-[9px] ${metaOpen ? '' : 'text-amber-700'}`} aria-hidden="true"></i><span>{tx('Más')}</span>
+                </button>
+                <button type="button" onClick={() => { setTrainerOpen((v) => !v); if (trainerOpen) setTrainerAuto(false); }} aria-expanded={trainerOpen} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Entrenador')} aria-label={tx('Entrenador')}><i className="fa-solid fa-stopwatch text-[9px]" aria-hidden="true"></i></button>
+                <button type="button" onClick={() => setNotesOpen((v) => !v)} aria-expanded={notesOpen} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Notas')} aria-label={tx('Notas')}><i className="fa-solid fa-note-sticky text-[9px]" aria-hidden="true"></i></button>
+                <button type="button" onClick={copySong} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Copiar')} aria-label={tx('Copiar')}><i className="fa-solid fa-copy text-[9px]" aria-hidden="true"></i></button>
+                <button type="button" onClick={() => window.print()} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Imprimir')} aria-label={tx('Imprimir')}><i className="fa-solid fa-print text-[9px]" aria-hidden="true"></i></button>
+              </div>
+            </div>
           </div>
+
+          {(metaOpen || trainerOpen || notesOpen) && (
+            <div id="song-extra-panels" className="px-2 pt-1 space-y-1">
+              {metaOpen && (
+                <div className="space-y-1">
+                  <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5 text-[10px]">
+                    <div className="flex items-center gap-1 flex-1 min-w-0">
+                      <i className="fa-solid fa-code-branch text-amber-700 text-[10px] shrink-0" aria-hidden="true"></i>
+                      <select value={version.id} onChange={(e) => setVersionId(e.target.value)} aria-label={tx('Versiones')}
+                        className="flex-1 min-w-0 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-stone-800 truncate focus:outline-none focus:border-amber-600">
+                        {song.versions.map((v, idx) => {
+                          const sc = versionVoteScore(v);
+                          return <option key={v.id} value={v.id}>{`${v.label || `${t('versionWord')} ${idx + 1}`} (${sc >= 0 ? '+' + sc : sc})`}</option>;
+                        })}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1 min-w-0">
+                      {song.tags.length ? song.tags.map((tg) => (
+                        <span key={tg} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[9px] font-bold shrink-0">
+                          <span>#{tg}</span>
+                          <button type="button" onClick={() => setSongTags(song.id, removeTag(song.tags, tg))} className="hover:text-rose-700" aria-label={tx(`Quitar etiqueta ${tg}`)}><i className="fa-solid fa-xmark text-[8px]" aria-hidden="true"></i></button>
+                        </span>
+                      )) : <span className="text-[10px] text-stone-400">{tx('Sin tags')}</span>}
+                    </div>
+                    <form className="flex items-center gap-1 shrink-0" onSubmit={(e) => { e.preventDefault(); addSongTag(); }}>
+                      <input type="text" value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder={tx('+ Tag...')} aria-label={tx('Nueva etiqueta')} className="w-16 bg-white border border-[#DED5C1] rounded px-1.5 py-0.5 text-[10px] focus:outline-none focus:border-amber-600" />
+                      <button type="submit" className="px-1.5 py-0.5 rounded bg-stone-900 hover:bg-stone-800 text-white text-[10px] font-bold" aria-label={tx('Añadir etiqueta')}>+</button>
+                    </form>
+                  </div>
+                </div>
+              )}
+              {trainerOpen && (
+                <div className="bg-amber-100/70 border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-2">
+                  <span className="font-bold text-amber-950" aria-live="polite">{trainerIdx >= 0 && trainerChords[trainerIdx % trainerChords.length] ? show(trainerChords[trainerIdx % trainerChords.length]!) : tx('Entrenador listo')}</span>
+                  <div className="flex items-center gap-1">
+                    <button type="button" onClick={stepTrainer} className="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">{tx('Siguiente')}</button>
+                    <button type="button" onClick={() => setTrainerAuto((v) => !v)} aria-pressed={trainerAuto} className={`px-2 py-0.5 rounded border font-semibold ${trainerAuto ? 'bg-amber-600 border-amber-700 text-white' : 'bg-white border-amber-400 text-amber-900'}`}>{tx('Auto 4s')}</button>
+                  </div>
+                </div>
+              )}
+              {notesOpen && (
+                <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg p-2">
+                  <label htmlFor="song-notes-input" className="block text-[10px] font-bold text-stone-600 mb-1">{tx('Notas personales')}</label>
+                  <textarea id="song-notes-input" rows={2} value={notes[String(song.id)] ?? ''} onChange={(e) => setNote(song.id, e.target.value)} placeholder={tx('Ej. Rasgueo ab-ab-ar-ar-ab...')} className="w-full bg-white border border-[#DED5C1] rounded-lg p-1.5 text-xs focus:outline-none focus:border-amber-600"></textarea>
+                </div>
+              )}
+            </div>
+          )}
 
           <div id="chord-strip" className="px-2 py-1 border-b lg:border-b-0 border-[#EFE9DC] bg-[#FFFDF9] lg:bg-transparent">
             <div className="flex items-center justify-between gap-2 mb-0.5">
@@ -346,6 +440,9 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
               {verAuthor ? `${version.label || tx('Versión')} · ${t('sentBy')} ${verAuthor}` : (version.label || '')}
               {isSongUnreviewed(song) && <> · <span className="text-sky-700 font-bold">{tx('sin revisar')}</span></>}
             </span>
+            {!song.isDemo && (
+              <button type="button" onClick={() => setReporting(true)} className="text-stone-400 hover:text-rose-600"><i className="fa-regular fa-flag mr-1" aria-hidden="true"></i>{tx('Denunciar')}</button>
+            )}
           </div>
         </main>
       </div>
@@ -361,6 +458,8 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
           <button type="button" onClick={() => setFullscreen(false)} className="px-3 h-10 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i className="fa-solid fa-compress mr-1" aria-hidden="true"></i>{tx('Salir')}</button>
         </div>, document.body,
       )}
+      <ShareModal payload={share} onClose={() => setShare(null)} />
+      <ReportModal target={reporting ? { song, version } : null} onClose={() => setReporting(false)} />
       <ChordModal chord={modalChord} instrument={instrument} onClose={() => setModalChord(null)} />
     </div>
   );

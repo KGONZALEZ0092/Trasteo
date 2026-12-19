@@ -107,6 +107,18 @@ export class LocalStore {
     return this.writeJson(LEGACY_KEYS.NOTES, notes);
   }
 
+  // ---------- Datos propios de canciones del catálogo: { [songId]: { tags?, votesByVersion?, … } } ----------
+  // La app actual los lee con applyBaseSongMeta (las etiquetas sustituyen a las de la canción).
+  readBaseMeta(): Record<string, Record<string, unknown>> {
+    const m = this.readJson(LEGACY_KEYS.BASE_META);
+    if (!isObject(m)) return {};
+    return Object.fromEntries(Object.entries(m).filter(([, v]) => isObject(v))) as Record<string, Record<string, unknown>>;
+  }
+
+  writeBaseMeta(meta: Record<string, Record<string, unknown>>): boolean {
+    return this.writeJson(LEGACY_KEYS.BASE_META, meta);
+  }
+
   // ---------- Estadísticas: { [songId]: { plays, lastOpened } } ----------
   readStats(): Record<string, SongStats> {
     const s = this.readJson(LEGACY_KEYS.STATS);
