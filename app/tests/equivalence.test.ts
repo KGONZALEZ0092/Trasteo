@@ -25,11 +25,11 @@ describe('equivalencia con index.html · notas y acordes', () => {
     for (const c of CHORDS) for (const f of [false, true]) expect(M.respellChord(c, f), c).toBe(call(L.respellChord, c, f));
   });
   it('formatChordDisplay en notación americana y latina', () => {
-    for (const n of ['american', 'latin'] as const) {
+    for (const n of ['english', 'latin'] as const) {
       L.setNotation(n);
       for (const c of CHORDS) expect(M.formatChordDisplay(c, n), `${n} ${c}`).toBe(call(L.formatChordDisplay, c));
     }
-    L.setNotation('american');
+    L.setNotation('english');
   });
   it('noteToFreq', () => {
     for (const c of CHORDS) for (const o of [2, 3, 4, 5]) expect(M.noteToFreq(c, o)).toBe(call(L.noteToFreq, c, o));

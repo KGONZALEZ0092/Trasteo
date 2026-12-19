@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 3 + H8] · 19/12/2026
+- **H8 (preparado, no ejecutado en producción):** SQL de `user_setlists` y `user_song_notes` con RLS (`supabase/migrations`) y parche de 7 líneas en `index.html` para no perder la transposición por canción de las setlists al sincronizar. Publicar el parche ANTES de ejecutar el SQL.
+- Capa de datos de la v3 (`app/src/data/`): catálogo por páginas, errores visibles, almacenamiento local compartido con la app actual y sincronización de favoritas, notas y setlists.
+- Pruebas: 10 de seguridad SQL, prueba en navegador de H8, 14 pruebas de la capa de datos y prueba de solo lectura contra el Supabase real.
+
 ## [Fase 1 · bloques 1-2] · 19/12/2026 · Base de Trasteo 3.0 (la app publicada no cambia)
 - Nuevo proyecto `app/` (Vite, React, TypeScript, Tailwind 3.4, Vitest) con los estilos de la app actual copiados literalmente.
 - Núcleo musical trasladado a TypeScript (`app/src/music/`): transposición, notación, acordes, digitaciones, versión fácil, formatos de canción y modelo de línea de canción.

@@ -16,7 +16,9 @@ npm run build
   verificado por `tests/equivalence.test.ts`.
 - `src/ui/`: componentes visuales. `styles/legacy.css` y `styles/accent-themes.css` son copias literales de la
   app actual: no se editan a mano durante la migración.
+- `src/data/`: Supabase (versión fija) y almacenamiento local compartido con la app actual (mismas claves y formato).
 - `tests/legacy.ts`: extrae funciones de `../index.html` para compararlas con su versión TS.
+- `tests/live.test.ts`: prueba opcional de solo lectura contra el Supabase real (`TRASTEO_LIVE=1 npm test`).
 
 ## Reglas
 - `src/music/` no importa nada de React, del audio ni del DOM.
