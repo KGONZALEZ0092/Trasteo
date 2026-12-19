@@ -20,10 +20,12 @@ GitHub Pages publica este repositorio, así que este código es el que sirve htt
 - 0 errores de JavaScript al abrir todas las vistas y modales, en escritorio y en móvil.
 - La canción marcada `hidden` no se muestra y el HTML inyectado en título/letra no se ejecuta.
 - Transposición correcta en la prueba (Bm G F#m D/F# → +1 → Cm Ab Gm Eb/G).
+- **El sitio publicado es idéntico byte a byte al `index.html` del repositorio** (mismo SHA-1).
+- **Supabase de producción, solo lectura con la clave publicable** (ver §4.1): el catálogo tiene 10 canciones; **3 tablas que usa la app no existen**.
 
 **No verificado (y por qué):**
-- **Sitio publicado y Supabase real**: la red de este entorno no permite `kgonzalez0092.github.io` ni `*.supabase.co`. He solicitado acceso; mientras tanto, el código del repositorio es el que está publicado.
-- **Esquema, políticas RLS, funciones RPC y Edge Functions de Supabase**: **no están en el repositorio**. Las políticas no son legibles con la clave pública, así que la auditoría de seguridad del backend está **pendiente** (ver §6).
+- **Comportamiento con sesión iniciada**: solo he probado como anónimo. No he creado cuentas ni escrito nada en producción.
+- **Esquema, políticas RLS, funciones RPC y Edge Functions de Supabase**: **no están en el repositorio**. Las políticas no son legibles con la clave pública, así que la auditoría de seguridad del backend está **incompleta** (ver §6).
 - **Micrófono, audio audible y sensación musical**: un navegador headless no tiene micrófono ni altavoces. Se ha comprobado que el código se ejecuta sin errores, no que suene bien o detecte bien. Requiere prueba manual en dispositivo real.
 - **Stripe**: no se ha lanzado ningún pago.
 - **Comportamiento de "Añadir a pantalla de inicio" en iOS/Android real.**
@@ -162,7 +164,8 @@ Navegación: cabecera con iconos (escritorio) + menú «Más» y **barra inferio
 | Google OAuth | ❔ | [C] Depende de la configuración del proyecto Supabase. |
 | Recuperar contraseña | ❔ | [C] |
 | **Eliminar cuenta** | ❌ | **Roto con la versión actual de supabase-js** (B1, comprobado). |
-| Sincronización de favoritas, notas, setlists y perfil | ✅ | [C] Fusión local + nube. |
+| Sincronización de favoritas y perfil | ✅ | [C] Fusión local + nube. |
+| **Sincronización de setlists y notas** | ❌ | **Comprobado en producción**: las tablas `user_setlists` y `user_song_notes` no existen. Los errores se ignoran, así que el usuario cree que están en la nube y solo están en su dispositivo (B19). |
 | Copia de seguridad (exportar/importar JSON) | ✅ | [H] |
 | Perfil público, puntos, ranking semanal y global, número de fundador | ✅ | [C] Puntuaciones escritas desde el cliente (B10). |
 | Reto semanal de la comunidad | ✅ | [C] RPC `complete_weekly_task`. |
@@ -213,6 +216,18 @@ Supabase (BD, Auth, RPC, Edge Functions) · Stripe (vía Edge Functions) · Form
 
 **Edge Functions (2 usadas + 1 implícita):** `create-checkout`, `billing-portal` y un webhook de Stripe que escribe `user_subscriptions`.
 
+### 4.1 Comprobaciones en producción (anónimo, solo lectura, 19/12/2026)
+
+| Tabla | Respuesta para un visitante sin sesión | Lectura |
+|---|---|---|
+| `songs` | 200 · **10 filas**, 0 con `hidden = true` visibles · catálogo completo = 36,8 KB | Lectura pública ✅ |
+| `user_setlists`, `user_song_notes`, `custom_songs` | **404 · la tabla no existe** (PGRST205) | ❌ B19 |
+| `song_versions`, `song_votes`, `song_reports`, `song_requests`, `song_request_votes`, `user_scores`, `user_subscriptions`, `shared_setlists`, `shared_setlist_members`, `classes`, `class_members`, `class_assignments`, `class_assignment_done` | 401 · `permission denied` (sin `GRANT` para `anon`) | Protegidas frente a anónimos ✅. Consecuencia: **los invitados no ven versiones alternativas ni peticiones** (B21) |
+| `profiles`, `user_favorites`, `song_scores`, `song_requests_ranked`, `weekly_challenge_ranking` | 200 · 0 filas visibles | RLS activa o tabla vacía (no distinguible desde fuera) |
+| `community_points` | 200 · 1 fila (id de usuario, puntos, racha, número de fundador) | Ranking público: correcto si es intencionado |
+
+Las 10 canciones son de Estopa, todas cargadas por el scraper, y **el título incluye el nombre del artista** («Como Camarón Estopa», «Demonios Estopa»…) (B20).
+
 **Clave en el frontend:** `sb_publishable_…`. Es la clave publicable, **pensada para estar en el cliente**: no es una fuga. No aparece ninguna `service_role`, clave secreta de Stripe ni `DATABASE_URL` en el código público. ✅
 
 **El esquema, las políticas RLS, las RPC y las Edge Functions no están versionados en Git.** Es el mayor punto ciego de la auditoría y un riesgo operativo: si el proyecto de Supabase se pierde o se modifica, no hay forma de reconstruirlo.
@@ -226,8 +241,8 @@ Prioridad: 🔴 alta · 🟠 media · 🟡 baja. "Comprobado" significa que lo h
 | ID | Prioridad | Problema | Evidencia |
 |---|---|---|---|
 | **B1** | 🔴 | **"Eliminar cuenta" no elimina la cuenta.** `supabaseClient.rpc('delete_user_account').catch(...)`: en supabase-js 2.x actual el constructor de la consulta no tiene `.catch`, así que se lanza un `TypeError`. El `try/catch` lo oculta: borra favoritas, notas, setlists y perfil, pero **nunca llama a la RPC ni cierra la sesión**. El usuario de Auth sigue existiendo (problema de RGPD). | **Comprobado** con supabase-js 2.120.1, la versión que sirve hoy `@2` en la CDN: `typeof rpc().catch === 'undefined'`. |
-| **B2** | 🔴 | **Catálogo sin paginar.** `select(... raw_content ...)` de toda la tabla en una sola petición. Supabase limita por defecto a 1.000 filas por petición: **si hay más de 1.000 canciones, las demás no aparecen y no se muestra ningún error**. Además, cada visita descarga todas las letras. | Deducido del código. Falta el número real de canciones (sin acceso a la red). |
-| **B3** | 🟠 | **Las canciones ocultas se filtran en el navegador, no en el servidor.** El contenido moderado sigue siendo descargable por cualquiera a través de la API. | Deducido del código. Depende de la política RLS de `songs`. |
+| **B2** | 🟠 | **Catálogo sin paginar.** `select(... raw_content ...)` de toda la tabla en una sola petición. Supabase limita por defecto a 1.000 filas por petición: **si hay más de 1.000 canciones, las demás no aparecen y no se muestra ningún error**. Además, cada visita descarga todas las letras. | Deducido del código. **Hoy no ocurre** (10 canciones, 36,8 KB), pero ocurrirá en cuanto el catálogo crezca. |
+| **B3** | 🟠 | **Las canciones ocultas se filtran en el navegador, no en el servidor.** El contenido moderado sigue siendo descargable por cualquiera a través de la API. | Deducido del código. En producción, anon no recibe ninguna fila oculta: o RLS ya las filtra o no hay ninguna. Hay que confirmarlo con el esquema. |
 | **B4** | 🟠 | Sin conexión y sin favoritas guardadas, tras ~7 s el usuario ve: «No se pudo cargar public.songs: TypeError: Failed to fetch. Comprueba Data API, esquema public y política RLS SELECT para anon.» Es un mensaje para desarrolladores. | **Comprobado.** |
 | **B5** | 🟠 | Si el SDK de Supabase no carga (CDN caída o bloqueada), el registro crea una "cuenta local" y **guarda la contraseña en claro en `localStorage`** (`trasteo_accounts_v1`). | Deducido del código. |
 | **B6** | 🟡 | Service worker: precarga `trasteo_fix.html` (no existe), caché fija `v1` y librerías CDN servidas primero desde caché, así que nunca se actualizan. | Deducido del código. |
@@ -242,6 +257,9 @@ Prioridad: 🔴 alta · 🟠 media · 🟡 baja. "Comprobado" significa que lo h
 | **B15** | 🟡 | El formulario de contacto depende de FormSubmit.co (tercero) y deja el email del propietario en el código. | Deducido del código. |
 | **B16** | 🟠 | Stripe conectado con `TRASTEO_TESTING = false` mientras el plan dice «no implementar pagos reales todavía». Hay que confirmar el modo (test/live). | Deducido del código. |
 | **B17** | 🟡 | Tailwind se compila en el navegador en cada visita (lento en móviles modestos; el propio Tailwind no lo recomienda en producción). 1,16 MB de HTML sin dividir. | Deducido del código. |
+| **B19** | 🔴 | **La sincronización en la nube de setlists y notas no funciona**: las tablas `user_setlists`, `user_song_notes` (y `custom_songs`, usada al borrar la cuenta) no existen en producción. El código no comprueba el error. Si el usuario cambia de dispositivo o borra el navegador, pierde sus setlists y notas pensando que estaban guardados. | **Comprobado** (PGRST205). |
+| **B20** | 🟡 | Los títulos del catálogo importado incluyen el artista («Paseo Estopa»): fallo del scraper. La app lo compensa en algunos sitios (búsqueda de YouTube) pero no en el listado. | **Comprobado.** |
+| **B21** | 🟡 | Los invitados no tienen permiso de lectura en `song_versions` ni `song_requests`, así que no ven versiones alternativas ni peticiones; la app lo ignora sin avisar. Puede ser intencionado: decisión tuya. | **Comprobado** (42501). |
 | **B18** | 🟡 | Temporizadores con `setInterval` para metrónomo, autoscroll y bucles: deriva y tirones con el móvil cargado o en segundo plano. | Deducido del código. |
 
 **Lo que está bien** (para conservarlo): escapado de HTML disciplinado (153 usos de `escapeHtml`; la prueba de inyección no se ejecutó), estado PRO decidido por el servidor, respeto de la política de cobro de Google Play, fusión local/nube cuidadosa, diseño visual muy cuidado y coherente, y gran amplitud funcional.
@@ -259,6 +277,6 @@ Para cerrar la Fase 0 necesito **una** de estas opciones:
    select routine_name, security_type, routine_definition from information_schema.routines where routine_schema='public';
    ```
 2. El código de las Edge Functions (`create-checkout`, `billing-portal`, webhook de Stripe).
-3. Acceso de red de este entorno a `wgnavlpkhyquxiihfbmp.supabase.co` (solo lectura con la clave publicable) para medir el tamaño del catálogo y comprobar B2/B3.
+3. ~~Acceso de red de solo lectura~~ → hecho (§4.1).
 
 Comprobaciones previstas por tabla: ¿anon puede `insert`/`update`/`delete`? ¿Las filas propias exigen `user_id = auth.uid()` en `using` **y** en `with check`? ¿`songs` filtra `hidden` en la política? ¿`user_subscriptions` solo la escribe `service_role`? ¿Las RPC `security definer` validan `auth.uid()` y fijan `search_path`?
