@@ -107,7 +107,7 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 - Observación (sin cambios): al transponer, `C#m` en tonalidad con bemoles se escribe `Gbm` / `Dbm` (es la ortografía de la app actual, a revisar en la Fase 2 junto con la simplificación).
 
 ## Errores pendientes (de la Fase 0, sin cambios)
-**B14 (scraper de LaCuerda): resuelto por decisión tuya (19/12/2026).** El workflow `Sincronizar canciones a Supabase` está desactivado en GitHub (ya no se ejecutará los lunes) y se han borrado `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt` (solo los usaba el scraper). Quedan por decidir las 10 canciones que ya importó y el secreto `DATABASE_URL` del repositorio.
+**B14 (scraper de LaCuerda): resuelto por decisión tuya (19/12/2026).** El workflow `Sincronizar canciones a Supabase` está desactivado en GitHub (ya no se ejecutará los lunes) y se han borrado `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt` (solo los usaba el scraper). Las 10 canciones que ya importó se quedan como están (decisión tuya, 19/12/2026). Pendiente: borrar el secreto `DATABASE_URL` del repositorio (lo haces tú en *Settings → Secrets and variables → Actions*).
 
 B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 

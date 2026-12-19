@@ -3,7 +3,7 @@
 ## [Decisión B14] · 19/12/2026 · Eliminado el scraper de LaCuerda
 - Workflow «Sincronizar canciones a Supabase» desactivado en GitHub (deja de ejecutarse cada lunes).
 - Borrados `.github/workflows/sync_lacuerda.yml`, `sync_lacuerda_supabase.py` y `requirements.txt`.
-- No se ha tocado la base de datos: las canciones ya importadas siguen ahí.
+- No se ha tocado la base de datos: las 10 canciones ya importadas se quedan como están, por decisión del propietario.
 
 ## [Fase 1 · bloque 4] · 19/12/2026 · Ajustes e idiomas en la v3 (la app publicada no cambia)
 - Idiomas: diccionarios extraídos de `index.html` (10 idiomas) y traslado de `t()`/`uiTr()`, con carga bajo demanda.
