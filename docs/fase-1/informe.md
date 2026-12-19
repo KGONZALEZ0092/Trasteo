@@ -112,8 +112,8 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 
 ## Bloqueos y decisiones pendientes
-1. **Publicación de la vista previa en `/Trasteo/v3/`:** preparado `.github/workflows/pages.yml`, que publica la app actual en la raíz (los mismos archivos que hoy: `index.html`, `index1.html`, `sw.js`, `manifest.json`, `icons/`) y la v3 compilada en `/Trasteo/v3/`. Probado en local montando la web igual que el flujo: la v3 carga bajo el service worker de la app actual sin errores. Para activarlo: en *Settings → Pages* poner el origen en «GitHub Actions» y fusionar esta rama en `main`.
-2. **H8:** fusionar esta rama (publica el parche de `index.html`) y, después, ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
+1. ✅ **Vista previa publicada (19/12/2026)** en https://kgonzalez0092.github.io/Trasteo/v3/ con `.github/workflows/pages.yml` (Pages con origen «GitHub Actions»). Comprobado en la web real: la app actual es idéntica a `main/index.html`, la v3 carga y Ajustes funciona (escritorio e iPhone 13, 0 errores); la documentación del repositorio ya no se publica.
+2. **H8:** el parche de `index.html` ya está publicado (PR #13); falta ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
 
 ## Instrucciones para continuar
 ```bash
