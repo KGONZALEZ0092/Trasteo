@@ -87,3 +87,26 @@ export function layoutSong(content: string, opts: LayoutOptions): SongLayout {
   });
   return { lines: out, uniqueChords };
 }
+
+/**
+ * Fila de acordes en texto monoespaciado (la que usa la app actual en «Solo acordes» y en líneas sin letra):
+ * cada acorde va en la columna donde empieza su trozo de letra, con al menos un espacio entre acordes.
+ * Devuelve los trozos de relleno y acorde en orden, para pintar cada acorde como elemento propio.
+ */
+export function chordRowPieces(segments: readonly ChordSegment[], display: (chord: string) => string): { pad: string; chord: string; shown: string }[] {
+  const out: { pad: string; chord: string; shown: string }[] = [];
+  let col = 0;      // longitud de la letra antes del trozo actual
+  let vis = 0;      // ancho visible de la fila de acordes
+  for (const seg of segments) {
+    if (seg.chord) {
+      let pad = '';
+      if (vis > 0 && vis >= col) { pad += ' '; vis += 1; }
+      while (vis < col) { pad += ' '; vis += 1; }
+      const shown = display(seg.chord);
+      out.push({ pad, chord: seg.chord, shown });
+      vis += shown.length;
+    }
+    col += seg.lyric.length;
+  }
+  return out;
+}
