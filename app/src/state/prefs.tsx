@@ -7,6 +7,8 @@ import type { Translator } from '../i18n/translate';
 import { applyAppearance, resolveDark, systemPrefersDark } from '../ui/theme';
 
 interface PrefsApi {
+  /** Almacenamiento local compartido con la app actual. */
+  store: LocalStore;
   prefs: Prefs;
   /** Modo oscuro efectivo (tiene en cuenta «Seguir el sistema»). */
   dark: boolean;
@@ -88,7 +90,7 @@ export function PrefsProvider({ children, store }: { children: ReactNode; store?
     toastTimer.current = setTimeout(() => setToastMessage(null), 2200);
   }, []);
 
-  const api = useMemo(() => ({ prefs, dark, tr, update, toast, toastMessage, saveFailed }), [prefs, dark, tr, update, toast, toastMessage, saveFailed]);
+  const api = useMemo(() => ({ store: local, prefs, dark, tr, update, toast, toastMessage, saveFailed }), [local, prefs, dark, tr, update, toast, toastMessage, saveFailed]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

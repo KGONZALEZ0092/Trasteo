@@ -85,6 +85,25 @@ Pospuesto al bloque 12 (PWA y offline), con justificación: **IndexedDB** para c
 
 Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la comparación se generó el CSS de `index.html` con el Tailwind 3 local y la misma configuración de colores. Las fuentes de Google tampoco cargan allí, así que ambas versiones se compararon con la misma fuente de respaldo.
 
+## Bloque 5 · Lista y vista de canción 🟡 (primera parte publicada)
+**Hecho**
+- **Lista** (`src/ui/list/ListView.tsx`, `src/features/library/`): catálogo desde Supabase (por páginas, sin ocultas), canción de prueba siempre disponible, búsqueda sin tildes en título, artista, etiquetas y letra (las coincidencias en la letra van al final, con la marca «En la letra»), favoritas (filtro y estrella, límite de 100 de la versión gratuita), pestañas Todas/Recientes, etiquetas, contador y marca «Sin revisar».
+- **Canción** (`src/ui/song/SongView.tsx`): letra y acordes con el mismo marcado que la app actual, transposición, cejilla, versión fácil (con cejilla sugerida), notación, tamaño de letra, «Solo acordes», selector de versiones y favorita. En el móvil los controles se pliegan bajo «Controles», como en la actual.
+- **Navegación:** al abrir una canción se añade al historial; el botón «Atrás» del móvil vuelve a la lista. Se guardan las estadísticas de uso (recientes) en la misma clave que la app actual.
+- **Mejora (B4):** si el catálogo no carga, el aviso es comprensible y tiene botón «Reintentar», en lugar del mensaje técnico actual.
+
+**Pendiente en este bloque:** setlists y Modo Bolo, diagramas de acordes y ventana de acorde, instrumento, auto-scroll, pantalla completa, compartir, notas, votos, denuncias, metrónomo y banda (bloque 11), etiquetas y tono propios (`trasteo_base_song_meta_v1`), cabecera completa, barra inferior y menú «Más». Mientras tanto, la v3 no muestra esos botones.
+**Limitación temporal:** la v3 todavía no inicia sesión (bloque 6); las favoritas que marques en ella se guardan en el dispositivo y no se suben a tu cuenta.
+
+**Pruebas (resultados reales)**
+| Prueba | Resultado |
+|---|---|
+| Unitarias de lista y fila de acordes (`tests/library.test.ts`) | ✅ 11/11 (63 en total) |
+| **Navegador** (`tools/qa/v3-songs.js`, escritorio e iPhone 13, Supabase simulado con 4 canciones, una oculta): orden de la lista y de una búsqueda | ✅ idénticos a la app actual |
+| Texto de 4 canciones (de prueba, con corchetes, con acordes encima de la letra y tablatura, y con bemoles) línea a línea en 7 estados seguidos (base, +2 semitonos, cejilla 3, Do Re Mi, −5, solo acordes, fácil), además del tono y la cejilla mostrados | ✅ idénticos en los 56 casos; 0 errores de JavaScript |
+| Prueba de que detecta fallos: se cambió a propósito la separación entre acordes | ✅ 8 casos fallaron; al restaurar, todo verde |
+| Botón «Atrás» del navegador desde una canción | ✅ vuelve a la lista |
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 
@@ -112,8 +131,8 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 
 ## Bloqueos y decisiones pendientes
-1. **Publicación de la vista previa en `/Trasteo/v3/`:** preparado `.github/workflows/pages.yml`, que publica la app actual en la raíz (los mismos archivos que hoy: `index.html`, `index1.html`, `sw.js`, `manifest.json`, `icons/`) y la v3 compilada en `/Trasteo/v3/`. Probado en local montando la web igual que el flujo: la v3 carga bajo el service worker de la app actual sin errores. Para activarlo: en *Settings → Pages* poner el origen en «GitHub Actions» y fusionar esta rama en `main`.
-2. **H8:** fusionar esta rama (publica el parche de `index.html`) y, después, ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
+1. ✅ **Vista previa publicada (19/12/2026)** en https://kgonzalez0092.github.io/Trasteo/v3/ con `.github/workflows/pages.yml` (Pages con origen «GitHub Actions»). Comprobado en la web real: la app actual es idéntica a `main/index.html`, la v3 carga y Ajustes funciona (escritorio e iPhone 13, 0 errores); la documentación del repositorio ya no se publica.
+2. **H8:** el parche de `index.html` ya está publicado (PR #13); falta ejecutar el SQL. Pasos en [h8-setlists-notas.md](h8-setlists-notas.md).
 
 ## Instrucciones para continuar
 ```bash
@@ -125,4 +144,4 @@ npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
 ```
-**Siguiente bloque (5):** lista de canciones → vista de canción → setlists y Modo Bolo, con la cabecera completa, la barra inferior y el menú «Más».
+**Siguiente:** resto del bloque 5 (setlists y Modo Bolo, diagramas de acordes, auto-scroll, pantalla completa, cabecera completa, barra inferior y menú «Más»).
