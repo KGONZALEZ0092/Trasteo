@@ -1,0 +1,69 @@
+// Diccionario de acordes y arpegios por ritmo: traslado fiel de la app actual (prefRoot, getChordBassStrings,
+// arpStepTargets, buildArpeggioTabHtml, playRhythmArpeggio y la lista de renderChordExplorer).
+import { normalizeRoot, SHARP_NOTES } from './notes';
+import { getChordFretShape, type FretShape } from './voicings';
+import type { ArpStep, RhythmArpeggio } from './arpeggioData';
+
+export * from './arpeggioData';
+
+const PREF_NAME: Record<string, string> = { 'A#': 'Bb', 'D#': 'Eb', 'G#': 'Ab' };
+/** Nombre preferido de una raíz (Sib, Mib y Lab en lugar de La#, Re# y Sol#). */
+export const prefRoot = (root: string): string => { const r = normalizeRoot(root); return PREF_NAME[r] ?? r; };
+
+/** Los 24 acordes del diccionario: las 12 raíces en mayor y menor. */
+export const explorerChordList = (): string[] => SHARP_NOTES.flatMap((r) => [prefRoot(r), prefRoot(r) + 'm']);
+
+/** Acordes de la barra «Acorde base» de los arpegios. */
+export const ARPEGGIO_QUICK_CHORDS = ['C', 'G', 'Am', 'F', 'Dm', 'Em', 'D', 'A', 'E7'];
+
+/** Cuerdas del bajo principal y del alterno (las dos más graves que suenan en la forma). */
+export function getChordBassStrings(chord: string): { primary: number; secondary: number; shape: FretShape } {
+  const shape = getChordFretShape(chord) || [-1, 3, 2, 0, 1, 0];
+  const activeIdx: number[] = [];
+  shape.forEach((f, idx) => { if (f >= 0) activeIdx.push(idx); });
+  const primary = activeIdx.length ? activeIdx[0]! : 1;
+  const secondary = activeIdx.length > 1 ? activeIdx[1]! : Math.min(2, primary + 1);
+  return { primary, secondary, shape };
+}
+
+export function arpStepTargets(step: ArpStep, primary: number, secondary: number): number[] {
+  if (step == null) return [];
+  const one = (x: number | 'B' | 'B2') => (x === 'B' ? primary : x === 'B2' ? secondary : x);
+  return Array.isArray(step) ? step.map(one) : [one(step)];
+}
+
+/** Tablatura del arpegio sobre el acorde, como en la app actual (mismo HTML). */
+export function buildArpeggioTabHtml(arp: RhythmArpeggio, chord: string): string {
+  const stringNames = ['e', 'B', 'G', 'D', 'A', 'E'];
+  const { primary, secondary, shape } = getChordBassStrings(chord);
+  const cols = arp.steps.map((step) => arpStepTargets(step, primary, secondary));
+  const rowsHtml = stringNames.map((sName, rowIdx) => {
+    const stringIndex = 5 - rowIdx;
+    const fretVal = Math.max(0, shape[stringIndex] ?? 0);
+    const cells = cols.map((targets) => (targets.includes(stringIndex)
+      ? `<span class="inline-block w-5 text-center font-extrabold text-amber-400">${fretVal}</span>`
+      : `<span class="inline-block w-5 text-center text-zinc-600">-</span>`)).join('');
+    return `<div class="leading-tight whitespace-nowrap"><span class="inline-block w-4 text-zinc-400 font-bold">${sName}|</span>${cells}<span class="text-zinc-500">|</span></div>`;
+  }).join('');
+  return `<div class="bg-zinc-950 text-zinc-100 rounded-xl p-2.5 font-mono text-[11px] overflow-x-auto border border-zinc-800">${rowsHtml}</div>`;
+}
+
+export interface PluckEvent { freq: number; duration: number; delay: number; velocity: number }
+
+/** Notas que suenan al pulsar «Escuchar»: el patrón dos veces, en «Lento» a 1,6 veces el tiempo. */
+export function arpeggioSchedule(arp: RhythmArpeggio, chord: string, slow: boolean): PluckEvent[] {
+  const openMidi = [40, 45, 50, 55, 59, 64];
+  const { primary, secondary, shape } = getChordBassStrings(chord);
+  const stepSec = arp.stepMs * (slow ? 1.6 : 1) / 1000;
+  const out: PluckEvent[] = [];
+  [0, 1].forEach((rep) => arp.steps.forEach((step, idx0) => {
+    const idx = idx0 + rep * arp.steps.length;
+    arpStepTargets(step, primary, secondary).forEach((strIdx, subIdx) => {
+      const fret = Math.max(0, shape[strIdx] ?? 0);
+      const midi = (openMidi[strIdx] || 52) + fret;
+      const isBass = strIdx <= 2;
+      out.push({ freq: 440 * Math.pow(2, (midi - 69) / 12), duration: isBass ? 0.95 : 0.72, delay: idx * stepSec + subIdx * 0.012, velocity: isBass ? 0.14 : 0.105 });
+    });
+  }));
+  return out;
+}

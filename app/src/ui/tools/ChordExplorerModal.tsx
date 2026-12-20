@@ -1,0 +1,199 @@
+// «Diccionario Panorámico de Acordes»: traslado de #chord-explorer-modal (openChordExplorerModal, setExplorerTab,
+// setExplorerInstrument, setExplorerGridDensity, selectExplorerChord, playExplorerChord, renderChordExplorerHeader,
+// renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
+// Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
+import { useMemo, useState } from 'react';
+import { playAcousticString, playChordAudio } from '../../audio/synth';
+import {
+  ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioSchedule, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
+} from '../../music/arpeggios';
+import { getChordNotes } from '../../music/chords';
+import type { DiagramInstrument } from '../../music/diagram';
+import { formatChordDisplay } from '../../music/notes';
+import { getChordVoicings } from '../../music/voicings';
+import { usePrefs } from '../../state/prefs';
+import { ChordDiagram } from '../chords/ChordDiagram';
+import { Modal } from '../Modal';
+
+type Tab = 'chords' | 'arpeggios';
+type Density = 'mini' | 'compact' | 'detailed';
+const saved = {
+  tab: 'chords' as Tab, instrument: 'guitar' as DiagramInstrument, chord: 'C', voicing: 0, density: 'compact' as Density,
+  cat: 'basicos' as ArpeggioCat, slow: false, activeArp: null as string | null,
+};
+
+const TAB_ON = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
+const TAB_OFF = 'py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:text-stone-950 transition flex items-center justify-center gap-1.5';
+const INST_ON = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white';
+const INST_OFF = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700';
+const DEN_ON = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white';
+const DEN_OFF = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#DED5C1] text-stone-700';
+const INSTRUMENTS: [DiagramInstrument, string][] = [['guitar', 'Guitarra'], ['bass', 'Bajo'], ['piano', 'Piano'], ['ukulele', 'Ukelele']];
+const DENSITIES: [Density, string][] = [['mini', 'S'], ['compact', 'M'], ['detailed', 'L']];
+const GRID: Record<Density, string> = { mini: 'grid-cols-4 lg:grid-cols-8 gap-1.5', compact: 'grid-cols-3 lg:grid-cols-6 gap-2', detailed: 'grid-cols-2 lg:grid-cols-4 gap-2.5' };
+
+export function ChordExplorerModal({ open, onClose }: { open: boolean; onClose(): void }) {
+  const { prefs, tr, dark } = usePrefs();
+  const { t, tx } = tr;
+  const show = (c: string) => formatChordDisplay(c, prefs.notation);
+  const [tab, setTab] = useState<Tab>(saved.tab);
+  const [instrument, setInstrument] = useState<DiagramInstrument>(saved.instrument);
+  const [chord, setChord] = useState(saved.chord);
+  const [voicing, setVoicing] = useState(saved.voicing);
+  const [density, setDensity] = useState<Density>(saved.density);
+  const [cat, setCat] = useState<ArpeggioCat>(saved.cat);
+  const [slow, setSlow] = useState(saved.slow);
+  const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
+  Object.assign(saved, { tab, instrument, chord, voicing, density, cat, slow, activeArp });
+  const accentKey = `${prefs.accentTheme}|${dark}`;
+  const sound = (c: string, arp = false) => playChordAudio(c, prefs.instrument, arp);
+
+  // Cabecera: en «Arpegios» el diagrama es siempre de guitarra. Las formas solo se ofrecen con guitarra.
+  const headInst: DiagramInstrument = tab === 'arpeggios' ? 'guitar' : instrument;
+  const voicings = useMemo(() => (headInst === 'guitar' ? getChordVoicings(chord) : []), [headInst, chord]);
+  const vIdx = voicing >= voicings.length ? 0 : voicing;
+  const headShape = voicings[vIdx]?.shape ?? null;
+
+  const selectChord = (c: string) => {
+    if (c !== chord) setVoicing(0);
+    setChord(c);
+    sound(c);
+  };
+  const listenArpeggio = (id: string) => {
+    const arp = RHYTHM_ARPEGGIOS.find((a) => a.id === id);
+    if (!arp) return;
+    setActiveArp(arp.id);
+    arpeggioSchedule(arp, chord, slow).forEach((p) => playAcousticString(p.freq, p.duration, p.delay, p.velocity));
+  };
+
+  const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
+  return (
+    <Modal open={open} onClose={onClose} labelledBy="dictTitle-heading" backdropClassName="p-3 lg:p-6"
+      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-3xl h-[86vh] p-4 flex flex-col gap-3 shadow-xl">
+      <div id="chord-explorer-modal" className="contents">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="dictTitle-heading" className="text-sm font-extrabold text-stone-900">{t('dictTitle')}</h3>
+            <p id="dictSub-heading" className="text-[11px] text-stone-500">{t('dictSub')}</p>
+          </div>
+          <button type="button" onClick={onClose} className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title={tx('Cerrar')} aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]" role="tablist">
+          <button type="button" id="exp-tab-chords" role="tab" aria-selected={tab === 'chords'} onClick={() => setTab('chords')} className={tab === 'chords' ? TAB_ON : TAB_OFF}>
+            <i className="fa-solid fa-guitar" aria-hidden="true"></i><span>{tx('Acordes')}</span>
+          </button>
+          <button type="button" id="exp-tab-arpeggios" role="tab" aria-selected={tab === 'arpeggios'} onClick={() => setTab('arpeggios')} className={tab === 'arpeggios' ? TAB_ON : TAB_OFF}>
+            <i className="fa-solid fa-wave-square text-amber-700" aria-hidden="true"></i><span>{tx('Arpegios por Ritmo')}</span>
+          </button>
+        </div>
+
+        {tab === 'chords' && (
+          <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2">
+            <div className="grid grid-cols-3 gap-1">
+              {INSTRUMENTS.map(([k, label]) => (
+                <button key={k} type="button" id={`exp-inst-${k}`} aria-pressed={instrument === k} onClick={() => setInstrument(k)} className={instrument === k ? INST_ON : INST_OFF}>{tx(label)}</button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1" role="group" aria-label={tx('Tamaño')}>
+              {DENSITIES.map(([k, label]) => (
+                <button key={k} type="button" id={`exp-grid-${k}`} aria-pressed={density === k} onClick={() => setDensity(k)} className={density === k ? DEN_ON : DEN_OFF}>{label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-3 bg-white border border-[#E6DEC8] rounded-xl p-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div id="explorer-chord-diagram" className="shrink-0">
+              <ChordDiagram key={accentKey} chord={chord} inst={headInst} shape={headShape} leftHanded={prefs.leftHanded} accentKey={accentKey} />
+            </div>
+            <div className="min-w-0">
+              <div id="explorer-chord-title" className="text-base font-extrabold text-amber-800">{show(chord)}</div>
+              <div id="explorer-chord-notes" className="text-xs font-mono text-stone-500">{getChordNotes(chord).map(show).join(' · ')}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" onClick={() => sound(chord, false)} className="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Golpe')}</button>
+            <button type="button" id="exp-arp-btn" onClick={() => sound(chord, true)} className="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">{tx('Arpegio')}</button>
+          </div>
+        </div>
+
+        {voicings.length >= 2 && (
+          <div id="explorer-chord-voicings" className="bg-white border border-[#E6DEC8] rounded-xl p-2.5">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] font-extrabold uppercase text-stone-500">{tx(`Formas de tocar ${show(chord)}`)}</span>
+              <span className="text-[10px] text-stone-400">{tx('Toca una para probarla')}</span>
+            </div>
+            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${voicings.length}, minmax(0, 1fr))` }}>
+              {voicings.map((v, i) => (
+                <button key={i} type="button" aria-pressed={i === vIdx} onClick={() => { setVoicing(i); sound(chord); }}
+                  className={`rounded-xl border-2 ${i === vIdx ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white hover:border-amber-300'} p-1.5 flex flex-col items-center transition`}>
+                  <ChordDiagram key={accentKey} chord={chord} inst="guitar" compact shape={v.shape} leftHanded={prefs.leftHanded} accentKey={accentKey} />
+                  <span className="text-[10px] font-bold text-stone-700 leading-tight mt-1 text-center">{v.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'chords' && (
+          <div id="explorer-chords-grid" className={`flex-1 overflow-y-auto pr-0.5 grid ${GRID[density]} content-start`}>
+            {explorerChordList().map((ch) => (
+              <button key={ch} type="button" aria-pressed={ch === chord} onClick={() => selectChord(ch)}
+                className={`p-2 rounded-xl border cursor-pointer flex flex-col items-center ${ch === chord ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}`}>
+                <span className="text-xs font-extrabold text-amber-800 mb-1">{show(ch)}</span>
+                <ChordDiagram key={accentKey} chord={ch} inst={instrument} compact={density !== 'detailed'} leftHanded={prefs.leftHanded} accentKey={accentKey} />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tab === 'arpeggios' && (
+          <div id="explorer-arpeggios-panel" className="flex-1 overflow-y-auto pr-0.5 space-y-2.5">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1 shrink-0">{tx('Acorde base:')}</span>
+              {ARPEGGIO_QUICK_CHORDS.map((ch) => (
+                <button key={ch} type="button" aria-pressed={ch === chord} onClick={() => selectChord(ch)}
+                  className={`px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold shrink-0 transition ${ch === chord ? 'bg-amber-600 text-white' : 'bg-white border border-[#DED5C1] text-stone-800 hover:bg-amber-50'}`}>{show(ch)}</button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+              {ARPEGGIO_CATS.map(([k, n]) => (
+                <button key={k} type="button" aria-pressed={k === cat} onClick={() => setCat(k)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${k === cat ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx(n)}</button>
+              ))}
+              <button type="button" aria-pressed={slow} onClick={() => setSlow((s) => !s)}
+                className={`ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border ${slow ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
+                <i className="fa-solid fa-gauge-simple mr-1" aria-hidden="true"></i>{tx(slow ? 'Lento' : 'Normal')}
+              </button>
+            </div>
+            <div className="text-[10px] text-stone-500">{tx(`p pulgar · i índice · m medio · a anular · (i+m) a la vez. ${RHYTHM_ARPEGGIOS.length} arpegios en total.`)}</div>
+            {cards.map((arp) => (
+              <div key={arp.id} className={`p-3 rounded-2xl border transition space-y-2 ${activeArp === arp.id ? 'border-amber-500 bg-amber-50/70' : 'border-[#E6DEC8] bg-white'}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-stone-900">{tx(arp.name)}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[10px] font-bold">{tx(arp.rhythm)}</span>
+                    </div>
+                    <div className="text-[11px] text-stone-500 mt-0.5">{tx(arp.desc)}</div>
+                  </div>
+                  <button type="button" onClick={() => listenArpeggio(arp.id)} className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shrink-0 flex items-center gap-1 transition">
+                    <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">
+                  <span className="font-semibold text-stone-600">{tx('Mano derecha:')}</span>
+                  <span className="font-mono font-extrabold text-amber-800 tracking-wide">{arp.fingers}</span>
+                </div>
+                {/* Tablatura generada con la misma función que la app actual: solo números y nombres de cuerda fijos. */}
+                <div dangerouslySetInnerHTML={{ __html: buildArpeggioTabHtml(arp, chord) }} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Modal>
+  );
+}

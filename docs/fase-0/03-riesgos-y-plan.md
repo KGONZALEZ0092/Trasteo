@@ -67,11 +67,11 @@ Orden propuesto, de menor a mayor riesgo:
 4. Interfaz base: cabecera, barra inferior, modales, toasts, ajustes, temas, idiomas.
 5. Listado y búsqueda → Canción (todos sus controles) → Setlists y Modo Bolo.
 6. Cuenta, sincronización, aportaciones (subir canciones y versiones, votos), peticiones, racha diaria, denuncias. *(Cambio de orden, 20/12/2026: el perfil, el ranking, los logros y los paneles de rutina y reto semanal pasan al bloque 9, porque muestran récords de los juegos y progreso de las lecciones, que llegan en los bloques 8 y 9. Hasta entonces se abren en la app actual.)*
-7. Afinador, escalas, quintas, progresiones, diccionario, composición.
+7. Afinador, escalas, quintas, progresiones y diccionario de acordes y arpegios. *(Cambio de orden, 20/12/2026: el rincón de composición pasa al bloque 11, porque «Escuchar» toca sus progresiones con la Banda, que llega en ese bloque. Hasta entonces se abre en la app actual.)*
 8. Aprende (6 pestañas), rutina, racha, logros.
 9. Juegos (Destreza, Salto), looper, tono de voz; después, perfil, ranking, logros y los paneles «Tu rutina de hoy» y «Reto semanal» de la pantalla principal.
 10. Grupos, clases y PRO (sin cambiar el flujo de pago).
-11. Motor de audio sintetizado trasladado tal cual (banda, metrónomo) sobre el reloj de audio.
+11. Motor de audio sintetizado trasladado tal cual (banda, metrónomo) sobre el reloj de audio; con él, el rincón de composición («Apunta lo que tocas» y sus progresiones con la Banda).
 12. PWA y offline; regresión completa; comparación visual; cambio de la raíz a la v3.
 
 ### Fase 2 — Experiencia de interpretación
