@@ -103,25 +103,26 @@ export function WelcomePopup() {
   const auth = useAuth();
   const [shown, setShown] = useState(false);
   const name = auth.welcome;
-  useStateEffect(name, setShown, auth.clearWelcome);
+  useStateEffect(name, auth.welcomeStreak, setShown, auth.clearWelcome);
   if (!name) return null;
   return (
     <div id="welcome-popup" className={`fixed left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm ${shown ? 'welcome-in' : ''}`} style={{ bottom: 'calc(16px + env(safe-area-inset-bottom))' }} onClick={() => setShown(false)} role="status">
       <div className="flex items-center gap-3 bg-zinc-900 text-white rounded-2xl shadow-2xl border border-zinc-700 px-4 py-3">
         <span className="w-10 h-10 rounded-xl bg-amber-500 text-zinc-950 flex items-center justify-center text-lg shrink-0"><i className="fa-solid fa-hand" aria-hidden="true"></i></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold truncate"><span>{tr.tx('¡Bienvenido')}</span>, <span>{name}</span>!</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold truncate"><span>{tr.tx('¡Bienvenido')}</span>, <span>{name}</span>!</span>
+          {auth.welcomeStreak && <span id="welcome-popup-streak" className="block text-xs text-amber-300 font-semibold truncate">{tr.tx(auth.welcomeStreak)}</span>}</span>
         <i className="fa-solid fa-xmark text-zinc-500 text-xs" aria-hidden="true"></i>
       </div>
     </div>
   );
 }
 
-function useStateEffect(name: string | null, setShown: (v: boolean) => void, clear: () => void) {
+function useStateEffect(name: string | null, streak: string | null, setShown: (v: boolean) => void, clear: () => void) {
   useEffect(() => {
     if (!name) return;
     const a = requestAnimationFrame(() => setShown(true));
     const b = setTimeout(() => setShown(false), 4500);
     const c = setTimeout(clear, 4800);
     return () => { cancelAnimationFrame(a); clearTimeout(b); clearTimeout(c); };
-  }, [name, setShown, clear]);
+  }, [name, streak, setShown, clear]);
 }

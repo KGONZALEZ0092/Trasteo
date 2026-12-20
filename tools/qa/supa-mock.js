@@ -29,6 +29,7 @@ function createSupaMock({ users = [], tables = {}, missing = [] } = {}) {
       const fn = u.pathname.slice('/rest/v1/rpc/'.length); log.push('rpc:' + fn);
       if (fn === 'delete_user_account') return route.fulfill({ status: 204, body: '' });
       if (fn === 'complete_weekly_task') return json(route, 200, { ok: true });
+      if (fn === 'claim_daily_checkin') return json(route, 200, [{ earned: 7, daily_streak: 3, best_daily_streak: 4, daily_points: 20 }]);
       return json(route, 200, []);
     }
     const t = u.pathname.startsWith('/rest/v1/') ? u.pathname.slice('/rest/v1/'.length) : null;
