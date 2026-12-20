@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 7, tercera parte] · 20/12/2026 · Diccionario de acordes y arpegios en la v3
+- Ventana «Diccionario Panorámico de Acordes»: 24 acordes en guitarra, bajo, piano y ukelele (tamaños S/M/L), formas de tocar, «Golpe» y «Arpegio», y los 40 arpegios por ritmo con tablatura, categorías, «Lento» y «Escuchar».
+- Vuelve el botón «Acordes» de los controles de la canción, que faltaba en la v3.
+- El rincón de composición pasa al bloque 11 (necesita la Banda); mientras, se abre en la app actual.
+- Pruebas: 203 unitarias y `tools/qa/v3-dictionary.js` 25/25 (pantalla y sonido idénticos a la actual).
+
 ## [Fase 1 · bloque 7, segunda parte] · 20/12/2026 · Escalas, círculo de quintas y constructor en la v3
 - Pantalla «Escalas y Quintas»: escalas en guitarra, piano, ukelele y bajo, nota pedal, círculo de quintas con «Oír acorde» y constructor en bucle con «Banda».
 - El looper (bloque 9) se abre en la app actual desde un botón en su sitio.

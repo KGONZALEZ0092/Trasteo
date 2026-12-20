@@ -83,9 +83,8 @@ const expandControls = async (page) => {
       check(`${label}: mismos botones de cabecera que la app actual`, JSON.stringify(hdr) === JSON.stringify(legHdr), { hdr, legHdr });
       check(`${label}: sin barra inferior en escritorio`, !(await page.evaluate(() => !!document.querySelector('#bottom-nav')?.offsetParent)));
       await v3Boot(page);
-      await page.getByRole('button', { name: 'Diccionario de acordes y arpegios' }).click();
-      await page.waitForURL(/\?vista=diccionario/); await page.waitForTimeout(2300);
-      check(`${label}: «Diccionario» abre el de la app actual`, await visible(page, 'chord-explorer-modal'), page.url());
+      await page.locator('#chord-dict-header-btn').click(); await page.waitForTimeout(300);
+      check(`${label}: «Diccionario» abre el de la v3 (bloque 7)`, page.url().includes('/v3/') && await page.locator('#chord-explorer-modal #explorer-chord-title').isVisible(), page.url());
       await v3Boot(page);
       await page.getByRole('button', { name: 'Aprende teoría' }).click();
       await page.waitForURL(/\?vista=aprende/); await page.waitForTimeout(2300);

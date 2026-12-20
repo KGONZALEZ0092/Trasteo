@@ -20,7 +20,7 @@ const STEPS = [
   ['cejilla 3', 'changeCapo(1);changeCapo(1);changeCapo(1)', async (p) => { for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Subir cejilla' }).click(); }],
   ['Do Re Mi', 'toggleNotationSystem()', async (p) => { await p.getByRole('button', { name: 'C D E' }).click(); }],
   ['bajar 5', 'for(let i=0;i<5;i++)transpose(-1)', async (p) => { for (let i = 0; i < 5; i++) await p.getByRole('button', { name: 'Bajar medio tono' }).click(); }],
-  ['solo acordes', 'toggleChordsOnly()', async (p) => { await p.getByRole('button', { name: 'Acordes', exact: true }).click(); }],
+  ['solo acordes', 'toggleChordsOnly()', async (p) => { await p.locator('button[title="Solo acordes"]').click(); }],
   ['fácil', 'toggleEasyMode()', async (p) => { await p.locator('button', { hasText: 'Fácil' }).click(); }],
 ];
 const clean = (s) => s;
