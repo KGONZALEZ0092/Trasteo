@@ -1,9 +1,10 @@
 // Ajustes: traslado del modal #settings-modal de index.html, con el mismo marcado y las mismas clases.
-// Solo incluye lo que ya funciona en la v3. Lo demás (instalar app, recordatorio, plan PRO, copia de
+// Solo incluye lo que ya funciona en la v3. Lo demás (instalar app, plan PRO, copia de
 // seguridad, contacto y café) se añadirá en el bloque donde se traslade esa función: ver la matriz de paridad.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
+import { normalizeReminderTime, readReminder, saveReminder, toggleReminder } from '../../features/progress/reminder';
 import { usePrefs } from '../../state/prefs';
 import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
 import { Modal } from '../Modal';
@@ -35,9 +36,11 @@ function SwitchRow({ title, sub, children, extra }: { title: string; sub: string
 }
 
 export function SettingsModal({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { prefs, dark, tr, update, toast } = usePrefs();
+  const { store, prefs, dark, tr, update, toast } = usePrefs();
   const { t, tx } = tr;
   const [lastKey, setLastKey] = useState<string | null>(null);
+  const [reminder, setReminder] = useState(() => readReminder(store));
+  useEffect(() => { if (open) setReminder(readReminder(store)); }, [open, store]);
 
   // Prueba de manos libres: con Ajustes abierto, muestra la última tecla o pedal pulsado.
   useEffect(() => {
@@ -150,6 +153,20 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
           extra={<div className="text-[10px] font-mono text-stone-500 mt-1">{lastKey ? `${t('hfLastKey')}: ${lastKey}` : t('hfTest')}</div>}>
           <Toggle on={prefs.handsFreeEnabled} label={t('hfTitle')} onChange={() => update({ handsFreeEnabled: !prefs.handsFreeEnabled })} />
         </SwitchRow>
+
+        <div className={`${BOX} space-y-2`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-stone-900">{tx('Recordatorio diario')}</div>
+              <div className="text-[11px] text-stone-500">{tx('Te avisamos para practicar y no perder la racha')}</div>
+            </div>
+            <Toggle on={!!reminder.enabled} label={tx('Recordatorio diario')}
+              onChange={() => { void toggleReminder(store).then((msg) => { setReminder(readReminder(store)); toast(tx(msg)); }); }} />
+          </div>
+          <label className="flex items-center justify-between text-[11px] text-stone-600">{tx('Hora')} <input id="reminder-time" type="time" value={reminder.time || '19:00'} disabled={!reminder.enabled}
+            onChange={(e) => { const next = { ...readReminder(store), time: normalizeReminderTime(e.target.value) }; setReminder(next); void saveReminder(store, next); }}
+            className="bg-white border border-[#DED5C1] rounded-lg px-2 py-1 text-xs" /></label>
+        </div>
 
         <div className={`${BOX} space-y-2`}>
           <div>

@@ -4,7 +4,7 @@ import { legacyAppUrl } from '../../features/song/share';
 
 export type LegacyView =
   | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
-  | 'aprende-ear' | 'aprende-arpeggios' | `camino-${number}`
+  | 'aprende-ear' | 'aprende-arpeggios' | `camino-${number}` | `ritmo-${'salto' | 'mastil'}-${string}`
   | 'perfil' | 'cuenta' | 'tocar' | 'peticiones' | 'componer' | 'diccionario';
 
 export const legacyViewUrl = (v: LegacyView): string => `${legacyAppUrl()}?vista=${v}`;

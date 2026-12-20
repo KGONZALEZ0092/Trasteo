@@ -19,6 +19,7 @@ import { RequestsModal } from './ui/contrib/RequestsModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
 import { useUsageMinutes } from './features/progress/usageMinutes';
+import { useDailyReminder } from './features/progress/reminder';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
@@ -63,8 +64,8 @@ function bootPanelFromUrl(): Panel | null {
 }
 
 // «Aprende» (openLessons de la app actual): se abre con su entrada en el historial (?vista=aprende-pestaña), así
-// «Atrás» la cierra. Ritmos y Cambios aún están en la app actual.
-const NATIVE_LEARN: LearnTab[] = ['path', 'theory', 'ear', 'arpeggios'];
+// «Atrás» la cierra.
+const NATIVE_LEARN: LearnTab[] = ['path', 'theory', 'rhythms', 'changes', 'ear', 'arpeggios'];
 function learnTabFromSlug(v: string): LearnTab | null {
   if (v !== 'aprende' && !v.startsWith('aprende-')) return null;
   const t = (v.split('-')[1] || 'path') as LearnTab;
@@ -120,6 +121,8 @@ function Shell() {
   const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }, req: SongRequest | null = null) => { setPendingRequest(req); setCreatePrefill(draft); setCreateOpen(true); }, []);
   useDailyCheckin();
   useUsageMinutes(store);
+  const reminderToast = useCallback((m: string) => toast(tr.tx(m)), [toast, tr]);
+  useDailyReminder(store, reminderToast);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
   const [tool, setTool] = useState<Tool | null>(() => { bootToolFromUrl(); return readToolFromHistory(); });

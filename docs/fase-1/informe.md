@@ -241,7 +241,7 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 | Comparación visual (capturas con el estilo real, escritorio e iPhone 13, claro y oscuro, las dos pestañas) | ✅ igual |
 | Regresión | ✅ afinador 43/43, escalas 26/26, navegación 31/31 (ahora comprueba que la cabecera abre el diccionario de la v3), canciones 56/56 idénticas (ajusté la prueba: con el nuevo botón «Acordes» había dos botones con ese nombre), setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores y la app actual sin errores |
 
-## Bloque 8 · Aprende 🟡 (primera parte publicada: Camino, Teoría y Oído)
+## Bloque 8 · Aprende ✅ (dos partes: Camino, Teoría y Oído; Ritmos, Cambios y recordatorio diario)
 
 ### Primera parte · Camino, lecciones de teoría y entrenador de oído
 **Cambios:**
@@ -253,7 +253,7 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
   - **Teoría:** lista con progreso; cada lección con su texto, mástil que suena al tocarlo, botones «Escuchar…» y progresiones, ejercicio con micrófono y la pregunta para quien no tiene la guitarra a mano.
   - **Oído:** intervalos, tipos de acorde y notas en la tonalidad; «Repetir», «Más despacio»; cada 10 aciertos seguidos sube de nivel; 5 seguidos superan el paso del camino y cuentan para el reto semanal (con sesión, se envía como en la actual).
   - **Arpegios:** cierra Aprende y abre el diccionario en «Arpegios», como la actual.
-  - **Ritmos y Cambios** se abren todavía en la app actual (parte 2 de este bloque). Los pasos del camino que son juegos (Salto y Mástil) abren el juego en la app actual con su meta (bloque 9).
+  - **Ritmos y Cambios** se abrían todavía en la app actual (ya en la v3 desde la segunda parte). Los pasos del camino que son juegos (Salto y Mástil) abren el juego en la app actual con su meta (bloque 9).
 - `app/src/ui/badgeUnlock.ts`: la insignia desbloqueada a pantalla completa con confeti y sonido (p. ej. «Teoría básica» al acabar las 9 lecciones).
 - `app/src/features/progress/usageMinutes.ts`: **faltaba en la v3:** la app actual guarda la fecha de alta y suma un minuto de uso por cada minuto con la app visible (cuenta para el perfil, el logro «Diez horas» y la gráfica de práctica). La v3 ya lo hace. El envío de los minutos al servidor llega con el perfil (bloque 9); mientras, la app actual los envía al abrirla.
 - Navegación: cabecera, «Aprende» de la barra inferior (queda marcada mientras está abierta), «Juegos → Entrenador de oído» y `?vista=aprende[-pestaña]` abren la v3; «Atrás», la X, Escape y pulsar fuera la cierran.
@@ -270,6 +270,30 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 | Regresión | ✅ navegación 31/31 (ahora comprueba que «Aprende» abre el de la v3), canciones 56/56 idénticas, setlists 28/28, afinador 43/43, escalas 26/26, diccionario 25/25, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores y la app actual sin errores |
 
 **Diferencias con la actual:** ninguna visible en Aprende. Fuera de la ventana, el fondo de la pantalla principal aún no tiene los paneles «Tu rutina de hoy» y «Reto semanal» (bloque 9).
+
+### Segunda parte · Ritmos, Cambios en un minuto y recordatorio diario
+**Cambios:**
+- `app/src/features/learn/rhythmData.ts`: los 6 estilos, los 42 ritmos y las 16 parejas de acordes, **copiados literalmente** de `index.html` con `app/scripts/extract-learn.cjs`.
+- `app/src/features/learn/rhythms.ts`: traslado fiel de la demostración (qué golpe y qué cuerdas suenan en cada paso y cuándo), la rejilla de acentos, la mano animada, los niveles y la gráfica de «Cambios», el guardado de récords e historial y la rutina del día (solo datos; su panel llega con el bloque 9).
+- `app/src/audio/synth.ts`: la percusión de los ritmos (caja, charles y golpe apagado) y el clic de la cuenta atrás, iguales que en la actual.
+- `app/src/ui/learn/RhythmsTab.tsx`: pestaña **Ritmos**: estilos, tarjetas con compás, tempo y acordes, «Escuchar» (ilumina cada casilla y mueve la mano), consejo, y «Practicar (Salto)» / «Tocar (Mástil)», que abren esos juegos en la app actual con el ritmo elegido (los juegos llegan en el bloque 9).
+- `app/src/ui/learn/ChangesTab.tsx`: pestaña **Cambios en un minuto**: modos «Me escucha» (micrófono) y «Toque», 16 parejas con su récord, diagramas que suenan, cuenta atrás con clic, contador, barra de tiempo, resultado con nivel, «Otra vez», «Cancelar», récord con aviso y gráfica de los últimos intentos. Sin permiso de micrófono pasa al modo «Toque», como la actual. Cambiar de pestaña o cerrar Aprende cancela el minuto y para la demostración.
+- `app/src/features/progress/reminder.ts` y Ajustes: **recordatorio diario** con su interruptor y hora, en el mismo sitio que en la actual. Pide permiso de notificaciones, guarda en `trasteo_reminder_v1`, deja la copia para el service worker de la app (aviso en segundo plano) y, con la app abierta, avisa a la hora elegida si hoy aún no has practicado 5 minutos.
+- `index.html` (+1 línea): nueva dirección `?vista=ritmo-salto-<id>` / `ritmo-mastil-<id>` para que la v3 abra esos juegos con el ritmo elegido.
+- `tests/legacy.ts`: la app actual también se carga con la percusión y los temporizadores simulados para comparar la demostración.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/rhythms.test.ts`): datos idénticos; demostración de **los 42 ritmos** (más de 3.000 notas y golpes con su momento y volumen) y sus temporizadores iguales a `playRhythmDemo`; rejilla y mano de todos los ritmos con el mismo HTML; niveles y gráfica de «Cambios»; guardado de récord e historial; rutina del día; recordatorio (hora, cuándo avisa, copia para el service worker) | ✅ 9 nuevas (226 en total) |
+| **Navegador** (`tools/qa/v3-rhythms.js`, escritorio e iPhone 13): Ritmos en los 6 estilos con dos combinaciones de ajustes; «Escuchar» de 3 ritmos con **las mismas notas y golpes, las mismas casillas iluminadas y la misma mano**; cambiar de pestaña para la demostración; «Practicar (Salto)» y «Tocar (Mástil)» abren el juego igual que en la actual; «Cambios» en modo Toque con reloj simulado (26 pasos: cuenta atrás con clics, 7 cambios, récord, «Otra vez», cancelar, cambiar de pestaña) con la misma pantalla, avisos y datos; micrófono simulado con Do y Sol alternando (**la actual cuenta 40 cambios y la v3 40**); sin micrófono, mismo aviso y modo Toque; recordatorio (activar, hora, desactivar) igual, también la copia para el service worker; navegación | ✅ 40/40; 0 errores de JavaScript |
+| Prueba de que detecta fallos: volumen del rasgueo hacia arriba, clic de la cuenta atrás y aviso del recordatorio alterados | ✅ 1 unitaria y 4 comprobaciones del navegador fallaron; al restaurar, todo correcto. (El volumen solo lo detecta la prueba unitaria: la del navegador compara notas y momentos.) |
+| Comparación visual (capturas con el estilo real, escritorio e iPhone 13, claro y oscuro: Ritmos, Cambios con récord y Cambios en marcha) | ✅ igual (el fondo difiere por los paneles de inicio del bloque 9) |
+| Regresión | ✅ Aprende 37/37 (ahora comprueba que «Ritmos» se queda en la v3), navegación 31/31, canciones idénticas, setlists 28/28, afinador 43/43, escalas 26/26, diccionario 25/25, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores (el recordatorio aparece en el mismo sitio y con el mismo aspecto) y la app actual sin errores |
+
+**Diferencias con la actual:**
+- En el móvil, al elegir un estilo de ritmo que estaba medio oculto, la fila de estilos se queda donde estaba; en la actual vuelve al principio y el estilo elegido deja de verse. Es un detalle de uso, no cambia el aspecto.
+- Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
+- La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
@@ -313,4 +337,4 @@ npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
 ```
-**Siguiente:** bloque 8, segunda parte: pestañas Ritmos (biblioteca de ritmos con demostración) y Cambios (cambios en un minuto, con micrófono), y el recordatorio diario.
+**Siguiente:** bloque 9: juegos (Salto, Mástil y los demás), looper, «Mi tono», perfil, ranking, logros y los paneles de inicio «Tu rutina de hoy» y «Reto semanal».
