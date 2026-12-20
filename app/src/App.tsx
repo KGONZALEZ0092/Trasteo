@@ -18,10 +18,12 @@ import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/Creat
 import { RequestsModal } from './ui/contrib/RequestsModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
+import { useUsageMinutes } from './features/progress/usageMinutes';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
-import { ChordExplorerModal } from './ui/tools/ChordExplorerModal';
+import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
+import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -60,9 +62,31 @@ function bootPanelFromUrl(): Panel | null {
   return panel;
 }
 
+// «Aprende» (openLessons de la app actual): se abre con su entrada en el historial (?vista=aprende-pestaña), así
+// «Atrás» la cierra. Ritmos y Cambios aún están en la app actual.
+const NATIVE_LEARN: LearnTab[] = ['path', 'theory', 'ear', 'arpeggios'];
+function learnTabFromSlug(v: string): LearnTab | null {
+  if (v !== 'aprende' && !v.startsWith('aprende-')) return null;
+  const t = (v.split('-')[1] || 'path') as LearnTab;
+  return NATIVE_LEARN.includes(t) ? t : null;
+}
+function readLearnFromHistory(): LearnTab | null {
+  const st = (window.history.state ?? {}) as { trasteo?: string; id?: string; tab?: LearnTab };
+  return st.trasteo === 'view' && st.id === 'lessons' ? (st.tab ?? 'path') : null;
+}
+function bootLearnFromUrl(): LearnTab | null {
+  const t = learnTabFromSlug(new URLSearchParams(window.location.search).get('vista') || '');
+  if (!t || readLearnFromHistory()) return readLearnFromHistory();
+  try {
+    window.history.replaceState(null, '', basePath());
+    window.history.pushState({ trasteo: 'view', id: 'lessons', tab: t }, '', `${basePath()}?vista=aprende-${t}`);
+  } catch { /* sin historial */ }
+  return t;
+}
+
 function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
-  const { tr, toast } = usePrefs();
+  const { tr, toast, store } = usePrefs();
   const [tab, setTab] = useState<ListTab>('all');
   const [activeSetlistId, setActiveSetlistId] = useState<string | null>(null);
   const [setlistTarget, setSetlistTarget] = useState<Song | null>(null);
@@ -78,9 +102,24 @@ function Shell() {
   const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
   const [requestsOpen, setRequestsOpen] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
+  const [dictTab, setDictTab] = useState<ExplorerTab | undefined>(undefined);
+  const [learn, setLearn] = useState<LearnTab | null>(bootLearnFromUrl);
+  const openLearn = useCallback((t: LearnTab) => {
+    const url = `${basePath()}?vista=aprende-${t}`;
+    try {
+      if (readLearnFromHistory()) window.history.replaceState({ trasteo: 'view', id: 'lessons', tab: t }, '', url);
+      else window.history.pushState({ trasteo: 'view', id: 'lessons', tab: t }, '', url);
+    } catch { /* sin historial */ }
+    setLearn(t);
+  }, []);
+  const closeLearn = useCallback(() => {
+    if (readLearnFromHistory()) window.history.back();
+    else setLearn(null);
+  }, []);
   const [pendingRequest, setPendingRequest] = useState<SongRequest | null>(null);
   const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }, req: SongRequest | null = null) => { setPendingRequest(req); setCreatePrefill(draft); setCreateOpen(true); }, []);
   useDailyCheckin();
+  useUsageMinutes(store);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
   const [tool, setTool] = useState<Tool | null>(() => { bootToolFromUrl(); return readToolFromHistory(); });
@@ -97,14 +136,16 @@ function Shell() {
   useEffect(() => {
     setNativeViews((v) => {
       const p = SLUG_PANEL[v];
-      if (p) { setPanel(p); return true; }
+      if (p) { setDictTab(undefined); setPanel(p); return true; }
+      const lt = learnTabFromSlug(v);
+      if (lt) { openLearn(lt); return true; }
       const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true;
     });
     return () => setNativeViews(null);
-  }, [openTool]);
+  }, [openTool, openLearn]);
 
   useEffect(() => {
-    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); };
+    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -175,7 +216,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
@@ -184,7 +225,13 @@ function Shell() {
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
-      <ChordExplorerModal open={panel === 'dictionary'} onClose={() => setPanel(null)} />
+      <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
+      <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
+        onOpenArpeggios={() => {
+          // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).
+          if (readLearnFromHistory()) { try { window.history.replaceState(null, '', basePath()); } catch { /* sin historial */ } }
+          setLearn(null); setDictTab('arpeggios'); setPanel('dictionary');
+        }} />
       <Toast />
     </div>
   );

@@ -87,8 +87,8 @@ const expandControls = async (page) => {
       check(`${label}: «Diccionario» abre el de la v3 (bloque 7)`, page.url().includes('/v3/') && await page.locator('#chord-explorer-modal #explorer-chord-title').isVisible(), page.url());
       await v3Boot(page);
       await page.getByRole('button', { name: 'Aprende teoría' }).click();
-      await page.waitForURL(/\?vista=aprende/); await page.waitForTimeout(2300);
-      check(`${label}: «Aprende» abre Aprende de la app actual`, await visible(page, 'lessons-modal'), page.url());
+      await page.waitForURL(/\?vista=aprende/); await page.waitForTimeout(300);
+      check(`${label}: «Aprende» abre el de la v3 (bloque 8)`, page.url().includes('/v3/?vista=aprende-path') && await visible(page, 'lessons-modal'), page.url());
     }
 
     // ---------- Canción: compartir, notas, etiquetas, copiar, entrenador, denunciar ----------
