@@ -21,6 +21,7 @@ export const LEGACY_KEYS = {
 export interface KeyValueStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -56,6 +57,23 @@ export class LocalStore {
     }
   }
 
+  /** Guarda (o borra) el usuario con sesión: la app actual lo usa como clave de favoritas. */
+  writeCurrentUserKey(key: string | null): boolean {
+    try {
+      if (key) this.kv.setItem(LEGACY_KEYS.USER, key);
+      else this.kv.removeItem(LEGACY_KEYS.USER);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Preferencias tal como están guardadas (con los campos que la v3 no usa), para subirlas a la nube. */
+  readRawPrefs(): Record<string, unknown> {
+    const p = this.readJson(LEGACY_KEYS.PREFS);
+    return isObject(p) ? p : {};
+  }
+
   // ---------- Preferencias ----------
   readPrefs(): Prefs {
     const p = this.readJson(LEGACY_KEYS.PREFS);
@@ -79,6 +97,14 @@ export class LocalStore {
   writeFavorites(userKey: string | null, ids: (string | number)[]): boolean {
     const all = this.readJson(LEGACY_KEYS.FAVS);
     return this.writeJson(LEGACY_KEYS.FAVS, { ...(isObject(all) ? all : {}), [userKey ?? 'guest']: ids });
+  }
+
+  /** Borra las favoritas guardadas de un usuario (al eliminar su cuenta), conservando las de los demás. */
+  writeFavoritesRemoveUser(userKey: string): boolean {
+    const all = this.readJson(LEGACY_KEYS.FAVS);
+    if (!isObject(all)) return true;
+    const { [userKey]: _removed, ...rest } = all;
+    return this.writeJson(LEGACY_KEYS.FAVS, rest);
   }
 
   // ---------- Setlists ----------

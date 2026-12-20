@@ -5,6 +5,7 @@ import { availableTags, filterSongs, isSongUnreviewed, type ListTab } from '../.
 import { formatChordDisplay } from '../../music/notes';
 import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
+import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
 import { openInLegacy } from '../nav/legacy';
 import { BrandMark } from '../BrandMark';
@@ -25,7 +26,8 @@ export interface ListNav {
   favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
-export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; nav: ListNav }) {
+export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; nav: ListNav }) {
+  const loggedIn = !!useOptionalAuth()?.user;
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
   const { songs, status, reload, favorites, toggleFavorite, stats, setlists } = useLibrary();
@@ -69,7 +71,7 @@ export function ListView({ onOpenSong, onOpenSettings, nav }: { onOpenSong(id: s
               <button type="button" id="profile-header-btn" onClick={() => openInLegacy('perfil')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Perfil y ranking')} aria-label={tx('Perfil y ranking')}>
                 <i className="fa-solid fa-trophy text-amber-400" aria-hidden="true"></i>
               </button>
-              <button type="button" id="auth-header-btn" onClick={() => openInLegacy('cuenta')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Cuenta y favoritos')} aria-label={tx('Cuenta y favoritos')}>
+              <button type="button" id="auth-header-btn" onClick={onOpenAccount} className={loggedIn ? 'hidden lg:flex w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 items-center justify-center text-amber-300 border border-amber-400/60 transition text-xs' : `hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Cuenta y favoritos')} aria-label={tx('Cuenta y favoritos')}>
                 <i className="fa-solid fa-user text-amber-400" aria-hidden="true"></i>
               </button>
               <button type="button" id="scales-header-btn" onClick={() => openInLegacy('escalas')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Escalas y Círculo de Quintas')} aria-label={tx('Escalas y Círculo de Quintas')}>
