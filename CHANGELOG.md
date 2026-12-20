@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 7, segunda parte] · 20/12/2026 · Escalas, círculo de quintas y constructor en la v3
+- Pantalla «Escalas y Quintas»: escalas en guitarra, piano, ukelele y bajo, nota pedal, círculo de quintas con «Oír acorde» y constructor en bucle con «Banda».
+- El looper (bloque 9) se abre en la app actual desde un botón en su sitio.
+- Los acordes suenan como en la actual (el último acorde abierto en su ventana suena con su digitación de guitarra).
+- Pruebas: 200 unitarias y `tools/qa/v3-scales.js` 26/26 (pantalla y sonido idénticos a la actual).
+
 ## [Fase 1 · bloque 7, primera parte] · 20/12/2026 · Afinador en la v3
 - Afinador propio: guitarra, ukelele y cromático, micrófono en vivo, cuerdas de referencia, 11 afinaciones y La de referencia, compartidas con la app actual.
 - Permiso de micrófono con explicación previa, igual que la actual; el sonido se analiza en el dispositivo.

@@ -58,6 +58,8 @@ sesión compartida con la app actual, cerrar sesión, eliminar cuenta y aviso si
 `v3-requests.js`: peticiones de canciones, racha diaria y barra de inicio, comparadas con la app actual.
 `v3-tuner.js`: afinador con un micrófono simulado (Chromium lee un WAV generado como entrada de audio). Se sirve en
 `https://app.local` porque sin contexto seguro no hay micrófono, y bloquea los service workers.
+`v3-scales.js`: escalas, círculo de quintas y constructor. Compara el SVG, los textos y las notas que suenan (captura
+los osciladores de Web Audio en las dos apps); «Oír acorde» con un acorde simulado por el micrófono.
 
 ```bash
 (cd app && npm run build) && node tools/qa/v3-setlists.js
