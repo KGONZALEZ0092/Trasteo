@@ -183,6 +183,29 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | **Navegador** (`tools/qa/v3-requests.js`, escritorio e iPhone 13): racha sin cuenta igual que la actual y su aviso; barra de inicio con el mismo texto; lista de peticiones igual que la actual; «Conseguidas» y «Tocar»; pedir una que ya existe; sin cuenta pide iniciar sesión; con sesión la racha la da el servidor; **la fila de `song_requests` es idéntica a la de la actual**; voto al pedir una repetida; corazón; «La subo yo» y premio al publicar | ✅ 34/34; 0 errores de JavaScript |
 | Prueba de que detecta fallos: puntos de racha con un punto de más y petición sin nombre | ✅ 6 comprobaciones fallaron; al restaurar, 34/34 |
 
+## Bloque 7 · Herramientas musicales 🟡 (primera parte publicada: afinador)
+
+Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de quintas y constructor de progresiones; 3) diccionario de acordes y compositor. Lo que aún no está en la v3 sigue abriéndose en la app actual.
+
+### Primera parte · Afinador
+**Cambios:**
+- `app/src/features/tuner/pitch.ts`: traslado fiel del afinador de la actual, separado de la pantalla para poder probarlo: detector de tono McLeod (`detectPitchMPM`), las 11 afinaciones, cuerdas de guitarra y ukelele, La de referencia (415–466 Hz) y el seguimiento en tiempo real (mediana de 5 lecturas, la cuerda se mantiene hasta 4 lecturas seguidas de otra, verde que entra a ±4¢ y sale pasados ±7¢, atenuado al segundo de silencio y borrado a los 2,5 s).
+- `app/src/ui/tools/TunerView.tsx`: pantalla «Afinador Neón» con el mismo aspecto: guitarra, ukelele y cromático, esfera con aguja, barra, cuerdas de referencia que suenan al pulsarlas, afinaciones alternativas y referencia. Guarda la afinación y la referencia en las mismas claves que la actual (`trasteo_tuning_v1`, `trasteo_tuner_ref_v1`), así que lo que cambies en una app lo ve la otra.
+- `app/src/features/tuner/mic.ts` y `MicPermissionPopup.tsx`: permiso de micrófono como en la actual: explicación antes de pedirlo, «Ahora no» no vuelve a preguntar en la sesión, y si lo permites se enciende solo al entrar (`trasteo_mic_ok_v1`, compartida). El sonido se analiza en el dispositivo; no se graba ni se envía.
+- Navegación: el botón de la cabecera, «Afinador» de la barra inferior y `?vista=afinador` abren ya el afinador de la v3, con su paso en el historial (Atrás vuelve a la lista). La barra inferior marca «Afinador» mientras está abierto.
+- No se muestra el anuncio simulado del afinador («Afinador de Pinza Snark ST-2»): usa una marca real, igual que el de Elixir, y sigue pendiente tu decisión sobre la publicidad.
+
+**Límite de las pruebas:** el micrófono se ha probado con un micrófono simulado del navegador que «toca» notas generadas (con armónicos), no con una guitarra real. Falta probarlo en tu móvil con la guitarra; si notas que la aguja tiembla o tarda más que en la app actual, dímelo.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/tuner.test.ts`): el detector da **exactamente** lo mismo que el de la actual en 85 notas (41–1047 Hz, desafinadas entre −30 y +25¢), 84 señales con armónicos fuertes, silencio y ruido; las 11 afinaciones son las mismas; cuerdas, referencia y valores guardados inválidos; seguimiento: consejo «sube/baja», margen del verde, cambio de cuerda, cromático, silencio | ✅ 96/96 (188 en total) |
+| Prueba de que detecta fallos (unitarias): umbral del detector al 80 % y margen del verde cambiados | ✅ falló; tuve que añadir las señales con armónicos fuertes porque al principio el cambio del umbral **no** se detectaba |
+| **Navegador** (`tools/qa/v3-tuner.js`, escritorio e iPhone 13, micrófono simulado): 7 notas (La2 −20¢, La2 +2¢, Re3 +30¢, Mi4 −70¢, Sol4 en ukelele, La4 y Fa3 en cromático) se leen igual que en la actual (nota, consejo, cuerda resaltada, verde y frecuencia); notación Do Re Mi; apagar el micro; permiso («Ahora no», sin repetir en la sesión, botón Mic que lo recuerda); cuerdas de referencia en los tres modos; Drop D y La = 442 Hz compartidos en los dos sentidos; texto al pulsar una cuerda; botón de cabecera, barra inferior, `?vista=afinador`, «Volver» y Atrás del navegador | ✅ 43/43; 0 errores de JavaScript |
+| Prueba de que detecta fallos (navegador): margen del verde, cambio de cuerda y rango de búsqueda alterados | ✅ 13 comprobaciones fallaron; al restaurar, 43/43 |
+| Comparación visual (capturas, escritorio e iPhone 13, claro y oscuro) | ✅ igual; corregí un hueco de 14 px arriba (el del anuncio oculto de la actual) y que la barra inferior marcaba «Canciones» |
+| Regresión | ✅ navegación 31/31 (ahora comprueba que «Afinador» abre el de la v3), canciones 56/56 idénticas, setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes idénticos y la app actual sin errores |
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 

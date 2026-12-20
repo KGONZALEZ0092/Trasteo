@@ -7,7 +7,7 @@ import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
+import { openView } from '../nav/legacy';
 import { BrandMark } from '../BrandMark';
 import { SetlistsPanel } from '../setlists/SetlistsPanel';
 import { hasSong } from '../../features/library/setlists';
@@ -65,28 +65,28 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
                 title={tx('Favoritas')} aria-label={tx('Favoritas')} aria-pressed={favoritesOnly}>
                 <i className="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
               </button>
-              <button type="button" id="lessons-header-btn" onClick={() => openInLegacy('aprende')} className={`${HDR_BTN} text-zinc-100`} title={tx('Aprende teoría')} aria-label={tx('Aprende teoría')}>
+              <button type="button" id="lessons-header-btn" onClick={() => openView('aprende')} className={`${HDR_BTN} text-zinc-100`} title={tx('Aprende teoría')} aria-label={tx('Aprende teoría')}>
                 <i className="fa-solid fa-graduation-cap text-sky-400" aria-hidden="true"></i>
               </button>
-              <button type="button" id="profile-header-btn" onClick={() => openInLegacy('perfil')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Perfil y ranking')} aria-label={tx('Perfil y ranking')}>
+              <button type="button" id="profile-header-btn" onClick={() => openView('perfil')} className={`hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Perfil y ranking')} aria-label={tx('Perfil y ranking')}>
                 <i className="fa-solid fa-trophy text-amber-400" aria-hidden="true"></i>
               </button>
               <button type="button" id="auth-header-btn" onClick={onOpenAccount} className={loggedIn ? 'hidden lg:flex w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 items-center justify-center text-amber-300 border border-amber-400/60 transition text-xs' : `hidden lg:flex ${HDR_BTN} text-zinc-100`} title={tx('Cuenta y favoritos')} aria-label={tx('Cuenta y favoritos')}>
                 <i className="fa-solid fa-user text-amber-400" aria-hidden="true"></i>
               </button>
-              <button type="button" id="scales-header-btn" onClick={() => openInLegacy('escalas')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Escalas y Círculo de Quintas')} aria-label={tx('Escalas y Círculo de Quintas')}>
+              <button type="button" id="scales-header-btn" onClick={() => openView('escalas')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Escalas y Círculo de Quintas')} aria-label={tx('Escalas y Círculo de Quintas')}>
                 <i className="fa-solid fa-layer-group" aria-hidden="true"></i>
               </button>
-              <button type="button" id="chord-dict-header-btn" onClick={() => openInLegacy('diccionario')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Diccionario de acordes y arpegios')} aria-label={tx('Diccionario de acordes y arpegios')}>
+              <button type="button" id="chord-dict-header-btn" onClick={() => openView('diccionario')} className={`hidden lg:flex ${HDR_BTN} text-amber-300`} title={tx('Diccionario de acordes y arpegios')} aria-label={tx('Diccionario de acordes y arpegios')}>
                 <i className="fa-solid fa-book-open" aria-hidden="true"></i>
               </button>
-              <button type="button" id="tuner-header-btn" onClick={() => openInLegacy('afinador')} className="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title={tx('Afinador')} aria-label={tx('Afinador')}>
+              <button type="button" id="tuner-header-btn" onClick={() => openView('afinador')} className="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title={tx('Afinador')} aria-label={tx('Afinador')}>
                 <i className="fa-solid fa-wave-square" aria-hidden="true"></i>
               </button>
-              <button type="button" id="game-header-btn" onClick={() => openInLegacy('mastil')} className={`${HDR_BTN} text-emerald-400`} title={tx('Reto de Destreza')} aria-label={tx('Reto de Destreza')}>
+              <button type="button" id="game-header-btn" onClick={() => openView('mastil')} className={`${HDR_BTN} text-emerald-400`} title={tx('Reto de Destreza')} aria-label={tx('Reto de Destreza')}>
                 <i className="fa-solid fa-gamepad" aria-hidden="true"></i>
               </button>
-              <button type="button" id="composer-header-btn" onClick={() => openInLegacy('componer')} className={`hidden lg:flex ${HDR_BTN} text-pink-400`} title={tx('Componer')} aria-label={tx('Componer')}>
+              <button type="button" id="composer-header-btn" onClick={() => openView('componer')} className={`hidden lg:flex ${HDR_BTN} text-pink-400`} title={tx('Componer')} aria-label={tx('Componer')}>
                 <i className="fa-solid fa-pen-nib" aria-hidden="true"></i>
               </button>
               <button type="button" id="settings-header-btn" onClick={onOpenSettings} className={`hidden lg:flex ${HDR_BTN}`} title={t('settings')} aria-label={t('settings')}>
@@ -135,7 +135,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
         {items.length} {items.length === 1 ? t('songsFoundSingle') : t('songsFoundPlural')}
       </div>
       <div id="discover-bar" className="mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => openInLegacy('tocar')} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-amber-400 text-left min-w-0">
+        <button type="button" onClick={() => openView('tocar')} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-amber-400 text-left min-w-0">
           <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i className="fa-solid fa-unlock-keyhole" aria-hidden="true"></i></span>
           <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('¿Qué puedo tocar?')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Canciones con tus acordes')}</span></span>
         </button>
