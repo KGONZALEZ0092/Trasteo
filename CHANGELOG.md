@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 7, primera parte] · 20/12/2026 · Afinador en la v3
+- Afinador propio: guitarra, ukelele y cromático, micrófono en vivo, cuerdas de referencia, 11 afinaciones y La de referencia, compartidas con la app actual.
+- Permiso de micrófono con explicación previa, igual que la actual; el sonido se analiza en el dispositivo.
+- La cabecera, la barra inferior y `?vista=afinador` abren el afinador de la v3.
+- Pruebas: 188 unitarias (detector de tono idéntico al de la actual) y `tools/qa/v3-tuner.js` 43/43 con micrófono simulado.
+
 ## [Fase 1 · bloque 6, tercera parte] · 20/12/2026 · Peticiones, racha diaria y barra de inicio en la v3
 - «Peticiones de canciones»: pedir, votar, «Pendientes»/«Conseguidas», «Tocar» y «La subo yo» con el premio al publicar.
 - Racha diaria de puntos (antes la v3 no la registraba).

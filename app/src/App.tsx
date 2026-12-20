@@ -18,12 +18,34 @@ import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/Creat
 import { RequestsModal } from './ui/contrib/RequestsModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
+import { setNativeViews, type LegacyView } from './ui/nav/legacy';
+import { TunerView } from './ui/tools/TunerView';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
 function readSongFromHistory(): string | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string | number };
   return st.trasteo === 'song' && st.id != null ? String(st.id) : null;
+}
+
+// Pantallas de herramientas que ya tiene la v3, con su dirección (?vista=…), igual que en la app actual.
+type Tool = 'tuner';
+const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador' };
+const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner' };
+function readToolFromHistory(): Tool | null {
+  const st = (window.history.state ?? {}) as { trasteo?: string; id?: string };
+  return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
+}
+const basePath = () => window.location.pathname;
+
+// Al entrar con ?vista=afinador se abre esa pantalla encima de la lista, así «Atrás» vuelve a la lista.
+function bootToolFromUrl(): void {
+  const tool = SLUG_TOOL[new URLSearchParams(window.location.search).get('vista') as LegacyView];
+  if (!tool || readToolFromHistory()) return;
+  try {
+    window.history.replaceState(null, '', basePath());
+    window.history.pushState({ trasteo: 'view', id: tool }, '', `${basePath()}?vista=${TOOL_SLUG[tool]}`);
+  } catch { /* sin historial */ }
 }
 
 function Shell() {
@@ -48,9 +70,24 @@ function Shell() {
   useDailyCheckin();
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
+  const [tool, setTool] = useState<Tool | null>(() => { bootToolFromUrl(); return readToolFromHistory(); });
+
+  const openTool = useCallback((t: Tool) => {
+    if (readToolFromHistory() === t) return;
+    try { window.history.pushState({ trasteo: 'view', id: t }, '', `${basePath()}?vista=${TOOL_SLUG[t]}`); } catch { /* sin historial */ }
+    setTool(t);
+  }, []);
+  const closeTool = useCallback(() => {
+    if (readToolFromHistory()) window.history.back();
+    else setTool(null);
+  }, []);
+  useEffect(() => {
+    setNativeViews((v) => { const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true; });
+    return () => setNativeViews(null);
+  }, [openTool]);
 
   useEffect(() => {
-    const onPop = () => setSongId(readSongFromHistory());
+    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -104,20 +141,22 @@ function Shell() {
   const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget, favoritesOnly, setFavoritesOnly };
 
   // Barra inferior (bnGo): «Canciones» quita el filtro de favoritas y vuelve a la lista; «Favoritos» lo alterna.
-  const toList = () => { if (songId) back(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const toList = () => { if (tool) closeTool(); else if (songId) back(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const bnSongs = () => { setFavoritesOnly(false); toList(); };
   const bnFavs = () => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); toList(); };
 
   return (
     <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
-      {song ? (
+      {tool === 'tuner' ? (
+        <TunerView onBack={closeTool} />
+      ) : song ? (
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={tool === 'tuner' ? 'tuner' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />

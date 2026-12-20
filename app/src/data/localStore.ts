@@ -17,6 +17,9 @@ export const LEGACY_KEYS = {
   EASY: 'trasteo_easy_v1',
   UPLOADS: 'trasteo_uploads_v1',
   SCORES: 'trasteo_scores_v1',
+  TUNING: 'trasteo_tuning_v1',
+  TUNER_REF: 'trasteo_tuner_ref_v1',
+  MIC_OK: 'trasteo_mic_ok_v1',
 } as const;
 
 /** localDayKey de la app actual: AAAA-MM-DD en hora local. */
@@ -203,6 +206,26 @@ export class LocalStore {
   writeEasyMode(on: boolean): boolean {
     try {
       this.kv.setItem(LEGACY_KEYS.EASY, on ? '1' : '0');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Valores sueltos guardados como texto (afinación, La de referencia, permiso de micro…). */
+  readText(key: string): string | null {
+    try {
+      return this.kv.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Guarda un texto; `null` borra la clave. */
+  writeText(key: string, value: string | null): boolean {
+    try {
+      if (value === null) this.kv.removeItem(key);
+      else this.kv.setItem(key, value);
       return true;
     } catch {
       return false;
