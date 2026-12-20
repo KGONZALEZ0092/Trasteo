@@ -7,6 +7,7 @@ import { playChord } from '../../audio/synth';
 import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
+import type { SongDraft } from '../contrib/CreateSongModal';
 import { ShareModal } from '../share/ShareModal';
 import { ReportModal } from './ReportModal';
 import type { Song } from '../../data/types';
@@ -38,16 +39,22 @@ function youtubeSearchUrl(song: Song): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${song.artist || ''} acordes guitarra tutorial`)}`;
 }
 
-export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAddToSetlist, fullscreen, setFullscreen }: {
+export function SongView({ song, onBack, initialTranspose = 0, initialVersionId, gig = null, onAddToSetlist, onNewVersion, fullscreen, setFullscreen }: {
   song: Song; onBack(): void; initialTranspose?: number; gig?: GigInfo | null; onAddToSetlist(song: Song): void;
+  /** Versión que se abre (p. ej. la recién publicada); si no, la más votada. */
+  initialVersionId?: string;
+  /** «+ Versión»: abre el editor con la versión activa (addNewSongVersion). */
+  onNewVersion(draft: SongDraft): void;
   /** Pantalla completa: vive en App para que se mantenga al pasar de canción en el Modo Bolo. */
   fullscreen: boolean; setFullscreen(on: boolean): void;
 }) {
   const { prefs, update, tr, toast, store } = usePrefs();
   const { t, tx } = tr;
-  const { favorites, toggleFavorite, setSongTags, notes, setNote } = useLibrary();
-  const [versionId, setVersionId] = useState(() => bestVotedVersion(song).id);
+  const { favorites, toggleFavorite, setSongTags, notes, setNote, voterKey, voteVersion } = useLibrary();
+  const [versionId, setVersionId] = useState(() => (initialVersionId && song.versions.some((v) => v.id === initialVersionId) ? initialVersionId : bestVotedVersion(song).id));
   const version = song.versions.find((v) => v.id === versionId) ?? bestVotedVersion(song);
+  const verScore = versionVoteScore(version);
+  const myVote = Number(version.votes?.[voterKey] || 0);
   const [transpose, setTranspose] = useState(initialTranspose);
   const [easy, setEasy] = useState(() => store.readEasyMode());
   const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, initialTranspose) : 0));
@@ -349,6 +356,19 @@ export function SongView({ song, onBack, initialTranspose = 0, gig = null, onAdd
                           return <option key={v.id} value={v.id}>{`${v.label || `${t('versionWord')} ${idx + 1}`} (${sc >= 0 ? '+' + sc : sc})`}</option>;
                         })}
                       </select>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button type="button" onClick={() => voteVersion(song.id, version.id, 1)} aria-pressed={myVote === 1}
+                        className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === 1 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-emerald-50'}`} title={tx('Pulgar arriba')} aria-label={tx('Pulgar arriba')}>
+                        <i className={`fa-${myVote === 1 ? 'solid' : 'regular'} fa-thumbs-up`} aria-hidden="true"></i>
+                      </button>
+                      <button type="button" onClick={() => voteVersion(song.id, version.id, -1)} aria-pressed={myVote === -1}
+                        className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === -1 ? 'bg-rose-600 text-white border-rose-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-rose-50'}`} title={tx('Pulgar abajo')} aria-label={tx('Pulgar abajo')}>
+                        <i className={`fa-${myVote === -1 ? 'solid' : 'regular'} fa-thumbs-down`} aria-hidden="true"></i>
+                      </button>
+                      <span data-testid="version-score" className={`font-mono text-[10px] font-extrabold px-0.5 min-w-[1.2rem] text-center ${verScore > 0 ? 'text-emerald-700' : verScore < 0 ? 'text-rose-600' : 'text-stone-600'}`}>{verScore > 0 ? '+' + verScore : verScore}</span>
+                      <button type="button" onClick={() => onNewVersion({ title: song.title || '', artist: song.artist || '', key: version.key || song.key || 'Am', tags: song.tags.join(', '), content: version.content || '', versionLabel: '' })}
+                        className="px-1.5 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold" title={tx('Nueva versión')}>+ {t('versionWord')}</button>
                     </div>
                   </div>
                   <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">

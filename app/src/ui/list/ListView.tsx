@@ -26,7 +26,7 @@ export interface ListNav {
   favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
-export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; nav: ListNav }) {
+export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; nav: ListNav }) {
   const loggedIn = !!useOptionalAuth()?.user;
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
@@ -188,6 +188,11 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, nav }: { o
           <p className="text-xs text-stone-400 mt-1">{tx('Prueba con otro término o crea una canción nueva.')}</p>
         </div>
       )}
+      <button type="button" onClick={onCreateSong} id="create-song-header-btn"
+        className="fixed bottom-5 right-5 sm:right-[max(1.25rem,calc(50%-13rem))] lg:right-[max(1.5rem,calc(50%-34.5rem))] z-30 w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-400 active:scale-95 flex items-center justify-center text-zinc-950 font-extrabold shadow-lg shadow-amber-500/30 border border-amber-300 transition text-base"
+        title={tx('Crear canción')} aria-label={tx('Crear canción')}>
+        <i className="fa-solid fa-plus" aria-hidden="true"></i>
+      </button>
     </div>
   );
 }
