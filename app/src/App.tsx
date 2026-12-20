@@ -12,6 +12,8 @@ import { SettingsModal } from './ui/settings/SettingsModal';
 import { SongView } from './ui/song/SongView';
 import { Toast } from './ui/Toast';
 import { BottomNav } from './ui/nav/BottomNav';
+import { AuthProvider } from './state/auth';
+import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -31,6 +33,7 @@ function Shell() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
 
@@ -98,11 +101,13 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
+      <WelcomePopup />
       <Toast />
     </div>
   );
@@ -111,9 +116,11 @@ function Shell() {
 export function App() {
   return (
     <PrefsProvider>
-      <LibraryProvider>
-        <Shell />
-      </LibraryProvider>
+      <AuthProvider>
+        <LibraryProvider>
+          <Shell />
+        </LibraryProvider>
+      </AuthProvider>
     </PrefsProvider>
   );
 }

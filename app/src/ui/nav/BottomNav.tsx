@@ -18,8 +18,8 @@ const BUTTONS: { k: BnKey; tile: string; icon: string; label: string }[] = [
   { k: 'me', tile: 'text-amber-400', icon: 'fa-user', label: 'Cuenta' },
 ];
 
-export function BottomNav({ hidden, favoritesOnly, onSongs, onFavs, onSettings }: {
-  hidden: boolean; favoritesOnly: boolean; onSongs(): void; onFavs(): void; onSettings(): void;
+export function BottomNav({ hidden, favoritesOnly, onSongs, onFavs, onSettings, onAccount }: {
+  hidden: boolean; favoritesOnly: boolean; onSongs(): void; onFavs(): void; onSettings(): void; onAccount(): void;
 }) {
   const { tr } = usePrefs();
   const { tx } = tr;
@@ -36,7 +36,7 @@ export function BottomNav({ hidden, favoritesOnly, onSongs, onFavs, onSettings }
     return () => { cancelAnimationFrame(id); document.removeEventListener('keydown', onKey); };
   }, [sheet]);
 
-  const run = (target: NavTarget) => { setSheet(null); if (target === 'settings') onSettings(); else openInLegacy(target); };
+  const run = (target: NavTarget) => { setSheet(null); if (target === 'settings') onSettings(); else if (target === 'account') onAccount(); else openInLegacy(target); };
   const go = (k: BnKey) => {
     if (k === 'songs') { setSheet(null); onSongs(); return; }
     if (k === 'favs') { setSheet(null); onFavs(); return; }

@@ -143,7 +143,7 @@ describe('datos del usuario en la nube', () => {
 describe('almacenamiento local compartido con la app actual', () => {
   const memory = (init: Record<string, string> = {}): KeyValueStore & { data: Map<string, string> } => {
     const data = new Map(Object.entries(init));
-    return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+    return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
   };
 
   it('lee los datos con el formato de la app actual', () => {
@@ -192,7 +192,7 @@ describe('almacenamiento local compartido con la app actual', () => {
     expect(s.readPrefs().notation).toBe('english');
     expect(s.readFavorites(null)).toEqual([]);
     expect(kv.data.get(LEGACY_KEYS.SETLISTS)).toBe('{roto');
-    const blocked = new LocalStore({ getItem: () => { throw new Error('SecurityError'); }, setItem: () => { throw new Error('QuotaExceeded'); } });
+    const blocked = new LocalStore({ getItem: () => { throw new Error('SecurityError'); }, setItem: () => { throw new Error('QuotaExceeded'); }, removeItem: () => { throw new Error('SecurityError'); } });
     expect(blocked.readNotes()).toEqual({});
     expect(blocked.writeNotes({ a: 'b' })).toBe(false);
     expect(blocked.currentUserKey()).toBeNull();

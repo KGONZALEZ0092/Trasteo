@@ -39,7 +39,7 @@ export function PrefsProvider({ children, store }: { children: ReactNode; store?
     if (store) return store;
     const ls = safeLocalStorage();
     const memory = new Map<string, string>();
-    return new LocalStore(ls ?? { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => void memory.set(k, v) });
+    return new LocalStore(ls ?? { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => void memory.set(k, v), removeItem: (k) => void memory.delete(k) });
   }, [store]);
   const [prefs, setPrefs] = useState<Prefs>(() => local.readPrefs());
   const [systemDark, setSystemDark] = useState<boolean>(systemPrefersDark);

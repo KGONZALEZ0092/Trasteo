@@ -1,0 +1,165 @@
+// Sesión de usuario con Supabase Auth. La sesión vive en el almacenamiento del navegador con la misma clave que
+// usa la app actual (mismo dominio y misma configuración), así que iniciar sesión en una vale para la otra.
+// Además se guarda el usuario en trasteo_user_v1, como la actual, porque es la clave de las favoritas.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
+import { createProfile, deleteAccount, fetchProStatus } from '../data/account';
+import { getSupabase } from '../data/supabase';
+import { usePrefs } from './prefs';
+
+export interface AuthUser { id: string; email: string; key: string; name: string }
+
+/** cloudNameFromUser de la app actual. */
+export function displayNameOf(user: Pick<User, 'id' | 'email' | 'user_metadata'>): string {
+  const md = (user.user_metadata || {}) as Record<string, string | undefined>;
+  return md.artist_name || md.full_name || md.name || (user.email || '').split('@')[0] || user.id;
+}
+
+const toAuthUser = (u: User): AuthUser => ({ id: u.id, email: u.email || '', key: (u.email || u.id).toLowerCase(), name: displayNameOf(u) });
+
+/** Mensajes de Supabase Auth en lenguaje claro (la app actual los mostraba en inglés). */
+export function authErrorMessage(message: string): string {
+  const m = message || '';
+  if (/invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos';
+  if (/already registered|already exists/i.test(m)) return 'Ya existe una cuenta con ese correo. Inicia sesión.';
+  if (/at least 6|password should be/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres';
+  if (/email not confirmed/i.test(m)) return 'Confirma tu correo: te enviamos un enlace al registrarte';
+  if (/rate limit|too many/i.test(m)) return 'Demasiados intentos. Espera un momento y vuelve a probar';
+  if (/invalid.*email|email.*invalid/i.test(m)) return 'Ese correo no es válido';
+  if (/failed to fetch|network/i.test(m)) return 'Sin conexión con el servidor';
+  return m;
+}
+
+interface AuthApi {
+  /** null: sin sesión. undefined: todavía comprobando. */
+  user: AuthUser | null | undefined;
+  isPro: boolean;
+  signInWithPassword(email: string, password: string): Promise<boolean>;
+  signUp(name: string, email: string, password: string): Promise<boolean>;
+  signInWithGoogle(): Promise<void>;
+  resetPassword(email: string): Promise<void>;
+  signOut(): Promise<void>;
+  /** true si se confirmó y la sesión quedó cerrada. */
+  deleteAccount(): Promise<boolean>;
+  /** Nombre para la bienvenida tras iniciar sesión (se muestra una vez). */
+  welcome: string | null;
+  clearWelcome(): void;
+}
+
+const Ctx = createContext<AuthApi | null>(null);
+
+export function AuthProvider({ children, client }: { children: ReactNode; client?: SupabaseClient }) {
+  const { store, toast, tr } = usePrefs();
+  const { tx } = tr;
+  const sb = useMemo(() => client ?? getSupabase(), [client]);
+  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+  const [isPro, setIsPro] = useState(false);
+  const [welcome, setWelcome] = useState<string | null>(null);
+
+  const apply = useCallback((session: Session | null) => {
+    const u = session?.user ? toAuthUser(session.user) : null;
+    setUser((prev) => (prev && u && prev.id === u.id && prev.name === u.name ? prev : u));
+    // Igual que initCloudSession: sin sesión se olvida el usuario; con sesión se guarda su clave.
+    store.writeCurrentUserKey(u ? u.key : null);
+  }, [store]);
+
+  useEffect(() => {
+    let alive = true;
+    sb.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      apply(data.session);
+      // Vuelta de Google: se limpia el código de la dirección y se da la bienvenida.
+      let cameFromOAuth = false;
+      try { cameFromOAuth = sessionStorage.getItem('trasteo_oauth_pending') === '1'; sessionStorage.removeItem('trasteo_oauth_pending'); } catch { /* sin sessionStorage */ }
+      if (data.session?.user && cameFromOAuth) setWelcome(displayNameOf(data.session.user));
+    }, () => { if (alive) apply(null); });
+    const { data: sub } = sb.auth.onAuthStateChange((_event, session) => apply(session));
+    return () => { alive = false; sub.subscription.unsubscribe(); };
+  }, [sb, apply]);
+
+  useEffect(() => {
+    if (!user) { setIsPro(false); return; }
+    let alive = true;
+    fetchProStatus(sb, user.id).then((r) => { if (alive && r.ok) setIsPro(r.value); });
+    return () => { alive = false; };
+  }, [sb, user]);
+
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const { data, error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    if (error) { toast(tx(authErrorMessage(error.message))); return false; }
+    apply(data.session);
+    if (data.user) setWelcome(displayNameOf(data.user));
+    return true;
+  }, [sb, apply, toast, tx]);
+
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim() } } });
+    if (error) { toast(tx(authErrorMessage(error.message))); return false; }
+    if (!data.session) {
+      // El servidor pide confirmar el correo: aún no hay sesión (la app actual lo trataba como si la hubiera).
+      toast(tx('Te hemos enviado un correo para confirmar la cuenta. Ábrelo y vuelve a entrar.'));
+      return true;
+    }
+    apply(data.session);
+    if (data.user) {
+      const r = await createProfile(sb, data.user.id, name.trim());
+      if (!r.ok) toast(tx('Cuenta creada, pero no se pudo guardar tu nombre artístico. Lo intentaremos de nuevo.'));
+      setWelcome(name.trim());
+    }
+    return true;
+  }, [sb, apply, toast, tx]);
+
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      try { sessionStorage.setItem('trasteo_oauth_pending', '1'); } catch { /* sin sessionStorage */ }
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } } });
+      if (error) throw error;
+    } catch (e) {
+      try { sessionStorage.removeItem('trasteo_oauth_pending'); } catch { /* sin sessionStorage */ }
+      const msg = String((e as Error)?.message || '');
+      toast(tx(/provider is not enabled|Unsupported provider/i.test(msg) ? 'Google aún no está activado en Supabase' : 'No se pudo abrir Google: ' + (msg || 'error')));
+    }
+  }, [sb, toast, tx]);
+
+  const resetPassword = useCallback(async (email: string) => {
+    const id = email.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)) { toast(tx('Escribe tu correo en el primer campo y vuelve a pulsar')); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: window.location.origin + window.location.pathname });
+    toast(tx(error ? 'No se pudo enviar el correo de recuperación' : 'Te hemos enviado un correo para cambiar la contraseña'));
+  }, [sb, toast, tx]);
+
+  const signOut = useCallback(async () => {
+    try { await sb.auth.signOut(); } catch { /* se cierra en local igualmente */ }
+    apply(null);
+  }, [sb, apply]);
+
+  const removeAccount = useCallback(async () => {
+    if (!user) return false;
+    if (!window.confirm(tx('¿Seguro que quieres eliminar tu cuenta y borrar tus datos sincronizados?'))) return false;
+    const r = await deleteAccount(sb, user.id);
+    // Las favoritas de este usuario en el dispositivo también se borran (como la app actual).
+    store.writeFavoritesRemoveUser(user.key);
+    await signOut();
+    if (r.dataErrors.length) toast(tx('No se pudieron borrar todos tus datos. Inténtalo de nuevo o escríbenos.'));
+    else if (!r.accountDeleted) toast(tx('Hemos borrado tus datos, pero la cuenta no se pudo eliminar del servidor. Escríbenos para eliminarla.'));
+    else toast(tx('Cuenta eliminada'));
+    return true;
+  }, [sb, user, store, signOut, toast, tx]);
+
+  const clearWelcome = useCallback(() => setWelcome(null), []);
+
+  const api = useMemo<AuthApi>(() => ({ user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome }),
+    [user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome]);
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+
+/** Para piezas que también funcionan sin cuenta (p. ej. en las pruebas): null si no hay AuthProvider. */
+export function useOptionalAuth(): AuthApi | null {
+  return useContext(Ctx);
+}
+
+export function useAuth(): AuthApi {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useAuth fuera de AuthProvider');
+  return v;
+}
