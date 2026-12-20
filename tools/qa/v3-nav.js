@@ -63,8 +63,8 @@ const expandControls = async (page) => {
       check(`${label}: hoja «Útiles» con 5 herramientas`, sheet.title === 'Herramientas' && sheet.n === 5 && sheet.open, sheet);
       await page.screenshot({ path: `${S}/b5c-${label}-sheet-v3.png` });
       await page.locator('#bn-sheet button', { hasText: 'Afinador' }).click();
-      await page.waitForURL(/\/Trasteo\/\?vista=afinador/); await page.waitForTimeout(2200);
-      check(`${label}: «Afinador» abre el afinador de la app actual`, await visible(page, 'view-tuner'), page.url());
+      await page.waitForURL(/\/Trasteo\/v3\/\?vista=afinador/); await page.waitForTimeout(300);
+      check(`${label}: «Afinador» abre el afinador de la v3`, await visible(page, 'view-tuner'), page.url());
       await v3Boot(page);
       await page.locator('#bottom-nav [data-bn="me"]').click(); await page.waitForTimeout(300);
       await page.locator('#bn-sheet button', { hasText: 'Ajustes' }).click(); await page.waitForTimeout(250);
