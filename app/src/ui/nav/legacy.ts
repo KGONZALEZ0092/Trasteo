@@ -3,7 +3,8 @@
 import { legacyAppUrl } from '../../features/song/share';
 
 export type LegacyView =
-  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'aprende' | 'aprende-changes' | 'aprende-ear'
+  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
+  | 'aprende-ear' | 'aprende-arpeggios' | `camino-${number}`
   | 'perfil' | 'cuenta' | 'tocar' | 'peticiones' | 'componer' | 'diccionario';
 
 export const legacyViewUrl = (v: LegacyView): string => `${legacyAppUrl()}?vista=${v}`;

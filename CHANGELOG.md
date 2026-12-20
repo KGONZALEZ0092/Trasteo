@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 8, primera parte] · 20/12/2026 · Aprende en la v3: Camino, Teoría y Oído
+- Ventana «Aprende»: camino por niveles, 9 lecciones con mástil que suena, «Escuchar», pregunta y ejercicio con micrófono, y entrenador de oído con tres modos.
+- «Arpegios» abre el diccionario en esa pestaña; Ritmos, Cambios y los pasos de juegos se abren en la app actual hasta la parte 2 y el bloque 9.
+- Insignias desbloqueadas a pantalla completa y minutos de uso (faltaban en la v3).
+- `index.html`: `?vista=camino-N` para abrir un paso de juego del camino desde la v3.
+- Pruebas: 217 unitarias y `tools/qa/v3-learn.js` 37/37 (pantalla, avisos, sonido y datos idénticos a la actual).
+
 ## [Fase 1 · bloque 7, tercera parte] · 20/12/2026 · Diccionario de acordes y arpegios en la v3
 - Ventana «Diccionario Panorámico de Acordes»: 24 acordes en guitarra, bajo, piano y ukelele (tamaños S/M/L), formas de tocar, «Golpe» y «Arpegio», y los 40 arpegios por ritmo con tablatura, categorías, «Lento» y «Escuchar».
 - Vuelve el botón «Acordes» de los controles de la canción, que faltaba en la v3.

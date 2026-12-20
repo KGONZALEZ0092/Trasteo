@@ -241,6 +241,36 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 | Comparación visual (capturas con el estilo real, escritorio e iPhone 13, claro y oscuro, las dos pestañas) | ✅ igual |
 | Regresión | ✅ afinador 43/43, escalas 26/26, navegación 31/31 (ahora comprueba que la cabecera abre el diccionario de la v3), canciones 56/56 idénticas (ajusté la prueba: con el nuevo botón «Acordes» había dos botones con ese nombre), setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores y la app actual sin errores |
 
+## Bloque 8 · Aprende 🟡 (primera parte publicada: Camino, Teoría y Oído)
+
+### Primera parte · Camino, lecciones de teoría y entrenador de oído
+**Cambios:**
+- `app/src/features/learn/learnData.ts`: las 9 lecciones (español e inglés), el camino de 6 niveles y 28 pasos, los niveles de inicio y los datos del entrenador de oído, **copiados literalmente** de `index.html` con `app/scripts/extract-learn.cjs`.
+- `app/src/features/learn/learn.ts`: traslado fiel de la lógica: idioma de las lecciones, lección completada, mástil SVG de las lecciones, notas de «Escuchar…», camino (pasos superados, desbloqueo, nivel de inicio), entrenador de oído (preguntas, notas, respuestas, mejor racha, subir de nivel), historial de práctica y logros.
+- `app/src/features/learn/micDetect.ts`: el ejercicio con micrófono de cada lección, igual que la actual: una nota por autocorrelación (5 lecturas seguidas) o un acorde por cromagrama frente a 10 acordes de control (3 lecturas seguidas). El sonido se analiza en el dispositivo.
+- `app/src/ui/learn/LessonsModal.tsx`: ventana «Aprende» con el mismo aspecto y las mismas 6 pestañas.
+  - **Camino:** «¿Cuál es tu nivel?», «Cambiar nivel», pasos bloqueados con su aviso; un paso de lección abre la lección y uno de oído abre el entrenador en su modo.
+  - **Teoría:** lista con progreso; cada lección con su texto, mástil que suena al tocarlo, botones «Escuchar…» y progresiones, ejercicio con micrófono y la pregunta para quien no tiene la guitarra a mano.
+  - **Oído:** intervalos, tipos de acorde y notas en la tonalidad; «Repetir», «Más despacio»; cada 10 aciertos seguidos sube de nivel; 5 seguidos superan el paso del camino y cuentan para el reto semanal (con sesión, se envía como en la actual).
+  - **Arpegios:** cierra Aprende y abre el diccionario en «Arpegios», como la actual.
+  - **Ritmos y Cambios** se abren todavía en la app actual (parte 2 de este bloque). Los pasos del camino que son juegos (Salto y Mástil) abren el juego en la app actual con su meta (bloque 9).
+- `app/src/ui/badgeUnlock.ts`: la insignia desbloqueada a pantalla completa con confeti y sonido (p. ej. «Teoría básica» al acabar las 9 lecciones).
+- `app/src/features/progress/usageMinutes.ts`: **faltaba en la v3:** la app actual guarda la fecha de alta y suma un minuto de uso por cada minuto con la app visible (cuenta para el perfil, el logro «Diez horas» y la gráfica de práctica). La v3 ya lo hace. El envío de los minutos al servidor llega con el perfil (bloque 9); mientras, la app actual los envía al abrirla.
+- Navegación: cabecera, «Aprende» de la barra inferior (queda marcada mientras está abierta), «Juegos → Entrenador de oído» y `?vista=aprende[-pestaña]` abren la v3; «Atrás», la X, Escape y pulsar fuera la cierran.
+- `index.html` (+2 líneas): nueva dirección `?vista=camino-N` para que la v3 abra en la app actual el paso N del camino cuando es un juego.
+- El diccionario (`ChordExplorerModal`) puede abrirse en una pestaña concreta.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/learn.test.ts`, `tests/learnMic.test.ts`): datos idénticos; lecciones en español, inglés y otro idioma; mástil SVG de las 9 lecciones en dos notaciones y zurdos; notas de «Escuchar»; lección completada y sus avisos; camino en 8 estados; 300 preguntas de oído (notas normales y despacio); respuestas, racha, subir de nivel e historial; logros; minutos de uso; detección de nota y cromagrama comparados con la actual con señales sintéticas | ✅ 14 nuevas (217 en total) |
+| **Navegador** (`tools/qa/v3-learn.js`, escritorio e iPhone 13): en 60 pasos (nivel, camino, lecciones, mástil, «Escuchar», progresiones, pregunta, oído en los 3 modos con el mismo azar) **la pantalla, los avisos y las 152 notas que suenan** son iguales que en la actual, con el tema por defecto y con violeta + oscuro + zurdos + Do Re Mi; lo guardado es idéntico; insignia «Teoría básica»; micrófono simulado con una nota (Sol) y un acorde (Do) completa la lección igual; navegación y puentes con la app actual | ✅ 37/37; 0 errores de JavaScript |
+| Prueba de que detecta fallos: tiempo de «Más despacio» y color de la respuesta fallada alterados | ✅ 1 unitaria y la comparación del navegador fallaron; al restaurar, todo correcto |
+| Comparación visual (capturas con el estilo real, escritorio e iPhone 13, claro y oscuro: Camino, Teoría, una lección y Oído) | ✅ igual (el fondo difiere por los paneles de inicio del bloque 9) |
+
+| Regresión | ✅ navegación 31/31 (ahora comprueba que «Aprende» abre el de la v3), canciones 56/56 idénticas, setlists 28/28, afinador 43/43, escalas 26/26, diccionario 25/25, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores y la app actual sin errores |
+
+**Diferencias con la actual:** ninguna visible en Aprende. Fuera de la ventana, el fondo de la pantalla principal aún no tiene los paneles «Tu rutina de hoy» y «Reto semanal» (bloque 9).
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 
@@ -283,4 +313,4 @@ npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
 ```
-**Siguiente:** resto del bloque 5 (setlists y Modo Bolo, diagramas de acordes, auto-scroll, pantalla completa, cabecera completa, barra inferior y menú «Más»).
+**Siguiente:** bloque 8, segunda parte: pestañas Ritmos (biblioteca de ritmos con demostración) y Cambios (cambios en un minuto, con micrófono), y el recordatorio diario.
