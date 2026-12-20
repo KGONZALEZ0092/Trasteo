@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 8, segunda parte] · 20/12/2026 · Ritmos, Cambios en un minuto y recordatorio diario en la v3
+- Pestaña «Ritmos»: 42 ritmos en 6 estilos con rejilla de acentos, mano animada y demostración con percusión; «Practicar (Salto)» y «Tocar (Mástil)» abren esos juegos en la app actual con el ritmo elegido.
+- Pestaña «Cambios en un minuto»: modos micrófono y toque, 16 parejas, cuenta atrás, récords, historial y gráfica.
+- Recordatorio diario en Ajustes, con aviso en segundo plano a través del service worker de la app.
+- `index.html`: `?vista=ritmo-salto-<id>` y `?vista=ritmo-mastil-<id>`.
+- Pruebas: 226 unitarias y `tools/qa/v3-rhythms.js` 40/40 (pantalla, sonido, datos y micrófono simulado iguales a la actual).
+
 ## [Fase 1 · bloque 8, primera parte] · 20/12/2026 · Aprende en la v3: Camino, Teoría y Oído
 - Ventana «Aprende»: camino por niveles, 9 lecciones con mástil que suena, «Escuchar», pregunta y ejercicio con micrófono, y entrenador de oído con tres modos.
 - «Arpegios» abre el diccionario en esa pestaña; Ritmos, Cambios y los pasos de juegos se abren en la app actual hasta la parte 2 y el bloque 9.
