@@ -129,6 +129,28 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | Prueba de que detecta fallos: copiar sin transponer y etiquetas sin guardar | ✅ 4 comprobaciones fallaron; al restaurar, 31/31 |
 | Regresión: `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos (se corrigió la forma de abrir Ajustes en la prueba, que fallaba desde la primera parte del bloque), `smoke-v2.js` de la app actual sin errores | ✅ |
 
+## Bloque 6 · Cuenta e inicio de sesión 🟡 (primera parte publicada)
+**Objetivo:** que la v3 tenga su propia ventana «Cuenta y Favoritos» y sincronice con la cuenta lo mismo que la app actual, sin perder nada de lo guardado en el dispositivo.
+
+**Cambios:**
+- `app/src/state/auth.tsx`: sesión de Supabase compartida con la app actual (misma clave en el navegador: si entras en una, estás dentro en la otra). Entrar con correo y contraseña, registrarse (mínimo 6 caracteres, como exige el servidor; la app actual pedía 4, B13), Google, recuperar contraseña, cerrar sesión, eliminar cuenta y estado PRO (`user_subscriptions`, con 3 días de gracia como la app actual).
+- `app/src/data/account.ts`: perfil y preferencias (`profiles`), estado PRO y **eliminar cuenta con B1 corregido**: borra favoritas, notas, setlists, canciones propias y perfil del usuario y después **espera** a `delete_user_account`; si algo falla, lo dice en lugar de dar la cuenta por borrada.
+- `app/src/state/library.tsx`: al entrar, la misma fusión que `syncAllUserDataFromCloud`: favoritas (las del dispositivo se suben), notas, setlists, etiquetas propias y ajustes. Después, cada cambio se sube (favoritas al momento, notas a los 600 ms, ajustes y etiquetas a los 800 ms). Botón «Sincronizar todo con la nube». Los fallos avisan una vez y lo del dispositivo se conserva (B19); si faltan las tablas de H8, avisa de que setlists y notas se quedan en el dispositivo.
+- `app/src/ui/account/AuthModal.tsx`: la ventana «Cuenta y Favoritos» con el mismo aspecto que la actual, y el aviso de bienvenida. Se abre con el botón de cuenta de la cabecera (que pasa a ámbar con la sesión iniciada, como en la actual) y con «Cuenta» de la barra inferior; antes abrían la app actual.
+- Con PRO activo no hay límite de 100 favoritas (como en la actual).
+
+**Pendiente del bloque 6:** votar versiones, «+ Versión» y subir canciones, peticiones, perfil, ranking y puntos (siguen abriéndose en la app actual).
+
+**Nota para Google:** si Supabase solo permite volver a `https://kgonzalez0092.github.io/Trasteo/`, entrar con Google desde la v3 volverá a la app actual (con la sesión iniciada). Para que vuelva a la v3 hay que añadir `https://kgonzalez0092.github.io/Trasteo/v3/` en Supabase → Authentication → URL Configuration → Redirect URLs.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/account.test.ts`): preferencias que se suben y se traen, estado PRO, eliminar cuenta (orden, tabla inexistente, fallos informados) y mensajes de error | ✅ 6/6 (81 en total) |
+| **Navegador** (`tools/qa/v3-auth.js`, escritorio e iPhone 13, Supabase simulado en memoria con `tools/qa/supa-mock.js`): contraseña incorrecta, entrar, bienvenida, fusión de favoritas, notas, setlists, etiquetas y modo oscuro, subida de ajustes, quitar favorita, «Sincronizar», **la app actual reconoce la sesión de la v3**, cerrar sesión, eliminar cuenta sin tocar datos de otros, y aviso sin las tablas de H8 | ✅ 46/46; 0 errores de JavaScript |
+| Prueba de que detecta fallos: no llamar a `delete_user_account` y no subir el cambio de favorita | ✅ 4 comprobaciones fallaron; al restaurar, 46/46 |
+| Fallo encontrado durante la prueba: la v3 subía solo los ajustes cambiados alguna vez; ahora sube los valores en uso, como la actual | ✅ corregido |
+| Regresión: `v3-nav.js` 31/31, `v3-setlists.js` 28/28, `v3-songs.js` 56/56 idénticos, `v3-settings.js` idénticos (claro y oscuro, escritorio y móvil), `smoke-v2.js` de la app actual sin errores | ✅ |
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 
@@ -155,7 +177,7 @@ Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en Postgre
 
 **Secreto `DATABASE_URL`: borrado por ti (19/12/2026).**
 
-B1 (eliminar cuenta), B19 (sincronización de setlists y notas) y el resto siguen abiertos a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
+B1 (eliminar cuenta) y B19 (avisos de sincronización) están corregidos en la v3 (bloque 6); en la app actual siguen abiertos, igual que el resto, a la espera de tus decisiones. Ver [03-riesgos-y-plan.md §2-3](../fase-0/03-riesgos-y-plan.md).
 
 ## Bloqueos y decisiones pendientes
 1. ✅ **Vista previa publicada (19/12/2026)** en https://kgonzalez0092.github.io/Trasteo/v3/ con `.github/workflows/pages.yml` (Pages con origen «GitHub Actions»). Comprobado en la web real: la app actual es idéntica a `main/index.html`, la v3 carga y Ajustes funciona (escritorio e iPhone 13, 0 errores); la documentación del repositorio ya no se publica.
