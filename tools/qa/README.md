@@ -59,6 +59,7 @@ sesión compartida con la app actual, cerrar sesión, eliminar cuenta y aviso si
 `v3-tuner.js`: afinador con un micrófono simulado (Chromium lee un WAV generado como entrada de audio). Se sirve en
 `https://app.local` porque sin contexto seguro no hay micrófono, y bloquea los service workers.
 `v3-scales.js`: escalas, círculo de quintas y constructor. Compara el SVG, los textos y las notas que suenan (captura
+`v3-dictionary.js`: diccionario de acordes y arpegios. Compara los SVG, los textos, la selección y las notas que suenan con la app actual en 25 pasos y tres combinaciones de ajustes, y comprueba cómo se abre y se cierra (cabecera, «Útiles», botón «Acordes» de la canción, `?vista=diccionario`).
 los osciladores de Web Audio en las dos apps); «Oír acorde» con un acorde simulado por el micrófono.
 
 ```bash

@@ -20,17 +20,18 @@ export const LEGACY_FUNCTIONS = [
   'buildChordDiagramSvg', 'encodeShareToken', 'decodeShareToken', 'cleanTagLabel',
   'validateSongSubmission', 'buildPublicSongPath', 'isoWeekKey', 'currentWeeklyChallenge', 'ocrLinesFromData', 'ocrRebuildLayout',
   'dailyPointsFor', 'reqKey', 'detectPitchMPM', 'romanToChord', 'circleName',
+  'prefRoot', 'getChordBassStrings', 'arpStepTargets', 'buildArpeggioTabHtml', 'playRhythmArpeggio',
 ] as const;
 
 const LEGACY_CONSTS = [
   'SHARP_NOTES', 'FLAT_TO_SHARP', 'NOTE_TO_LATIN', 'FLAT_NOTES', 'FLAT_TO_LATIN', 'CHORD_SHAPES_GUITAR', 'GTR_OPEN_MIDI', 'OPEN_VOICINGS',
   'E_SHAPES', 'A_SHAPES', 'UKE_TUNING', 'BASS_TUNING', 'UKE_COMMON', 'EASY_CHORDS', 'IMPORT_CHORD_RE', 'IMPORT_LATIN_RE', 'IMPORT_LATIN_MAP',
   'IMPORT_FILLER_RE', 'NORM_LATIN_RE', 'NORM_LATIN_MAP', 'normCache', 'WEEKLY_CHALLENGES', 'tunerNsdfBuf', 'GUITAR_TUNINGS',
-  'PC', 'ROMAN', 'ROMAN_MINOR', 'SCALE_INTERVALS', 'CIRCLE_OF_FIFTHS_MAJOR', 'CIRCLE_OF_FIFTHS_MINOR', 'CIRCLE_NAME', 'CIRCLE_OF_FIFTHS_SIGNATURES',
+  'PC', 'ROMAN', 'ROMAN_MINOR', 'PREF_NAME', 'RHYTHM_ARPEGGIOS', 'ARPEGGIO_CATS', 'SCALE_INTERVALS', 'CIRCLE_OF_FIFTHS_MAJOR', 'CIRCLE_OF_FIFTHS_MINOR', 'CIRCLE_NAME', 'CIRCLE_OF_FIFTHS_SIGNATURES',
 ];
 
 type AnyFn = (...args: never[]) => unknown;
-export type Legacy = Record<(typeof LEGACY_FUNCTIONS)[number], AnyFn> & { setNotation(n: 'english' | 'latin'): void; setLeftHanded(on: boolean): void; GUITAR_TUNINGS: Record<string, { name: string; midi: number[] }>; SCALE_INTERVALS: unknown; CIRCLE_OF_FIFTHS_MAJOR: unknown; CIRCLE_OF_FIFTHS_MINOR: unknown; CIRCLE_OF_FIFTHS_SIGNATURES: unknown; ROMAN: unknown; ROMAN_MINOR: unknown };
+export type Legacy = Record<(typeof LEGACY_FUNCTIONS)[number], AnyFn> & { setNotation(n: 'english' | 'latin'): void; setLeftHanded(on: boolean): void; GUITAR_TUNINGS: Record<string, { name: string; midi: number[] }>; SCALE_INTERVALS: unknown; CIRCLE_OF_FIFTHS_MAJOR: unknown; CIRCLE_OF_FIFTHS_MINOR: unknown; CIRCLE_OF_FIFTHS_SIGNATURES: unknown; ROMAN: unknown; ROMAN_MINOR: unknown; RHYTHM_ARPEGGIOS: unknown; ARPEGGIO_CATS: unknown; arpeggioPlucks(chord: string, slow: boolean, id: string): unknown };
 
 let cached: Legacy | null = null;
 
@@ -54,8 +55,9 @@ export function loadLegacy(): Legacy {
   }
   const missing = [...wanted].filter((n) => !found.has(n));
   if (missing.length) throw new Error('No se encuentran en index.html: ' + missing.join(', '));
-  const code = `var notationSystem = 'english';\nvar leftHanded = false;\nfunction acHex(shade) { return '#AC' + shade; }\n${chunks.join('\n')}\n` +
-    `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, setLeftHanded(on) { leftHanded = on; }, GUITAR_TUNINGS, SCALE_INTERVALS, CIRCLE_OF_FIFTHS_MAJOR, CIRCLE_OF_FIFTHS_MINOR, CIRCLE_OF_FIFTHS_SIGNATURES, ROMAN, ROMAN_MINOR, ${LEGACY_FUNCTIONS.join(', ')} };`;
+  const code = `var notationSystem = 'english';\nvar leftHanded = false;\nfunction acHex(shade) { return '#AC' + shade; }\n` +
+    `var activeArpeggioId = null, explorerSelectedChord = 'C', arpeggioSlow = false, __plucks = [];\nfunction renderRhythmArpeggios() {}\nfunction playAcousticString(freq, duration, delay, velocity) { __plucks.push({ freq, duration, delay, velocity }); }\n` + `${chunks.join('\n')}\n` +
+    `globalThis.__legacy = { setNotation(n) { notationSystem = n; }, setLeftHanded(on) { leftHanded = on; }, GUITAR_TUNINGS, SCALE_INTERVALS, CIRCLE_OF_FIFTHS_MAJOR, CIRCLE_OF_FIFTHS_MINOR, CIRCLE_OF_FIFTHS_SIGNATURES, ROMAN, ROMAN_MINOR, RHYTHM_ARPEGGIOS, ARPEGGIO_CATS, arpeggioPlucks(chord, slow, id) { explorerSelectedChord = chord; arpeggioSlow = slow; __plucks = []; playRhythmArpeggio(id); return __plucks; }, ${LEGACY_FUNCTIONS.join(', ')} };`;
   const ctx = vm.createContext({ TextEncoder, TextDecoder, btoa, atob, Float32Array });
   vm.runInContext(code, ctx, { filename: 'index.html (legacy)' });
   cached = (ctx as { __legacy: Legacy }).__legacy;
