@@ -56,6 +56,8 @@ sirve ambas versiones en `http://app.local`). `v3-songs.js`: orden de la lista y
 sesión compartida con la app actual, cerrar sesión, eliminar cuenta y aviso si faltan las tablas de H8.
 `v3-contrib.js`: subir canciones y versiones (las filas enviadas se comparan con las de la app actual), importador y votos.
 `v3-requests.js`: peticiones de canciones, racha diaria y barra de inicio, comparadas con la app actual.
+`v3-tuner.js`: afinador con un micrófono simulado (Chromium lee un WAV generado como entrada de audio). Se sirve en
+`https://app.local` porque sin contexto seguro no hay micrófono, y bloquea los service workers.
 
 ```bash
 (cd app && npm run build) && node tools/qa/v3-setlists.js

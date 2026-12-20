@@ -1,8 +1,8 @@
 // Barra inferior del móvil (#bottom-nav) y su hoja de opciones (#bn-sheet), como en la app actual.
-// Canciones, Favoritos y Ajustes funcionan en la v3; lo demás abre la app actual en esa pantalla.
+// Lo que ya existe en la v3 se abre aquí (openView); lo demás abre la app actual en esa pantalla.
 import { useEffect, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from './legacy';
+import { openView } from './legacy';
 import { BN_SHEETS, type NavTarget } from './navItems';
 
 type SheetKey = keyof typeof BN_SHEETS;
@@ -18,14 +18,15 @@ const BUTTONS: { k: BnKey; tile: string; icon: string; label: string }[] = [
   { k: 'me', tile: 'text-amber-400', icon: 'fa-user', label: 'Cuenta' },
 ];
 
-export function BottomNav({ hidden, favoritesOnly, onSongs, onFavs, onSettings, onAccount, onRequests }: {
-  hidden: boolean; favoritesOnly: boolean; onSongs(): void; onFavs(): void; onSettings(): void; onAccount(): void; onRequests(): void;
+export function BottomNav({ hidden, favoritesOnly, current, onSongs, onFavs, onSettings, onAccount, onRequests }: {
+  hidden: boolean; favoritesOnly: boolean; /** Pantalla abierta que tiene botón propio (p. ej. el afinador). */ current?: BnKey;
+  onSongs(): void; onFavs(): void; onSettings(): void; onAccount(): void; onRequests(): void;
 }) {
   const { tr } = usePrefs();
   const { tx } = tr;
   const [sheet, setSheet] = useState<SheetKey | null>(null);
   const [shown, setShown] = useState(false);
-  const active: BnKey = sheet ?? (favoritesOnly ? 'favs' : 'songs');
+  const active: BnKey = sheet ?? current ?? (favoritesOnly ? 'favs' : 'songs');
 
   useEffect(() => { document.body.classList.toggle('bn-hide', hidden); return () => document.body.classList.remove('bn-hide'); }, [hidden]);
   useEffect(() => {
@@ -36,12 +37,12 @@ export function BottomNav({ hidden, favoritesOnly, onSongs, onFavs, onSettings, 
     return () => { cancelAnimationFrame(id); document.removeEventListener('keydown', onKey); };
   }, [sheet]);
 
-  const run = (target: NavTarget) => { setSheet(null); if (target === 'settings') onSettings(); else if (target === 'account') onAccount(); else if (target === 'requests') onRequests(); else openInLegacy(target); };
+  const run = (target: NavTarget) => { setSheet(null); if (target === 'settings') onSettings(); else if (target === 'account') onAccount(); else if (target === 'requests') onRequests(); else openView(target); };
   const go = (k: BnKey) => {
     if (k === 'songs') { setSheet(null); onSongs(); return; }
     if (k === 'favs') { setSheet(null); onFavs(); return; }
-    if (k === 'learn') { openInLegacy('aprende'); return; }
-    if (k === 'tuner') { openInLegacy('afinador'); return; }
+    if (k === 'learn') { openView('aprende'); return; }
+    if (k === 'tuner') { setSheet(null); openView('afinador'); return; }
     setSheet((cur) => (cur === k ? null : k));
   };
 
