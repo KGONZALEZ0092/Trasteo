@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 6, primera parte] · 20/12/2026 · Cuenta e inicio de sesión en la v3
+- Ventana «Cuenta y Favoritos» propia: correo y contraseña, registro, Google, recuperar contraseña, cerrar sesión y eliminar cuenta (B1 corregido en la v3).
+- Sesión compartida con la app actual y sincronización de favoritas, notas, setlists, etiquetas y ajustes, con avisos si algo falla (B19).
+- Pruebas: 81 unitarias y `tools/qa/v3-auth.js` 46/46 (Supabase simulado con `tools/qa/supa-mock.js`).
+
 ## [Fase 1 · bloque 5, tercera parte] · 19/12/2026 · Navegación y herramientas de la canción en la v3
 - Barra inferior del móvil, hojas de opciones y botones de cabecera; lo no migrado abre la app actual en esa pantalla (`?vista=…`).
 - `index.html`: 3 líneas para abrir perfil, cuenta, «¿Qué puedo tocar?», peticiones, componer y diccionario por dirección (sin cambios visibles).

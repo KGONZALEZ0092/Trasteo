@@ -5,7 +5,8 @@ const ROOT = path.resolve(__dirname, '../..');
 const SUPA = fs.readFileSync(require.resolve('@supabase/supabase-js/dist/umd/supabase.js'));
 const FA = path.dirname(require.resolve('@fortawesome/fontawesome-free/package.json'));
 const type = (f) => f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.json') ? 'application/json' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
-async function routes(page, SONGS) {
+// supa(route, url): opcional; si devuelve una promesa, atiende esa petición a Supabase (ver supa-mock.js).
+async function routes(page, SONGS, supa) {
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === 'app.local') {
@@ -22,6 +23,7 @@ async function routes(page, SONGS) {
     if (u.hostname === 'cdn.jsdelivr.net' && u.pathname.includes('supabase-js')) return route.fulfill({ body: SUPA, contentType: 'text/javascript' });
     if (u.hostname === 'cdn.tailwindcss.com') return route.fulfill({ contentType: 'text/javascript', body: 'window.tailwind={config:{}};' });
     if (u.hostname.endsWith('supabase.co')) {
+      if (supa) { const handled = supa(route, u); if (handled) return handled; }
       if (u.pathname === '/rest/v1/songs') return route.fulfill({ body: JSON.stringify(SONGS), contentType: 'application/json' });
       if (u.pathname.startsWith('/rest/v1/')) return route.fulfill({ body: '[]', contentType: 'application/json' });
       return route.fulfill({ status: 401, body: '{}', contentType: 'application/json' });
