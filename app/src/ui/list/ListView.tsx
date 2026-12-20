@@ -26,7 +26,7 @@ export interface ListNav {
   favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
-export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; nav: ListNav }) {
+export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, onOpenRequests, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; onOpenRequests(): void; nav: ListNav }) {
   const loggedIn = !!useOptionalAuth()?.user;
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
@@ -133,6 +133,16 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
 
       <div ref={countRef} className="px-3 lg:px-6 py-1.5 text-center lg:text-left text-[11px] font-semibold text-stone-500 bg-[#FAF7F2] border-b border-[#EFE9DC] tabular-nums" aria-live="polite">
         {items.length} {items.length === 1 ? t('songsFoundSingle') : t('songsFoundPlural')}
+      </div>
+      <div id="discover-bar" className="mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => openInLegacy('tocar')} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-amber-400 text-left min-w-0">
+          <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i className="fa-solid fa-unlock-keyhole" aria-hidden="true"></i></span>
+          <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('¿Qué puedo tocar?')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Canciones con tus acordes')}</span></span>
+        </button>
+        <button type="button" onClick={onOpenRequests} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-rose-400 text-left min-w-0">
+          <span className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i className="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span>
+          <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('Peticiones')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Pide o sube canciones')}</span></span>
+        </button>
       </div>
 
       {statusMsg && (

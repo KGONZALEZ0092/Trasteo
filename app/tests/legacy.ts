@@ -19,6 +19,7 @@ export const LEGACY_FUNCTIONS = [
   'normalizeTextForMatch', 'slugifyPublicPath', 'displaySongTitle', 'mapSupabaseSongRow', 'ensureSongVersions',
   'buildChordDiagramSvg', 'encodeShareToken', 'decodeShareToken', 'cleanTagLabel',
   'validateSongSubmission', 'buildPublicSongPath', 'isoWeekKey', 'currentWeeklyChallenge', 'ocrLinesFromData', 'ocrRebuildLayout',
+  'dailyPointsFor', 'reqKey',
 ] as const;
 
 const LEGACY_CONSTS = [

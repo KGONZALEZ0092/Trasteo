@@ -46,7 +46,10 @@ const ls = (page) => page.evaluate(() => ({
   for (const [label, opts] of [['desktop', { viewport: { width: 1366, height: 900 } }], ['mobile', devices['iPhone 13']]]) {
     const mobile = label === 'mobile';
     const mock = createSupaMock({ users: [USER], tables: seed() });
-    const ctx = await b.newContext(opts); const page = await ctx.newPage();
+    const ctx = await b.newContext(opts);
+    // La racha de hoy ya contada: su aviso no tapa los que se comprueban aquí (se prueba en v3-requests.js).
+    await ctx.addInitScript(() => { const d = new Date(); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!localStorage.getItem('trasteo_scores_v1')) localStorage.setItem('trasteo_scores_v1', JSON.stringify({ lastActiveDay: k })); });
+    const page = await ctx.newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     page.on('dialog', (d) => d.accept());
     await routes(page, SONGS, mock.handler);
@@ -115,7 +118,10 @@ const ls = (page) => page.evaluate(() => ({
 
     // Sin las tablas de H8: aviso claro, y lo demás se sincroniza.
     const mock2 = createSupaMock({ users: [USER], tables: seed(), missing: ['user_setlists', 'user_song_notes'] });
-    const ctx2 = await b.newContext(opts); const p2 = await ctx2.newPage(); const errs2 = []; p2.on('pageerror', (e) => errs2.push(String(e)));
+    const ctx2 = await b.newContext(opts);
+    // La racha de hoy ya contada: su aviso no tapa los que se comprueban aquí (se prueba en v3-requests.js).
+    await ctx2.addInitScript(() => { const d = new Date(); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!localStorage.getItem('trasteo_scores_v1')) localStorage.setItem('trasteo_scores_v1', JSON.stringify({ lastActiveDay: k })); });
+    const p2 = await ctx2.newPage(); const errs2 = []; p2.on('pageerror', (e) => errs2.push(String(e)));
     await routes(p2, SONGS, mock2.handler);
     await v3Boot(p2); await openAccount(p2, mobile); await login(p2, USER.password);
     const toasts = []; for (let i = 0; i < 12; i++) { toasts.push(await toastText(p2)); await p2.waitForTimeout(150); }

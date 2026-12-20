@@ -15,6 +15,9 @@ import { BottomNav } from './ui/nav/BottomNav';
 import { AuthProvider } from './state/auth';
 import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
 import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/CreateSongModal';
+import { RequestsModal } from './ui/contrib/RequestsModal';
+import type { SongRequest } from './data/requests';
+import { useDailyCheckin } from './features/progress/useDailyCheckin';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -39,7 +42,10 @@ function Shell() {
   const [createPrefill, setCreatePrefill] = useState<SongDraft>(EMPTY_DRAFT);
   // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
   const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
-  const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }) => { setCreatePrefill(draft); setCreateOpen(true); }, []);
+  const [requestsOpen, setRequestsOpen] = useState(false);
+  const [pendingRequest, setPendingRequest] = useState<SongRequest | null>(null);
+  const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }, req: SongRequest | null = null) => { setPendingRequest(req); setCreatePrefill(draft); setCreateOpen(true); }, []);
+  useDailyCheckin();
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
 
@@ -109,15 +115,17 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
-        onPublished={(id, versionId) => openSong(id, versionId)} />
+        onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
+      <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
+        onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
       <Toast />
     </div>
   );

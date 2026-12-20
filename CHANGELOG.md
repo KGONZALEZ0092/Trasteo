@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 6, tercera parte] · 20/12/2026 · Peticiones, racha diaria y barra de inicio en la v3
+- «Peticiones de canciones»: pedir, votar, «Pendientes»/«Conseguidas», «Tocar» y «La subo yo» con el premio al publicar.
+- Racha diaria de puntos (antes la v3 no la registraba).
+- Barra «¿Qué puedo tocar? / Peticiones» en la pantalla principal, que faltaba desde el bloque 5.
+- Plan: perfil, ranking, logros y paneles de rutina y reto semanal pasan al bloque 9 (dependen de juegos y lecciones).
+- Pruebas: 92 unitarias y `tools/qa/v3-requests.js` 34/34.
+
 ## [Fase 1 · bloque 6, segunda parte] · 20/12/2026 · Subir canciones y versiones, y votos en la v3
 - Botón «+» y «+ Versión»: ventana «Nueva canción o versión» con importador de acordes (pegar, convertir, foto y deshacer), antispam y límite de 3 subidas al día sin cuenta.
 - Publica en `public.songs` o, si la canción ya existe, en `song_versions`: mismas filas que la app actual.

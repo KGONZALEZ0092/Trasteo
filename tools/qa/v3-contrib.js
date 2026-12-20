@@ -18,7 +18,10 @@ const toastText = (page) => page.evaluate(() => [...document.querySelectorAll('[
 const freshMock = () => createSupaMock({ users: [USER], tables: { songs: SONGS, song_versions: [], song_votes: [], song_scores: [], profiles: [], user_favorites: [], user_song_notes: [], user_setlists: [], user_subscriptions: [] } });
 
 async function newPage(b, opts, mock) {
-  const ctx = await b.newContext(opts); const page = await ctx.newPage();
+  const ctx = await b.newContext(opts);
+  // La racha de hoy ya contada: su aviso no tapa los que se comprueban aquí (se prueba en v3-requests.js).
+  await ctx.addInitScript(() => { const d = new Date(); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!localStorage.getItem('trasteo_scores_v1')) localStorage.setItem('trasteo_scores_v1', JSON.stringify({ lastActiveDay: k })); });
+  const page = await ctx.newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('dialog', (d) => d.accept());
   await routes(page, SONGS, mock.handler);
   return { ctx, page, errs };
