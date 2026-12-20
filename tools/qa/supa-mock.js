@@ -2,6 +2,7 @@
 // un PostgREST mínimo (select con filtros eq, upsert con on_conflict, delete y rpc). Solo para pruebas.
 function createSupaMock({ users = [], tables = {}, missing = [] } = {}) {
   const db = JSON.parse(JSON.stringify(tables));
+  let nextId = 1000;
   const log = [];
   const tokens = new Map();
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, user_metadata: { artist_name: u.name }, app_metadata: { provider: 'email' }, created_at: '2026-01-01T00:00:00Z' });
@@ -27,10 +28,11 @@ function createSupaMock({ users = [], tables = {}, missing = [] } = {}) {
     if (u.pathname.startsWith('/rest/v1/rpc/')) {
       const fn = u.pathname.slice('/rest/v1/rpc/'.length); log.push('rpc:' + fn);
       if (fn === 'delete_user_account') return route.fulfill({ status: 204, body: '' });
+      if (fn === 'complete_weekly_task') return json(route, 200, { ok: true });
       return json(route, 200, []);
     }
     const t = u.pathname.startsWith('/rest/v1/') ? u.pathname.slice('/rest/v1/'.length) : null;
-    if (!t || t === 'songs' || !(t in db || missing.includes(t))) return undefined; // lo demás: comportamiento por defecto
+    if (!t || !(t in db || missing.includes(t))) return undefined; // lo demás: comportamiento por defecto
     if (missing.includes(t)) return json(route, 404, { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache` });
     const rows = db[t]; const f = filtersOf(u);
     if (method === 'GET' || method === 'HEAD') {
@@ -40,12 +42,19 @@ function createSupaMock({ users = [], tables = {}, missing = [] } = {}) {
     }
     if (method === 'POST') {
       const b = body(); const list = Array.isArray(b) ? b : [b];
+      const upsert = /resolution=merge-duplicates/.test(req.headers().prefer || '') || u.searchParams.has('on_conflict');
       const keys = (u.searchParams.get('on_conflict') || 'id').split(',');
+      const out = [];
       for (const row of list) {
-        const i = rows.findIndex((r) => keys.every((k) => String(r[k]) === String(row[k])));
-        if (i >= 0) rows[i] = { ...rows[i], ...row }; else rows.push({ ...row });
+        const i = upsert ? rows.findIndex((r) => keys.every((k) => String(r[k]) === String(row[k]))) : -1;
+        if (i >= 0) { rows[i] = { ...rows[i], ...row }; out.push(rows[i]); }
+        else { const r = { ...(row.id === undefined && !upsert ? { id: nextId++ } : {}), ...row }; rows.push(r); out.push(r); }
       }
-      log.push(`upsert:${t}:${list.length}`);
+      log.push(`${upsert ? 'upsert' : 'insert'}:${t}:${list.length}`);
+      if (/return=representation/.test(req.headers().prefer || '')) {
+        if ((req.headers().accept || '').includes('vnd.pgrst.object')) return json(route, 201, out[0]);
+        return json(route, 201, out);
+      }
       return route.fulfill({ status: 201, body: '' });
     }
     if (method === 'DELETE') {

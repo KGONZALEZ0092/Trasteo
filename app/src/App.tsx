@@ -14,6 +14,7 @@ import { Toast } from './ui/Toast';
 import { BottomNav } from './ui/nav/BottomNav';
 import { AuthProvider } from './state/auth';
 import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
+import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/CreateSongModal';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -34,6 +35,11 @@ function Shell() {
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createPrefill, setCreatePrefill] = useState<SongDraft>(EMPTY_DRAFT);
+  // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
+  const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
+  const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }) => { setCreatePrefill(draft); setCreateOpen(true); }, []);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
 
@@ -43,7 +49,9 @@ function Shell() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const openSong = useCallback((id: string | number) => {
+  const openSong = useCallback((id: string | number, versionId?: string) => {
+    setOpenVersion(versionId);
+    if (readSongFromHistory() === String(id)) return; // ya está abierta: solo cambia la versión
     recordOpened(id);
     window.history.pushState({ trasteo: 'song', id }, '');
     setSongId(String(id));
@@ -97,17 +105,19 @@ function Shell() {
   return (
     <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
       {song ? (
-        <SongView key={String(song.id)} song={song} onBack={back}
+        <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} nav={nav} />
       )}
       <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
+      <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
+        onPublished={(id, versionId) => openSong(id, versionId)} />
       <Toast />
     </div>
   );

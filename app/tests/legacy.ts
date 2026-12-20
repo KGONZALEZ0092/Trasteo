@@ -18,12 +18,13 @@ export const LEGACY_FUNCTIONS = [
   'importDetectKey', 'normStripAnnotations', 'normChordToken', 'normParseChordLine', 'normalizeSongContent', 'transposeTabLine',
   'normalizeTextForMatch', 'slugifyPublicPath', 'displaySongTitle', 'mapSupabaseSongRow', 'ensureSongVersions',
   'buildChordDiagramSvg', 'encodeShareToken', 'decodeShareToken', 'cleanTagLabel',
+  'validateSongSubmission', 'buildPublicSongPath', 'isoWeekKey', 'currentWeeklyChallenge', 'ocrLinesFromData', 'ocrRebuildLayout',
 ] as const;
 
 const LEGACY_CONSTS = [
   'SHARP_NOTES', 'FLAT_TO_SHARP', 'NOTE_TO_LATIN', 'FLAT_NOTES', 'FLAT_TO_LATIN', 'CHORD_SHAPES_GUITAR', 'GTR_OPEN_MIDI', 'OPEN_VOICINGS',
   'E_SHAPES', 'A_SHAPES', 'UKE_TUNING', 'BASS_TUNING', 'UKE_COMMON', 'EASY_CHORDS', 'IMPORT_CHORD_RE', 'IMPORT_LATIN_RE', 'IMPORT_LATIN_MAP',
-  'IMPORT_FILLER_RE', 'NORM_LATIN_RE', 'NORM_LATIN_MAP', 'normCache',
+  'IMPORT_FILLER_RE', 'NORM_LATIN_RE', 'NORM_LATIN_MAP', 'normCache', 'WEEKLY_CHALLENGES',
 ];
 
 type AnyFn = (...args: never[]) => unknown;

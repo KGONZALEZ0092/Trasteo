@@ -15,7 +15,14 @@ export const LEGACY_KEYS = {
   PREFS: 'trasteo_prefs_v1',
   BASE_META: 'trasteo_base_song_meta_v1',
   EASY: 'trasteo_easy_v1',
+  UPLOADS: 'trasteo_uploads_v1',
+  SCORES: 'trasteo_scores_v1',
 } as const;
+
+/** localDayKey de la app actual: AAAA-MM-DD en hora local. */
+export function localDayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /** Subconjunto de la API de localStorage (inyectable en las pruebas). */
 export interface KeyValueStore {
@@ -165,6 +172,26 @@ export class LocalStore {
   }
 
   // ---------- Versión fácil ----------
+  /** guestDailyUploads: subidas sin cuenta en el día de hoy. */
+  readGuestUploadsToday(now = new Date()): number {
+    const d = this.readJson(LEGACY_KEYS.UPLOADS);
+    return isObject(d) && d.day === localDayKey(now) ? Number(d.n) || 0 : 0;
+  }
+
+  bumpGuestUploads(now = new Date()): boolean {
+    return this.writeJson(LEGACY_KEYS.UPLOADS, { day: localDayKey(now), n: this.readGuestUploadsToday(now) + 1 });
+  }
+
+  /** Puntuaciones y retos de la app actual (trasteo_scores_v1): se leen y escriben enteras, sin perder campos. */
+  readScores(): Record<string, unknown> {
+    const s = this.readJson(LEGACY_KEYS.SCORES);
+    return isObject(s) ? s : {};
+  }
+
+  writeScores(scores: Record<string, unknown>): boolean {
+    return this.writeJson(LEGACY_KEYS.SCORES, scores);
+  }
+
   readEasyMode(): boolean {
     try {
       return this.kv.getItem(LEGACY_KEYS.EASY) === '1';

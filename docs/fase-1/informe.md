@@ -129,7 +129,7 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | Prueba de que detecta fallos: copiar sin transponer y etiquetas sin guardar | ✅ 4 comprobaciones fallaron; al restaurar, 31/31 |
 | Regresión: `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos (se corrigió la forma de abrir Ajustes en la prueba, que fallaba desde la primera parte del bloque), `smoke-v2.js` de la app actual sin errores | ✅ |
 
-## Bloque 6 · Cuenta e inicio de sesión 🟡 (primera parte publicada)
+## Bloque 6 · Cuenta, inicio de sesión y aportaciones 🟡 (dos partes publicadas)
 **Objetivo:** que la v3 tenga su propia ventana «Cuenta y Favoritos» y sincronice con la cuenta lo mismo que la app actual, sin perder nada de lo guardado en el dispositivo.
 
 **Cambios:**
@@ -139,7 +139,7 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 - `app/src/ui/account/AuthModal.tsx`: la ventana «Cuenta y Favoritos» con el mismo aspecto que la actual, y el aviso de bienvenida. Se abre con el botón de cuenta de la cabecera (que pasa a ámbar con la sesión iniciada, como en la actual) y con «Cuenta» de la barra inferior; antes abrían la app actual.
 - Con PRO activo no hay límite de 100 favoritas (como en la actual).
 
-**Pendiente del bloque 6:** votar versiones, «+ Versión» y subir canciones, peticiones, perfil, ranking y puntos (siguen abriéndose en la app actual).
+**Pendiente del bloque 6:** peticiones, perfil, ranking y puntos (siguen abriéndose en la app actual).
 
 **Nota para Google:** si Supabase solo permite volver a `https://kgonzalez0092.github.io/Trasteo/`, entrar con Google desde la v3 volverá a la app actual (con la sesión iniciada). Para que vuelva a la v3 hay que añadir `https://kgonzalez0092.github.io/Trasteo/v3/` en Supabase → Authentication → URL Configuration → Redirect URLs.
 
@@ -150,6 +150,22 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | Prueba de que detecta fallos: no llamar a `delete_user_account` y no subir el cambio de favorita | ✅ 4 comprobaciones fallaron; al restaurar, 46/46 |
 | Fallo encontrado durante la prueba: la v3 subía solo los ajustes cambiados alguna vez; ahora sube los valores en uso, como la actual | ✅ corregido |
 | Regresión: `v3-nav.js` 31/31, `v3-setlists.js` 28/28, `v3-songs.js` 56/56 idénticos, `v3-settings.js` idénticos (claro y oscuro, escritorio y móvil), `smoke-v2.js` de la app actual sin errores | ✅ |
+
+### Segunda parte · Subir canciones y versiones, y votos
+**Cambios:**
+- `app/src/ui/contrib/CreateSongModal.tsx`: ventana «Nueva canción o versión» con el mismo aspecto que la actual, abierta con el botón «+» de la lista y con «+ Versión» de la canción (que la rellena con la versión activa). Importador de acordes: «Pegar y convertir», «Convertir texto», pegado automático, «Desde foto» (`app/src/features/contrib/ocr.ts`, Tesseract.js descargado bajo demanda desde jsDelivr como en la actual) y «Deshacer»; título, artista y tono se rellenan solos. Al cerrar con texto avisa y ofrece «Volver».
+- `app/src/data/contrib.ts`: mismas comprobaciones antispam (`validateSongSubmission`), misma dirección pública única, misma fila en `public.songs` (con el mismo reintento sin `submitted_by`) o en `song_versions` si la canción ya existe (tras confirmar). Sin cuenta: nombre opcional y máximo 3 subidas al día (`trasteo_uploads_v1`, compartido con la actual).
+- Votos: pulgar arriba o abajo y marcador en la barra de versiones; repetir el voto lo quita. Con sesión se envía a `song_votes` como la actual (el voto cuenta para la canción). Sin sesión queda solo en pantalla, como en la actual.
+- `app/src/features/progress/weekly.ts`: el reto semanal se marca al subir (en `trasteo_scores_v1`, sin tocar el resto de puntuaciones) y se envía con `complete_weekly_task` si hay sesión.
+- **Mejoras pequeñas sobre la actual:** las etiquetas de una canción recién subida se guardan (en la actual se perdían al recargar); si falla la publicación de una versión, el aviso dice «Inténtalo más tarde» en lugar de «Revisa el script de moderación en Supabase», que es un mensaje para el desarrollador.
+- **Aún no:** la recompensa por subir una canción pedida (llega con «Peticiones»).
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/contrib.test.ts`): antispam, dirección pública, colocación de palabras de la foto, semanas ISO y reto de la semana **idénticos a las funciones de la app actual**; reto semanal sin perder otras puntuaciones; límite diario | ✅ 6/6 (87 en total) |
+| **Navegador** (`tools/qa/v3-contrib.js`, escritorio e iPhone 13): «Convertir texto» da lo mismo que la actual; antispam con el mismo aviso; **la fila de `public.songs` y la de `song_versions` son idénticas a las que envía la actual** con los mismos datos; se abre la canción o la versión publicada; etiquetas y subidas del día guardadas; votos (sin cuenta solo en pantalla, con cuenta en `song_votes` y se borran al quitarlos); «+ Versión»; límite de 3 al día; con sesión, nombre e id de la cuenta; reto semanal | ✅ 54/54; 0 errores de JavaScript |
+| Regresión: `v3-auth.js` 46/46, `v3-nav.js` 31/31 (se hizo exacto un selector «Crear» que el nuevo botón «Crear canción» volvía ambiguo), `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos, `smoke-v2.js` sin errores | ✅ |
+| Prueba de que detecta fallos: publicar sin normalizar los acordes y no enviar el voto | ✅ 4 comprobaciones fallaron; al restaurar, 54/54 (la primera vez no se detectaba el primer fallo porque la canción de prueba ya estaba normalizada: se cambió por una con acordes en notación latina) |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.

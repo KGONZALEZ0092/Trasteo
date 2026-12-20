@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 6, segunda parte] · 20/12/2026 · Subir canciones y versiones, y votos en la v3
+- Botón «+» y «+ Versión»: ventana «Nueva canción o versión» con importador de acordes (pegar, convertir, foto y deshacer), antispam y límite de 3 subidas al día sin cuenta.
+- Publica en `public.songs` o, si la canción ya existe, en `song_versions`: mismas filas que la app actual.
+- Votos de versiones (con sesión, en `song_votes` como la actual) y reto semanal al subir.
+- Pruebas: 87 unitarias y `tools/qa/v3-contrib.js` 54/54.
+
 ## [Fase 1 · bloque 6, primera parte] · 20/12/2026 · Cuenta e inicio de sesión en la v3
 - Ventana «Cuenta y Favoritos» propia: correo y contraseña, registro, Google, recuperar contraseña, cerrar sesión y eliminar cuenta (B1 corregido en la v3).
 - Sesión compartida con la app actual y sincronización de favoritas, notas, setlists, etiquetas y ajustes, con avisos si algo falla (B19).
