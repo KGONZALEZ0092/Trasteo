@@ -54,6 +54,7 @@ sirve ambas versiones en `http://app.local`). `v3-songs.js`: orden de la lista y
 `v3-nav.js`: barra inferior y cabecera (puente con la app actual), compartir, notas, etiquetas, copiar y denunciar.
 `v3-auth.js`: cuenta e inicio de sesión con Supabase simulado en memoria (`supa-mock.js`): entrar, fusión con la nube,
 sesión compartida con la app actual, cerrar sesión, eliminar cuenta y aviso si faltan las tablas de H8.
+`v3-contrib.js`: subir canciones y versiones (las filas enviadas se comparan con las de la app actual), importador y votos.
 
 ```bash
 (cd app && npm run build) && node tools/qa/v3-setlists.js

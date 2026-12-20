@@ -2,7 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getSupabase } from '../data/supabase';
 import { loadCatalog } from '../data/songs';
-import type { Song } from '../data/types';
+import type { Song, SongVersion } from '../data/types';
+import { setSongVote } from '../data/contrib';
 import type { Setlist, SongStats } from '../data/localStore';
 import { buildDemoSong } from '../features/library/demoSong';
 import { usePrefs } from './prefs';
@@ -45,6 +46,14 @@ interface LibraryApi {
   setNote(id: string | number, text: string): void;
   /** Repite la sincronización con la cuenta; false si algo no se pudo sincronizar. */
   syncNow(): Promise<boolean>;
+  /** Clave con la que se vota en este dispositivo (getVoterKey de la app actual). */
+  voterKey: string;
+  /** Vota una versión (+1/-1; repetir el mismo voto lo quita) y lo envía a song_votes con la sesión iniciada. */
+  voteVersion(songId: string | number, versionId: string, delta: 1 | -1): void;
+  /** Añade al catálogo en memoria una canción recién publicada. */
+  addSong(song: Song): void;
+  /** Añade a una canción una versión recién publicada. */
+  addVersion(songId: string | number, version: SongVersion): void;
 }
 
 type BaseMeta = Record<string, Record<string, unknown>>;
@@ -101,13 +110,13 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
   // ---------- Nube ----------
   // Los fallos no se callan (B19): se avisa una vez por tipo y lo guardado en el dispositivo se conserva.
   const warned = useRef(new Set<string>());
-  const cloudFailed = useCallback((what: 'favs' | 'notes' | 'setlists' | 'prefs', r: Result<unknown>) => {
+  const cloudFailed = useCallback((what: 'favs' | 'notes' | 'setlists' | 'prefs' | 'votes', r: Result<unknown>) => {
     if (r.ok) return;
     const missing = r.error.code === 'PGRST205' || r.error.code === '42P01';
     const key = missing ? 'missing' : what;
     if (warned.current.has(key)) return;
     warned.current.add(key);
-    const label = { favs: 'tus favoritas', notes: 'tus notas', setlists: 'tus setlists', prefs: 'tus ajustes' }[what];
+    const label = { favs: 'tus favoritas', notes: 'tus notas', setlists: 'tus setlists', prefs: 'tus ajustes', votes: 'tus votos' }[what];
     toast(tr.tx(missing
       ? 'La sincronización de setlists y notas aún no está activada en el servidor: se guardan en este dispositivo.'
       : r.error.offline ? `Sin conexión: ${label} se guardan en este dispositivo y se subirán al volver a entrar.` : `No se pudieron guardar ${label} en tu cuenta. Siguen en este dispositivo.`));
@@ -250,10 +259,28 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     }
   }, [store, user, sb, cloudFailed]);
 
+  const voterKey = user ? user.key : 'guest_local';
+  const voteVersion = useCallback((songId: string | number, versionId: string, delta: 1 | -1) => {
+    const song = rawSongs.find((x) => String(x.id) === String(songId));
+    const ver = song?.versions.find((v) => v.id === versionId);
+    if (!song || !ver) return;
+    const votes = { ...(ver.votes || {}) };
+    const before = Number(votes[voterKey] || 0);
+    if (before === delta) delete votes[voterKey]; else votes[voterKey] = delta;
+    setSongs((prev) => prev.map((x) => (x === song ? { ...x, versions: x.versions.map((v) => (v.id === versionId ? { ...v, votes } : v)) } : x)));
+    // Como syncPublicVote: el voto cuenta para la canción (song_votes), no para la versión.
+    if (user && sb && !song.isDemo) setSongVote(sb, user.id, songId, before === delta ? 0 : delta).then((r) => cloudFailed('votes', r));
+  }, [rawSongs, voterKey, user, sb, cloudFailed]);
+
+  const addSong = useCallback((song: Song) => setSongs((prev) => [...prev, song]), []);
+  const addVersion = useCallback((songId: string | number, version: SongVersion) => {
+    setSongs((prev) => prev.map((s) => (String(s.id) === String(songId) ? { ...s, versions: [...s.versions, version] } : s)));
+  }, []);
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow }),
-    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow]);
+  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion }),
+    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

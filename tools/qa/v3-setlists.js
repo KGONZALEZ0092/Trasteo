@@ -55,7 +55,7 @@ const expandControls = async (page) => {
     // ---------- Setlist creada en la v3 ----------
     await page.getByRole('button', { name: 'Añadir a setlist' }).click();
     await page.getByLabel('Nuevo setlist...').fill('Bolo QA');
-    await page.getByRole('button', { name: 'Crear' }).click(); await page.waitForTimeout(500);
+    await page.getByRole('button', { name: 'Crear', exact: true }).click(); await page.waitForTimeout(500);
     await page.keyboard.press('Escape'); await page.waitForTimeout(100);
     await page.goBack(); await page.waitForTimeout(200);
     await page.getByText('Zeta').first().click(); await page.waitForTimeout(200);

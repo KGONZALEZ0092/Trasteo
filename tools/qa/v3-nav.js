@@ -147,7 +147,7 @@ const expandControls = async (page) => {
     if (mobile) {
       await v3Boot(page);
       await page.getByRole('button', { name: /setlists/i }).first().click();
-      await page.getByLabel('Nuevo setlist (ej. Ensayo)...').fill('B'); await page.getByRole('button', { name: 'Crear' }).click(); await page.waitForTimeout(150);
+      await page.getByLabel('Nuevo setlist (ej. Ensayo)...').fill('B'); await page.getByRole('button', { name: 'Crear', exact: true }).click(); await page.waitForTimeout(150);
       await page.getByRole('button', { name: /Todas|All/ }).first().click();
       await page.locator('main > div[role=button]', { hasText: 'Zeta' }).getByRole('button', { name: /setlist/i }).first().click();
       await page.locator('[role=dialog] button', { hasText: /^B$/ }).click(); await page.waitForTimeout(500);
