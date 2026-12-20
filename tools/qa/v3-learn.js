@@ -7,7 +7,7 @@
 //  · Ejercicio con micrófono (simulado): una nota (Sol) y un acorde (Do) completan la lección igual.
 //  · Insignia «Teoría básica» al completar las 9 lecciones.
 //  · Navegación: cabecera, barra inferior, «Útiles → Entrenador de oído», ?vista=aprende-ear, «Atrás», X,
-//    Escape y pulsar fuera; «Arpegios» abre el diccionario; «Ritmos» y los pasos de juegos abren la app actual.
+//    Escape y pulsar fuera; «Arpegios» abre el diccionario; «Ritmos» se queda en la v3; los pasos de juegos abren la app actual.
 // Uso: (cd app && npm run build) && node tools/qa/v3-learn.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs'); const os = require('os'); const path = require('path');
@@ -248,8 +248,8 @@ async function compare(label, page, prefs) {
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 
     await v3Boot(page, '?vista=aprende-theory');
-    await page.click('#learn-tab-rhythms'); await page.waitForTimeout(2600);
-    check(`${label}: «Ritmos» abre esa pestaña en la app actual`, page.url().includes('/Trasteo/?vista=aprende-rhythms') && await title() === 'Ritmos', [page.url(), await title()]);
+    await page.click('#learn-tab-rhythms'); await page.waitForTimeout(300);
+    check(`${label}: «Ritmos» abre esa pestaña en la v3 (bloque 8, 2ª parte)`, page.url().includes('/Trasteo/v3/') && await title() === 'Ritmos', [page.url(), await title()]);
 
     await page.goto(BLANK);
     await page.evaluate(() => { localStorage.clear(); localStorage.setItem('trasteo_scores_v1', JSON.stringify({ pathLevelAsked: true, pathStart: 0, lessons: { cuerdas: { at: 'x', how: 'quiz' }, notas: { at: 'x', how: 'quiz' } } })); });

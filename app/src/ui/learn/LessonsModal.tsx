@@ -1,6 +1,6 @@
-// Ventana «Aprende» (lessons-modal de la app actual): Camino, Teoría y Oído en la v3. «Arpegios» abre el
-// diccionario en esa pestaña, como la app actual. Ritmos y Cambios, y los pasos del camino que son juegos
-// (Salto y Mástil), aún se abren en la app actual: llegan a la v3 en la parte 2 del bloque 8 y en el bloque 9.
+// Ventana «Aprende» (lessons-modal de la app actual): Camino, Teoría, Ritmos, Cambios y Oído en la v3.
+// «Arpegios» abre el diccionario en esa pestaña, como la app actual. Los pasos del camino que son juegos
+// (Salto y Mástil) y los botones de práctica de Ritmos aún abren esos juegos en la app actual (bloque 9).
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ensureAudio, playAcousticString, playChordAudio } from '../../audio/synth';
 import { getSupabase } from '../../data/supabase';
@@ -18,6 +18,8 @@ import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { showBadgeUnlock } from '../badgeUnlock';
 import { openInLegacy } from '../nav/legacy';
+import { ChangesTab } from './ChangesTab';
+import { RhythmsTab } from './RhythmsTab';
 
 export type LearnTab = 'path' | 'theory' | 'rhythms' | 'changes' | 'ear' | 'arpeggios';
 const TABS: [LearnTab, string, string, string][] = [
@@ -57,6 +59,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const [lastAns, setLastAns] = useState<{ ok: boolean; val: string } | null>(null);
   const [micStatus, setMicStatus] = useState<MicStatus>({ kind: 'none' });
   const [micOn, setMicOn] = useState(false);
+  const [remount, setRemount] = useState(0);
   const mic = useRef<MicState | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const earTimer = useRef<number | undefined>(undefined);
@@ -87,7 +90,8 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   }, [tab]);
 
   const goTab = (t: LearnTab) => {
-    if (t === 'rhythms' || t === 'changes') { stopMic(); openInLegacy(`aprende-${t}`); return; }
+    // Pulsar otra vez Ritmos o Cambios los vuelve a pintar: para la demostración o cancela el minuto, como setLearnTab.
+    if (t === tab && (t === 'rhythms' || t === 'changes')) { setRemount((x) => x + 1); return; }
     if (t === tab && t === 'theory') { setLessonIdx(-1); return; }
     onTab(t);
   };
@@ -197,7 +201,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const prog = lessonsProgress(scores);
   const done = lessons.filter((l) => prog[l.id]).length;
   const l = tab === 'theory' && lessonIdx >= 0 ? lessons[lessonIdx] : undefined;
-  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
+  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
 
   const close = () => { stopMic(); clearTimeout(earTimer.current); onClose(); };
   closeRef.current = close;
@@ -343,6 +347,9 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
               </Fragment>
             );
           })()}
+
+          {tab === 'rhythms' && <RhythmsTab key={remount} />}
+          {tab === 'changes' && <ChangesTab key={remount} />}
 
           {tab === 'ear' && (
             <>
