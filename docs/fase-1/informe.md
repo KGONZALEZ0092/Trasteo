@@ -183,9 +183,9 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | **Navegador** (`tools/qa/v3-requests.js`, escritorio e iPhone 13): racha sin cuenta igual que la actual y su aviso; barra de inicio con el mismo texto; lista de peticiones igual que la actual; «Conseguidas» y «Tocar»; pedir una que ya existe; sin cuenta pide iniciar sesión; con sesión la racha la da el servidor; **la fila de `song_requests` es idéntica a la de la actual**; voto al pedir una repetida; corazón; «La subo yo» y premio al publicar | ✅ 34/34; 0 errores de JavaScript |
 | Prueba de que detecta fallos: puntos de racha con un punto de más y petición sin nombre | ✅ 6 comprobaciones fallaron; al restaurar, 34/34 |
 
-## Bloque 7 · Herramientas musicales 🟡 (dos partes publicadas: afinador; escalas y quintas)
+## Bloque 7 · Herramientas musicales ✅ (tres partes: afinador; escalas y quintas; diccionario de acordes y arpegios)
 
-Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de quintas y constructor de progresiones; 3) diccionario de acordes y compositor. Lo que aún no está en la v3 sigue abriéndose en la app actual.
+Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de quintas y constructor de progresiones; 3) diccionario de acordes y arpegios. **El compositor pasa al bloque 11:** su botón «Escuchar» toca la progresión con la Banda (el motor de acompañamiento, unas 600 líneas), que llega en ese bloque; mientras, «Componer» se sigue abriendo en la app actual. Lo que aún no está en la v3 sigue abriéndose en la app actual.
 
 ### Primera parte · Afinador
 **Cambios:**
@@ -222,6 +222,24 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 | Prueba de que detecta fallos: trastes marcados, un acorde de la familia y el desplazamiento del constructor alterados | ✅ 6 comprobaciones de navegador y 2 unitarias fallaron; al restaurar, todo correcto |
 | Comparación visual (capturas, escritorio e iPhone 13, claro y oscuro) | ✅ igual salvo el recuadro del looper |
 | Regresión | ✅ afinador 43/43, navegación 31/31, canciones 56/56 idénticas, setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes idénticos y la app actual sin errores |
+
+### Tercera parte · Diccionario de acordes y arpegios
+**Cambios:**
+- `app/src/music/arpeggioData.ts`: los 40 arpegios por ritmo y sus 6 categorías, **copiados literalmente** de `index.html` con un script (sin reescribirlos a mano).
+- `app/src/music/arpeggios.ts`: traslado fiel de `prefRoot`, `getChordBassStrings`, `arpStepTargets`, la tablatura (`buildArpeggioTabHtml`, mismo HTML) y las notas de «Escuchar» (`playRhythmArpeggio`: el patrón dos veces y «Lento» a 1,6 veces el tiempo).
+- `app/src/ui/tools/ChordExplorerModal.tsx`: ventana «Diccionario Panorámico de Acordes» con el mismo aspecto. Pestaña «Acordes»: diagrama, nombre y notas del acorde elegido, «Golpe» y «Arpegio», las formas de tocarlo con guitarra, y la cuadrícula de 24 acordes en guitarra, bajo, piano o ukelele con tamaños S/M/L. Pestaña «Arpegios por Ritmo»: acorde base, categorías, «Lento/Normal» y las tarjetas con mano derecha, tablatura y «Escuchar». Como en la actual, lo elegido se conserva al cerrar y volver a abrir mientras la app esté abierta.
+- Se abre con el botón de la cabecera (escritorio), «Útiles → Diccionario de acordes» (móvil) y `?vista=diccionario` (la dirección vuelve a la de inicio, como en la actual). Se cierra con la X, con Escape o pulsando fuera.
+- **Faltaba en la v3 desde el bloque 5:** el botón «Acordes» de los controles de la canción, que abre este diccionario. Ya está.
+- `Modal.tsx`: margen exterior configurable (este diccionario usa el de la actual, más ancho en escritorio).
+- El enlace de la pestaña «Arpegios» de Aprende al diccionario llegará con Aprende (bloque 8).
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/arpeggios.test.ts`): los 40 arpegios y las categorías son idénticos a los de la actual; la lista de 24 acordes y los nombres preferidos; para 42 acordes × 40 arpegios, bajos, pasos, **tablatura (HTML idéntico)** y notas que suenan en normal y lento (3.360 casos) iguales que la actual | ✅ 3/3 (203 en total) |
+| **Navegador** (`tools/qa/v3-dictionary.js`, escritorio e iPhone 13): en 25 pasos (elegir acordes y formas, «Golpe», «Arpegio», instrumentos, tamaños, pestaña de arpegios, acorde base, categorías, «Lento», «Escuchar») **los SVG, los textos, la selección y las 80 notas que suenan** (frecuencia y momento) son iguales que en la actual, con el tema por defecto, con violeta + oscuro + zurdos + Do Re Mi, y con océano y piano como instrumento; los 40 arpegios en «Todos»; abrir desde la cabecera, «Útiles», el botón «Acordes» de la canción y `?vista=diccionario`; cerrar con X, Escape y fuera; se conserva lo elegido | ✅ 25/25; 0 errores de JavaScript |
+| Prueba de que detecta fallos: tiempo de «Lento» y separación de la cuadrícula S alterados | ✅ 1 unitaria y 6 comprobaciones de navegador fallaron; al restaurar, todo correcto |
+| Comparación visual (capturas con el estilo real, escritorio e iPhone 13, claro y oscuro, las dos pestañas) | ✅ igual |
+| Regresión | ✅ afinador 43/43, escalas 26/26, navegación 31/31 (ahora comprueba que la cabecera abre el diccionario de la v3), canciones 56/56 idénticas (ajusté la prueba: con el nuevo botón «Acordes» había dos botones con ese nombre), setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes sin errores y la app actual sin errores |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.

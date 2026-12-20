@@ -1,6 +1,7 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
+import { openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playChordAudio } from '../../audio/synth';
@@ -298,6 +299,10 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 ))}
               </div>
               <div className="flex items-center gap-1 shrink-0">
+                <button type="button" onClick={() => openView('diccionario')} id="song-chords-dict-btn" title={tx('Diccionario de acordes y arpegios')}
+                  className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200">
+                  <i className="fa-solid fa-book-open mr-0.5" aria-hidden="true"></i><span id="song-chords-dict-label">{t('chords')}</span>
+                </button>
                 <button type="button" onClick={() => update({ notation: prefs.notation === 'english' ? 'latin' : 'english' })} className={SMALL} title={tx('Cambiar notación')}>
                   {prefs.notation === 'english' ? 'C D E' : 'Do Re Mi'}
                 </button>

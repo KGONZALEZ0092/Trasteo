@@ -21,6 +21,7 @@ import { useDailyCheckin } from './features/progress/useDailyCheckin';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
+import { ChordExplorerModal } from './ui/tools/ChordExplorerModal';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -49,6 +50,16 @@ function bootToolFromUrl(): void {
   } catch { /* sin historial */ }
 }
 
+// Ventanas de la v3 que se abren con ?vista=… (como en la app actual: se abren y la dirección vuelve a la de inicio).
+type Panel = 'dictionary';
+const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary' };
+function bootPanelFromUrl(): Panel | null {
+  const panel = SLUG_PANEL[new URLSearchParams(window.location.search).get('vista') as LegacyView];
+  if (!panel) return null;
+  try { window.history.replaceState(window.history.state, '', basePath()); } catch { /* sin historial */ }
+  return panel;
+}
+
 function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
   const { tr, toast } = usePrefs();
@@ -66,6 +77,7 @@ function Shell() {
   // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
   const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
   const [requestsOpen, setRequestsOpen] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
   const [pendingRequest, setPendingRequest] = useState<SongRequest | null>(null);
   const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }, req: SongRequest | null = null) => { setPendingRequest(req); setCreatePrefill(draft); setCreateOpen(true); }, []);
   useDailyCheckin();
@@ -83,7 +95,11 @@ function Shell() {
     else setTool(null);
   }, []);
   useEffect(() => {
-    setNativeViews((v) => { const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true; });
+    setNativeViews((v) => {
+      const p = SLUG_PANEL[v];
+      if (p) { setPanel(p); return true; }
+      const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true;
+    });
     return () => setNativeViews(null);
   }, [openTool]);
 
@@ -168,6 +184,7 @@ function Shell() {
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
+      <ChordExplorerModal open={panel === 'dictionary'} onClose={() => setPanel(null)} />
       <Toast />
     </div>
   );
