@@ -1,0 +1,163 @@
+// Ritmos y «Cambios en un minuto» de Aprende: traslado fiel de index.html (rhythmChordAt, rhythmStrumAt,
+// playRhythmDemo, rhythmGridHtml, handAnimSvg, chgLevel, chgData, finishChanges, changesSparkline, routineMark).
+// Sin pantalla: el sonido se describe como una lista de notas y golpes para poder compararlo con la actual.
+import { getChordNotes } from '../../music/chords';
+import { noteToFreq } from '../../music/notes';
+import { getChordVoicings, voicingFreqs } from '../../music/voicings';
+import { localDayKey, type LocalStore } from '../../data/localStore';
+import { PATH_NODES, pathNextNodes, bumpPracticeHistory } from './learn';
+import type { Rhythm } from './rhythmData';
+
+export * from './rhythmData';
+
+export type DrumKind = 'snare' | 'hihat' | 'chuck';
+export type RhythmEvent =
+  | { kind: 'string'; freq: number; duration: number; delay: number; velocity: number }
+  | { kind: 'drum'; drum: DrumKind; delay: number; velocity: number };
+/** Paso visible de la demostración: casilla iluminada y movimiento de la mano. */
+export interface RhythmStep { at: number; i: number; ch: string; finger: string | null }
+
+const esc = (s: string) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number): string {
+  if (r.harm) { const h = r.harm.filter((x) => x[0] <= i).pop(); return h ? h[1] : r.harm[0]![1]; }
+  return r.bars ? r.bars[cycleIdx % r.bars.length]! : 'C';
+}
+
+export function rhythmStrumAt(chord: string, dir0: string, when: number, accent: boolean): RhythmEvent[] {
+  const dir = ({ a: 'D', p: 'D', u: 'U' } as Record<string, string>)[dir0] || dir0;
+  const v = getChordVoicings(chord)[0];
+  const freqs = v ? voicingFreqs(v.shape) : getChordNotes(chord).map((n, k) => noteToFreq(n, k ? 4 : 3));
+  const vel = accent ? 0.12 : 0.085;
+  const out: RhythmEvent[] = [];
+  const s = (freq: number, duration: number, delay: number, velocity: number) => out.push({ kind: 'string', freq, duration, delay, velocity });
+  if (dir === 'X') return [{ kind: 'drum', drum: 'chuck', delay: when, velocity: accent ? 0.16 : 0.1 }];
+  if (dir === 'P') { s(freqs[0]!, 0.7, when, 0.14); return out; }
+  if (dir === 'U') { freqs.slice(-4).reverse().forEach((f, k) => s(f, 0.6, when + k * 0.012, vel * 0.75)); return out; }
+  if (dir === 'R') { [0, 0.035, 0.07].forEach((d, n) => freqs.forEach((f, k) => s(f, 0.7, when + d + k * 0.006, vel * (1 - n * 0.2)))); return out; }
+  freqs.forEach((f, k) => s(f, 0.8, when + k * 0.014, vel));
+  return out;
+}
+
+/** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
+export function rhythmDemo(r: Rhythm, cycles = 2): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+  const stepSec = 60 / r.bpm / r.sub;
+  const cycle = r.beats * r.sub;
+  const nCycles = r.bars ? Math.max(cycles, Math.min(4, r.bars.length)) : cycles;
+  const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
+  const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
+  for (let c = 0; c < nCycles; c++) for (let i = 0; i < cycle; i++) {
+    const when = (c * cycle + i) * stepSec + 0.05;
+    const acc = r.accents.includes(i);
+    const ch = r.strum[i % r.strum.length]!;
+    if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
+    else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
+    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i), ch, when, acc));
+    steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
+  }
+  return { events, steps, stepSec, end: nCycles * cycle * stepSec * 1000 + 300 };
+}
+
+export const RHYTHM_SYM: Record<string, string> = { D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', a: '↓', p: '↓', u: '↑', '-': '·' };
+
+/** rhythmGridHtml: la rejilla de pasos (mismo HTML que la actual). */
+export function rhythmGridHtml(r: Rhythm): string {
+  const cycle = r.beats * r.sub;
+  const sym = RHYTHM_SYM;
+  const label = (i: number) => r.labels ? r.labels[i]! : (r.sub === 1 ? String(i + 1) : (i % r.sub === 0 ? String(i / r.sub + 1) : (r.sub === 2 ? 'y' : (r.sub === 3 ? '·' : ['', 'e', 'y', 'a'][i % 4]!))));
+  const cols = cycle <= 12 ? cycle : Math.ceil(cycle / 2);
+  return `<div id="rhy-grid-${r.id}" class="grid gap-0.5 mt-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); max-width: ${cols * 44}px">${Array.from({ length: cycle }, (_, i) => {
+    const acc = r.accents.includes(i);
+    const ch = r.strum[i % r.strum.length]!;
+    const gap = i > 0 && i % r.sub === 0 && r.sub > 1 ? ' rhy-beat' : '';
+    return `<div class="rhy-step${gap} min-w-0 rounded-md border text-center py-0.5 ${acc ? 'border-amber-500 bg-amber-100' : 'border-[#E6DEC8] bg-white'}">
+                    <div class="text-[9px] font-mono ${acc ? 'font-extrabold text-amber-900' : 'text-stone-400'}">${esc(label(i))}</div>
+                    <div class="text-sm font-extrabold ${ch === '-' ? 'text-stone-300' : 'text-stone-800'} leading-none">${sym[ch] || '·'}</div>${r.fingers ? `<div class="text-[8px] font-bold text-stone-500 leading-none mt-0.5 truncate">${esc(r.fingers[i] || '')}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
+/** handAnimSvg: la mano derecha sobre las seis cuerdas (mismo SVG que la actual). */
+export function handAnimSvg(id: string, accent: (shade: number) => string): string {
+  const strings = [0, 1, 2, 3, 4, 5].map((i) => `<line x1="10" x2="250" y1="${14 + i * 12}" y2="${14 + i * 12}" stroke="#D6D3D1" stroke-width="${2.2 - i * 0.3}"/>`).join('');
+  return `<svg viewBox="0 -14 260 112" class="w-full h-28 bg-[#2A1A10] rounded-xl" aria-label="Animación de la mano derecha">
+                ${strings}
+                <g id="hand-${id}" style="transition: transform 0.12s ease-out; transform: translate(150px, 0px)">
+                    <rect x="-18" y="-6" width="52" height="22" rx="11" fill="#F5D0A9" stroke="#C2410C" stroke-width="1.2"/>
+                    <circle cx="-14" cy="5" r="6" fill="#FBBF8E" stroke="#C2410C" stroke-width="1"/>
+                    <text id="hand-label-${id}" x="10" y="9" text-anchor="middle" font-size="10" font-weight="800" fill="#7C2D12">mano</text>
+                </g>
+                <text id="hand-dir-${id}" x="236" y="58" text-anchor="middle" font-size="22" font-weight="900" fill="${accent(400)}"></text>
+            </svg>`;
+}
+
+/** animateHandStep: mueve la mano de la tarjeta `id` (mismo movimiento que la actual). */
+export function animateHandStep(id: string, ch: string, stepSec: number, finger: string | null): void {
+  const g = document.getElementById('hand-' + id) as SVGGElement | null;
+  const lbl = document.getElementById('hand-label-' + id);
+  const dir = document.getElementById('hand-dir-' + id);
+  if (!g) return;
+  const dur = Math.max(0.05, Math.min(0.25, stepSec * 0.7));
+  const set = (y: number, ms: number, x = 150) => { g.style.transition = `transform ${ms}s ease-in-out`; g.style.transform = `translate(${x}px, ${y}px)`; };
+  if (dir) dir.textContent = ({ D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', a: '↓', p: '↓', u: '↑' } as Record<string, string>)[ch] || '';
+  if (lbl) lbl.textContent = finger || ({ D: 'i/m', U: 'i', X: 'golpe', P: 'p', R: 'e-a-m-i' } as Record<string, string>)[ch] || '';
+  if (ch === 'D' || ch === 'a' || ch === 'p') { set(-4, 0.01); setTimeout(() => set(70, dur), 15); }
+  else if (ch === 'U' || ch === 'u') { set(70, 0.01); setTimeout(() => set(-4, dur), 15); }
+  else if (ch === 'X') { set(30, 0.04, 150); g.style.opacity = '1'; setTimeout(() => set(36, 0.05, 150), 40); setTimeout(() => set(30, 0.05, 150), 110); }
+  else if (ch === 'P') { set(-4, 0.01, 120); setTimeout(() => set(18, dur, 120), 15); }
+  else if (ch === 'R') { [0, 1, 2].forEach((n) => setTimeout(() => { set(-4, 0.01); setTimeout(() => set(70, Math.max(0.03, dur / 3)), 10); }, n * Math.max(25, dur * 330))); }
+}
+
+// ---------- Cambios en un minuto ----------
+export interface ChangeRecord { best: number; bestTap: number; hist: { d: string; n: number; m: 'mic' | 'tap' }[] }
+type Scores = Record<string, unknown>;
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {});
+
+export function chgData(scores: Scores, k: string): ChangeRecord {
+  return (obj(scores.changes)[k] as ChangeRecord | undefined) || { best: 0, bestTap: 0, hist: [] };
+}
+export function chgLevel(n: number): [string, string] {
+  if (n >= 60) return ['Nivel experto', 'Cambias casi sin pensar'];
+  if (n >= 40) return ['Muy bien', 'Ya puedes tocar canciones a tempo normal'];
+  if (n >= 25) return ['Vas bien', 'Suficiente para canciones lentas'];
+  if (n >= 12) return ['En marcha', 'Sigue así unos días y lo notarás'];
+  return ['Empezando', 'Lo normal al principio: 1 minuto al día y subirá rápido'];
+}
+export interface ChangesResult { n: number; prev: number; record: boolean }
+/** finishChanges(true): guarda récord e historial, suma un minuto de práctica y marca el calentamiento del día. */
+export function saveChangesResult(store: LocalStore, k: string, mode: 'mic' | 'tap', count: number, now = new Date()): { result: ChangesResult; toast: string | null; routineToast: string | null } {
+  const scores = store.readScores();
+  const d = { ...chgData(scores, k) };
+  const field = mode === 'tap' ? 'bestTap' : 'best';
+  const prev = d[field] || 0;
+  const record = count > prev;
+  if (record) d[field] = count;
+  d.hist = (d.hist || []).concat([{ d: localDayKey(now), n: count, m: mode }]).slice(-30);
+  store.writeScores({ ...scores, changes: { ...obj(scores.changes), [k]: d } });
+  bumpPracticeHistory(store, 'min', 1, now);
+  const routineToast = routineMark(store, 'warm', now);
+  return { result: { n: count, prev, record }, toast: record && count > 0 ? `🏆 ¡Nuevo récord en ${k.replace('-', ' ↔ ')}: ${count} cambios!` : null, routineToast };
+}
+/** changesSparkline: la línea de los últimos 14 intentos (mismo HTML que la actual). */
+export function changesSparkline(hist: ChangeRecord['hist'] | undefined): string {
+  const pts = (hist || []).slice(-14);
+  if (pts.length < 2) return '';
+  const max = Math.max(10, ...pts.map((p) => p.n));
+  const w = 220, h = 40;
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * w).toFixed(1)},${(h - p.n / max * (h - 4) - 2).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-10"><path d="${path}" fill="none" stroke="rgb(var(--ac-500))" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="flex justify-between text-[9px] text-stone-400"><span>Tus últimos ${pts.length} intentos</span><span>máx. ${max}</span></div>`;
+}
+
+// ---------- Rutina del día (routineState / routineMark; el panel de inicio llega en el bloque 9) ----------
+export function routineMark(store: LocalStore, k: 'song' | 'warm', now = new Date()): string | null {
+  const scores = store.readScores();
+  const day = localDayKey(now);
+  const cur = obj(scores.routine);
+  const r = cur.day === day ? { ...cur } as Record<string, unknown> : { day, song: false, warm: false };
+  if (r[k]) return null;
+  r[k] = true;
+  const next: Scores = { ...scores, routine: r };
+  store.writeScores(next);
+  const done = obj(next.pathDone);
+  return r.song && r.warm && pathNextNodes(next, 1).every((i) => PATH_NODES[i] && done[`${PATH_NODES[i]!.type}:${PATH_NODES[i]!.ref}`] === day) ? '🎉 ¡Rutina del día completada!' : null;
+}

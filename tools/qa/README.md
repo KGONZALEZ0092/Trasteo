@@ -66,3 +66,14 @@ los osciladores de Web Audio en las dos apps); «Oír acorde» con un acorde sim
 ```bash
 (cd app && npm run build) && node tools/qa/v3-setlists.js
 ```
+
+## v3-rhythms.js · Ritmos, Cambios en un minuto y recordatorio diario
+
+Compara con la app actual (escritorio e iPhone 13) la pestaña «Ritmos» (6 estilos, demostración: notas,
+golpes, casillas iluminadas y mano), los botones de práctica, «Cambios en un minuto» en modo Toque con el reloj
+del navegador simulado, el modo micrófono con un micrófono simulado que alterna Do y Sol (tarda unos 2 minutos;
+`SKIP_MIC=1` lo omite), la falta de permiso de micrófono y el recordatorio diario de Ajustes.
+
+```bash
+(cd app && npm run build) && node tools/qa/v3-rhythms.js
+```

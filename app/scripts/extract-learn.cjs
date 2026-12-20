@@ -37,3 +37,23 @@ out += ded(EC).replace('const EAR_CHORDS = ', 'export const EAR_CHORDS: [string,
 out += ded(EL).replace('const EAR_LEVELS = {', 'export const EAR_LEVELS: Record<EarMode, (number | string)[][]> = {') + '\n';
 fs.writeFileSync(path.resolve(__dirname, '../src/features/learn/learnData.ts'), out);
 console.log('learnData.ts:', out.split('\n').length, 'líneas');
+
+// Ritmos (RHYTHM_CATS, RHYTHM_LIBRARY) y parejas de «Cambios en un minuto» (CHANGE_PAIRS).
+const RC = block(/^        const RHYTHM_CATS = \[/, /^        \];/);
+const RL = block(/^        const RHYTHM_LIBRARY = \[/, /^        \];/);
+const CP = block(/^        const CHANGE_PAIRS = \[/, /^        \];/);
+let r = `// Ritmos de «Aprende» y parejas de «Cambios en un minuto», copiados literalmente de index.html con
+// scripts/extract-learn.cjs (no se reescriben a mano).
+export type RhythmCatId = 'flamenco' | 'latino' | 'pop' | 'groove' | 'jazz' | 'tecnica';
+export interface RhythmCat { id: RhythmCatId; name: string; icon: string }
+export interface Rhythm {
+  id: string; cat: RhythmCatId; name: string; compas: string; bpm: number; beats: number; sub: number; strum: string; accents: number[];
+  bars?: string[]; harm?: [number, string][]; labels?: string[]; fingers?: string[]; desc: string; tip: string; salto: string | null; mastil: string | null;
+}
+
+`;
+r += ded(RC).replace('const RHYTHM_CATS = [', 'export const RHYTHM_CATS: RhythmCat[] = [') + '\n';
+r += ded(RL).replace('const RHYTHM_LIBRARY = [', 'export const RHYTHM_LIBRARY: Rhythm[] = [') + '\n';
+r += ded(CP).replace('const CHANGE_PAIRS = [', 'export const CHANGE_PAIRS: [string, string][] = [') + '\n';
+fs.writeFileSync(path.resolve(__dirname, '../src/features/learn/rhythmData.ts'), r);
+console.log('rhythmData.ts:', r.split('\n').length, 'líneas');
