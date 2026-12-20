@@ -3,7 +3,7 @@
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { playChord } from '../../audio/synth';
+import { playChordAudio } from '../../audio/synth';
 import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
@@ -155,11 +155,13 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const [trainerIdx, setTrainerIdx] = useState(-1);
   const [trainerAuto, setTrainerAuto] = useState(false);
   const trainerRef = useRef(trainerChords);
+  const instrumentRef = useRef(instrument);
+  instrumentRef.current = instrument;
   trainerRef.current = trainerChords;
   const stepTrainer = () => setTrainerIdx((i) => {
     const list = trainerRef.current;
     const next = (i + 1) % list.length;
-    playChord(list[next]!, null, false);
+    playChordAudio(list[next]!, instrumentRef.current);
     return next;
   });
   const stepRef = useRef(stepTrainer);

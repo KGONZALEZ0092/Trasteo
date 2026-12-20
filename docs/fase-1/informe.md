@@ -183,7 +183,7 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | **Navegador** (`tools/qa/v3-requests.js`, escritorio e iPhone 13): racha sin cuenta igual que la actual y su aviso; barra de inicio con el mismo texto; lista de peticiones igual que la actual; «Conseguidas» y «Tocar»; pedir una que ya existe; sin cuenta pide iniciar sesión; con sesión la racha la da el servidor; **la fila de `song_requests` es idéntica a la de la actual**; voto al pedir una repetida; corazón; «La subo yo» y premio al publicar | ✅ 34/34; 0 errores de JavaScript |
 | Prueba de que detecta fallos: puntos de racha con un punto de más y petición sin nombre | ✅ 6 comprobaciones fallaron; al restaurar, 34/34 |
 
-## Bloque 7 · Herramientas musicales 🟡 (primera parte publicada: afinador)
+## Bloque 7 · Herramientas musicales 🟡 (dos partes publicadas: afinador; escalas y quintas)
 
 Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de quintas y constructor de progresiones; 3) diccionario de acordes y compositor. Lo que aún no está en la v3 sigue abriéndose en la app actual.
 
@@ -193,7 +193,7 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - `app/src/ui/tools/TunerView.tsx`: pantalla «Afinador Neón» con el mismo aspecto: guitarra, ukelele y cromático, esfera con aguja, barra, cuerdas de referencia que suenan al pulsarlas, afinaciones alternativas y referencia. Guarda la afinación y la referencia en las mismas claves que la actual (`trasteo_tuning_v1`, `trasteo_tuner_ref_v1`), así que lo que cambies en una app lo ve la otra.
 - `app/src/features/tuner/mic.ts` y `MicPermissionPopup.tsx`: permiso de micrófono como en la actual: explicación antes de pedirlo, «Ahora no» no vuelve a preguntar en la sesión, y si lo permites se enciende solo al entrar (`trasteo_mic_ok_v1`, compartida). El sonido se analiza en el dispositivo; no se graba ni se envía.
 - Navegación: el botón de la cabecera, «Afinador» de la barra inferior y `?vista=afinador` abren ya el afinador de la v3, con su paso en el historial (Atrás vuelve a la lista). La barra inferior marca «Afinador» mientras está abierto.
-- No se muestra el anuncio simulado del afinador («Afinador de Pinza Snark ST-2»): usa una marca real, igual que el de Elixir, y sigue pendiente tu decisión sobre la publicidad.
+- El anuncio simulado del afinador («Afinador de Pinza Snark ST-2») existe en el HTML de la actual pero **nunca se ve**: la actual solo enseña el anuncio de la lista. La v3 no lo incluye, así que se ve igual. *(Corregido: en el informe de la primera parte dije que lo había quitado a la espera de tu decisión; en realidad la actual ya lo tenía oculto.)*
 
 **Límite de las pruebas:** el micrófono se ha probado con un micrófono simulado del navegador que «toca» notas generadas (con armónicos), no con una guitarra real. Falta probarlo en tu móvil con la guitarra; si notas que la aguja tiembla o tarda más que en la app actual, dímelo.
 
@@ -205,6 +205,23 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 | Prueba de que detecta fallos (navegador): margen del verde, cambio de cuerda y rango de búsqueda alterados | ✅ 13 comprobaciones fallaron; al restaurar, 43/43 |
 | Comparación visual (capturas, escritorio e iPhone 13, claro y oscuro) | ✅ igual; corregí un hueco de 14 px arriba (el del anuncio oculto de la actual) y que la barra inferior marcaba «Canciones» |
 | Regresión | ✅ navegación 31/31 (ahora comprueba que «Afinador» abre el de la v3), canciones 56/56 idénticas, setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes idénticos y la app actual sin errores |
+
+### Segunda parte · Escalas, círculo de quintas y constructor en bucle
+**Cambios:**
+- `app/src/music/scales.ts`: traslado fiel de escalas (5 tipos), el dibujo del mástil o teclado (guitarra, piano, ukelele y bajo), el círculo de quintas (dibujo, armaduras, relativas y acordes de la familia), los grados (`romanToChord`) y la detección de acordes de «Oír acorde» (cromagrama; confirma el acorde tras 8 lecturas iguales seguidas, como la actual).
+- `app/src/ui/tools/ScalesView.tsx`: pantalla «Escalas y Quintas» con el mismo aspecto: tónica y tipo, instrumento, notas que suenan al pulsarlas, «Tocar» la escala, nota pedal («Drone»), círculo pulsable con modo mayor/menor (al pulsar una tonalidad cambia la escala a su pentatónica y suena el acorde), «Oír acorde» con el micrófono y el constructor en bucle de 4 acordes (casillas, acordes de la tonalidad, «Banda» cada 1,4 s, «Limpiar» con deshacer). Como en la actual, lo elegido se conserva al salir y volver mientras la app esté abierta.
+- **Looper:** está dentro de esta pantalla en la actual y llega a la v3 con el bloque 9. Mientras, en su sitio hay un recuadro «Looper Pedal · Grabadora» con el botón «Abrir el looper (app actual)». Es la única diferencia visible.
+- **Sonido de acordes como en la actual:** la app actual recuerda el último acorde abierto en la ventana de acorde (al empezar, Do) y, con guitarra, ese acorde suena con su digitación desde cualquier pantalla. La v3 no lo hacía; ahora sí (`playChordAudio` en `synth.ts`), también en el entrenador de la canción. Lo descubrió la prueba de sonido.
+- «Oír acorde» avisa si no hay permiso de micrófono; la actual no decía nada.
+- Navegación: botón de la cabecera (escritorio), «Útiles → Escalas y quintas» (móvil, que queda marcado) y `?vista=escalas`.
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/scales.test.ts`): constantes iguales que la actual; `romanToChord` idéntico en 17 tonalidades (12 con sostenidos y 5 con bemoles) × 23 grados, en mayor y en menor (782 casos); notas de escalas, familias, relativas, cambio de modo, constructor y detección de acordes | ✅ 12/12 (200 en total) |
+| **Navegador** (`tools/qa/v3-scales.js`, escritorio e iPhone 13): en 23 pasos (6 escalas e instrumentos, tocar, notas, 6 tonalidades del círculo, modos, familia y constructor) **el SVG, los textos y las notas que suenan** (frecuencia y momento, capturados de Web Audio) son iguales que en la actual, con el tema por defecto, con otro tema en oscuro y en Do Re Mi; «Banda»; «Limpiar» y «Deshacer»; nota pedal; «Oír acorde» con un micrófono simulado que toca un Do mayor; se conserva lo elegido; navegación; looper | ✅ 26/26; 0 errores de JavaScript |
+| Prueba de que detecta fallos: trastes marcados, un acorde de la familia y el desplazamiento del constructor alterados | ✅ 6 comprobaciones de navegador y 2 unitarias fallaron; al restaurar, todo correcto |
+| Comparación visual (capturas, escritorio e iPhone 13, claro y oscuro) | ✅ igual salvo el recuadro del looper |
+| Regresión | ✅ afinador 43/43, navegación 31/31, canciones 56/56 idénticas, setlists 28/28, cuenta 46/46, subir canciones 54/54, peticiones 34/34, Ajustes idénticos y la app actual sin errores |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
