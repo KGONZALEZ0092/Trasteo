@@ -2,7 +2,7 @@
 // triangular con ataque y caída. El motor con instrumentos reales llegará en la Fase 4.
 import { getChordNotes } from '../music/chords';
 import { noteToFreq } from '../music/notes';
-import { voicingFreqs, type FretShape } from '../music/voicings';
+import { getChordVoicings, voicingFreqs, type FretShape } from '../music/voicings';
 
 let ctx: AudioContext | null = null;
 let bus: { ctx: AudioContext; input: GainNode } | null = null;
@@ -24,6 +24,9 @@ function studioBus(c: AudioContext) {
   bus = { ctx: c, input: gain };
   return bus;
 }
+
+/** Entrada del bus de salida (para sonidos propios, como la nota pedal de Escalas). */
+export function studioInput(c: AudioContext): GainNode { return studioBus(c).input; }
 
 export function playAcousticString(freq: number, duration = 0.8, delay = 0, velocity = 0.12): void {
   const c = ensureAudio();
@@ -50,4 +53,20 @@ export function playChord(chord: string, guitarShape: FretShape | null, arpeggio
     return;
   }
   getChordNotes(chord).forEach((n, i) => playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), 0.85, arpeggio ? i * 0.14 : i * 0.02, 0.11));
+}
+
+// Último acorde abierto en la ventana de acorde y su digitación (currentModalChord y currentModalVoicingIndex
+// de la app actual; al empezar, Do con la primera forma). Con guitarra, ese acorde suena con esa digitación
+// también desde otras pantallas (escalas, entrenador…), como en la actual.
+const modal = { chord: 'C', idx: 0 };
+export function setModalChord(chord: string, voicingIndex = 0): void { modal.chord = chord || 'C'; modal.idx = voicingIndex; }
+
+/** playChordAudio de la app actual. */
+export function playChordAudio(chord: string, instrument: string, arpeggio = false): void {
+  if (instrument === 'guitar' && chord === modal.chord) {
+    const vs = getChordVoicings(chord);
+    const v = vs[modal.idx] ?? vs[0];
+    if (v) { playChord(chord, v.shape, arpeggio); return; }
+  }
+  playChord(chord, null, arpeggio);
 }

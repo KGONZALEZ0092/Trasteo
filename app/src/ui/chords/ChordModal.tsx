@@ -1,6 +1,6 @@
 // Ventana de acorde: traslado de #chord-modal (openChordModal, renderChordVoicingsInModal, selectChordVoicing).
 import { useEffect, useState } from 'react';
-import { playChord } from '../../audio/synth';
+import { playChord, setModalChord } from '../../audio/synth';
 import type { Instrument } from '../../data/localStore';
 import { getChordNotes } from '../../music/chords';
 import { formatChordDisplay } from '../../music/notes';
@@ -20,6 +20,7 @@ export function ChordModal({ chord, instrument, onClose }: { chord: string | nul
   // Al abrir suena el acorde, como en la app actual.
   useEffect(() => {
     setVi(0);
+    if (chord) setModalChord(chord, 0);
     if (chord) playChord(chord, instrument === 'guitar' ? getChordVoicings(chord)[0]?.shape ?? null : null, false);
   }, [chord, instrument]);
 
@@ -43,7 +44,7 @@ export function ChordModal({ chord, instrument, onClose }: { chord: string | nul
             <div className="text-[10px] font-extrabold uppercase text-stone-500 mb-1">{tx('Otras formas de tocarlo')}</div>
             <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${voicings.length}, minmax(0, 1fr))` }}>
               {voicings.map((v, i) => (
-                <button key={i} type="button" aria-pressed={i === vi} onClick={() => { setVi(i); playChord(chord, v.shape, false); }}
+                <button key={i} type="button" aria-pressed={i === vi} onClick={() => { setVi(i); setModalChord(chord, i); playChord(chord, v.shape, false); }}
                   className={`rounded-xl border ${i === vi ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'} p-1 flex flex-col items-center transition`}>
                   <ChordDiagram chord={chord} inst="guitar" compact shape={v.shape} leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} />
                   <span className="text-[9px] font-bold text-stone-600 leading-tight mt-0.5">{v.name}</span>

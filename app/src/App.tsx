@@ -20,6 +20,7 @@ import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { TunerView } from './ui/tools/TunerView';
+import { ScalesView } from './ui/tools/ScalesView';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -29,9 +30,9 @@ function readSongFromHistory(): string | null {
 }
 
 // Pantallas de herramientas que ya tiene la v3, con su dirección (?vista=…), igual que en la app actual.
-type Tool = 'tuner';
-const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador' };
-const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner' };
+type Tool = 'tuner' | 'scales';
+const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador', scales: 'escalas' };
+const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner', escalas: 'scales' };
 function readToolFromHistory(): Tool | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string };
   return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
@@ -149,6 +150,8 @@ function Shell() {
     <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
       {tool === 'tuner' ? (
         <TunerView onBack={closeTool} />
+      ) : tool === 'scales' ? (
+        <ScalesView onBack={closeTool} />
       ) : song ? (
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
@@ -156,7 +159,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={tool === 'tuner' ? 'tuner' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
