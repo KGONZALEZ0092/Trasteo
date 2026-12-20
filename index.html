@@ -13501,6 +13501,8 @@ Final:
                         if (map[v]) window[map[v]]();
                         else if (modals[v] && typeof window[modals[v]] === 'function') { window[modals[v]](); history.replaceState(history.state, '', navBaseUrl()); }
                         else if (v.startsWith('aprende')) openLessons(v.split('-')[1] || undefined);
+                        // Pasos del camino que son juegos (Salto y Mástil), abiertos desde Trasteo 3.0
+                        else if (/^camino-\d+$/.test(v)) { history.replaceState(null, '', navBaseUrl()); startPathNode(Number(v.slice(7))); }
                     } catch (e) {}
                 }, 400);
                 const gb = window.goBackToList;

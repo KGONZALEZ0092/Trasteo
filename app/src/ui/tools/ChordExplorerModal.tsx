@@ -2,7 +2,7 @@
 // setExplorerInstrument, setExplorerGridDensity, selectExplorerChord, playExplorerChord, renderChordExplorerHeader,
 // renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { playAcousticString, playChordAudio } from '../../audio/synth';
 import {
   ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioSchedule, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
@@ -15,7 +15,7 @@ import { usePrefs } from '../../state/prefs';
 import { ChordDiagram } from '../chords/ChordDiagram';
 import { Modal } from '../Modal';
 
-type Tab = 'chords' | 'arpeggios';
+export type Tab = 'chords' | 'arpeggios';
 type Density = 'mini' | 'compact' | 'detailed';
 const saved = {
   tab: 'chords' as Tab, instrument: 'guitar' as DiagramInstrument, chord: 'C', voicing: 0, density: 'compact' as Density,
@@ -32,7 +32,7 @@ const INSTRUMENTS: [DiagramInstrument, string][] = [['guitar', 'Guitarra'], ['ba
 const DENSITIES: [Density, string][] = [['mini', 'S'], ['compact', 'M'], ['detailed', 'L']];
 const GRID: Record<Density, string> = { mini: 'grid-cols-4 lg:grid-cols-8 gap-1.5', compact: 'grid-cols-3 lg:grid-cols-6 gap-2', detailed: 'grid-cols-2 lg:grid-cols-4 gap-2.5' };
 
-export function ChordExplorerModal({ open, onClose }: { open: boolean; onClose(): void }) {
+export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; onClose(): void; /** Pestaña con la que se abre (setExplorerTab de la app actual). */ openTab?: Tab }) {
   const { prefs, tr, dark } = usePrefs();
   const { t, tx } = tr;
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
@@ -45,6 +45,7 @@ export function ChordExplorerModal({ open, onClose }: { open: boolean; onClose()
   const [slow, setSlow] = useState(saved.slow);
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
   Object.assign(saved, { tab, instrument, chord, voicing, density, cat, slow, activeArp });
+  useEffect(() => { if (open && openTab) setTab(openTab); }, [open, openTab]);
   const accentKey = `${prefs.accentTheme}|${dark}`;
   const sound = (c: string, arp = false) => playChordAudio(c, prefs.instrument, arp);
 
