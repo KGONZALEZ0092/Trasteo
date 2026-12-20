@@ -95,3 +95,10 @@ export function accentHex(shade: number, root: Element = document.documentElemen
   const rgb = raw.length === 3 && raw.every((n) => !isNaN(n)) ? raw : [245, 158, 11];
   return '#' + rgb.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
+
+/** acRgba de la app actual: color de acento con transparencia. */
+export function accentRgba(shade: number, alpha: number, root: Element = document.documentElement): string {
+  const raw = getComputedStyle(root).getPropertyValue('--ac-' + shade).trim().split(/\s+/).map(Number);
+  const rgb = raw.length === 3 && raw.every((n) => !isNaN(n)) ? raw : [245, 158, 11];
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+}
