@@ -20,13 +20,16 @@ const INPUT = 'w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text
 export interface SongDraft { title: string; artist: string; key: string; versionLabel: string; tags: string; content: string }
 export const EMPTY_DRAFT: SongDraft = { title: '', artist: '', key: 'Am', versionLabel: '', tags: '', content: '' };
 
-export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished }: {
+export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished, pendingRequest = null, onRequestDone }: {
   open: boolean;
   /** Cambia (nuevo objeto) cada vez que se abre desde cero; el formulario se reinicia con él. */
   prefill: SongDraft;
   onClose(): void;
   onReopen(): void;
   onPublished(songId: string | number, versionId: string): void;
+  /** Petición que se está subiendo («La subo yo»): al publicar la canción se avisa del premio. */
+  pendingRequest?: { title: string } | null;
+  onRequestDone?(): void;
 }) {
   const { tr, toast, store } = usePrefs();
   const { t, tx } = tr;
@@ -159,6 +162,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished 
     onClose(); setD(EMPTY_DRAFT); setUndoText(null);
     onPublished(song.id, 'v-1');
     toast(tx('Canción publicada en el catálogo público'));
+    if (pendingRequest) { const pr = pendingRequest; onRequestDone?.(); setTimeout(() => toast(tx(`🎁 Petición «${pr.title}» conseguida: +30 puntos`)), 1800); }
     afterUpload();
   };
 

@@ -129,7 +129,7 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | Prueba de que detecta fallos: copiar sin transponer y etiquetas sin guardar | ✅ 4 comprobaciones fallaron; al restaurar, 31/31 |
 | Regresión: `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos (se corrigió la forma de abrir Ajustes en la prueba, que fallaba desde la primera parte del bloque), `smoke-v2.js` de la app actual sin errores | ✅ |
 
-## Bloque 6 · Cuenta, inicio de sesión y aportaciones 🟡 (dos partes publicadas)
+## Bloque 6 · Cuenta, inicio de sesión y aportaciones ✅ (tres partes publicadas; perfil y ranking pasan al bloque 9)
 **Objetivo:** que la v3 tenga su propia ventana «Cuenta y Favoritos» y sincronice con la cuenta lo mismo que la app actual, sin perder nada de lo guardado en el dispositivo.
 
 **Cambios:**
@@ -166,6 +166,22 @@ Nota: el CDN de Tailwind no es accesible desde el entorno de pruebas; para la co
 | **Navegador** (`tools/qa/v3-contrib.js`, escritorio e iPhone 13): «Convertir texto» da lo mismo que la actual; antispam con el mismo aviso; **la fila de `public.songs` y la de `song_versions` son idénticas a las que envía la actual** con los mismos datos; se abre la canción o la versión publicada; etiquetas y subidas del día guardadas; votos (sin cuenta solo en pantalla, con cuenta en `song_votes` y se borran al quitarlos); «+ Versión»; límite de 3 al día; con sesión, nombre e id de la cuenta; reto semanal | ✅ 54/54; 0 errores de JavaScript |
 | Regresión: `v3-auth.js` 46/46, `v3-nav.js` 31/31 (se hizo exacto un selector «Crear» que el nuevo botón «Crear canción» volvía ambiguo), `v3-setlists.js` 28/28, `v3-songs.js` 56/56, `v3-settings.js` idénticos, `smoke-v2.js` sin errores | ✅ |
 | Prueba de que detecta fallos: publicar sin normalizar los acordes y no enviar el voto | ✅ 4 comprobaciones fallaron; al restaurar, 54/54 (la primera vez no se detectaba el primer fallo porque la canción de prueba ya estaba normalizada: se cambió por una con acordes en notación latina) |
+
+### Tercera parte · Peticiones, racha diaria y barra de inicio
+**Cambios:**
+- `app/src/ui/contrib/RequestsModal.tsx` y `app/src/data/requests.ts`: «Peticiones de canciones» como en la actual: pedir (con sesión; máximo 5 al día lo controla el servidor), votar con el corazón, pestañas «Pendientes» y «Conseguidas», «Tocar» y «La subo yo», que abre el editor con título y artista; al publicarla avisa del premio de +30 puntos. Si la canción ya está en el catálogo, la abre; si ya estaba pedida, suma tu voto. Se abre desde la barra de inicio y desde «Cuenta → Peticiones» del móvil.
+- `app/src/features/progress/daily.ts`: **racha diaria**. La v3 no registraba la entrada de cada día, así que quien la usara perdía racha y puntos. Ahora, como la actual: sin sesión se calcula en el dispositivo; con sesión, `claim_daily_checkin` en el servidor; aviso «🔥 Racha de N días · +X puntos» y nueva comprobación al volver a la app otro día. Se guarda en `trasteo_scores_v1` sin tocar el resto.
+- **Barra «¿Qué puedo tocar? / Peticiones»** en la pantalla principal. **Faltaba desde el bloque 5** y no lo había anotado. «¿Qué puedo tocar?» sigue abriéndose en la app actual.
+- La v3 avisa si no puede guardar el voto de una petición; la actual lo daba por guardado aunque fallara.
+- Al iniciar sesión, la racha se muestra dentro de la bienvenida (como `welcomePopupStreak` de la actual), para que su aviso no tape otros. Lo descubrió la regresión: el aviso de racha tapaba «Canción publicada» y el aviso de las tablas de H8 en `v3-contrib.js` y `v3-auth.js`; esas pruebas empiezan ahora con la racha de hoy ya contada (la racha se prueba en `v3-requests.js`).
+
+**Cambio de orden en el plan (justificado):** el perfil, el ranking, los logros y los paneles «Tu rutina de hoy» y «Reto semanal» de la pantalla principal pasan al bloque 9. Muestran récords de los juegos y el progreso de las lecciones, que aún no están en la v3. Hasta entonces se abren en la app actual («Perfil y ranking»). **Faltan en la pantalla principal de la v3:** esos dos paneles y el anuncio (este último a la espera de tu decisión sobre el anuncio falso).
+
+| Prueba | Resultado |
+|---|---|
+| Unitarias (`tests/progress.test.ts`): puntos de racha y `reqKey` idénticos a la actual; racha sin sesión (día siguiente, día saltado, mismo día), con servidor y con servidor caído | ✅ 5/5 (92 en total) |
+| **Navegador** (`tools/qa/v3-requests.js`, escritorio e iPhone 13): racha sin cuenta igual que la actual y su aviso; barra de inicio con el mismo texto; lista de peticiones igual que la actual; «Conseguidas» y «Tocar»; pedir una que ya existe; sin cuenta pide iniciar sesión; con sesión la racha la da el servidor; **la fila de `song_requests` es idéntica a la de la actual**; voto al pedir una repetida; corazón; «La subo yo» y premio al publicar | ✅ 34/34; 0 errores de JavaScript |
+| Prueba de que detecta fallos: puntos de racha con un punto de más y petición sin nombre | ✅ 6 comprobaciones fallaron; al restaurar, 34/34 |
 
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.

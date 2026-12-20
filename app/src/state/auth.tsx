@@ -1,7 +1,7 @@
 // Sesión de usuario con Supabase Auth. La sesión vive en el almacenamiento del navegador con la misma clave que
 // usa la app actual (mismo dominio y misma configuración), así que iniciar sesión en una vale para la otra.
 // Además se guarda el usuario en trasteo_user_v1, como la actual, porque es la clave de las favoritas.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useRef, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { createProfile, deleteAccount, fetchProStatus } from '../data/account';
 import { getSupabase } from '../data/supabase';
@@ -43,6 +43,10 @@ interface AuthApi {
   deleteAccount(): Promise<boolean>;
   /** Nombre para la bienvenida tras iniciar sesión (se muestra una vez). */
   welcome: string | null;
+  /** Línea de racha en la bienvenida (welcomePopupStreak). */
+  welcomeStreak: string | null;
+  /** Pone la racha en la bienvenida si se está mostrando (menos de 8 s); false si no. */
+  showStreakInWelcome(text: string): boolean;
   clearWelcome(): void;
 }
 
@@ -54,7 +58,15 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const sb = useMemo(() => client ?? getSupabase(), [client]);
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
   const [isPro, setIsPro] = useState(false);
-  const [welcome, setWelcome] = useState<string | null>(null);
+  const [welcome, setWelcomeState] = useState<string | null>(null);
+  const [welcomeStreak, setWelcomeStreak] = useState<string | null>(null);
+  const welcomeAt = useRef(0);
+  const setWelcome = useCallback((name: string | null) => { welcomeAt.current = name ? Date.now() : 0; setWelcomeStreak(null); setWelcomeState(name); }, []);
+  const showStreakInWelcome = useCallback((text: string) => {
+    if (!welcomeAt.current || Date.now() - welcomeAt.current > 8000) return false;
+    setWelcomeStreak(text);
+    return true;
+  }, []);
 
   const apply = useCallback((session: Session | null) => {
     const u = session?.user ? toAuthUser(session.user) : null;
@@ -146,10 +158,10 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     return true;
   }, [sb, user, store, signOut, toast, tx]);
 
-  const clearWelcome = useCallback(() => setWelcome(null), []);
+  const clearWelcome = useCallback(() => setWelcome(null), [setWelcome]);
 
-  const api = useMemo<AuthApi>(() => ({ user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome }),
-    [user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome]);
+  const api = useMemo<AuthApi>(() => ({ user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
+    [user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

@@ -2,7 +2,7 @@
 import type { LegacyView } from './legacy';
 
 /** 'settings' es nativo de la v3; el resto abre la app actual. */
-export type NavTarget = LegacyView | 'settings' | 'account';
+export type NavTarget = LegacyView | 'settings' | 'account' | 'requests';
 export interface SheetItem { icon: string; color: string; label: string; sub: string; target: NavTarget }
 
 export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items: SheetItem[] }> = {
@@ -22,7 +22,7 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
   me: { title: 'Cuenta y perfil', items: [
     { icon: 'fa-trophy', color: 'text-amber-500', label: 'Perfil y ranking', sub: 'Puntos, insignias y récords', target: 'perfil' },
     { icon: 'fa-user', color: 'text-sky-500', label: 'Cuenta', sub: 'Iniciar sesión, favoritos y sincronización', target: 'account' },
-    { icon: 'fa-hand-holding-heart', color: 'text-rose-500', label: 'Peticiones', sub: 'Pide o sube canciones', target: 'peticiones' },
+    { icon: 'fa-hand-holding-heart', color: 'text-rose-500', label: 'Peticiones', sub: 'Pide o sube canciones', target: 'requests' },
     { icon: 'fa-gear', color: 'text-stone-500', label: 'Ajustes', sub: 'Idioma, tema, tamaño de texto…', target: 'settings' },
   ] },
 };
