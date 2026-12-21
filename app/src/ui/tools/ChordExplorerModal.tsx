@@ -51,7 +51,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [cat, setCat] = useState<ArpeggioCat>(saved.cat);
   const [speed, setSpeed] = useState<Speed>(saved.speed);
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
-  const ARP_TEMPO: Record<Speed, number> = { slow: 1.6, normal: 1, fast: 0.8 };
+  const ARP_TEMPO: Record<Speed, number> = { slow: 1.6, normal: 1, fast: 0.8, superfast: 0.65 };
   const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: Speed, t: GuitarTone) => arpeggioScheduleStrings(a, chord, ARP_TEMPO[sp], t === 'ukulele');
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
   Object.assign(saved, { tab, instrument, chord, voicing, density, cat, speed, activeArp });
