@@ -73,6 +73,25 @@ export async function playInstrumentChord(chord: string, instrument: 'piano' | '
   });
 }
 
+/** Notas sueltas (escalas) con el instrumento elegido: guitarra, piano, ukelele o bajo, cada uno en su registro. */
+export async function playNotesOn(instrument: string, notes: { freq: number; delay: number; duration: number }[]): Promise<void> {
+  const inst = instrument === 'piano' || instrument === 'ukulele' || instrument === 'bass' ? SAMPLER[instrument] : null;
+  if (!inst) { void playGuitarNotes(notes.map((n) => ({ ...n, velocity: 0.12 }))); return; }
+  stopGuitar(); stopSampled();
+  const my = sampledSeq;
+  const c = ensureAudio(); if (!c) return;
+  const ok = await inst.ready(c, 3000);
+  if (my !== sampledSeq) return;
+  const fit = (m: number) => { if (instrument === 'bass') { m -= 12; while (m > 55) m -= 12; while (m < 28) m += 12; } if (instrument === 'ukulele') while (m < 60) m += 12; return m; };
+  if (!ok) { void playGuitarNotes(notes.map((n) => ({ ...n, velocity: 0.12 }))); return; }
+  const t0 = c.currentTime + 0.03, vel = instrument === 'bass' ? 0.5 : instrument === 'piano' ? 0.16 : 0.28;
+  for (const n of notes) {
+    const g = c.createGain(); g.connect(studioInput(c));
+    const src = inst.note(c, t0 + n.delay, fit(Math.round(69 + 12 * Math.log2(n.freq / 440))), vel, n.duration, g, 0.2);
+    if (src) sampledNodes.push({ src, g });
+  }
+}
+
 // Último acorde abierto en la ventana de acorde y su digitación (currentModalChord y currentModalVoicingIndex
 // de la app actual; al empezar, Do con la primera forma). Con guitarra, ese acorde suena con esa digitación
 // también desde otras pantallas (escalas, entrenador…), como en la actual.
