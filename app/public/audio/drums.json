@@ -1,0 +1,139 @@
+{
+ "source": "Versilian Community Sample Library (https://github.com/sgossner/VCSL), CC0 1.0 Universal",
+ "rate": 32000,
+ "slot": 1.2,
+ "lead": 0.1,
+ "pre": 0.002,
+ "samples": [
+  {
+   "midi": 0,
+   "at": 0,
+   "peak": 1
+  },
+  {
+   "midi": 1,
+   "at": 1.2,
+   "peak": 1
+  },
+  {
+   "midi": 2,
+   "at": 2.4,
+   "peak": 1
+  },
+  {
+   "midi": 3,
+   "at": 3.6,
+   "peak": 1
+  },
+  {
+   "midi": 4,
+   "at": 4.8,
+   "peak": 1
+  },
+  {
+   "midi": 5,
+   "at": 6,
+   "peak": 1
+  },
+  {
+   "midi": 6,
+   "at": 7.2,
+   "peak": 1
+  },
+  {
+   "midi": 7,
+   "at": 8.4,
+   "peak": 1
+  },
+  {
+   "midi": 8,
+   "at": 9.6,
+   "peak": 1
+  },
+  {
+   "midi": 9,
+   "at": 10.8,
+   "peak": 1
+  },
+  {
+   "midi": 10,
+   "at": 12,
+   "peak": 1
+  },
+  {
+   "midi": 11,
+   "at": 13.2,
+   "peak": 1
+  },
+  {
+   "midi": 12,
+   "at": 14.4,
+   "peak": 1
+  },
+  {
+   "midi": 13,
+   "at": 15.6,
+   "peak": 1
+  },
+  {
+   "midi": 14,
+   "at": 16.8,
+   "peak": 1
+  },
+  {
+   "midi": 15,
+   "at": 18,
+   "peak": 1
+  },
+  {
+   "midi": 16,
+   "at": 19.2,
+   "peak": 1
+  },
+  {
+   "midi": 17,
+   "at": 20.4,
+   "peak": 1
+  },
+  {
+   "midi": 18,
+   "at": 21.6,
+   "peak": 1
+  },
+  {
+   "midi": 19,
+   "at": 22.8,
+   "peak": 1
+  },
+  {
+   "midi": 20,
+   "at": 24,
+   "peak": 1
+  },
+  {
+   "midi": 21,
+   "at": 25.2,
+   "peak": 1
+  },
+  {
+   "midi": 22,
+   "at": 26.4,
+   "peak": 1
+  },
+  {
+   "midi": 23,
+   "at": 27.6,
+   "peak": 1
+  },
+  {
+   "midi": 24,
+   "at": 28.8,
+   "peak": 1
+  },
+  {
+   "midi": 25,
+   "at": 30,
+   "peak": 1
+  }
+ ]
+}

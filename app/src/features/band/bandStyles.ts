@@ -1,0 +1,100 @@
+// Estilos de la Banda: copia exacta de BAND_STYLES de la app clásica (index.html).
+// Cada patrón es una cadena de pasos (1/16, o 1/12 en el shuffle): 'x' golpe; en el bajo R raíz, 3/5/6/7/8
+// grados y A nota de aproximación; en la guitarra D/U rasgueo abajo/arriba, X apagado, P pulgar.
+export interface BandDrums { k?: string; s?: string; rim?: string; h?: string; ho?: string; ride?: string; clap?: string; cajB?: string; cajS?: string; shaker?: string; guiro?: string }
+export interface BandStyle {
+  name: string; bpm: number; beats: number; sub: number; swing: number; percussion?: 'cajon' | 'guiro';
+  drums: BandDrums; chorusDrums?: BandDrums; bass: string;
+  gtr: { mode: 'strum' | 'power' | 'arp' | 'skank' | 'funk' | 'boogie' | 'bossa'; pat: string };
+  keys: { mode: 'pad' | 'organ' | 'rhodes' | 'stab' | 'bubble' | 'none' };
+}
+export const FREE_BAND_STYLES = ['pop', 'rock', 'ballad'];
+/** Orden del desplegable de la clásica. */
+export const BAND_STYLE_ORDER = ['pop', 'rock', 'ballad', 'country', 'rnb', 'funk', 'blues', 'reggae', 'rumba', 'cumbia', 'bossa', 'waltz'];
+/** Los 12 instrumentos de la Banda, todos con sonidos grabados CC0 (public/audio/LICENSE-band.txt). */
+export type Stem = 'drums' | 'cajon' | 'congas' | 'perc' | 'bass' | 'guitar' | 'nylon' | 'piano' | 'epiano' | 'vibes' | 'harmonica' | 'sax';
+export const STEMS: { id: Stem; label: string; icon: string }[] = [
+  { id: 'drums', label: 'Batería', icon: 'fa-drum' },
+  { id: 'cajon', label: 'Cajón', icon: 'fa-box' },
+  { id: 'congas', label: 'Congas', icon: 'fa-drum-steelpan' },
+  { id: 'perc', label: 'Percusión', icon: 'fa-bell' },
+  { id: 'bass', label: 'Bajo', icon: 'fa-wave-square' },
+  { id: 'guitar', label: 'Guitarra acústica', icon: 'fa-guitar' },
+  { id: 'nylon', label: 'Guitarra española', icon: 'fa-guitar' },
+  { id: 'piano', label: 'Piano', icon: 'fa-music' },
+  { id: 'epiano', label: 'Piano eléctrico', icon: 'fa-keyboard' },
+  { id: 'vibes', label: 'Vibráfono', icon: 'fa-bars-staggered' },
+  { id: 'harmonica', label: 'Armónica', icon: 'fa-wind' },
+  { id: 'sax', label: 'Saxo', icon: 'fa-microphone-lines' },
+];
+/** Instrumentos que suenan al elegir cada estilo (el usuario puede encender o apagar cualquiera). */
+export const STYLE_STEMS: Record<string, Stem[]> = {
+  pop: ['drums', 'perc', 'bass', 'guitar', 'piano'],
+  rock: ['drums', 'bass', 'guitar', 'epiano'],
+  ballad: ['drums', 'bass', 'guitar', 'piano', 'vibes'],
+  country: ['drums', 'perc', 'bass', 'guitar', 'harmonica'],
+  rnb: ['drums', 'perc', 'bass', 'epiano', 'sax'],
+  funk: ['drums', 'perc', 'bass', 'guitar', 'epiano', 'sax'],
+  blues: ['drums', 'bass', 'guitar', 'piano', 'harmonica'],
+  reggae: ['drums', 'perc', 'bass', 'guitar', 'epiano'],
+  rumba: ['cajon', 'perc', 'bass', 'nylon'],
+  cumbia: ['congas', 'perc', 'bass', 'guitar', 'piano'],
+  bossa: ['drums', 'perc', 'bass', 'nylon', 'epiano', 'vibes'],
+  waltz: ['drums', 'bass', 'guitar', 'piano'],
+};
+export const stemsFor = (style: string): Record<Stem, boolean> => {
+  const on = new Set(STYLE_STEMS[style] ?? STYLE_STEMS.pop!);
+  return Object.fromEntries(STEMS.map((s) => [s.id, on.has(s.id)])) as Record<Stem, boolean>;
+};
+export const BAND_SPEEDS = [0.5, 0.75, 1, 1.25];
+
+export const BAND_STYLES: Record<string, BandStyle> = {
+    pop: { name: 'Pop', bpm: 96, beats: 4, sub: 4, swing: 0,
+        drums: { k: 'x-------x-x-----', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-', ho: '', ride: '' },
+        chorusDrums: { k: 'x-------x-x-----', s: '----x-------x---', h: '', ho: 'x-x-x-x-x-x-x-x-' },
+        bass: 'R-----R-5---R-A-', gtr: { mode: 'strum', pat: 'D---D-U---U-D-U-' }, keys: { mode: 'pad' } },
+    rock: { name: 'Rock', bpm: 120, beats: 4, sub: 4, swing: 0,
+        drums: { k: 'x-----x-x-------', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' },
+        chorusDrums: { k: 'x-----x-x-x-----', s: '----x-------x---', ho: '', ride: 'x-x-x-x-x-x-x-x-' },
+        bass: 'R-R-R-R-R-R-R-R-', gtr: { mode: 'power', pat: 'D-D-D-D-D-D-D-D-' }, keys: { mode: 'organ' } },
+    ballad: { name: 'Balada', bpm: 70, beats: 4, sub: 4, swing: 0,
+        drums: { k: 'x---------x-----', s: '', rim: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' },
+        chorusDrums: { k: 'x-------x-x-----', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' },
+        bass: 'R-------5-------', gtr: { mode: 'arp', pat: 'R-3-5-8-3-5-8-5-' }, keys: { mode: 'pad' } },
+    rumba: { name: 'Rumba flamenca', bpm: 100, beats: 4, sub: 4, swing: 0, percussion: 'cajon',
+        drums: { cajB: 'x-----x-x-----x-', cajS: '----x-------x---', shaker: 'xxxxxxxxxxxxxxxx' },
+        chorusDrums: { cajB: 'x-----x-x-----x-', cajS: '----x--x----x--x', shaker: 'xxxxxxxxxxxxxxxx', clap: '----x-------x---' },
+        bass: 'R-----5-R-----5-', gtr: { mode: 'strum', pat: 'D-U-X-U-D-U-X-U-' }, keys: { mode: 'none' } },
+    reggae: { name: 'Reggae', bpm: 76, beats: 4, sub: 4, swing: 0.12,
+        drums: { k: '--------x-------', s: '', rim: '--------x-------', h: 'x-x-x-x-x-x-x-x-' },
+        chorusDrums: { k: '--------x-------', s: '--------x-------', h: 'x-xxx-xxx-xxx-xx' },
+        bass: 'R--R--5-----R-3-', gtr: { mode: 'skank', pat: '----X-------X---' }, keys: { mode: 'bubble' } },
+    funk: { name: 'Funk', bpm: 96, beats: 4, sub: 4, swing: 0.08,
+        drums: { k: 'x-----x---x--x--', s: '----x--x-x--x---', h: 'xxxxxxxxxxxxxxxx' },
+        chorusDrums: { k: 'x-----x---x--x--', s: '----x--x-x--x--x', h: 'xxxxxxxxxxxxxxxx', ho: '------x-------x-' },
+        bass: 'R--8--R-7--R-5R-', gtr: { mode: 'funk', pat: 'DXUXXUDUXUDXDXUX' }, keys: { mode: 'stab' } },
+    blues: { name: 'Blues shuffle', bpm: 80, beats: 4, sub: 3, swing: 0,
+        drums: { k: 'x-----x-----', s: '---x-----x--', ride: 'x-xx-xx-xx-x' },
+        chorusDrums: { k: 'x-----x-----', s: '---x-----x--', ride: 'x-xx-xx-xx-x', ho: '---x-----x--' },
+        bass: 'R-3-5-6-8-6-', gtr: { mode: 'boogie', pat: 'D-DD-DD-DD-D' }, keys: { mode: 'organ' } },
+    bossa: { name: 'Bossa nova', bpm: 120, beats: 4, sub: 4, swing: 0,
+        drums: { k: 'x--xx--xx--xx--x', rim: 'x--x--x---x--x--', h: 'xxxxxxxxxxxxxxxx', s: '' },
+        chorusDrums: { k: 'x--xx--xx--xx--x', rim: 'x--x--x---x--x--', shaker: 'xxxxxxxxxxxxxxxx' },
+        bass: 'R-----5-5-----R-', gtr: { mode: 'bossa', pat: 'P--U--P-P-U--U--' }, keys: { mode: 'rhodes' } },
+    country: { name: 'Country / Folk', bpm: 108, beats: 4, sub: 4, swing: 0,
+        drums: { k: 'x-------x-------', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' },
+        chorusDrums: { k: 'x-------x-x-----', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-', shaker: 'xxxxxxxxxxxxxxxx' },
+        bass: 'R-------5-------', gtr: { mode: 'strum', pat: 'P---D-U-P---D-U-' }, keys: { mode: 'none' } },
+    cumbia: { name: 'Cumbia', bpm: 92, beats: 4, sub: 4, swing: 0, percussion: 'guiro',
+        drums: { k: 'x-------x-------', s: '----x-------x---', guiro: 'x-xxx-xxx-xxx-xx' },
+        chorusDrums: { k: 'x-------x-------', s: '----x-------x---', guiro: 'x-xxx-xxx-xxx-xx', ho: '--x---x---x---x-' },
+        bass: 'R-----5-R-----5-', gtr: { mode: 'skank', pat: 'X-U-X-U-X-U-X-U-' }, keys: { mode: 'stab' } },
+    waltz: { name: 'Vals 3/4', bpm: 96, beats: 3, sub: 4, swing: 0,
+        drums: { k: 'x-----------', s: '', rim: '----x---x---', h: 'x---x---x---' },
+        chorusDrums: { k: 'x-----------', s: '----x---x---', h: 'x-x-x-x-x-x-' },
+        bass: 'R-----------', gtr: { mode: 'strum', pat: '----D---D---' }, keys: { mode: 'pad' } },
+    rnb: { name: 'Soul / R&B', bpm: 84, beats: 4, sub: 4, swing: 0.14,
+        drums: { k: 'x------x--x-----', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' },
+        chorusDrums: { k: 'x------x--x--x--', s: '----x-------x---', h: 'x-xxx-x-x-xxx-x-', clap: '----x-------x---' },
+        bass: 'R------8--5---A-', gtr: { mode: 'arp', pat: '--3---5---3---8-' }, keys: { mode: 'rhodes' } }
+};

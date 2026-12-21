@@ -297,3 +297,33 @@ export async function playGuitarNotes(notes: GuitarNote[], opts: { dest?: AudioN
   if (my !== playSeq) return;
   renderPlan(planGuitar(notes, { humanize, ring: 1.2 }), opts.dest, c);
 }
+
+// ---------- Notas sueltas programadas (Banda) ----------
+/** Una cuerda de guitarra en el instante `when` (tiempo del contexto) que suena `dur` s y luego se apaga como al
+ *  apoyar los dedos. Con las muestras grabadas si están listas; si no, con la cuerda pulsada sintetizada.
+ *  Devuelve la fuente y su ganancia (para cortarla si la misma cuerda se vuelve a tocar). */
+export function guitarNoteAt(c: BaseAudioContext, when: number, freq: number, string: number, velocity: number, dur: number, dest: AudioNode, release = 0.06): { src: AudioBufferSourceNode; gain: GainNode } | null {
+  const midi = freqToMidi(freq);
+  const g = c.createGain();
+  const src = c.createBufferSource();
+  let level: number;
+  if (decoded && decoded.ctx === c && manifest) {
+    const pick = pickSample(manifest, string, midi, velocity);
+    if (!pick) return null;
+    src.buffer = decoded.buffer; src.playbackRate.value = pick.rate;
+    level = (velocity * GUITAR_GAIN) / decoded.peaks[pick.sample.layer]!;
+    const len = Math.min(manifest.slot - 0.2, (dur + release + 0.2) * pick.rate);
+    src.start(when, manifest.lead + pick.sample.at + decoded.shift, len);
+  } else {
+    src.buffer = karplusStrongBuffer(c, Math.max(32, Math.min(4200, freq)));
+    level = velocity * GUITAR_GAIN;
+    src.start(when);
+  }
+  g.gain.setValueAtTime(level, when);
+  g.gain.setValueAtTime(level, when + dur);
+  g.gain.setTargetAtTime(0, when + dur, release / 3);
+  src.stop(when + dur + release * 4 + 0.05);
+  src.connect(g); g.connect(dest);
+  testLog({ f: freq, t: 0, end: dur, at: when, string, mode: decoded && decoded.ctx === c ? 'muestra' : 'sintesis' });
+  return { src, gain: g };
+}

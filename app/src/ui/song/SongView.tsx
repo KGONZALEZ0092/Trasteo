@@ -1,7 +1,7 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
-import { openSongInLegacy, openView } from '../nav/legacy';
+import { openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playChordAudio } from '../../audio/chordSound';
@@ -10,6 +10,8 @@ import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
 import { SongSuggestions } from './SongSuggestions';
 import { VoiceRangeModal } from './VoiceRangeModal';
+import { BandPanel } from './BandPanel';
+import { prefetchBand } from '../../audio/band';
 import { tagTone } from '../tagTone';
 import type { SongDraft } from '../contrib/CreateSongModal';
 import { ShareModal } from '../share/ShareModal';
@@ -62,6 +64,8 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const myVote = Number(version.votes?.[voterKey] || 0);
   const [transpose, setTranspose] = useState(initialTranspose);
   const [easy, setEasy] = useState(() => store.readEasyMode());
+  const [bandOpen, setBandOpen] = useState(false);
+  const contentRef = useRef<HTMLElement | null>(null);
   const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, initialTranspose) : 0));
   const [chordsOnly, setChordsOnly] = useState(false);
   // Instrumento de esta canción: empieza en el de Ajustes y cambiarlo aquí no cambia el guardado (setInstrument(x, false)).
@@ -336,7 +340,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${easy ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
                 <i className="fa-solid fa-seedling" aria-hidden="true"></i><span>{tx('Fácil')}</span>
               </button>
-              <button type="button" id="song-band-btn" onClick={() => openSongInLegacy(song.id)} title={tx('Tocar con la Banda o el metrónomo (se abre en Trasteo clásico)')}
+              <button type="button" id="song-band-btn" onClick={() => { prefetchBand(); setBandOpen((o) => !o); }} aria-pressed={bandOpen} title={tx('Tocar con la Banda: batería, bajo, guitarras, teclados y más')}
                 className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white">
                 <i className="fa-solid fa-drum" aria-hidden="true"></i><span>{tx('Banda')}</span>
               </button>
@@ -365,6 +369,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
             </div>
           </div>
 
+          {bandOpen && <div className="px-2 pt-1"><BandPanel songId={song.id} capo={capo} contentRef={contentRef} onClose={() => setBandOpen(false)} /></div>}
           {(metaOpen || trainerOpen || notesOpen) && (
             <div id="song-extra-panels" className="px-2 pt-1 space-y-1">
               {metaOpen && (
@@ -454,7 +459,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
           {!fullscreen && <SongSuggestions tags={song.tags} chords={layout.uniqueChords} />}
         </div>
 
-        <main id="song-content" className="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto">
+        <main id="song-content" ref={contentRef} className="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto">
           {layout.lines.map((line) => {
             if (line.kind === 'section') return <div key={line.index} className="mt-4 mb-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700">{line.name}</div>;
             if (line.kind === 'text') return chordsOnly ? null : <div key={line.index} className="lyric-line" style={{ fontSize: fsL }}>{line.text || ' '}</div>;
