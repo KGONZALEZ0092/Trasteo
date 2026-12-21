@@ -4,6 +4,7 @@
 import { micSource } from '../../audio/micInput';
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ensureAudio } from '../../audio/synth';
+import { playTechnique } from '../../audio/techniques';
 import { playGuitarNotes } from '../../audio/guitar';
 import { playChordAudio } from '../../audio/chordSound';
 import { getSupabase } from '../../data/supabase';
@@ -305,9 +306,10 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
                     </div>
                   </>
                 )}
-                {(l.listen?.length || l.listenChords?.length || l.listenScale || l.progressions?.length) ? (
+                {(l.listen?.length || l.listenChords?.length || l.listenScale || l.progressions?.length || l.techniques?.length) ? (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {(l.listen || []).map((x, k) => <button key={`i${k}`} type="button" onClick={() => play(lessonIntervalNotes(x.interval))} className={LISTEN_BTN}><i className="fa-solid fa-volume-high mr-1" aria-hidden="true"></i>{x.label}</button>)}
+                    {(l.techniques || []).map((x, k) => <button key={`t${k}`} type="button" data-tech={x.kind} onClick={() => void playTechnique(x.kind)} className={LISTEN_BTN}><i className="fa-solid fa-volume-high mr-1" aria-hidden="true"></i>{x.label}</button>)}
                     {(l.listenChords || []).map((x, k) => <button key={`c${k}`} type="button" onClick={() => playChordName(x.chord)} className={LISTEN_BTN}><i className="fa-solid fa-volume-high mr-1" aria-hidden="true"></i>{x.label}</button>)}
                     {l.listenScale && <button type="button" onClick={() => play(lessonScaleNotes(l))} className={LISTEN_BTN}><i className="fa-solid fa-volume-high mr-1" aria-hidden="true"></i>{tx('Escuchar la escala')}</button>}
                     {(l.progressions || []).map((p, k) => (

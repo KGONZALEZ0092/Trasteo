@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Lección de técnicas de punteo] · 21/12/2026 · Aprende › Teoría
+- Nueva lección «Técnicas de punteo»: hammer-on, pull-off, slide, bending y vibrato, con su notación en tablatura y mástil. Cada técnica se puede escuchar: suena con la guitarra grabada y una sola púa, cambiando la afinación de la nota como lo hace el dedo.
+
 ## [Lección de cifrado americano] · 21/12/2026 · Aprende › Teoría
 - Nueva lección «El cifrado americano: C, Am, G7…» (segunda de Teoría): letra de cada nota, mayor/menor, sostenidos y bemoles, séptimas y otros añadidos, acordes con barra; con acordes para escuchar, pregunta y ejercicio con micrófono. También en inglés.
 

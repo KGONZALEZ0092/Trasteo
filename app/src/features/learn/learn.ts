@@ -23,6 +23,7 @@ export function lessonsFor(lang: string): Lesson[] {
       quiz: { ...es.quiz, q: en ? en.quiz.q : es.quiz.q, options: en ? en.quiz.options.slice() : es.quiz.options.slice(), explain: en ? en.quiz.explain : es.quiz.explain },
       mic: { ...es.mic, label: en ? en.mic : es.mic.label } };
     if (es.listen) L.listen = es.listen.map((x, j) => ({ ...x, label: en && en.listen ? en.listen[j]! : x.label }));
+    if (es.techniques) L.techniques = es.techniques.map((x, j) => ({ ...x, label: en && en.techniques ? en.techniques[j]! : x.label }));
     if (es.listenChords) L.listenChords = es.listenChords.map((x, j) => ({ ...x, label: en && en.listenChords ? en.listenChords[j]! : x.label }));
     return L;
   });
