@@ -11,7 +11,7 @@ describe('classicForwardUrl', () => {
     expect(classicForwardUrl('', '#access_token=abc&type=signup', C)).toBeNull(); // inicio de sesión: la v3
   });
   it('lo demás va a la clásica con todos sus parámetros', () => {
-    for (const v of ['salto', 'mastil', 'perfil', 'cuenta', 'peticiones', 'componer', 'ajustes', 'setlists', 'camino-3', 'ritmo-salto-rumba', 'reto-mastil-x1', 'ranking-semana', 'aprende-loquesea'])
+    for (const v of ['salto', 'perfil', 'cuenta', 'peticiones', 'componer', 'ajustes', 'setlists', 'camino-3', 'ritmo-salto-rumba', 'reto-mastil-x1', 'ranking-semana', 'aprende-loquesea'])
       expect(classicForwardUrl(`?vista=${v}&a=1`, '', C), v).toBe(`${C}?vista=${v}&a=1`);
     expect(classicForwardUrl('?trasteo_share=abc', '', C)).toBe(`${C}?trasteo_share=abc`);
     expect(classicForwardUrl('?cancion=paseo', '', C)).toBe(`${C}?cancion=paseo`);

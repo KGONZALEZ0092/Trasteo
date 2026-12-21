@@ -18,7 +18,7 @@ import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { showBadgeUnlock } from '../badgeUnlock';
-import { openInLegacy } from '../nav/legacy';
+import { openView } from '../nav/legacy';
 import { ChangesTab } from './ChangesTab';
 import { RhythmsTab } from './RhythmsTab';
 
@@ -194,7 +194,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
     if (n.type === 'lesson') { onTab('theory'); setTimeout(() => openLesson(lessons.findIndex((l) => l.id === n.ref)), 0); return; }
     if (n.type === 'ear') { onTab('ear'); earSetMode(n.ref as EarMode); toast(tx('Consigue 5 aciertos seguidos')); return; }
     stopMic();
-    openInLegacy(`camino-${i}`);
+    openView(`camino-${i}`); // el Mástil ya está en la v3; el Salto se abre en la clásica
   };
 
   if (!tab || tab === 'arpeggios') return null;

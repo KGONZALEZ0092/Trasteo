@@ -137,7 +137,8 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
 
   const start = (k: string) => {
     if (s.done[k]) { toast(tx('Esta prueba ya está superada')); return; }
-    if (k.startsWith('salto:') || k.startsWith('mastil:')) openInLegacy(`reto-${k.startsWith('salto:') ? 'salto' : 'mastil'}-${k.slice(k.indexOf(':') + 1)}`);
+    if (k.startsWith('salto:')) openInLegacy(`reto-salto-${k.slice(6)}`);
+    else if (k.startsWith('mastil:')) openView(`reto-mastil-${k.slice(7)}`);
     else if (k === 'ear') { openView('aprende-ear'); toast(tx('Consigue 5 aciertos seguidos en cualquier modo')); }
     else if (k === 'upload') { onCreateSong(); toast(tx('Sube una canción nueva o tu versión de una que ya exista')); }
     else if (k === 'routine3') {

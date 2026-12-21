@@ -68,5 +68,27 @@ export function loadLegacy(): Legacy {
   return cached;
 }
 
+/** Código fuente de las declaraciones de nivel superior de index.html con esos nombres (funciones y variables),
+ *  en su orden original, para montar otros contextos aislados. */
+export function extractLegacyCode(names: readonly string[]): string {
+  const html = readFileSync(LEGACY_HTML, 'utf8');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+  const main = scripts.reduce((a, b) => (b.length > a.length ? b : a));
+  const ast = parse(main, { ecmaVersion: 'latest', sourceType: 'script' }) as unknown as {
+    body: { type: string; start: number; end: number; id?: { name: string }; declarations?: { id: { name?: string } }[] }[];
+  };
+  const wanted = new Set(names), found = new Set<string>(), chunks: string[] = [];
+  for (const node of ast.body) {
+    const ns = node.type === 'FunctionDeclaration' ? [node.id!.name] : node.type === 'VariableDeclaration' ? node.declarations!.map((d) => d.id.name ?? '') : [];
+    const hit = ns.filter((n) => wanted.has(n));
+    if (!hit.length) continue;
+    hit.forEach((n) => found.add(n));
+    chunks.push(main.slice(node.start, node.end));
+  }
+  const missing = [...wanted].filter((n) => !found.has(n));
+  if (missing.length) throw new Error('No se encuentran en index.html: ' + missing.join(', '));
+  return chunks.join('\n');
+}
+
 /** Convierte valores del contexto aislado (arrays y objetos de otro «realm») para compararlos. */
 export const plain = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
