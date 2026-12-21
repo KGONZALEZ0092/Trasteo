@@ -39,6 +39,24 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
   const [tag, setTag] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const countRef = useRef<HTMLDivElement>(null);
+  // Búsqueda por voz (startVoiceSearch de la app anterior): solo si el navegador la permite.
+  type Rec = { lang: string; interimResults: boolean; maxAlternatives: number; start(): void; stop(): void;
+    onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
+  const SpeechRec = (window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec }).SpeechRecognition
+    || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition;
+  const voiceRef = useRef<Rec | null>(null);
+  const [listening, setListening] = useState(false);
+  const voiceSearch = () => {
+    if (!SpeechRec) { toast(tx('Tu navegador no permite buscar por voz')); return; }
+    if (voiceRef.current) { try { voiceRef.current.stop(); } catch { /* ya parado */ } return; }
+    const rec = new SpeechRec(); voiceRef.current = rec;
+    rec.lang = prefs.uiLanguage === 'en' ? 'en-US' : 'es-ES'; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.onresult = (e) => { setQuery(Array.from(e.results).map((r) => r[0]!.transcript).join(' ').trim()); };
+    rec.onerror = (e) => { if (e.error === 'not-allowed') toast(tx('Permite el micrófono para buscar por voz')); };
+    rec.onend = () => { voiceRef.current = null; setListening(false); };
+    setListening(true);
+    try { rec.start(); } catch { voiceRef.current = null; setListening(false); }
+  };
   const listBusy = !!query.trim() || favoritesOnly || tab !== 'all';
 
   const items = useMemo(() => filterSongs(songs, { query, favoritesOnly, favorites, tag, tab, stats }), [songs, query, favoritesOnly, favorites, tag, tab, stats]);
@@ -102,8 +120,14 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs" aria-hidden="true"></i>
             <input ref={searchRef} type="text" id="search-input" value={query} aria-label={t('searchPlaceholder')}
               onChange={(e) => { setQuery(e.target.value); if (e.target.value) countRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }}
-              placeholder={t('searchPlaceholder')}
+              placeholder={listening ? tx('Te escucho… di el título o el artista') : t('searchPlaceholder')}
               className="w-full bg-zinc-900 text-white placeholder-zinc-400 rounded-xl pl-9 pr-16 py-1.5 text-sm border border-zinc-800 focus:outline-none focus:border-amber-500 transition" />
+            {SpeechRec && (
+              <button type="button" id="voice-search-btn" onClick={voiceSearch} className={`absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:text-white text-xs ${listening ? 'text-rose-400 animate-pulse' : 'text-zinc-300'}`}
+                title={tx('Buscar por voz')} aria-label={tx('Buscar por voz')}>
+                <i className="fa-solid fa-microphone" aria-hidden="true"></i>
+              </button>
+            )}
             {query && (
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { setQuery(''); searchRef.current?.focus(); }}
                 className="absolute right-9 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white text-sm"

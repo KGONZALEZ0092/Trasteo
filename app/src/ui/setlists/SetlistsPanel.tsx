@@ -10,6 +10,7 @@ import { bestVotedVersion } from '../../features/library/filterSongs';
 import { shareSetlist, type SharePayload } from '../../features/song/share';
 import { ShareModal } from '../share/ShareModal';
 import { usePrefs } from '../../state/prefs';
+import { openInLegacy } from '../nav/legacy';
 
 export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
   activeId: string | null; onSelect(id: string | null): void;
@@ -68,6 +69,9 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
           className="flex-1 bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600" />
         <button type="submit" className="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">{tx('Crear')}</button>
       </form>
+      <button type="button" id="setlists-group-btn" onClick={() => openInLegacy('setlists')} className="mb-2 -mt-1 text-[11px] font-bold text-amber-800 hover:underline">
+        <i className="fa-solid fa-users mr-1" aria-hidden="true"></i>{tx('Setlists de grupo: compartir con tu grupo o unirte con un código')} <i className="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
+      </button>
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         {setlists.length ? setlists.map((s) => {
           const active = s.id === current?.id;

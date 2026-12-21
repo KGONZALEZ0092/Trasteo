@@ -130,3 +130,13 @@ contraste del modo oscuro (ningún texto por debajo de 3:1) con etiquetas de col
 ```
 (cd app && npm run build) && OUT=/ruta/capturas node tools/qa/v3-feedback.js
 ```
+
+## site-switch.js · Web publicada con la v3 en la raíz
+
+Monta la web como en GitHub Pages (v3 en `/Trasteo/`, app anterior en `/Trasteo/clasica/`) y la sirve con un servidor real para probar el service worker:
+
+```bash
+(cd app && TRASTEO_BASE=/Trasteo/ VITE_CLASSIC_PATH=/Trasteo/clasica/ npx vite build --outDir /ruta/distroot)
+APP_DIST=/ruta/distroot node tools/deploy/build-site.mjs /ruta/site
+SITE=/ruta/site node tools/qa/site-switch.js
+```

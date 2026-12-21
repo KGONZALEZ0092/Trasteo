@@ -13554,7 +13554,7 @@ Final:
                     const v = new URLSearchParams(location.search).get('vista') || '';
                     const map = { afinador: 'openTuner', escalas: 'openScales', mastil: 'openGuitarHeroGame', salto: 'openRhythmCubeGame' };
                     // Ventanas que abre Trasteo 3.0 (/v3/) mientras aún no las tiene: se abren y la dirección vuelve a la de inicio
-                    const modals = { perfil: 'openProfile', cuenta: 'openAuthModal', tocar: 'openPlayable', peticiones: 'openRequests', componer: 'openComposer', diccionario: 'openChordExplorerModal' };
+                    const modals = { perfil: 'openProfile', cuenta: 'openAuthModal', tocar: 'openPlayable', peticiones: 'openRequests', componer: 'openComposer', diccionario: 'openChordExplorerModal', ajustes: 'openSettingsModal' };
                     try {
                         if (map[v]) window[map[v]]();
                         else if (modals[v] && typeof window[modals[v]] === 'function') { window[modals[v]](); history.replaceState(history.state, '', navBaseUrl()); }
@@ -13565,6 +13565,8 @@ Final:
                         // Pruebas del reto semanal y su ranking, abiertos desde Trasteo 3.0
                         else if (/^reto-(salto|mastil)-[a-z0-9]+$/.test(v)) { history.replaceState(null, '', navBaseUrl()); startWeeklyTask(v.slice(5).replace('-', ':')); }
                         else if (v === 'ranking-semana') { history.replaceState(null, '', navBaseUrl()); openWeeklyRanking(); }
+                        // Setlists (compartir con el grupo, unirse con un código), abiertos desde Trasteo 3.0
+                        else if (v === 'setlists') { history.replaceState(null, '', navBaseUrl()); setListTab('setlists'); }
                     } catch (e) {}
                 }, 400);
                 const gb = window.goBackToList;
