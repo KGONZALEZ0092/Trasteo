@@ -81,10 +81,10 @@ function getNoiseBuffer(c: AudioContext): AudioBuffer {
   noiseBufferCache = buf;
   return buf;
 }
-export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay = 0, velocity = 0.1): void {
-  const c = ensureAudio();
+export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay = 0, velocity = 0.1, dest?: AudioNode): void {
+  const c = (dest?.context as AudioContext | undefined) ?? ensureAudio();
   if (!c) return;
-  const input = studioInput(c);
+  const input = dest ?? studioInput(c);
   const now = c.currentTime + Math.max(0, delay);
   const noise = c.createBufferSource();
   noise.buffer = getNoiseBuffer(c);
@@ -151,6 +151,8 @@ export function karplusStrong(freq: number, sampleRate: number, seconds: number,
   return out;
 }
 
+export function karplusStrongBuffer(c: BaseAudioContext, freq: number): AudioBuffer { return pluckBuffer(c, freq); }
+export function noiseBuffer(c: BaseAudioContext): AudioBuffer { return getNoiseBuffer(c as AudioContext); }
 function pluckBuffer(c: BaseAudioContext, freq: number): AudioBuffer {
   const key = `${c.sampleRate}:${Math.round(freq * 10)}`;
   let buf = pluckCache.get(key);

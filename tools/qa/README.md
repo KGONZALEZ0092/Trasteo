@@ -110,11 +110,21 @@ Escritorio e iPhone 13. Sin marca, el interruptor de la app actual abre el pago 
 (cd app && npm run build) && node tools/qa/v3-pro-test.js
 ```
 
+## v3-guitar-audio.js · Guitarra con muestras reales (Ritmos, «Cómo tocarla»)
+Escritorio e iPhone 13. Graba lo que llega a la salida del contexto de audio y, con el registro de notas de la
+guitarra (`window.__trasteoGuitar`), comprueba con un cromagrama que en cada tramo de acorde se oyen sus notas, que
+no satura, que cambiar de pestaña corta lo programado y que las muestras se descargan una vez. Repite todo sin
+muestras (descarga bloqueada) para la guitarra sintetizada.
+
+```
+(cd app && npm run build) && node tools/qa/v3-guitar-audio.js
+```
+
 ## v3-feedback.js · Velocidad en el Modo Bolo, modo oscuro, cuerdas de Ritmos y «Cómo tocarla»
 Escritorio e iPhone 13 con Supabase simulado. Comprueba la fila de velocidad de la barra flotante del Modo Bolo
 (y mide que el auto-scroll va más rápido o más despacio), la tarjeta «Cómo tocarla» (sugerencia general sin
-etiqueta, #Rumba → rumba, #bolero al momento, «Escuchar con sus acordes» con el tono real de las cuerdas medido por
-autocorrelación, «Ver en Ritmos» y «Ver en el diccionario» con la ficha a la vista, plegado recordado) y el
+etiqueta, #Rumba → rumba, #bolero al momento, «Escuchar con sus acordes» con la guitarra grabada (notas leídas del registro de la
+guitarra), «Ver en Ritmos» y «Ver en el diccionario» con la ficha a la vista, plegado recordado) y el
 contraste del modo oscuro (ningún texto por debajo de 3:1) con etiquetas de colores.
 
 ```

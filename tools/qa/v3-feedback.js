@@ -23,14 +23,16 @@ const addTag = async (page, label, tag) => {
 };
 const results = []; const check = (name, ok, extra) => { results.push({ name, ok: !!ok, ...(ok ? {} : { extra }) }); };
 
-// Registro de lo que suena: cuerdas pulsadas (búfer de 1,6 s, tono por autocorrelación) y percusión.
+// Registro de lo que suena: percusión y osciladores; las cuerdas de la guitarra (muestras grabadas o síntesis)
+// las apunta la propia guitarra en __trasteoGuitar (tono y momento de cada nota).
 const AUDIO_SPY = () => {
-  window.__snd = [];
+  window.__snd = []; window.__trasteoGuitar = [];
   const origBuf = BaseAudioContext.prototype.createBufferSource;
   BaseAudioContext.prototype.createBufferSource = function () {
     const s = origBuf.call(this); const st = s.start.bind(s);
     s.start = (when, ...r) => {
       const b = s.buffer; let f = null;
+      if (b && b.duration > 10) return st(when, ...r); // muestras de guitarra: se apuntan en __trasteoGuitar
       if (b && b.duration > 1) {
         const x = b.getChannelData(0), sr = b.sampleRate; let best = -1, lag0 = 0;
         for (let lag = Math.floor(sr / 1400); lag < Math.floor(sr / 30); lag++) { let acc = 0; for (let n = 1000; n < 5000; n++) acc += x[n] * x[n + lag]; if (acc > best) { best = acc; lag0 = lag; } }
@@ -116,19 +118,21 @@ const CONTRAST = () => {
     await addTag(page, label, 'Rumba');
     const cardText = await card.innerText();
     check(`${label}: la canción con #rumba sugiere el ritmo y el arpegio de rumba`, /por la etiqueta #Rumba/.test(cardText) && /Rumba flamenca/.test(cardText) && /arpegio/i.test(cardText) && /Am G F E/.test(cardText), cardText.slice(0, 300));
-    await page.evaluate(() => { window.__snd = []; });
-    await card.getByRole('button', { name: /Escuchar con sus acordes/ }).first().click(); await page.waitForTimeout(400);
+    await page.evaluate(() => { window.__snd = []; window.__trasteoGuitar = []; });
+    await card.getByRole('button', { name: /Escuchar con sus acordes/ }).first().click();
+    await page.waitForFunction(() => window.__trasteoGuitar.length > 0, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
     const snd = await page.evaluate(() => window.__snd);
-    const strings = snd.filter((s) => s.k === 'cuerda');
+    const strings = (await page.evaluate(() => window.__trasteoGuitar)).map((g) => ({ f: g.f, mode: g.mode }));
     // Am (voicing x02210): A2 110 Hz como nota más grave; con F y G también aparecen ~87 y ~98 Hz.
     const near = (f) => strings.some((s) => Math.abs(s.f / f - 1) < 0.02);
     // (los osciladores que aparecen son el cuerpo de la caja de percusión, como en la app actual)
-    check(`${label}: «Escuchar» del ritmo toca cuerdas pulsadas con los acordes de la canción, y percusión`, strings.length > 40 && snd.some((s) => s.k === 'ruido') && near(110) && near(87.31) && near(98) && near(82.41), { n: strings.length, kinds: [...new Set(snd.map((s) => s.k))], sample: strings.slice(0, 8).map((s) => Math.round(s.f)) });
+    check(`${label}: «Escuchar» del ritmo toca la guitarra grabada con los acordes de la canción, y percusión`, strings.length > 40 && strings.every((s) => s.mode === 'muestra') && snd.some((s) => s.k === 'ruido') && near(110) && near(87.31) && near(98) && near(82.41), { n: strings.length, modes: [...new Set(strings.map((s) => s.mode))], kinds: [...new Set(snd.map((s) => s.k))], sample: strings.slice(0, 8).map((s) => Math.round(s.f)) });
     check(`${label}: el botón pasa a «Parar»`, (await card.getByRole('button', { name: 'Parar' }).count()) === 1);
     await card.getByRole('button', { name: 'Parar' }).click();
-    await page.evaluate(() => { window.__snd = []; });
-    await card.getByRole('button', { name: /Escuchar con sus acordes/ }).nth(1).click(); await page.waitForTimeout(300);
-    const arpS = (await page.evaluate(() => window.__snd)).filter((s) => s.k === 'cuerda');
+    await page.evaluate(() => { window.__snd = []; window.__trasteoGuitar = []; });
+    await card.getByRole('button', { name: /Escuchar con sus acordes/ }).nth(1).click();
+    await page.waitForFunction(() => window.__trasteoGuitar.length > 0, null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(300);
+    const arpS = (await page.evaluate(() => window.__trasteoGuitar)).filter((g) => g.mode === 'muestra');
     check(`${label}: «Escuchar» del arpegio recorre los acordes de la canción`, arpS.length >= 32 && arpS.some((s) => Math.abs(s.f / 110 - 1) < 0.02) && arpS.some((s) => Math.abs(s.f / 87.31 - 1) < 0.02), { n: arpS.length, f: arpS.slice(0, 10).map((s) => Math.round(s.f)) });
     await card.getByRole('button', { name: 'Parar' }).click();
     if (label === 'mobile') await card.screenshot({ path: `${S}/fb-${label}-suggest.png` });

@@ -3,9 +3,10 @@
 // renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
 import { useEffect, useMemo, useState } from 'react';
-import { playAcousticString, playChordAudio } from '../../audio/synth';
+import { playChordAudio } from '../../audio/synth';
+import { playGuitarNotes } from '../../audio/guitar';
 import {
-  ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioSchedule, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
+  ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
 } from '../../music/arpeggios';
 import { getChordNotes } from '../../music/chords';
 import type { DiagramInstrument } from '../../music/diagram';
@@ -77,7 +78,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
     const arp = RHYTHM_ARPEGGIOS.find((a) => a.id === id);
     if (!arp) return;
     setActiveArp(arp.id);
-    arpeggioSchedule(arp, chord, slow).forEach((p) => playAcousticString(p.freq, p.duration, p.delay, p.velocity));
+    void playGuitarNotes(arpeggioScheduleStrings(arp, chord, slow));
   };
 
   const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
