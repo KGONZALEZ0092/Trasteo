@@ -1,0 +1,94 @@
+{
+ "source": "Meta Piano — Meta Open Sound (https://github.com/facebookincubator/Meta-open-sound), CC0 1.0 Universal",
+ "rate": 32000,
+ "slot": 2.2,
+ "lead": 0.1,
+ "pre": 0.003,
+ "samples": [
+  {
+   "midi": 36,
+   "at": 0,
+   "peak": 0.4227
+  },
+  {
+   "midi": 39,
+   "at": 2.2,
+   "peak": 0.4394
+  },
+  {
+   "midi": 42,
+   "at": 4.4,
+   "peak": 0.4967
+  },
+  {
+   "midi": 45,
+   "at": 6.6,
+   "peak": 0.5327
+  },
+  {
+   "midi": 48,
+   "at": 8.8,
+   "peak": 0.5664
+  },
+  {
+   "midi": 51,
+   "at": 11,
+   "peak": 0.3402
+  },
+  {
+   "midi": 54,
+   "at": 13.2,
+   "peak": 0.5064
+  },
+  {
+   "midi": 57,
+   "at": 15.4,
+   "peak": 0.1574
+  },
+  {
+   "midi": 60,
+   "at": 17.6,
+   "peak": 0.2583
+  },
+  {
+   "midi": 63,
+   "at": 19.8,
+   "peak": 0.4275
+  },
+  {
+   "midi": 66,
+   "at": 22,
+   "peak": 0.4074
+  },
+  {
+   "midi": 69,
+   "at": 24.2,
+   "peak": 0.5443
+  },
+  {
+   "midi": 72,
+   "at": 26.4,
+   "peak": 0.5509
+  },
+  {
+   "midi": 75,
+   "at": 28.6,
+   "peak": 0.614
+  },
+  {
+   "midi": 78,
+   "at": 30.8,
+   "peak": 0.3707
+  },
+  {
+   "midi": 81,
+   "at": 33,
+   "peak": 0.296
+  },
+  {
+   "midi": 84,
+   "at": 35.2,
+   "peak": 0.1657
+  }
+ ]
+}
