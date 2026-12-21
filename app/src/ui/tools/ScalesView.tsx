@@ -4,7 +4,9 @@
 // en la app actual. Como en la actual, lo elegido se conserva mientras la app esté abierta.
 import { micSource } from '../../audio/micInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ensureAudio, playAcousticString, playChordAudio, studioInput } from '../../audio/synth';
+import { ensureAudio, studioInput } from '../../audio/synth';
+import { playGuitarNotes } from '../../audio/guitar';
+import { playChordAudio } from '../../audio/chordSound';
 import { accentHex, accentRgba } from '../../music/diagram';
 import { FLAT_NOTES, formatChordDisplay, noteToFreq, SHARP_NOTES } from '../../music/notes';
 import {
@@ -13,6 +15,7 @@ import {
 } from '../../music/scales';
 import { usePrefs } from '../../state/prefs';
 import { openInLegacy } from '../nav/legacy';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 
 const saved = {
   root: 'A', type: 'pent_minor' as ScaleType, instrument: 'guitar' as ScaleInstrument,
@@ -56,10 +59,11 @@ export function ScalesView({ onBack }: { onBack(): void }) {
 
   // ---- Escala ----
   const playFullScale = () => {
-    [...notes, notes[0]!].forEach((n, idx) => {
+    // Mismas notas y tiempos que la app actual, con la guitarra acústica.
+    void playGuitarNotes([...notes, notes[0]!].map((n, idx) => {
       const oct = idx === notes.length ? 4 : idx === 0 ? 3 : 4;
-      playAcousticString(noteToFreq(n, oct), 0.55, idx * 0.22, 0.12);
-    });
+      return { freq: noteToFreq(n, oct), duration: 0.55, delay: idx * 0.22, velocity: 0.12 };
+    }));
   };
   const droneNode = useRef<OscillatorNode | null>(null);
   const stopDrone = useCallback(() => {
@@ -222,7 +226,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
 
           <div id="scale-notes-buttons" className="bg-white border border-[#E6DEC8] rounded-2xl p-2.5 flex items-center justify-center gap-1.5 flex-wrap">
             {notes.map((n, i) => (
-              <button key={n} type="button" onClick={() => playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), 0.7, 0, 0.12)}
+              <button key={n} type="button" onClick={() => void playGuitarNotes([{ freq: noteToFreq(n, i === 0 ? 3 : 4), duration: 0.7, delay: 0, velocity: 0.12 }])}
                 className={`px-2.5 py-1 rounded-xl font-mono text-xs font-extrabold border transition ${n === root ? 'bg-amber-600 text-white border-amber-700' : 'bg-[#F7F4EE] text-stone-800 border-[#DED5C1] hover:bg-amber-50'}`}>
                 {show(n)}
               </button>
@@ -278,6 +282,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
             </div>
           </div>
           {micOn && <div id="fifths-mic-status" aria-live="polite" className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-center">{tx(micStatus)}</div>}
+          <MicLevelMeter tx={tx} />
           <div id="fifths-wheel-svg" className="w-full max-w-[330px] mx-auto" onClick={onWheelClick} dangerouslySetInnerHTML={wheelSvg}></div>
           <div id="fifths-key-summary" className="flex items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl px-3 py-1.5 text-[11px]">
             <span className="font-extrabold text-amber-800">{tx('Tónica')}: {show(info.root)}</span>

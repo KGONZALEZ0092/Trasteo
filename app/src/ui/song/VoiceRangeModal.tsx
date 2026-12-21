@@ -8,6 +8,7 @@ import { bestKeyForVoice, finishVoiceRange, midiName, readVoiceRange, voiceMidi 
 import { bestEasyCapo } from '../../music/easy';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 
 export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, onApply }: {
   open: boolean; onClose(): void; songTitle: string; songKey: string; content: string;
@@ -77,6 +78,7 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
           <p className="text-xs text-stone-600">{tx('Canta un «aaa» deslizando la voz desde tu nota más grave cómoda hasta la más aguda cómoda, sin forzar. Tienes 8 segundos.')}</p>
           <button type="button" onClick={start} id="voice-range-btn" className="mt-2 w-full py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold"><i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i>{vr ? tx('Volver a medir mi voz') : tx('Medir mi voz')}</button>
           <div id="voice-range-status" className="text-[11px] text-stone-600 mt-1.5 min-h-[1rem]" aria-live="polite">{msg}</div>
+          <MicLevelMeter tx={tx} className="mt-1.5" />
           {vr && <div className="mt-2 text-xs text-stone-800">{tx('Tu tesitura cómoda:')} <b>{midiName(vr.low, prefs.notation)}</b> {tx('a')} <b>{midiName(vr.high, prefs.notation)}</b> ({vr.high - vr.low} {tx('semitonos')}).</div>}
           {best && (
             <div className="mt-3 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-3">

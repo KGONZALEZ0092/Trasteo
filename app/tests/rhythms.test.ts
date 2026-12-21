@@ -12,16 +12,22 @@ const L = loadLegacy();
 const memStore = () => { const m = new Map<string, string>(); return new LocalStore({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) }); };
 const round = (v: unknown) => JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === 'number' ? Math.round(x * 1e9) / 1e9 : x)));
 
+const LEGACY = RHYTHM_LIBRARY.filter((r) => !r.v3);
 describe('Aprende · Ritmos', () => {
   it('la biblioteca de ritmos, sus estilos y las parejas de Cambios son las de la app actual', () => {
     expect(plain(L.run('RHYTHM_CATS'))).toEqual(plain(RHYTHM_CATS));
-    expect(plain(L.run('RHYTHM_LIBRARY'))).toEqual(plain(RHYTHM_LIBRARY));
+    // Los ritmos de la app actual, idénticos (sin las progresiones recomendadas, que solo tiene la v3).
+    expect(plain(L.run('RHYTHM_LIBRARY'))).toEqual(plain(LEGACY.map(({ progs: _p, ...r }) => r)));
+    // Ritmos nuevos de la v3: sin «Practicar (Salto)» (el Salto de la app clásica no los conoce).
+    const extra = RHYTHM_LIBRARY.filter((r) => r.v3);
+    expect(extra.length).toBe(8);
+    for (const r of extra) { expect(r.salto, r.id).toBeNull(); expect(r.strum.length, r.id).toBe(r.beats * r.sub); expect(r.accents.every((a) => a < r.strum.length), r.id).toBe(true); }
     expect(plain(L.run('CHANGE_PAIRS'))).toEqual(plain(CHANGE_PAIRS));
     expect(RHYTHM_LIBRARY.length).toBeGreaterThan(40);
   });
   it('la demostración toca las mismas notas y golpes, en el mismo orden y momento, en todos los ritmos', () => {
     let total = 0;
-    for (const r of RHYTHM_LIBRARY) {
+    for (const r of LEGACY) {
       L.takePlucks(); L.takeTimers();
       L.run(`playRhythmDemo(${JSON.stringify(r.id)})`);
       const legacy = plain(L.takePlucks());
@@ -35,7 +41,7 @@ describe('Aprende · Ritmos', () => {
     expect(total).toBeGreaterThan(3000);
   });
   it('la rejilla de pasos y la mano animada tienen el mismo HTML', () => {
-    for (const r of RHYTHM_LIBRARY) {
+    for (const r of LEGACY) {
       expect(rhythmGridHtml(r)).toBe(L.run(`rhythmGridHtml(RHYTHM_LIBRARY.find(x => x.id === ${JSON.stringify(r.id)}))`));
       expect(handAnimSvg(r.id, (s) => '#AC' + s)).toBe(L.run(`handAnimSvg(${JSON.stringify(r.id)})`));
     }

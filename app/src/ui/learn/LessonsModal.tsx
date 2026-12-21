@@ -3,7 +3,9 @@
 // (Salto y Mástil) y los botones de práctica de Ritmos aún abren esos juegos en la app actual (bloque 9).
 import { micSource } from '../../audio/micInput';
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ensureAudio, playAcousticString, playChordAudio } from '../../audio/synth';
+import { ensureAudio } from '../../audio/synth';
+import { playGuitarNotes } from '../../audio/guitar';
+import { playChordAudio } from '../../audio/chordSound';
 import { getSupabase } from '../../data/supabase';
 import {
   EAR_LEVELS, LEARN_PATH, LEVEL_OPTIONS, PATH_NODES, SUCCESS_NOTES, boardRoles, checkAchievements, earAnswer, earBest, earLabel, earNew, earNotes,
@@ -21,6 +23,7 @@ import { showBadgeUnlock } from '../badgeUnlock';
 import { openView } from '../nav/legacy';
 import { ChangesTab } from './ChangesTab';
 import { RhythmsTab } from './RhythmsTab';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 
 export type LearnTab = 'path' | 'theory' | 'rhythms' | 'changes' | 'ear' | 'arpeggios';
 const TABS: [LearnTab, string, string, string][] = [
@@ -35,7 +38,8 @@ const NODE_ICON = { lesson: 'fa-book-open', salto: 'fa-cube', mastil: 'fa-guitar
 const NODE_KIND = { lesson: 'Lección', salto: 'Ritmo · Salto', mastil: 'Acordes · Mástil', ear: 'Oído' } as const;
 const EAR_MODES: [EarMode, string][] = [['intervals', 'Intervalos'], ['chords', 'Tipos de acorde'], ['degrees', 'Notas en la tonalidad']];
 
-const play = (list: Pluck[]) => { ensureAudio(); list.forEach((n) => playAcousticString(n.freq, n.duration, n.delay, n.velocity)); };
+// Mismas notas y tiempos que la app actual, con la guitarra acústica de Ritmos y arpegios.
+const play = (list: Pluck[]) => { ensureAudio(); void playGuitarNotes(list.map((n) => ({ ...n }))); };
 
 type MicState = { stream: MediaStream; src: AudioNode; raf: number; hits: number; last: number };
 type MicStatus = { kind: 'none' } | { kind: 'text'; text: string } | { kind: 'success' };
@@ -322,6 +326,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
                   <div id="lesson-mic-status" className="text-[11px] text-stone-600 mt-1.5 min-h-[1rem]" aria-live="polite">
                     {micStatus.kind === 'text' ? tx(micStatus.text) : micStatus.kind === 'success' ? <span className="text-emerald-700 font-extrabold">{tx('¡Perfecto, lo has clavado! 🎸')}</span> : null}
                   </div>
+                  <MicLevelMeter tx={tx} className="mt-1.5" />
                   <details className="mt-2">
                     <summary className="text-[11px] font-bold text-stone-600 cursor-pointer">{tx('No tengo la guitarra a mano: responder una pregunta')}</summary>
                     <div className="mt-2">

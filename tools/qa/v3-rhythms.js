@@ -97,12 +97,20 @@ const snap = (page) => page.evaluate(() => {
   const toastEl = document.getElementById('toast-msg');
   const toast = toastEl && !toastEl.classList.contains('hidden') ? sp(toastEl.textContent) : null;
   if (!m || m.classList.contains('hidden')) return { open: false, toast };
-  const body = document.getElementById('lessons-body');
+  // Lo que solo tiene la v3 (desplegable de estilos, «Normal / Lento», progresiones recomendadas y los 8 ritmos
+  // nuevos) se compara en v3-rhythms-extra.js; aquí se quita, igual que la fila de estilos de la app actual.
+  const body = document.getElementById('lessons-body').cloneNode(true);
+  const V3_ONLY = ['funkscratch', 'funkdisco', 'funkminor', 'funkonechord', 'onedrop', 'doubleskank', 'rocksteady', 'soul'];
+  body.querySelectorAll('[data-progs], [data-speed-toggle], label:has(#rhy-cat-select)').forEach((e) => e.remove());
+  V3_ONLY.forEach((id) => body.querySelector(`[data-rhythm="${id}"]`)?.remove());
+  [...body.children].filter((d) => d.matches('div.flex') && d.querySelector('button i.fa-fan')).forEach((e) => e.remove());
+  body.querySelectorAll('button').forEach((b) => { if (/Escuchar|Parar/.test(b.textContent)) b.className = 'escuchar'; });
+  body.querySelectorAll('div.shrink-0').forEach((d) => { if (d.querySelector('button.escuchar') && d.children.length === 1) d.replaceWith(d.firstElementChild); });
   return {
     open: true, toast,
     title: sp(document.getElementById('lessons-title').textContent),
     tabs: [...document.querySelectorAll('#learn-tabs button')].map((b) => [ns(b.textContent), sp(b.className)]),
-    text: ns(body.innerText).toLowerCase(),
+    text: ns(body.textContent).toLowerCase(),
     buttons: [...body.querySelectorAll('button')].map((b) => [ns(b.textContent), sp(b.className)]),
     boxes: [...body.querySelectorAll('div[class*="rounded"], div.flex, div.grid')].map((d) => [sp(d.className), d.getAttribute('style')?.replace(/\s/g, '') ?? null]),
     grids: [...body.querySelectorAll('[id^="rhy-grid-"]')].map((g) => g.outerHTML.replace(/\s+/g, ' ')),
@@ -126,17 +134,23 @@ const WATCH_DEMO = (id) => {
   new MutationObserver(() => window.__hand.push(lbl.textContent)).observe(lbl, { childList: true, characterData: true, subtree: true });
 };
 
+// Estilo i: en la app actual, la fila de botones; en la v3, el desplegable.
+const selectCat = async (page, app, i) => {
+  if (app === 'v3') { const v = await page.locator('#rhy-cat-select option').nth(i).getAttribute('value'); await page.selectOption('#rhy-cat-select', v); }
+  else await page.locator('#lessons-body > div.flex button').nth(i).click();
+};
+const catCount = (page, app) => (app === 'v3' ? page.locator('#rhy-cat-select option').count() : page.locator('#lessons-body > div.flex button').count());
 async function rhythmsScript(page, app) {
   const out = [];
   const step = async (name, fn, wait = 150) => { await fn(); await page.waitForTimeout(wait); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
   await takeOsc(page);
   await step('ritmos: inicio', async () => {});
-  const cats = await page.locator('#lessons-body > div.flex button').count();
-  for (let i = 0; i < cats; i++) await step(`estilo ${i + 1}`, () => page.locator('#lessons-body > div.flex button').nth(i).click());
+  const cats = await catCount(page, app);
+  for (let i = 0; i < cats; i++) await step(`estilo ${i + 1}`, () => selectCat(page, app, i));
   // Demostración de dos ritmos con mano (flamenco y pop) y con dedos (técnica)
   const demos = {};
   for (const [ci, id] of [[0, 'rumba'], [2, 'universal'], [5, 'alzapua']]) {
-    await page.locator('#lessons-body > div.flex button').nth(ci).click(); await page.waitForTimeout(100);
+    await selectCat(page, app, ci); await page.waitForTimeout(100);
     await takeOsc(page);
     await page.evaluate(WATCH_DEMO, id);
     const card = page.locator(`#lessons-body > div:has(#rhy-grid-${id})`);
@@ -148,13 +162,13 @@ async function rhythmsScript(page, app) {
     demos[id] = { osc, guitar, live: await page.evaluate(() => window.__live), hand: await page.evaluate(() => window.__hand), after: await page.evaluate(() => document.querySelectorAll('.rhy-step-live').length) };
   }
   // Cambiar de pestaña a mitad de la demostración la para
-  await page.locator('#lessons-body > div.flex button').nth(0).click(); await page.waitForTimeout(100);
+  await selectCat(page, app, 0); await page.waitForTimeout(100);
   await page.locator('#lessons-body > div:has(#rhy-grid-rumba) button', { hasText: 'Escuchar' }).click(); await page.waitForTimeout(700);
   await page.click('#learn-tab-theory'); await page.waitForTimeout(100);
   const lit = await page.evaluate(() => document.querySelectorAll('.rhy-step-live').length);
   await page.click('#learn-tab-rhythms'); await page.waitForTimeout(1500);
   const litBack = await page.evaluate(() => document.querySelectorAll('.rhy-step-live').length);
-  const style = await page.evaluate(() => document.querySelector('#lessons-body > div.flex button.bg-amber-600')?.textContent.trim());
+  const style = await page.evaluate(() => (document.querySelector('#lessons-body > div.flex button.bg-amber-600')?.textContent ?? document.querySelector('#rhy-cat-select')?.selectedOptions[0]?.textContent ?? '').replace(/\s*\(\d+\)$/, '').trim());
   return { out, demos, stop: { lit, litBack, style }, app };
 }
 
@@ -234,7 +248,7 @@ async function changesScript(page) {
       const res = {};
       for (const app of ['legacy', 'v3']) {
         await page.goto(BLANK); await prepare(page); await boot(app, page, '?vista=aprende-rhythms');
-        if (id === 'rock') await page.locator('#lessons-body > div.flex button').nth(2).click();
+        if (id === 'rock') await selectCat(page, app, 2);
         await page.locator(`#lessons-body > div:has(#rhy-grid-${id}) button`, { hasText: sel }).click();
         await page.waitForTimeout(app === 'v3' ? 2800 : 500);
         // La dirección no se compara: desde la v3 el juego llega por enlace y la app actual muestra ?vista=salto|mastil.

@@ -14,6 +14,7 @@ import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { MicPermissionPopup } from './MicPermissionPopup';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 
 const TUNING_OPTIONS: [string, string][] = [
   ['standard', 'Estándar (Mi La Re Sol Si Mi)'], ['dropD', 'Drop D (Re La Re Sol Si Mi)'], ['halfDown', 'Medio tono abajo (Mib)'],
@@ -217,6 +218,7 @@ export function TunerView({ onBack }: { onBack(): void }) {
       </header>
       <div className="p-3.5 lg:p-6 space-y-3.5 lg:max-w-lg lg:mx-auto lg:w-full flex-1 overflow-y-auto">
         {/* mt-3.5: el mismo hueco que deja el anuncio oculto de la app actual */}
+        <MicLevelMeter tx={tx} className="mt-3.5" />
         <div className="mt-3.5 grid grid-cols-3 gap-1.5 bg-white border border-[#E6DEC8] rounded-2xl p-1.5" role="group" aria-label={tx('Instrumento')}>
           {(['guitar', 'ukulele', 'chromatic'] as const).map((m) => (
             <button key={m} type="button" id={'tmode-' + m} aria-pressed={mode === m} onClick={() => setMode(m)} className={m === mode ? MODE_BTN_ON : MODE_BTN_OFF}>{t(m)}</button>

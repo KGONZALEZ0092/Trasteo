@@ -22,11 +22,34 @@ export function writeMicGain(v: number): void {
   try { localStorage.setItem(MIC_GAIN_KEY, String(v)); } catch { /* sin almacenamiento */ }
 }
 
+// Micrófono activo, para el medidor de nivel (MicLevelMeter) que muestran todas las pantallas que lo usan.
+export interface ActiveMic { analyser: AnalyserNode; stream: MediaStream }
+let active: ActiveMic | null = null;
+const listeners = new Set<() => void>();
+export const activeMic = (): ActiveMic | null => active;
+export function subscribeMic(fn: () => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
+/** ¿Sigue abierto ese micrófono? (al pararlo, las pistas pasan a «ended»). */
+export const micLive = (m: ActiveMic | null): boolean => !!m && m.stream.getAudioTracks().some((t) => t.readyState === 'live' && t.enabled);
+
 /** Fuente del micrófono ya amplificada: conecta a ella el analizador. */
 export function micSource(ctx: AudioContext, stream: MediaStream, gain = readMicGain()): AudioNode {
   const src = ctx.createMediaStreamSource(stream);
   const g = ctx.createGain();
   g.gain.value = gain;
   src.connect(g);
+  // Analizador propio del medidor (no se mezcla con los de la detección).
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0;
+  g.connect(analyser);
+  active = { analyser, stream };
+  listeners.forEach((f) => f());
   return g;
+}
+
+/** Nivel de entrada de 0 a 1 a partir del pico de la señal ya amplificada (escala de −60 dB a 0 dB). */
+export function levelFromSamples(buf: Float32Array): { level: number; clip: boolean } {
+  let peak = 0;
+  for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]!); if (a > peak) peak = a; }
+  const db = 20 * Math.log10(Math.max(peak, 1e-6));
+  return { level: Math.max(0, Math.min(1, (db + 60) / 60)), clip: peak >= 0.98 };
 }
