@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Escalas y Quintas: instrumento, Banda y looper] · 21/12/2026
+- Las notas y la escala suenan con el instrumento elegido (guitarra, piano, ukelele o bajo grabados), igual que los acordes.
+- «Banda» abre la misma banda de las canciones con los acordes del bucle; si está vacío, toca I–V–vi–IV de la tonalidad del círculo. La casilla que suena se ilumina.
+- Looper en la v3: duración libre o de 1–8 compases con BPM, clic y cuenta atrás, capas encima (overdub), quitar capa, borrar y descargar en WAV.
+
 ## [Entrenar ritmos en Héroe del Mástil] · 21/12/2026 · Ritmos y juego
 - «Destreza en el Mástil» pasa a llamarse **Héroe del Mástil** (en inglés y demás idiomas, **Fret Hero**), también en Trasteo clásico.
 - En Ritmos, «Entrenar en Héroe del Mástil» abre el juego con ese mismo ritmo: su rasgueo (con la variación elegida), sus acordes (o la progresión elegida) y su velocidad. Funciona en todos los ritmos.
