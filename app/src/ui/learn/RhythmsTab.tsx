@@ -5,19 +5,20 @@
 // «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
 import { useEffect, useRef, useState } from 'react';
 import { getGuitarTone, playStrumEvents, prefetchGuitar, setGuitarTone, stopGuitar, type GuitarTone } from '../../audio/guitar';
-import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, type RhythmCatId } from '../../features/learn/rhythms';
+import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, usesFlamencoStrum, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
-import { SpeedToggle } from './SpeedToggle';
+import { SpeedToggle, type Speed } from './SpeedToggle';
 import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 const TONE_KEY = 'trasteo_rhythm_guitar_v3';
-const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Española' }, { id: 'flamenco', label: 'Flamenca' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
+const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Clásica' }, { id: 'flamenco', label: 'Española' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
 let lastCat: RhythmCatId = 'flamenco';
-let lastSlow = false;
-const SLOW_TEMPO = 0.7;
+let lastSpeed: Speed = 'normal';
+/** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
+const TEMPO: Record<Speed, number> = { slow: 0.7, normal: 1, fast: 1.2 };
 // Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
 const chosenProg: Record<string, number> = {};
 // Ritmo que hay que mostrar al abrir la pestaña (las sugerencias de la canción llevan a él).
@@ -35,7 +36,7 @@ export function RhythmsTab() {
   // Guitarra con la que suenan los ritmos (se recuerda en este dispositivo).
   const [gtr, setGtr] = useState<GuitarTone>(() => { const v = localStorage.getItem(TONE_KEY) as GuitarTone | null; const t = v && TONES.some((x) => x.id === v) ? v : getGuitarTone(); setGuitarTone(t); return t; });
   const chooseGtr = (t: GuitarTone) => { setGtr(t); setGuitarTone(t); try { localStorage.setItem(TONE_KEY, t); } catch { /* sin espacio */ } stop(); };
-  const [slow, setSlowState] = useState(lastSlow);
+  const [speed, setSpeedState] = useState<Speed>(lastSpeed);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
   const [playing, setPlaying] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
@@ -62,14 +63,14 @@ export function RhythmsTab() {
     return () => clearTimeout(t);
   }, []);
 
-  const play = (id: string, o: { slow?: boolean; prog?: number | null } = {}) => {
+  const play = (id: string, o: { speed?: Speed; prog?: number | null } = {}) => {
     stop();
     const r = RHYTHM_LIBRARY.find((x) => x.id === id);
     if (!r) return;
-    const isSlow = o.slow ?? slow;
+    const sp = o.speed ?? speed;
     const pi = o.prog === undefined ? progs[id] : o.prog;
     const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
-    const demo = rhythmDemo(r, 2, true, { tempo: isSlow ? SLOW_TEMPO : 1, bars });
+    const demo = rhythmDemo(r, 2, true, { tempo: TEMPO[sp], bars, flamenco: usesFlamencoStrum(r) });
     setPlaying(id);
     const my = token.current;
     // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
@@ -81,7 +82,7 @@ export function RhythmsTab() {
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
-  const setSlow = (v: boolean, id: string) => { lastSlow = v; setSlowState(v); if (playing === id) play(id, { slow: v }); };
+  const setSpeed = (v: Speed, id: string) => { lastSpeed = v; setSpeedState(v); if (playing === id) play(id, { speed: v }); };
   const pickProg = (id: string, k: number) => {
     const next = progs[id] === k ? null : k;
     if (next == null) delete chosenProg[id]; else chosenProg[id] = next;
@@ -118,11 +119,11 @@ export function RhythmsTab() {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
-              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {r.bpm} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
+              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {Math.round(r.bpm * TEMPO[speed])} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
             </div>
             <div className="shrink-0 w-[92px]">
               <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
-              <SpeedToggle slow={slow} onChange={(v) => setSlow(v, r.id)} tx={tx} />
+              <SpeedToggle speed={speed} fast onChange={(v) => setSpeed(v, r.id)} tx={tx} />
             </div>
           </div>
           <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
