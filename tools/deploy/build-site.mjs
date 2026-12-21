@@ -44,6 +44,8 @@ const BACK = `
 `;
 swap('</body>', `${BACK}</body>`, 'el final de la página');
 mkdirSync(join(OUT, 'clasica'), { recursive: true });
+// Detector de acordes compartido con la v3 (lo usa el Mástil): junto a la página clásica.
+cpSync(join(ROOT, 'chord-detector.js'), join(OUT, 'clasica', 'chord-detector.js'));
 writeFileSync(join(OUT, 'clasica/index.html'), classic);
 
 // Vista previa antigua

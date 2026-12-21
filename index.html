@@ -52,6 +52,8 @@
         .accent-swatch:active { transform: scale(0.96); }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Detector de acordes por micrófono, el mismo que la v3 (generado desde app/src/audio/ChordDetector.ts) -->
+    <script src="chord-detector.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <style>
@@ -9374,7 +9376,9 @@ Final:
             ghEnsureNotes(t + 4);
 
             ghNotes.forEach(n => {
-                if (!n.result && n.t + win.good < t) {
+                // Con micrófono la decisión llega después del rasgueo (se juzga con el instante del rasgueo): se espera
+                // ese margen antes de dar la nota por fallada; si no, un rasgueo a tiempo llegaba tarde y contaba como fallo.
+                if (!n.result && n.t + win.good + ghMicGrace() < t) {
                     n.result = 'miss';
                     ghMissCount++;
                     ghAttempts++;
@@ -9465,6 +9469,7 @@ Final:
             try { if (ghMicSource) ghMicSource.disconnect(); } catch (e) {}
             if (ghMicStream) { ghMicStream.getTracks().forEach(tr => tr.stop()); ghMicStream = null; }
             ghMicAnalyser = null; ghMicOnsetAnalyser = null; ghMicChromaAnalyser = null; ghMicSource = null;
+            ghMicDetAnalyser = null; ghMicPending = null;
             const lbl = document.getElementById('gh-mic-label');
             if (lbl) lbl.textContent = 'Mic';
             document.getElementById('gh-mic-panel')?.classList.add('hidden');
@@ -9562,6 +9567,87 @@ Final:
             ghHitAt(pick.i, tOnset, { mic: true });
         }
 
+        // ── Acordes por micrófono con el detector de la v3 (chord-detector.js → window.TrasteoChord) ──
+        // Cromagrama 75-1300 Hz con picos interpolados y afinación global, coseno contra plantillas (tónica > tercera >
+        // quinta) y comparación con el acorde rival. Tras cada rasgueo se analizan los fotogramas siguientes, sin los
+        // primeros 50 ms (el chasquido de la púa), y se decide cuando el mismo acorde gana 3 fotogramas seguidos
+        // (≥ 60 ms). Si en 400 ms no hay un acorde claro, el rasgueo no cuenta ni a favor ni en contra.
+        let ghMicDetAnalyser = null, ghMicDetBuf = null, ghMicPending = null;
+        const ghMicDetChroma = new Float32Array(12);
+        const GH_MIC_DECIDE_MAX = 0.4;
+        const ghTplCache = new Map();
+        const GH_TRIADS = SHARP_NOTES.flatMap(r => [r, r + 'm']);
+        function ghMicGrace() {
+            if (!ghMicActive) return 0;
+            return (ghItemMode !== 'notes' && ghMicDetAnalyser ? GH_MIC_DECIDE_MAX : 0.13) + ghMicLatency + 0.03;
+        }
+        function ghChordTpl(label) {
+            if (ghTplCache.has(label)) return ghTplCache.get(label);
+            let tpl;
+            if (TrasteoChord.parseChord(label)) tpl = TrasteoChord.chordTemplate(label);
+            else {
+                // Acordes que el detector no modela (sus4, dim…): sus notas, tónica algo más fuerte
+                tpl = new Float32Array(12).fill(TrasteoChord.TEMPLATE_WEIGHTS.outside);
+                getChordNotes(label).forEach((n, i) => { const pc = SHARP_NOTES.indexOf(normalizeRoot(n)); if (pc >= 0) tpl[pc] = i === 0 ? 1 : 0.75; });
+                TrasteoChord.l2Normalize(tpl);
+            }
+            ghTplCache.set(label, tpl);
+            return tpl;
+        }
+        // Familia del acorde (tónica + tercera): G y G7 son la misma familia y no compiten entre sí.
+        function ghChordFamily(label) {
+            const p = TrasteoChord.parseChord(label);
+            return p ? `${p.root}${/^m(?!aj)/.test(p.quality) ? 'm' : ''}` : label;
+        }
+        function ghMicChordStart(tOnset, nowS) {
+            // Golpe apagado esperado ahora mismo: como antes, cualquier golpe vale.
+            const win = ghWindows();
+            const expectedMute = ghNotes.find(n => !n.result && n.strumDir === 'mute' && Math.abs(n.t - tOnset) <= win.good);
+            if (expectedMute) {
+                ghMicPending = null;
+                const pitchEl = document.getElementById('gh-live-pitch');
+                if (pitchEl) pitchEl.textContent = 'Mic: ✕ apagado';
+                ghHitAt(expectedMute.lane, tOnset, { mic: true });
+                return;
+            }
+            ghMicPending = { tOnset, at: nowS, cand: null, n: 0, since: 0 };   // un rasgueo nuevo sustituye al que no se decidió
+        }
+        // Lo que suena en este fotograma: carril del acorde del juego que gana con claridad, -1 si es claramente
+        // otro acorde, null si no está claro.
+        function ghMicChordDecision(chroma) {
+            const TC = TrasteoChord, o = TC.DEFAULT_OPTIONS;
+            const scored = [];
+            ghPool.forEach((it, i) => { if (it && it.isChord !== false) scored.push({ lane: i, label: it.label, fam: ghChordFamily(it.label), s: TC.cosineSimilarity(chroma, ghChordTpl(it.label)) }); });
+            GH_TRIADS.forEach(label => { const fam = ghChordFamily(label); if (!scored.some(x => x.fam === fam)) scored.push({ lane: -1, label, fam, s: TC.cosineSimilarity(chroma, ghChordTpl(label)) }); });
+            scored.sort((a, b) => b.s - a.s);
+            const top = scored[0];
+            if (!top || top.s < o.goodThreshold) return null;
+            const rival = scored.find(x => x.fam !== top.fam);
+            if (rival && top.s < rival.s + o.rivalMargin) return null;
+            return top;
+        }
+        function ghMicChordStep(sampleRate, nowS) {
+            const p = ghMicPending;
+            if (!p || !ghMicDetAnalyser) return;
+            const TC = TrasteoChord, o = TC.DEFAULT_OPTIONS;
+            const age = nowS - p.at;
+            if (age < o.attackMaskMs / 1000) return;
+            if (age > GH_MIC_DECIDE_MAX) { ghMicPending = null; return; }   // dudoso: no cuenta
+            ghMicDetAnalyser.getFloatFrequencyData(ghMicDetBuf);
+            const chroma = TC.spectrumToChroma(ghMicDetBuf, sampleRate, ghMicDetAnalyser.fftSize, ghMicDetChroma, o);
+            const d = ghMicChordDecision(chroma);
+            const key = d ? d.fam : null;
+            if (!key) { p.cand = null; p.n = 0; return; }
+            if (p.cand !== key) { p.cand = key; p.n = 0; p.since = nowS; }
+            p.n++;
+            if (p.n >= o.hitFrames && (nowS - p.since) * 1000 >= o.minConfirmMs - 1) {
+                ghMicPending = null;
+                const pitchEl = document.getElementById('gh-live-pitch');
+                if (pitchEl) pitchEl.textContent = `Mic: ${formatChordDisplay(d.label)}`;
+                ghHitAt(d.lane, p.tOnset, { mic: true });
+            }
+        }
+
         async function toggleGuitarHeroMic() {
             if (ghMicActive) { stopGuitarHeroMic(); return; }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('Tu navegador no permite usar el micrófono'); return; }
@@ -9588,6 +9674,15 @@ Final:
                 ghMicOnsetBuf = new Float32Array(onset.fftSize);
                 ghMicFreqBuf = new Float32Array(chroma.frequencyBinCount);
                 ghMicTimeBuf = new Float32Array(4096);
+                if (window.TrasteoChord) {
+                    const det = ctx.createAnalyser();
+                    det.fftSize = TrasteoChord.DEFAULT_OPTIONS.fftSize;
+                    det.smoothingTimeConstant = 0.2;
+                    source.connect(det);
+                    ghMicDetAnalyser = det;
+                    ghMicDetBuf = new Float32Array(det.frequencyBinCount);
+                }
+                ghMicPending = null;
                 ghMicPrevRms = 0; ghMicBaseRms = 0.004; ghMicLastOnset = 0; ghMicEnv = 0;
                 ghMicActive = true;
                 micRemember(true);
@@ -9620,8 +9715,10 @@ Final:
                     if (isOnset && ghRunning) {
                         ghMicLastOnset = nowS;
                         const tOnset = ghNow() - ghMicLatency;
-                        setTimeout(() => { if (ghMicActive) ghMicResolve(tOnset, ctx.sampleRate); }, 130);
+                        if (ghItemMode !== 'notes' && ghMicDetAnalyser) ghMicChordStart(tOnset, nowS);
+                        else setTimeout(() => { if (ghMicActive) ghMicResolve(tOnset, ctx.sampleRate); }, 130);
                     } else if (isOnset) ghMicLastOnset = nowS;
+                    if (ghMicPending) ghMicChordStep(ctx.sampleRate, nowS);
                     ghMicRafId = requestAnimationFrame(loop);
                 };
                 loop();
