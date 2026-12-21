@@ -2340,7 +2340,7 @@
                     <div class="flex items-center justify-between gap-3 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
                         <div>
                             <div class="flex items-center gap-1.5">
-                                <span id="settings-pro-title" class="text-xs font-bold text-stone-900">Plan Trasteo</span>
+                                <span id="settings-pro-title" onclick="proTitleTap()" class="text-xs font-bold text-stone-900 select-none">Plan Trasteo</span>
                                 <span id="settings-pro-pill" class="px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700">GRATIS</span>
                             </div>
                             <div id="settings-pro-sub" class="text-[11px] text-stone-500">Activa el modo Pro sin límites</div>
@@ -5503,6 +5503,20 @@ Final:
                     ? 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-400/70 shadow-[0_0_8px_rgba(16,185,129,0.55)]'
                     : 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700';
             }
+        }
+
+        // Cinco toques seguidos en «Plan Trasteo» marcan este dispositivo como de pruebas (igual que ?modo-pruebas=1).
+        // Sirve también en la app instalada, donde no se puede abrir la dirección con el parámetro.
+        let proTitleTaps = [];
+        function proTitleTap() {
+            const now = Date.now();
+            proTitleTaps = proTitleTaps.filter(t => now - t < 3000).concat(now);
+            if (proTitleTaps.length < 5) return;
+            proTitleTaps = [];
+            try { localStorage.setItem('trasteo_test_device_v1', '1'); } catch (e) {}
+            if (TRASTEO_TESTING) { showToast('Este dispositivo ya está en modo pruebas'); return; }
+            showToast('Modo pruebas activado: ya puedes activar el PRO');
+            setTimeout(() => location.reload(), 900);
         }
 
         function toggleProMode() {

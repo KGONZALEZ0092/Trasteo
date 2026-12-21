@@ -1,6 +1,7 @@
 // Afinador: traslado de #view-tuner (openTuner, setTunerMode, setTunerTuning, changeTunerRef, renderTunerStrings,
 // playTunerString, ensureTunerDial, setTunerNeedle, updateTunerGauge, startTunerPitchLoop y toggleTunerMic).
 // La aguja se mueve en cada fotograma tocando el SVG directamente, como en la app actual (barato en móviles).
+import { micSource } from '../../audio/micInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureAudio, playAcousticString } from '../../audio/synth';
 import { LEGACY_KEYS } from '../../data/localStore';
@@ -145,7 +146,7 @@ export function TunerView({ onBack }: { onBack(): void }) {
       if (!alive.current) { stream.getTracks().forEach((tk) => tk.stop()); return; }
       const analyser = c.createAnalyser();
       analyser.fftSize = 4096;
-      c.createMediaStreamSource(stream).connect(analyser);
+      micSource(c, stream).connect(analyser);
       mic.current = { stream, analyser, buf: new Float32Array(analyser.fftSize), raf: 0 };
       tracker.current.reset();
       micOnRef.current = true;

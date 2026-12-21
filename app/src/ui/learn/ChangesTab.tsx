@@ -1,5 +1,6 @@
 // Pestaña «Cambios en un minuto» de Aprende (renderChangesTab de la app actual): cuenta los cambios entre dos
 // acordes en 60 s, escuchando por el micrófono o con el botón «¡Cambio!», y guarda récord e historial.
+import { micSource } from '../../audio/micInput';
 import { useEffect, useRef, useState } from 'react';
 import { ensureAudio, playChordAudio, playClick } from '../../audio/synth';
 import { CHANGE_PAIRS, changesSparkline, chgData, chgLevel, saveChangesResult, type ChangesResult } from '../../features/learn/rhythms';
@@ -83,7 +84,7 @@ export function ChangesTab() {
       try {
         const ctx = ensureAudio(); if (!ctx || !navigator.mediaDevices?.getUserMedia) throw new Error('sin micrófono');
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        const src = ctx.createMediaStreamSource(stream);
+        const src = micSource(ctx, stream);
         const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
         Object.assign(r, { stream, src, an });
       } catch {
