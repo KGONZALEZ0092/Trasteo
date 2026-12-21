@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Arpegios: Rápido e instrumentos] · 21/12/2026 · Diccionario › Arpegios
+- Velocidad Lento / Normal / Rápido en los arpegios y selector de instrumento (Clásica, Española, Acústica, Eléctrica, Ukelele), compartido con Ritmos.
+- Ukelele: el arpegio se adapta a sus 4 cuerdas y a su digitación (pulgar entre Do y Sol, dedos en Mi y La).
+
 ## [Arreglo: botón Rápido visible] · 21/12/2026 · Ritmos
 - En el móvil el botón «Rápido» quedaba cortado fuera de la tarjeta; la columna de «Escuchar» es más ancha y caben Lento, Normal y Rápido.
 
