@@ -4,17 +4,16 @@
 // suenan a ese estilo: al pulsar una, el ritmo suena con esos acordes. Pulsar otro «Escuchar» para el anterior.
 // «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
 import { useEffect, useRef, useState } from 'react';
-import { getGuitarTone, playStrumEvents, prefetchGuitar, setGuitarTone, stopGuitar, type GuitarTone } from '../../audio/guitar';
+import { playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, usesFlamencoStrum, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { SpeedToggle, type Speed } from './SpeedToggle';
+import { TONES, saveTone, savedTone } from './guitarTones';
 import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
-const TONE_KEY = 'trasteo_rhythm_guitar_v3';
-const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Clásica' }, { id: 'flamenco', label: 'Española' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
 let lastCat: RhythmCatId = 'flamenco';
 let lastSpeed: Speed = 'normal';
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
@@ -34,8 +33,8 @@ export function RhythmsTab() {
   const { tx } = tr;
   const [cat, setCat] = useState<RhythmCatId>(lastCat);
   // Guitarra con la que suenan los ritmos (se recuerda en este dispositivo).
-  const [gtr, setGtr] = useState<GuitarTone>(() => { const v = localStorage.getItem(TONE_KEY) as GuitarTone | null; const t = v && TONES.some((x) => x.id === v) ? v : getGuitarTone(); setGuitarTone(t); return t; });
-  const chooseGtr = (t: GuitarTone) => { setGtr(t); setGuitarTone(t); try { localStorage.setItem(TONE_KEY, t); } catch { /* sin espacio */ } stop(); };
+  const [gtr, setGtr] = useState<GuitarTone>(savedTone);
+  const chooseGtr = (t: GuitarTone) => { setGtr(t); saveTone(t); stop(); };
   const [speed, setSpeedState] = useState<Speed>(lastSpeed);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
   const [playing, setPlaying] = useState<string | null>(null);

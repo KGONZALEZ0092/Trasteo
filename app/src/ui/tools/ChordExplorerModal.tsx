@@ -4,8 +4,9 @@
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
 import { useEffect, useMemo, useState } from 'react';
 import { playChordAudio } from '../../audio/chordSound';
-import { SpeedToggle } from '../learn/SpeedToggle';
-import { playGuitarNotes } from '../../audio/guitar';
+import { SpeedToggle, type Speed } from '../learn/SpeedToggle';
+import { TONES, saveTone, savedTone } from '../learn/guitarTones';
+import { playGuitarNotes, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import {
   ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
 } from '../../music/arpeggios';
@@ -21,7 +22,7 @@ export type Tab = 'chords' | 'arpeggios';
 type Density = 'mini' | 'compact' | 'detailed';
 const saved = {
   tab: 'chords' as Tab, instrument: 'guitar' as DiagramInstrument, chord: 'C', voicing: 0, density: 'compact' as Density,
-  cat: 'basicos' as ArpeggioCat, slow: false, activeArp: null as string | null,
+  cat: 'basicos' as ArpeggioCat, speed: 'normal' as Speed, activeArp: null as string | null,
 };
 
 // Arpegio que hay que mostrar al abrir el diccionario (las sugerencias de la canción llevan a él).
@@ -48,9 +49,12 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [voicing, setVoicing] = useState(saved.voicing);
   const [density, setDensity] = useState<Density>(saved.density);
   const [cat, setCat] = useState<ArpeggioCat>(saved.cat);
-  const [slow, setSlow] = useState(saved.slow);
+  const [speed, setSpeed] = useState<Speed>(saved.speed);
+  const [gtr, setGtr] = useState<GuitarTone>(savedTone);
+  const ARP_TEMPO: Record<Speed, number> = { slow: 1.6, normal: 1, fast: 0.8 };
+  const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: Speed, t: GuitarTone) => arpeggioScheduleStrings(a, chord, ARP_TEMPO[sp], t === 'ukulele');
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
-  Object.assign(saved, { tab, instrument, chord, voicing, density, cat, slow, activeArp });
+  Object.assign(saved, { tab, instrument, chord, voicing, density, cat, speed, activeArp });
   useEffect(() => { if (open && openTab) setTab(openTab); }, [open, openTab]);
   useEffect(() => {
     if (!open || !pendingArp) return;
@@ -79,7 +83,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
     const arp = RHYTHM_ARPEGGIOS.find((a) => a.id === id);
     if (!arp) return;
     setActiveArp(arp.id);
-    void playGuitarNotes(arpeggioScheduleStrings(arp, chord, slow));
+    void playGuitarNotes(arpNotes(arp, speed, gtr), { tone: gtr });
   };
 
   const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
@@ -167,6 +171,13 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
 
         {tab === 'arpeggios' && (
           <div id="explorer-arpeggios-panel" className="flex-1 overflow-y-auto pr-0.5 space-y-2.5">
+            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label={tx('Instrumento')}>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Instrumento')}</span>
+              {TONES.map((o) => (
+                <button key={o.id} type="button" data-tone={o.id} aria-pressed={gtr === o.id} onClick={() => { setGtr(o.id); saveTone(o.id); stopGuitar(); }}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition ${gtr === o.id ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(o.label)}</button>
+              ))}
+            </div>
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1 shrink-0">{tx('Acorde base:')}</span>
               {ARPEGGIO_QUICK_CHORDS.map((ch) => (
@@ -191,11 +202,11 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">{tx(arp.desc)}</div>
                   </div>
-                  <div className="shrink-0 w-[92px]">
+                  <div className="shrink-0 w-[132px]">
                     <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                       <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
                     </button>
-                    <SpeedToggle speed={slow ? 'slow' : 'normal'} onChange={(sp) => { const v = sp === 'slow'; setSlow(v); if (activeArp === arp.id) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === arp.id); if (a) void playGuitarNotes(arpeggioScheduleStrings(a, chord, v)); } }} tx={tx} />
+                    <SpeedToggle speed={speed} fast onChange={(sp) => { setSpeed(sp); if (activeArp) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === activeArp); if (a) void playGuitarNotes(arpNotes(a, sp, gtr), { tone: gtr }); } }} tx={tx} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">

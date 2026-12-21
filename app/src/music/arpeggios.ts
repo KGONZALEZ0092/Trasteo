@@ -1,5 +1,6 @@
 // Diccionario de acordes y arpegios por ritmo: traslado fiel de la app actual (prefRoot, getChordBassStrings,
 // arpStepTargets, buildArpeggioTabHtml, playRhythmArpeggio y la lista de renderChordExplorer).
+import { ukuleleShape } from './voicings';
 import { normalizeRoot, SHARP_NOTES } from './notes';
 import { getChordFretShape, type FretShape } from './voicings';
 import type { ArpStep, RhythmArpeggio } from './arpeggioData';
@@ -56,10 +57,12 @@ export function arpeggioSchedule(arp: RhythmArpeggio, chord: string, slow: boole
 }
 
 /** Igual que arpeggioSchedule, indicando además en qué cuerda (0 = Mi grave) suena cada nota. */
-export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow: boolean): (PluckEvent & { string: number })[] {
+/** slow: true = lento (×1,6 el paso), o un factor del paso (0,8 = rápido). uke: adaptado al ukelele (ver abajo). */
+export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow: boolean | number, uke = false): (PluckEvent & { string: number })[] {
   const openMidi = [40, 45, 50, 55, 59, 64];
   const { primary, secondary, shape } = getChordBassStrings(chord);
-  const stepSec = arp.stepMs * (slow ? 1.6 : 1) / 1000;
+  const stepSec = arp.stepMs * (typeof slow === 'number' ? slow : slow ? 1.6 : 1) / 1000;
+  if (uke) return ukeArpeggio(arp, chord, primary, secondary, stepSec);
   const out: (PluckEvent & { string: number })[] = [];
   [0, 1].forEach((rep) => arp.steps.forEach((step, idx0) => {
     const idx = idx0 + rep * arp.steps.length;
@@ -68,6 +71,26 @@ export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow
       const midi = (openMidi[strIdx] || 52) + fret;
       const isBass = strIdx <= 2;
       out.push({ freq: 440 * Math.pow(2, (midi - 69) / 12), duration: isBass ? 0.95 : 0.72, delay: idx * stepSec + subIdx * 0.012, velocity: isBass ? 0.14 : 0.105, string: strIdx });
+    });
+  }));
+  return out;
+}
+
+/** Ukelele (Sol4 Do4 Mi4 La4, re-entrante) con su propia digitación del acorde. El pulgar alterna entre la 3ª (Do,
+ *  la más grave) y la 4ª (Sol); los dedos de la guitarra pasan a las cuerdas del ukelele: i → 4ª, m → 2ª, a → 1ª.
+ *  La cuerda va con +2 (2–5) para que el motor de guitarra la trate como una cuerda aguda. */
+const UKE_OPEN = [67, 60, 64, 69];
+function ukeArpeggio(arp: RhythmArpeggio, chord: string, primary: number, secondary: number, stepSec: number): (PluckEvent & { string: number })[] {
+  const shape = ukuleleShape(chord);
+  const map = (g: number) => (g === primary ? 1 : g === secondary ? 0 : g <= 2 ? 1 : g === 3 ? 0 : g === 4 ? 2 : 3);
+  const out: (PluckEvent & { string: number })[] = [];
+  [0, 1].forEach((rep) => arp.steps.forEach((step, idx0) => {
+    const idx = idx0 + rep * arp.steps.length;
+    const used = new Set<number>();
+    arpStepTargets(step, primary, secondary).forEach((g, subIdx) => {
+      const u = map(g); if (used.has(u)) return; used.add(u);
+      const midi = UKE_OPEN[u]! + Math.max(0, shape[u] ?? 0);
+      out.push({ freq: 440 * Math.pow(2, (midi - 69) / 12), duration: u === 1 ? 0.8 : 0.65, delay: idx * stepSec + subIdx * 0.012, velocity: u === 1 ? 0.13 : 0.105, string: u + 2 });
     });
   }));
   return out;
