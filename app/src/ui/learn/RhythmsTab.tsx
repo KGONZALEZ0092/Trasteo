@@ -121,7 +121,7 @@ export function RhythmsTab() {
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
               <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {Math.round(r.bpm * TEMPO[speed])} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
             </div>
-            <div className="shrink-0 w-[92px]">
+            <div className="shrink-0 w-[132px]">
               <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
               <SpeedToggle speed={speed} fast onChange={(v) => setSpeed(v, r.id)} tx={tx} />
             </div>
