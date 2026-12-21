@@ -14,14 +14,23 @@ const OVER = 'Mi canción - Autor Nuevo\n\nAm          G\nEsta es la primera lí
 const VERSION = '[C]Otra forma de [G]tocarla\n[Am]con su letra [F]aquí\n[C]y otra línea [G]más\n[F]para acabar [C]bien';
 const results = []; const check = (name, ok, extra) => { results.push({ name, ok: !!ok, ...(ok ? {} : { extra }) }); };
 const strip = (rows) => rows.map(({ id, fetched_at, ...r }) => r); // eslint-disable-line no-unused-vars
+// Registro de todos los avisos mostrados: uno puede tapar a otro (p. ej. el del «Reto semanal» cuando el reto de
+// la semana es subir una canción), así que se comprueba lo que se mostró, no solo lo último.
+const TOAST_LOG = () => {
+  window.__toastLog = [];
+  new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((e) => { const t = e.textContent.trim(); if (t && window.__toastLog[window.__toastLog.length - 1] !== t) window.__toastLog.push(t); }))
+    .observe(document, { subtree: true, childList: true, characterData: true });
+};
 const toastText = (page) => page.evaluate(() => [...document.querySelectorAll('[role=status]')].map((e) => e.textContent).join(' '));
+const resetToasts = (page) => page.evaluate(() => { window.__toastLog = []; });
+const toastsSeen = (page) => page.evaluate(() => [...(window.__toastLog || []), ...[...document.querySelectorAll('[role=status]')].map((e) => e.textContent)].join(' | '));
 const freshMock = () => createSupaMock({ users: [USER], tables: { songs: SONGS, song_versions: [], song_votes: [], song_scores: [], profiles: [], user_favorites: [], user_song_notes: [], user_setlists: [], user_subscriptions: [] } });
 
 async function newPage(b, opts, mock) {
   const ctx = await b.newContext(opts);
   // La racha de hoy ya contada: su aviso no tapa los que se comprueban aquí (se prueba en v3-requests.js).
   await ctx.addInitScript(() => { const d = new Date(); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (!localStorage.getItem('trasteo_scores_v1')) localStorage.setItem('trasteo_scores_v1', JSON.stringify({ lastActiveDay: k })); });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.addInitScript(TOAST_LOG);
   const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('dialog', (d) => d.accept());
   await routes(page, SONGS, mock.handler);
   return { ctx, page, errs };
@@ -107,7 +116,8 @@ const v3Publish = async (page, f) => { await v3Fill(page, f); await page.click('
     // Misma canción (otro formato del título) → versión nueva tras confirmar.
     await page.goBack(); await page.waitForTimeout(200);
     await page.click('#create-song-header-btn'); await page.waitForTimeout(150);
-    const t2 = await v3Publish(page, VER);
+    await resetToasts(page);
+    await v3Publish(page, VER); const t2 = await toastsSeen(page);
     check(`${label}: si la canción existe se publica como versión`, /Versión publicada/.test(t2), t2);
     check(`${label}: misma fila en song_versions que la app actual`, JSON.stringify(strip(mock.db.song_versions)) === JSON.stringify(strip(legMock.db.song_versions)), { v3: strip(mock.db.song_versions), leg: strip(legMock.db.song_versions) });
     await openMeta(page);
