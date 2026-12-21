@@ -3,15 +3,15 @@
 // Lo que cambia es el sonido: 12 instrumentos con grabaciones reales CC0 (public/audio/LICENSE-band.txt):
 // batería, cajón, congas, percusión menor (pandereta, shaker, güiro, claves, cencerro, palmas), bajo, guitarra
 // acústica, guitarra española, piano, piano eléctrico, vibráfono, armónica y saxo. Cada cuerda de guitarra deja
-// de sonar cuando se vuelve a tocar. El bajo es la guitarra española grabada una octava más grave (no hay bajo
-// eléctrico con licencia CC0). Mientras se descargan las muestras suena la síntesis de la clásica.
+// de sonar cuando se vuelve a tocar. El bajo es un bajo eléctrico grabado (Karoryfer
+// «Black and Blue Basses», CC0). Mientras se descargan las muestras suena la síntesis de la clásica.
 // Programación con antelación (≈140 ms) sobre el reloj del contexto de audio, como la clásica.
 import { getChordNotes } from '../music/chords';
 import { SHARP_NOTES, noteToFreq } from '../music/notes';
 import { BAND_STYLES, type BandStyle, type Stem } from '../features/band/bandStyles';
 import { ensureAudio, noiseBuffer, studioInput } from './synth';
 import { guitarNoteAt, guitarReady } from './guitar';
-import { drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
+import { bassGtr, drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
 import { stemsFor } from '../features/band/bandStyles';
 
 export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean> }
@@ -29,7 +29,7 @@ let onTick: ((t: BandTick | null) => void) | null = null;
 let uiTimers: number[] = [];
 const live = new Set<AudioScheduledSourceNode>();
 const lastString: Record<'steel' | 'nylon', ({ gain: GainNode; at: number } | null)[]> = { steel: [null, null, null, null, null, null], nylon: [null, null, null, null, null, null] };
-const SAMPLERS: SpriteSampler[] = [drumKit, nylonGtr, piano, ePiano, vibes, harmonica, tenorSax];
+const SAMPLERS: SpriteSampler[] = [drumKit, bassGtr, nylonGtr, piano, ePiano, vibes, harmonica, tenorSax];
 
 const track = <T extends AudioScheduledSourceNode>(n: T): T => { live.add(n); n.addEventListener('ended', () => live.delete(n)); return n; };
 const styleOf = (): BandStyle => BAND_STYLES[cfg.style] ?? BAND_STYLES.pop!;
@@ -63,9 +63,9 @@ function getMix(ctx: AudioContext): Mix {
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
   const pre = ctx.createGain(); pre.gain.value = 2.2; const post = ctx.createGain(); post.gain.value = 0.35;
   pre.connect(ws); ws.connect(lp); lp.connect(post); post.connect(gtr);
-  // Bajo: la guitarra española grave, sin agudos para que suene a bajo.
+  // Bajo eléctrico grabado (sin el siseo de las cuerdas).
   const bassBus = mk(1.1, 0, 0);
-  const bassLp = ctx.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 900; bassLp.connect(bassBus);
+  const bassLp = ctx.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 2400; bassLp.connect(bassBus);
   mix = { ctx, master, drums: mk(0.95, 0.12, 0), perc: mk(0.75, 0.2, 0.25), bass: bassLp, gtr, gtrDist: pre, nylon: mk(1, 0.3, 0.22), keys: mk(0.85, 0.35, 0.18), lead: mk(0.7, 0.4, -0.1) };
   return mix;
 }
@@ -200,7 +200,7 @@ function strum(ctx: AudioContext, when: number, chord: string, dir: string, vel:
 
 // ---------- Bajo (sintetizado, como la clásica) ----------
 function bass(ctx: AudioContext, when: number, freq: number, dur: number, vel: number, dest: AudioNode, slap: boolean) {
-  if (sampled(ctx, nylonGtr, when, fToMidi(freq), (slap ? 0.62 : 0.55) * vel, Math.max(0.15, dur), dest, 0.06)) return;
+  if (sampled(ctx, bassGtr, when, fToMidi(freq), (slap ? 0.55 : 0.5) * vel, Math.max(0.15, dur), dest, 0.06)) return;
   const o = track(ctx.createOscillator()); o.type = 'sawtooth'; o.frequency.value = freq;
   const o2 = track(ctx.createOscillator()); o2.type = 'sine'; o2.frequency.value = freq;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;

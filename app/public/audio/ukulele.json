@@ -1,0 +1,44 @@
+{
+ "source": "Ukulele (tenor) — FreePats, CC0 1.0",
+ "rate": 32000,
+ "slot": 2,
+ "lead": 0.1,
+ "pre": 0.003,
+ "samples": [
+  {
+   "midi": 60,
+   "at": 0,
+   "peak": 0.3814
+  },
+  {
+   "midi": 64,
+   "at": 2,
+   "peak": 0.5705
+  },
+  {
+   "midi": 67,
+   "at": 4,
+   "peak": 0.5604
+  },
+  {
+   "midi": 71,
+   "at": 6,
+   "peak": 0.6256
+  },
+  {
+   "midi": 75,
+   "at": 8,
+   "peak": 0.7044
+  },
+  {
+   "midi": 79,
+   "at": 10,
+   "peak": 0.6721
+  },
+  {
+   "midi": 84,
+   "at": 12,
+   "peak": 0.4884
+  }
+ ]
+}
