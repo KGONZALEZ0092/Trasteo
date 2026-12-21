@@ -9,6 +9,8 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
   games: { title: 'Juegos', items: [
     { icon: 'fa-cube', color: 'text-amber-500', label: 'Salto rítmico', sub: 'Entrena el ritmo, también con palmas', target: 'salto' },
     { icon: 'fa-gamepad', color: 'text-emerald-500', label: 'Héroe del Mástil', sub: 'Toca a tiempo con tu guitarra', target: 'mastil' },
+    { icon: 'fa-repeat', color: 'text-rose-500', label: 'Eco rítmico', sub: 'Escucha un ritmo y repítelo', target: 'eco' },
+    { icon: 'fa-hands', color: 'text-sky-400', label: 'Dos manos', sub: 'Grave y agudo a la vez, en dos carriles', target: 'dosmanos' },
     { icon: 'fa-stopwatch', color: 'text-sky-500', label: 'Cambios en un minuto', sub: 'Cambia de acorde lo más rápido que puedas', target: 'aprende-changes' },
     { icon: 'fa-ear-listen', color: 'text-violet-500', label: 'Entrenador de oído', sub: 'Intervalos y acordes', target: 'aprende-ear' },
   ] },

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Juegos de percusión: Eco rítmico y Dos manos] · 21/12/2026
+- Juegos › «Eco rítmico»: cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases y lo repites. Tres niveles (negras, corcheas, síncopas, tresillos, clave), reto del día con semilla y comparativa de golpes a tiempo, adelantados, atrasados y fallados.
+- Juegos › «Dos manos»: carril grave (izquierda) y agudo (derecha) sobre el mismo pulso, en modo guiado o fantasma. 6 patrones: pulso + contratiempo, bombo y caja, célula ternaria, clave 3-2, tresillo y polirritmo 3:2.
+- Motor común (features/games/percussion.ts): reloj de audio con lookahead, bombo/caja/clic grabados, evaluación por ms (perfecto ±45, bien ±110, fallo >180), racha, desviación media, latencia calibrable, teclado (F/A/Espacio y J/L) y récords en los puntos de juego.
+
 ## [Escalas y Quintas: instrumento, Banda y looper] · 21/12/2026
 - Las notas y la escala suenan con el instrumento elegido (guitarra, piano, ukelele o bajo grabados), igual que los acordes.
 - «Banda» abre la misma banda de las canciones con los acordes del bucle; si está vacío, toca I–V–vi–IV de la tonalidad del círculo. La casilla que suena se ilumina.

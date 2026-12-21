@@ -1,3 +1,5 @@
+import { EcoView } from './ui/games/EcoView';
+import { DosManosView } from './ui/games/DosManosView';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Song } from './data/types';
 import { playableIds, songTranspose } from './features/library/setlists';
@@ -44,9 +46,9 @@ function readSongFromHistory(): string | null {
 }
 
 // Pantallas de herramientas que ya tiene la v3, con su dirección (?vista=…), igual que en la app actual.
-type Tool = 'tuner' | 'scales' | 'mastil';
-const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador', scales: 'escalas', mastil: 'mastil' };
-const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner', escalas: 'scales', mastil: 'mastil' };
+type Tool = 'tuner' | 'scales' | 'mastil' | 'eco' | 'dosmanos';
+const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador', scales: 'escalas', mastil: 'mastil', eco: 'eco', dosmanos: 'dosmanos' };
+const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner', escalas: 'scales', mastil: 'mastil', eco: 'eco', dosmanos: 'dosmanos' };
 function readToolFromHistory(): Tool | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string };
   return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
@@ -268,6 +270,10 @@ function Shell() {
         <MastilView key={mastil ? 'm' : 'b'} onBack={closeTool} {...(mastil ?? { ...mastilSong(), start: null })} />
       ) : tool === 'scales' ? (
         <ScalesView onBack={closeTool} />
+      ) : tool === 'eco' ? (
+        <EcoView onBack={closeTool} />
+      ) : tool === 'dosmanos' ? (
+        <DosManosView onBack={closeTool} />
       ) : song ? (
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
@@ -275,7 +281,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />

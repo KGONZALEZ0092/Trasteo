@@ -5,7 +5,7 @@
 import { legacyAppUrl } from '../../features/song/share';
 
 export type LegacyView =
-  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
+  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'eco' | 'dosmanos' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
   | 'aprende-ear' | 'aprende-arpeggios' | `camino-${number}` | `ritmo-${'salto' | 'mastil'}-${string}`
   | `reto-${'salto' | 'mastil'}-${string}` | 'ranking-semana'
   | 'perfil' | 'cuenta' | 'tocar' | 'peticiones' | 'componer' | 'diccionario' | 'ajustes' | 'setlists';
@@ -36,7 +36,7 @@ export function openView(v: LegacyView): void {
 }
 
 /** ?vista=… que abre la propia v3. */
-export const NATIVE_VIEWS: readonly string[] = ['afinador', 'escalas', 'diccionario', 'tocar', 'aprende', 'aprende-path', 'aprende-theory',
+export const NATIVE_VIEWS: readonly string[] = ['afinador', 'escalas', 'eco', 'dosmanos', 'diccionario', 'tocar', 'aprende', 'aprende-path', 'aprende-theory',
   'aprende-rhythms', 'aprende-changes', 'aprende-ear', 'aprende-arpeggios', 'mastil'];
 
 /** Si la dirección pide algo que solo hace Trasteo clásico, a dónde hay que llevarla (con todos sus parámetros):
