@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Variaciones de ritmos] · 21/12/2026 · Ritmos
+- Cada ritmo tiene variaciones (más de 80 en total): abanicos (⟲) y rasgueos en rumba, tangos, sevillanas y palos de 12, versiones con golpe, arpegiadas, apagadas o más movidas en el resto. Se eligen en la tarjeta y cambian la rejilla y el sonido.
+
 ## [Arpegios: Rápido e instrumentos] · 21/12/2026 · Diccionario › Arpegios
 - Velocidad Lento / Normal / Rápido en los arpegios y selector de instrumento (Clásica, Española, Acústica, Eléctrica, Ukelele), compartido con Ritmos.
 - Ukelele: el arpegio se adapta a sus 4 cuerdas y a su digitación (pulgar entre Do y Sol, dedos en Mi y La).
