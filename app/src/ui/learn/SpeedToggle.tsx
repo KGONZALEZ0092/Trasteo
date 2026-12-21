@@ -2,7 +2,7 @@
 // «Lento / Normal / Rápido» (Ritmos, con fast).
 export type Speed = 'slow' | 'normal' | 'fast';
 export function SpeedToggle({ speed, onChange, tx, fast = false }: { speed: Speed; onChange: (v: Speed) => void; tx: (s: string) => string; fast?: boolean }) {
-  const btn = (on: boolean) => `flex-1 px-1.5 py-0.5 text-[10px] font-bold transition ${on ? 'bg-stone-900 text-white' : 'bg-white text-stone-600'}`;
+  const btn = (on: boolean) => `flex-1 min-w-0 px-1 py-0.5 text-[10px] whitespace-nowrap font-bold transition ${on ? 'bg-stone-900 text-white' : 'bg-white text-stone-600'}`;
   const opts: [Speed, string][] = fast ? [['slow', 'Lento'], ['normal', 'Normal'], ['fast', 'Rápido']] : [['normal', 'Normal'], ['slow', 'Lento']];
   return (
     <div role="group" aria-label={tx('Velocidad')} data-speed-toggle="" className="mt-1 flex rounded-lg border border-[#DED5C1] overflow-hidden">
