@@ -1,0 +1,64 @@
+{
+ "source": "Black and Blue Basses (darkblack) — Karoryfer Samples, CC0 1.0",
+ "rate": 32000,
+ "slot": 1.8,
+ "lead": 0.1,
+ "pre": 0.003,
+ "samples": [
+  {
+   "midi": 31,
+   "at": 0,
+   "peak": 0.467
+  },
+  {
+   "midi": 34,
+   "at": 1.8,
+   "peak": 0.4514
+  },
+  {
+   "midi": 37,
+   "at": 3.6,
+   "peak": 0.4866
+  },
+  {
+   "midi": 40,
+   "at": 5.4,
+   "peak": 0.4635
+  },
+  {
+   "midi": 43,
+   "at": 7.2,
+   "peak": 0.4555
+  },
+  {
+   "midi": 46,
+   "at": 9,
+   "peak": 0.3809
+  },
+  {
+   "midi": 49,
+   "at": 10.8,
+   "peak": 0.3619
+  },
+  {
+   "midi": 52,
+   "at": 12.6,
+   "peak": 0.3481
+  },
+  {
+   "midi": 55,
+   "at": 14.4,
+   "peak": 0.345
+  },
+  {
+   "midi": 58,
+   "at": 16.2,
+   "peak": 0.2917
+  },
+  {
+   "midi": 61,
+   "at": 18,
+   "peak": 0.313
+  }
+ ]
+}

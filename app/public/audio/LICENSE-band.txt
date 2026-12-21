@@ -4,4 +4,7 @@ Instrumentos de la Banda (todos CC0 1.0 Universal: dominio público, uso comerci
 - drums.mp3 (batería, cajón, congas, bongós, pandereta, güiro, claves, cencerro, palmas, shaker),
   epiano.mp3 (TX81Z FM Piano), vibes.mp3 (vibráfono), harmonica.mp3 (Hohner Special 20),
   sax.mp3 (saxo tenor): Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL
+- bass.mp3 (bajo eléctrico «Black and Blue Basses», darkblack): Karoryfer Samples,
+  https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
+- ukulele.mp3 (ukelele tenor): FreePats, https://github.com/freepats/ukulele1
 Generados con tools/audio/build-piano-sprite.mjs, build-drums-sprite.mjs y build-band-sprites.mjs.
