@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Rasgueado flamenco y tempo rápido] · 21/12/2026 · Ritmos
+- Ritmos: velocidad «Lento / Normal / Rápido» (×0,7 / ×1 / ×1,2) y BPM real en cada tarjeta.
+- Rasgueado flamenco real en los palos y técnicas flamencas: abanico en tresillo (dedos ↓, pulgar ↓, pulgar ↑) en los acentos de los palos de 12 tiempos (bulería, soleá, alegrías…), rasgueo continuo e-a-m-i en crescendo, barridos de índice y de pulgar.
+- Guitarra «Española» (antes «Flamenca») más brillante y seca: paso alto, más presencia y aire, notas cortas. La guitarra de nailon pasa a llamarse «Clásica».
+
 ## [Ritmos: guitarra «Flamenca» aproximada] · 21/12/2026 · Ritmos
 
 - Nueva opción «Flamenca» en el selector de instrumento de Ritmos. No existe guitarra flamenca grabada con licencia CC0, así que es una aproximación sobre la guitarra española grabada (Meta Nylon Guitar): más agudos y presencia, menos graves, menos sustain y un golpe en la tapa grabado (FreePats, CC0) en cada ✕.

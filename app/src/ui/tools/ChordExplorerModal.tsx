@@ -195,7 +195,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                     <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                       <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
                     </button>
-                    <SpeedToggle slow={slow} onChange={(v) => { setSlow(v); if (activeArp === arp.id) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === arp.id); if (a) void playGuitarNotes(arpeggioScheduleStrings(a, chord, v)); } }} tx={tx} />
+                    <SpeedToggle speed={slow ? 'slow' : 'normal'} onChange={(sp) => { const v = sp === 'slow'; setSlow(v); if (activeArp === arp.id) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === arp.id); if (a) void playGuitarNotes(arpeggioScheduleStrings(a, chord, v)); } }} tx={tx} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">

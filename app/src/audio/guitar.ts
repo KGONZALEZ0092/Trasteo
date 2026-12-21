@@ -320,16 +320,23 @@ function renderPlan(plan: GuitarPlan, dest?: AudioNode, c0?: BaseAudioContext, u
   let altDest: AudioNode = room.dry;
   if (flamenco) {
     // Brillo y ataque de una guitarra flamenca (tapa fina, cuerdas bajas): más agudos y presencia, menos graves.
-    const lo = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 200; lo.gain.value = -4;
-    const pres = c.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 2800; pres.Q.value = 0.9; pres.gain.value = 5;
-    const air = c.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 6000; air.gain.value = 4;
-    lo.connect(pres); pres.connect(air); air.connect(room.dry); altDest = lo;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 170; hp.Q.value = 0.9;
+    const lo = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 400; lo.gain.value = -8;
+    const pres = c.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 2800; pres.Q.value = 0.7; pres.gain.value = 12;
+    const air = c.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 6000; air.gain.value = 8;
+    // Compresión rápida: más «chasquido» en el ataque, como la púa de uña del rasgueado.
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.08;
+    const make = c.createGain(); make.gain.value = 1.6;
+    hp.connect(lo); lo.connect(pres); pres.connect(air); air.connect(comp); comp.connect(make); make.connect(room.dry); altDest = hp;
   }
-  for (const v of plan.voices) renderVoice(c, flamenco ? { ...v, end: Math.min(v.end, v.t + 0.7) } : v, t0, room, nodes, alt && alt.isReady(c) ? alt : undefined, altDest);
+  // Flamenca: notas secas y fuertes (el rasgueado lo dibuja flamencoStrumAt, golpe a golpe).
+  let voices = plan.voices;
+  if (flamenco) voices = plan.voices.map((v) => (v.dead ? v : { ...v, end: Math.min(Math.max(v.end, v.t + 0.05), v.t + 0.3), velocity: v.velocity * 1.35, cut: Math.min(v.cut ?? 0.025, 0.02) }));
+  for (const v of voices) renderVoice(c, v, t0, room, nodes, alt && alt.isReady(c) ? alt : undefined, altDest);
   for (const d of plan.drums) {
     if (flamenco && d.drum === 'chuck' && drumKit.isReady(c)) {
       const g = c.createGain(); g.connect(out);
-      const src = drumKit.note(c, t0 + d.delay, GOLPE, 0.5 * (d.velocity || 1), 0.25, g, 0.05);
+      const src = drumKit.note(c, t0 + d.delay, GOLPE, 0.95 * Math.max(0.6, d.velocity || 1), 0.25, g, 0.05);
       if (src) nodes.push(src);
     }
     nodes.push(...playGameDrum(d.drum, d.delay, flamenco && d.drum === 'chuck' ? d.velocity * 0.5 : d.velocity, out));
