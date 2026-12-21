@@ -295,6 +295,14 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## PRO de pruebas desde Ajustes (21/12/2026) ✅
+Pedido por el usuario («Permíteme activar el modo pro desde ajustes de momento»). El interruptor de Ajustes solo activa el PRO
+sin pagar en dispositivos marcados con `?modo-pruebas=1`; en los demás sigue abriendo el pago. Así el resto de usuarios no
+puede activarlo gratis desde Ajustes mientras Stripe sigue en modo real. Las dos apps comparten el estado.
+- Pruebas: `tools/qa/v3-pro-test.js` 26/26; unitarias 237 pasan / 3 omitidas; smoke-v2 sin errores; v3-auth 46/46; v3-nav 31/31;
+  v3-settings: claro idéntico, oscuro solo con los colores autorizados.
+- Limitación: el PRO de pruebas es local de cada dispositivo (como en la app actual); hay que activarlo en cada móvil o navegador.
+
 ## Mejoras pedidas por el usuario (21/12/2026) ✅
 
 **Objetivo.** Cuatro peticiones tras probar la v3: (1) en el Modo Bolo no se podía cambiar la velocidad del auto-scroll; (2) en modo oscuro algunos textos sobre fondo blanco no se leían, y todo se veía del mismo negro; (3) en «Ritmos» se oía la percusión pero no los acordes; (4) sugerir un ritmo y un arpegio según la etiqueta de la canción, dentro de la canción.

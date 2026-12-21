@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · PRO de pruebas] · 21/12/2026 · Activar el PRO desde Ajustes sin pagar, solo en dispositivos de pruebas
+- Pedido por el usuario: poder activar el PRO desde Ajustes mientras se prueba la app. Antes el interruptor abría siempre el pago de Stripe (`TRASTEO_TESTING = false`).
+- App actual (`index.html`): `TRASTEO_TESTING` ya no es fijo; vale `true` solo en los dispositivos abiertos una vez con `?modo-pruebas=1` (se guarda en `trasteo_test_device_v1`; `?modo-pruebas=0` lo quita y apaga el PRO de pruebas). En esos dispositivos el interruptor de Ajustes activa y desactiva el PRO sin pagar, con el mecanismo que ya existía (`trasteo_test_pro_v1`). El resto de usuarios sigue viendo el plan de pago.
+- v3: interruptor «Plan Trasteo» en Ajustes, visible solo en dispositivos de pruebas, que comparte las claves con la app actual (`app/src/features/pro/testPro.ts`, `state/auth.tsx`). `isPro` = suscripción o PRO de pruebas.
+- Seguridad: es un desbloqueo solo en el dispositivo; no da acceso a nada del servidor ni cambia `user_subscriptions`.
+- Pruebas: `tools/qa/v3-pro-test.js` 26/26 (escritorio e iPhone 13); unitarias `tests/testPro.test.ts`; regresión smoke-v2, v3-auth 46/46, v3-nav 31/31, v3-settings sin cambios.
+
 ## [Fase 1 · mejoras pedidas] · 21/12/2026 · Velocidad en el Modo Bolo, modo oscuro renovado, acordes audibles en Ritmos y «Cómo tocarla»
 - Modo Bolo y pantalla completa: la barra flotante tiene «−» y «+» de velocidad del auto-scroll, con la velocidad a la vista (antes solo se podía cambiar desde la cabecera, que en pantalla completa está oculta; la app actual tiene el mismo fallo).
 - Modo oscuro renovado (cambio visual autorizado): capas de grafito cálido en lugar de un único negro, borde de color en cada canción, etiquetas de colores, «¿Qué puedo tocar?» en ámbar y «Peticiones» en rosa, y ningún texto oscuro sobre fondo claro (las tarjetas de canción en escritorio salían blancas con el título blanco). Archivo nuevo `app/src/ui/styles/dark-theme.css`; el modo claro no cambia.

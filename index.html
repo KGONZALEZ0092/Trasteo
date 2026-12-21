@@ -4171,8 +4171,16 @@ Final:
 
         // ===================== PRO EN MODO PRUEBAS =====================
         // Mientras la app está en pruebas, el interruptor de Ajustes activa el PRO en este dispositivo
-        // sin pagar. Cuando lances los pagos, pon TRASTEO_TESTING a false.
-        const TRASTEO_TESTING = false;
+        // sin pagar. Solo en los dispositivos marcados como de pruebas: se marcan abriendo la app con
+        // ?modo-pruebas=1 (y se desmarcan con ?modo-pruebas=0). El resto de usuarios sigue viendo el plan de pago.
+        const TRASTEO_TESTING = (() => {
+            try {
+                const q = new URLSearchParams(location.search).get('modo-pruebas');
+                if (q === '1') localStorage.setItem('trasteo_test_device_v1', '1');
+                if (q === '0') { localStorage.removeItem('trasteo_test_device_v1'); localStorage.removeItem('trasteo_test_pro_v1'); }
+                return localStorage.getItem('trasteo_test_device_v1') === '1';
+            } catch (e) { return false; }
+        })();
         let testProOverride = (() => { try { return localStorage.getItem('trasteo_test_pro_v1') === '1'; } catch (e) { return false; } })();
 
         function buildChordDiagramSvg(chord, inst = 'guitar', compact = false, darkBoard = false, shapeOverride = null) {
