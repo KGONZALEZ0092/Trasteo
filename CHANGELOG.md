@@ -8,6 +8,7 @@
 - Enlaces antiguos: `?vista=` de algo que aún no es de la v3, `?cancion=`, `trasteo_share`, `?pro=` (vuelta de Stripe) y la recuperación de contraseña se reenvían a la clásica (`classicForwardUrl`).
 - Sin conexión: la v3 tiene su propio `sw.js` (red primero, copia si no hay red), que cubre también la clásica y borra la copia vieja `trasteo-shell-v1`. Mantiene el recordatorio diario.
 - Publicación: `tools/deploy/build-site.mjs` monta la web (v3 en la raíz, clásica en `clasica/` con el manifiesto, los iconos y el `sw.js` de la raíz).
+- `/Trasteo/v3/` lleva también el manifiesto y las etiquetas de app web, para que instalarla desde esa dirección en iPhone abra a pantalla completa (la vista previa antigua no las tenía).
 - Pruebas: `tools/qa/site-switch.js` 36/36 en un servidor real con la web montada (rompiendo el reenvío: 24/36); unitarias `tests/classic.test.ts`.
 
 ## [Fase 1 · sonido de guitarra] · 21/12/2026 · Rasgueos y arpegios con guitarra real (muestras CC0) y guitarra sintetizada mejorada
