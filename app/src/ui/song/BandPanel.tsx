@@ -18,9 +18,13 @@ interface Saved { bpm?: Record<string, number>; stems?: Record<string, Record<St
 const readSaved = (): Saved => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}') as Saved; } catch { return {}; } };
 const writeSaved = (s: Saved) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* sin espacio */ } };
 
-export interface BandPanelProps { songId: string | number; capo: number; contentRef: React.RefObject<HTMLElement | null>; onClose(): void }
+export interface BandPanelProps {
+  songId: string | number; capo: number; contentRef: React.RefObject<HTMLElement | null>; onClose(): void;
+  /** Fuera de una canción (Escalas y Quintas): los acordes a tocar, y qué posición suena (en vez de resaltar la letra). */
+  chords?: string[]; onChord?(i: number | null): void;
+}
 
-export function BandPanel({ songId, capo, contentRef, onClose }: BandPanelProps) {
+export function BandPanel({ songId, capo, contentRef, onClose, chords: given, onChord }: BandPanelProps) {
   const { prefs, tr, toast } = usePrefs();
   const { tx } = tr;
   const isPro = useOptionalAuth()?.isPro ?? false;
@@ -37,7 +41,7 @@ export function BandPanel({ songId, capo, contentRef, onClose }: BandPanelProps)
 
   // Acordes de la canción tal como suenan (las formas que ves + la cejilla), en el orden de la letra.
   const readChords = () => Array.from(contentRef.current?.querySelectorAll<HTMLElement>('.chord-token[data-ch]') ?? []).map((el) => transposeChord(el.dataset.ch || '', capo));
-  const chords = useMemo(readChords, [capo, songId, contentRef.current]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chords = useMemo(() => given ?? readChords(), [capo, songId, contentRef.current, given?.join(' ')]); // eslint-disable-line react-hooks/exhaustive-deps
   const seqInfo = useMemo(() => bandSequence(chords), [chords]);
 
   useEffect(() => () => { stopBand(); }, []);
@@ -50,6 +54,7 @@ export function BandPanel({ songId, capo, contentRef, onClose }: BandPanelProps)
 
   // Acorde que suena resaltado en la letra (y la letra le sigue si no has movido tú la pantalla).
   useEffect(() => {
+    if (given) { onChord?.(tick ? seqInfo.firstIndex[tick.idx] ?? null : null); return; }
     const root = contentRef.current; if (!root) return;
     root.querySelectorAll('.chord-token-live').forEach((el) => el.classList.remove('chord-token-live'));
     root.querySelectorAll('.song-line-live').forEach((el) => el.classList.remove('song-line-live'));

@@ -5,8 +5,7 @@
 import { micSource } from '../../audio/micInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureAudio, studioInput } from '../../audio/synth';
-import { playGuitarNotes } from '../../audio/guitar';
-import { playChordAudio } from '../../audio/chordSound';
+import { playChordAudio, playNotesOn } from '../../audio/chordSound';
 import { accentHex, accentRgba } from '../../music/diagram';
 import { FLAT_NOTES, formatChordDisplay, noteToFreq, SHARP_NOTES } from '../../music/notes';
 import {
@@ -14,8 +13,9 @@ import {
   SCALE_TYPES, type FifthsMode, type ScaleInstrument, type ScaleType,
 } from '../../music/scales';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
 import { MicLevelMeter } from '../common/MicLevelMeter';
+import { BandPanel } from '../song/BandPanel';
+import { Looper } from './Looper';
 
 const saved = {
   root: 'A', type: 'pent_minor' as ScaleType, instrument: 'guitar' as ScaleInstrument,
@@ -32,10 +32,12 @@ export function ScalesView({ onBack }: { onBack(): void }) {
   const show = useCallback((n: string) => formatChordDisplay(n, prefs.notation), [prefs.notation]);
   const instRef = useRef(prefs.instrument);
   instRef.current = prefs.instrument;
-  const sound = useCallback((ch: string | null) => { if (ch) playChordAudio(ch, instRef.current); }, []);
+  const sound = useCallback((ch: string | null) => { if (ch) playChordAudio(ch, scaleInstRef.current); }, []);
   const [root, setRoot] = useState(saved.root);
   const [type, setType] = useState<ScaleType>(saved.type);
   const [instrument, setInstrument] = useState<ScaleInstrument>(saved.instrument);
+  const scaleInstRef = useRef<string>(saved.instrument);
+  scaleInstRef.current = instrument;
   const [fRoot, setFRoot] = useState(saved.fifthsRoot);
   const [fMode, setFMode] = useState<FifthsMode>(saved.fifthsMode);
   const [prog, setProg] = useState<(string | null)[]>(saved.prog);
@@ -60,9 +62,9 @@ export function ScalesView({ onBack }: { onBack(): void }) {
   // ---- Escala ----
   const playFullScale = () => {
     // Mismas notas y tiempos que la app actual, con la guitarra acústica.
-    void playGuitarNotes([...notes, notes[0]!].map((n, idx) => {
+    void playNotesOn(instrument, [...notes, notes[0]!].map((n, idx) => {
       const oct = idx === notes.length ? 4 : idx === 0 ? 3 : 4;
-      return { freq: noteToFreq(n, oct), duration: 0.55, delay: idx * 0.22, velocity: 0.12 };
+      return { freq: noteToFreq(n, oct), duration: 0.55, delay: idx * 0.22 };
     }));
   };
   const droneNode = useRef<OscillatorNode | null>(null);
@@ -108,24 +110,23 @@ export function ScalesView({ onBack }: { onBack(): void }) {
   const addChord = (ch: string) => { setProg((p) => addToProg(p, ch, slot)); setSlot(-1); };
   const selectSlot = (i: number) => { setSlot((s) => (s === i ? -1 : i)); sound(prog[i] ?? null); };
   const loopTimer = useRef<number | null>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
   const progRef = useRef(prog);
   progRef.current = prog;
   const stopLoop = useCallback(() => {
     if (loopTimer.current) { clearInterval(loopTimer.current); loopTimer.current = null; }
     setLoopStep(null);
   }, []);
-  const toggleLoop = () => {
-    if (loopTimer.current) { stopLoop(); return; }
-    let step = 0;
-    const tick = () => {
-      const p = progRef.current;
-      sound(p[step % p.length] ?? null);
-      setLoopStep(step);
-      step++;
-    };
-    tick();
-    loopTimer.current = window.setInterval(tick, 1400);
-  };
+  const bandChords = useMemo(() => {
+    const filled = prog.filter((c): c is string => !!c);
+    if (filled.length) return filled;
+    const by = (d: string) => info.family.find((f) => f.deg.toLowerCase() === d.toLowerCase())?.chord;
+    const four = ['I', 'V', 'vi', 'IV'].map(by).filter((c): c is string => !!c);
+    return four.length === 4 ? four : info.family.slice(0, 4).map((f) => f.chord);
+  }, [prog, info]);
+  // «Banda»: la misma banda de las canciones, con los acordes del bucle (o, si está vacío, I–V–vi–IV de la tonalidad del círculo).
+  const [bandOpen, setBandOpen] = useState(false);
+  const toggleLoop = () => setBandOpen((v) => { if (v) stopLoop(); return !v; });
   const clearProg = () => {
     stopLoop();
     const before = prog.slice();
@@ -226,7 +227,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
 
           <div id="scale-notes-buttons" className="bg-white border border-[#E6DEC8] rounded-2xl p-2.5 flex items-center justify-center gap-1.5 flex-wrap">
             {notes.map((n, i) => (
-              <button key={n} type="button" onClick={() => void playGuitarNotes([{ freq: noteToFreq(n, i === 0 ? 3 : 4), duration: 0.7, delay: 0, velocity: 0.12 }])}
+              <button key={n} type="button" onClick={() => void playNotesOn(instrument, [{ freq: noteToFreq(n, i === 0 ? 3 : 4), duration: 0.7, delay: 0 }])}
                 className={`px-2.5 py-1 rounded-xl font-mono text-xs font-extrabold border transition ${n === root ? 'bg-amber-600 text-white border-amber-700' : 'bg-[#F7F4EE] text-stone-800 border-[#DED5C1] hover:bg-amber-50'}`}>
                 {show(n)}
               </button>
@@ -237,8 +238,8 @@ export function ScalesView({ onBack }: { onBack(): void }) {
             <div className="flex items-center justify-between gap-2">
               <span id="prog-builder-title" className="text-xs font-extrabold text-stone-800">{t('loopBuilder')}</span>
               <div className="flex items-center gap-1">
-                <button type="button" id="prog-loop-btn" onClick={toggleLoop} aria-pressed={loopStep !== null}
-                  className={`px-2.5 py-1 rounded-lg ${loopStep !== null ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[11px] font-bold flex items-center gap-1`}>
+                <button type="button" id="prog-loop-btn" onClick={toggleLoop} aria-pressed={bandOpen}
+                  className={`px-2.5 py-1 rounded-lg ${bandOpen ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[11px] font-bold flex items-center gap-1`}>
                   <i className="fa-solid fa-play" aria-hidden="true"></i><span id="prog-band-label">{t('band')}</span>
                 </button>
                 <button type="button" id="prog-clear-btn" onClick={clearProg} className="px-2 py-1 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold">{t('clear')}</button>
@@ -247,7 +248,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
             <div id="prog-slots-row" className="grid grid-cols-4 gap-1.5">
               {[0, 1, 2, 3].map((idx) => {
                 const ch = prog[idx];
-                const playing = loopStep !== null && !!ch && loopStep % 4 === idx;
+                const playing = loopStep !== null && !!ch && prog.slice(0, idx).filter(Boolean).length === loopStep;
                 return (
                   <button key={idx} type="button" onClick={() => selectSlot(idx)} aria-label={tx(`Casilla ${idx + 1}`)} aria-pressed={slot === idx}
                     className={`py-2 px-2 rounded-xl border text-xs font-extrabold transition ${slot === idx ? 'ring-2 ring-amber-500 ' : ''}${playing ? 'bg-amber-500 text-zinc-950 border-amber-600' : 'bg-[#F7F4EE] border-[#DED5C1] text-stone-800'}`}>
@@ -256,6 +257,12 @@ export function ScalesView({ onBack }: { onBack(): void }) {
                 );
               })}
             </div>
+            {bandOpen && (
+              <div className="pt-1">
+                {!prog.some(Boolean) && <div className="text-[10px] text-stone-500 mb-1">{tx(`Bucle vacío: suena ${bandChords.map(show).join(' – ')} (I–V–vi–IV de ${show(info.root)}). Añade acordes para cambiarlo.`)}</div>}
+                <BandPanel songId="escalas" capo={0} contentRef={bandRef} chords={bandChords} onChord={(i) => setLoopStep(i)} onClose={() => { setBandOpen(false); setLoopStep(null); }} />
+              </div>
+            )}
             {slot >= 0 && (
               <div id="prog-slot-picker" className="flex flex-wrap gap-1 pt-1">
                 <span className="w-full text-[10px] font-bold text-stone-500">{tx(`Elige el acorde para la casilla ${slot + 1}:`)}</span>
@@ -301,17 +308,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
             ))}
           </div>
 
-          {/* El looper llega a la v3 con el bloque 9; mientras, se abre el de la app actual. */}
-          <div id="fifths-looper-box" className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-2xl p-3 space-y-2 mt-2">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-stone-400 inline-block"></span>
-              <h4 className="text-xs font-extrabold text-stone-900">{tx('Looper Pedal · Grabadora')}</h4>
-            </div>
-            <p className="text-[11px] text-stone-500">{tx('Graba una base de acordes con el micro y puntea encima en bucle.')}</p>
-            <button type="button" onClick={() => openInLegacy('escalas')} className="w-full py-1.5 px-2.5 rounded-xl bg-white border border-[#DED5C1] hover:bg-amber-50 text-stone-800 text-xs font-bold flex items-center justify-center gap-1.5">
-              <i className="fa-solid fa-arrow-up-right-from-square text-amber-700" aria-hidden="true"></i>{tx('Abrir el looper (app actual)')}
-            </button>
-          </div>
+          <Looper tx={tx} />
         </div>
       </div>
     </div>
