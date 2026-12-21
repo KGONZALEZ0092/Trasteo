@@ -358,13 +358,14 @@ export async function playStrumEvents(events: RhythmEvent[], opts: { dest?: Audi
 }
 
 /** Arpegio u otras notas sueltas de guitarra. */
-export async function playGuitarNotes(notes: GuitarNote[], opts: { dest?: AudioNode } = {}): Promise<void> {
+export async function playGuitarNotes(notes: GuitarNote[], opts: { dest?: AudioNode; tone?: GuitarTone } = {}): Promise<void> {
   const c = ensureAudio();
   if (!c) return;
   stopGuitar(); const my = ++playSeq;
   await guitarReady(c);
   if (my !== playSeq) return;
-  renderPlan(planGuitar(notes, { humanize, ring: 1.2 }), opts.dest, c);
+  if (opts.tone) { const s = TONE_SAMPLER[opts.tone]; if (s) await s.ready(c, 2500); if (opts.tone === 'flamenco') await drumKit.ready(c, 1500); if (my !== playSeq) return; }
+  renderPlan(planGuitar(notes, { humanize, ring: 1.2 }), opts.dest, c, opts.tone ?? 'steel');
 }
 
 // ---------- Notas sueltas programadas (Banda) ----------
