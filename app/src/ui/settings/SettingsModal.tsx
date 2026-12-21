@@ -7,6 +7,7 @@ import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import { normalizeReminderTime, readReminder, saveReminder, toggleReminder } from '../../features/progress/reminder';
 import { usePrefs } from '../../state/prefs';
+import { openInLegacy } from '../nav/legacy';
 import { useOptionalAuth } from '../../state/auth';
 import { MIC_GAINS, readMicGain, writeMicGain } from '../../audio/micInput';
 import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
@@ -202,6 +203,14 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             <Toggle on={auth.isPro} label={t('proPlanTitle')} onChange={() => auth.setTestPro(!auth.testPro)} />
           </div>
         )}
+
+        <button type="button" id="settings-classic-btn" onClick={() => openInLegacy('ajustes')} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
+          <span className="min-w-0">
+            <span className="block text-xs font-bold text-stone-900">{tx('Más opciones')}</span>
+            <span className="block text-[11px] text-stone-500">{tx('Instalar la app, plan PRO y pagos, copia de seguridad, contacto e «Invítame a un café» (en Trasteo clásico)')}</span>
+          </span>
+          <i className="fa-solid fa-arrow-up-right-from-square text-stone-500 text-xs shrink-0" aria-hidden="true"></i>
+        </button>
 
         <div className={`${BOX} space-y-2`}>
           <div>

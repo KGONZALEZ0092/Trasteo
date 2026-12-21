@@ -1,7 +1,7 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
-import { openView } from '../nav/legacy';
+import { openSongInLegacy, openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playChordAudio } from '../../audio/synth';
@@ -331,6 +331,10 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               <button type="button" onClick={toggleEasy} aria-pressed={easy} title={tx('Versión fácil: acordes sencillos y cejilla sugerida')}
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${easy ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
                 <i className="fa-solid fa-seedling" aria-hidden="true"></i><span>{tx('Fácil')}</span>
+              </button>
+              <button type="button" id="song-band-btn" onClick={() => openSongInLegacy(song.id)} title={tx('Tocar con la Banda o el metrónomo (se abre en Trasteo clásico)')}
+                className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white">
+                <i className="fa-solid fa-drum" aria-hidden="true"></i><span>{tx('Banda')}</span>
               </button>
               <button type="button" onClick={() => setVoiceOpen(true)} title={tx('Busca el tono que mejor le va a tu voz')}
                 className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border bg-white border-[#DED5C1] text-stone-700">

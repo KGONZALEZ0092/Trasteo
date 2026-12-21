@@ -1,9 +1,10 @@
 name: Publicar en GitHub Pages
 
 # Publica la web en https://kgonzalez0092.github.io/Trasteo/ cada vez que cambia main:
-#  · la app actual en la raíz, con los mismos archivos que hoy (index.html, index1.html, sw.js,
-#    manifest.json e icons/);
-#  · la vista previa de Trasteo 3.0 (carpeta app/, compilada) en /Trasteo/v3/.
+#  · Trasteo 3.0 (carpeta app/, compilada) en la raíz /Trasteo/, con su service worker, manifest.json e icons/;
+#  · Trasteo clásico (index.html de la raíz del repositorio) en /Trasteo/clasica/, para lo que la v3 aún no tiene;
+#  · /Trasteo/v3/ redirige a la raíz; index1.html sigue como antes.
+# La web se monta con tools/deploy/build-site.mjs (probado con tools/qa/site-switch.js).
 # Requiere que en Settings → Pages el origen sea «GitHub Actions».
 on:
   push:
@@ -37,16 +38,12 @@ jobs:
           npm test
           npm run build
         env:
-          TRASTEO_BASE: /Trasteo/v3/
+          TRASTEO_BASE: /Trasteo/
+          VITE_CLASSIC_PATH: /Trasteo/clasica/
       - name: Montar la web
         run: |
-          mkdir -p _site/v3
-          cp index.html sw.js manifest.json _site/
-          [ -f index1.html ] && cp index1.html _site/ || true
-          cp -r icons _site/
-          cp -r app/dist/. _site/v3/
-          touch _site/.nojekyll
-          find _site -type f | sort
+          node tools/deploy/build-site.mjs _site
+          find _site -type f -not -path '_site/assets/*' | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
