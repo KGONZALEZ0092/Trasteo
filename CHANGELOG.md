@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Arreglo: botón Rápido visible] · 21/12/2026 · Ritmos
+- En el móvil el botón «Rápido» quedaba cortado fuera de la tarjeta; la columna de «Escuchar» es más ancha y caben Lento, Normal y Rápido.
+
 ## [Lección de técnicas de punteo] · 21/12/2026 · Aprende › Teoría
 - Nueva lección «Técnicas de punteo»: hammer-on, pull-off, slide, bending y vibrato, con su notación en tablatura y mástil. Cada técnica se puede escuchar: suena con la guitarra grabada y una sola púa, cambiando la afinación de la nota como lo hace el dedo.
 
