@@ -295,6 +295,11 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Micrófono en la app actual y Salto con guitarra (21/12/2026) ✅
+- La sensibilidad del micrófono se aplica también en la app actual, donde siguen los juegos. Ajuste compartido con la v3.
+- Salto «Palmas o guitarra»: detección de rasgueos por subida de energía. `tools/qa/legacy-mic.js` 13/13 (antes del cambio
+  el rasgueo fuerte daba 4/16 y el flojo 2/16). Sin probar con guitarra real: lo confirma el usuario.
+
 ## Bloque 9, primera parte completa: rutina de hoy y reto semanal (21/12/2026) ✅
 - Paneles de la lista trasladados con el mismo marcado y estado. `tools/qa/v3-panels.js` 106/106 en escritorio e iPhone 13,
   con el reloj fijado en tres semanas (retos con «subir», «rutina 3 días» y «oído»; lunes, jueves y domingo): mismo texto en

@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [App actual · micrófono] · 21/12/2026 · Sensibilidad del micrófono en toda la app actual y Salto con guitarra
+- Pedido por el usuario: con «Máxima» el Mástil seguía oyendo muy bajo (nivel ~10 %), porque la sensibilidad solo existía en la v3. Ahora todas las funciones con micrófono de la app actual (afinador, Mástil, Salto, lecciones, Cambios, «Oír acorde», looper, Mi tono) pasan por `micIn()`: micrófono → ganancia → análisis, con la misma clave que la v3 (`trasteo_v3_mic_gain`, ×3 por defecto). La grabación del looper no se amplifica.
+- Ajustes de la app actual: «Sensibilidad del micrófono» (Normal, Alta, Muy alta, Máxima), compartida con la v3.
+- Salto: el modo «Palmas» pasa a «Palmas o guitarra». Además de la palmada (pico brusco), detecta el rasgueo: la energía se duplica sobre lo que aún suena del acorde anterior. Con un micrófono simulado: rasgueo fuerte 4/16 → 16/16, flojo 2/16 → 16/16, palmas 16/16 sin cambios, silencio 0.
+- Pruebas: `tools/qa/legacy-mic.js` 13/13.
+
 ## [Fase 1 · bloque 9, primera parte completa] · 21/12/2026 · «Tu rutina de hoy» y «Reto semanal» en la lista de la v3
 - «Tu rutina de hoy · 10 min» (`app/src/ui/list/DailyPanels.tsx`): calentamiento con el ritmo del día (abre el Salto en la app actual), paso del camino (abre Aprende › Camino de la v3) y «Toca una de tus canciones» (una favorita al azar). Plegable; al completar las tres, el día cuenta para el reto.
 - «Reto semanal»: el reto de la semana con sus tres pruebas, participantes (lectura de `weekly_challenge_ranking`), días que quedan, puntos y «Ranking de la semana». Salto y Mástil del reto y el ranking se abren en la app actual (`?vista=reto-salto-…`, `reto-mastil-…`, `ranking-semana`, enlaces nuevos en `index.html`); «Oído» abre Aprende de la v3; «Sube una canción» abre el editor; «Completa la rutina 3 días» despliega la rutina.
