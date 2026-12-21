@@ -27,7 +27,7 @@ import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExp
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 import { PlayableModal } from './ui/discover/PlayableModal';
 import { MastilView, type MastilStart } from './ui/games/MastilView';
-import { DEMO_SONG, songChordsForGame, type SongChords } from './features/games/mastil';
+import { DEMO_SONG, registerRhythmStyle, songChordsForGame, takeRhythmPractice, type SongChords } from './features/games/mastil';
 import { playingSong } from './features/games/songContext';
 import { bestVotedVersion } from './features/library/filterSongs';
 import { transposeChord } from './music/notes';
@@ -180,7 +180,16 @@ function Shell() {
         openMastil({ style: reto[1], chords: true, goal: GOAL }); return true;
       }
       const ritmo = /^ritmo-mastil-([a-z0-9]+)$/.exec(v);
-      if (ritmo) { const r = RHYTHM_LIBRARY.find((x) => x.id === ritmo[1]); if (!r?.mastil) return true; openMastil({ style: r.mastil, chords: true }); return true; }
+      if (ritmo) {
+        // Desde Ritmos: el ritmo elegido (con su variación, progresión y velocidad) se entrena tal cual en el Mástil.
+        const r = RHYTHM_LIBRARY.find((x) => x.id === ritmo[1]); if (!r) return true;
+        const p = takeRhythmPractice();
+        if (p && p.id === r.id) {
+          const seq = p.chords.length ? p.chords : ['Am'];
+          openMastil({ style: registerRhythmStyle(p), chords: true, bpm: p.bpm, song: { title: p.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq }, goal: 'Toca el ritmo con tu guitarra siguiendo las flechas de cada nota' });
+        } else if (r.mastil) openMastil({ style: r.mastil, chords: true });
+        return true;
+      }
       const camino = /^camino-(\d+)$/.exec(v);
       if (camino) {
         const n = PATH_NODES[Number(camino[1])];

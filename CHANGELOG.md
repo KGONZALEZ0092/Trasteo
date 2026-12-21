@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Entrenar ritmos en Héroe del Mástil] · 21/12/2026 · Ritmos y juego
+- «Destreza en el Mástil» pasa a llamarse **Héroe del Mástil** (en inglés y demás idiomas, **Fret Hero**), también en Trasteo clásico.
+- En Ritmos, «Entrenar en Héroe del Mástil» abre el juego con ese mismo ritmo: su rasgueo (con la variación elegida), sus acordes (o la progresión elegida) y su velocidad. Funciona en todos los ritmos.
+- Se quitan de Ritmos los botones del Salto.
+- Nueva velocidad «Súper» (×1,45) en Ritmos y en los arpegios, junto a Lento, Normal y Rápido.
+
 ## [Variaciones de ritmos] · 21/12/2026 · Ritmos
 - Cada ritmo tiene variaciones (más de 80 en total): abanicos (⟲) y rasgueos en rumba, tangos, sevillanas y palos de 12, versiones con golpe, arpegiadas, apagadas o más movidas en el resto. Se eligen en la tarjeta y cambian la rejilla y el sonido.
 
