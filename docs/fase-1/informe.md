@@ -295,6 +295,11 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## v3 en la raíz: sustitución de la app actual (21/12/2026) ✅
+Pedido por el usuario. La v3 pasa a `https://kgonzalez0092.github.io/Trasteo/`; la app anterior queda entera en `/Trasteo/clasica/` y la v3 la abre para lo que todavía no tiene (ver CHANGELOG). Se monta con `tools/deploy/build-site.mjs`; el flujo de Pages compila la v3 con `TRASTEO_BASE=/Trasteo/` y `VITE_CLASSIC_PATH=/Trasteo/clasica/`. Las pruebas de regresión siguen usando la disposición anterior (v3 en `/Trasteo/v3/`, app anterior en `/Trasteo/`).
+- `tools/qa/site-switch.js` 36/36: raíz = v3 con manifiesto y service worker; `?vista=afinador` se queda en la v3 y `salto`, `mastil`, `cancion`, `ajustes`, `setlists` y `?pro=` van a la clásica; `/v3/` redirige; los 4 puentes nuevos; la clásica usa el manifiesto y el service worker de la raíz; «Volver a Trasteo»; favoritas compartidas; sin conexión funcionan las dos; un usuario con el service worker antiguo pasa a la v3 y se borra la copia antigua; sin errores de JavaScript.
+- Pendiente por el usuario: añadir `https://kgonzalez0092.github.io/Trasteo/clasica/` a las Redirect URLs de Supabase (si no, Google y la recuperación de contraseña desde la clásica vuelven a la raíz, que reenvía a la clásica).
+
 ## Sonido de guitarra real en Ritmos, «Cómo tocarla» y arpegios (21/12/2026) ✅
 - Muestras «Meta Steel Guitar» (Meta Open Sound, CC0 1.0, licencia leída en su repositorio): 60 notas, ≈ 770 KB,
   carga diferida. Motor `app/src/audio/guitar.ts` con cuerda real por nota, resonancia hasta volver a tocar la cuerda,
@@ -392,6 +397,8 @@ cd app
 npm ci
 npm test            # pruebas, incluidas las de equivalencia con ../index.html
 npm run dev         # vista previa en http://localhost:5173/Trasteo/v3/
+# Web publicada (v3 en la raíz y clásica en clasica/):
+TRASTEO_BASE=/Trasteo/ VITE_CLASSIC_PATH=/Trasteo/clasica/ npm run build && node ../tools/deploy/build-site.mjs ../_site
 npm run build
 # Opcional, equivalencia con canciones reales:
 TRASTEO_CATALOG_JSON=/ruta/catalogo.json npm test
