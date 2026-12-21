@@ -1,7 +1,8 @@
 // Construye app/public/audio/drums.mp3 + drums.json (percusión de la Banda) a partir de la
 // «Versilian Community Sample Library» (VCSL), CC0 1.0: dominio público, uso comercial sin atribución.
 // Origen: https://github.com/sgossner/VCSL
-// Uso: node tools/audio/build-drums-sprite.mjs <carpeta VCSL>   (necesita ffmpeg)
+// Uso: UKE_DIR=<carpeta freepats/ukulele1> node tools/audio/build-drums-sprite.mjs <carpeta VCSL>   (necesita ffmpeg)
+// El golpe 26 (golpe en la tapa, para la guitarra «Flamenca» de Ritmos) es de FreePats «ukulele1», también CC0.
 // Cada golpe se normaliza (pico 1), se recorta desde el ataque y queda en un hueco de SLOT s con final suave.
 // En drums.json, «midi» es el número del golpe (ver DRUM_HITS en src/audio/band.ts), no una nota.
 import { execFileSync } from 'node:child_process';
@@ -40,6 +41,7 @@ const HITS = [
   [I + 'Claves/Claves1_Hit_v2_rr1_Mid.wav', 0],                // 23 claves
   [I + 'Cowbells/Cowbell1_Normal_v2_rr1_Mid.wav', 0],          // 24 cencerro
   [I + 'Claps/Clap_rr1.wav', 0],                               // 25 palmas
+  [process.env.UKE_DIR ? join(process.env.UKE_DIR, 'samples/body-tap.flac') : '', 0], // 26 golpe en la tapa (FreePats ukulele1, CC0)
 ];
 const decode = (file) => {
   const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
@@ -48,7 +50,8 @@ const decode = (file) => {
 const slotLen = Math.round(SLOT * RATE);
 const out = [], map = [];
 HITS.forEach(([file, cut], k) => {
-  const x = decode(join(SRC, file));
+  if (!file) throw new Error('Falta UKE_DIR (carpeta de freepats/ukulele1) para el golpe en la tapa');
+  const x = decode(file.startsWith('/') ? file : join(SRC, file));
   let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
   let on = x.findIndex((v) => Math.abs(v) > peak * 0.05);
   on = Math.max(0, on - Math.round(PRE * RATE));
