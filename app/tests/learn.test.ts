@@ -16,18 +16,18 @@ const memStore = () => { const m = new Map<string, string>(); return new LocalSt
 
 describe('Aprende · datos y lecciones', () => {
   it('lecciones, inglés, camino, niveles, oído y logros son los de la app actual', () => {
-    expect(LESSONS).toEqual(run('LESSONS_ES_COPY'));
-    expect(LESSONS_EN).toEqual(run('LESSONS_EN'));
+    expect(LESSONS.filter((l) => !l.v3)).toEqual(run('LESSONS_ES_COPY'));
+    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => k !== 'cifrado'))).toEqual(run('LESSONS_EN'));
     expect(LEARN_PATH).toEqual(run('LEARN_PATH'));
     expect(PATH_NODES).toEqual(run('PATH_NODES'));
     expect(LEVEL_OPTIONS).toEqual(run('LEVEL_OPTIONS'));
     expect([EAR_INTERVALS, EAR_CHORDS, EAR_LEVELS]).toEqual(run('[EAR_INTERVALS, EAR_CHORDS, EAR_LEVELS]'));
     expect(ACHIEVEMENTS.map(({ test: _t, ...a }) => a)).toEqual(run('ACHIEVEMENTS.map(({ test, ...a }) => a)'));
-    expect(LESSONS).toHaveLength(9);
+    expect(LESSONS.filter((l) => !l.v3)).toHaveLength(9);
   });
   it('el texto de las lecciones en español e inglés (applyLessonLanguage)', () => {
     for (const lang of ['es', 'en', 'fr']) {
-      expect(lessonsFor(lang)).toEqual(run(`uiLanguage = ${JSON.stringify(lang)}; applyLessonLanguage(); LESSONS`));
+      expect(lessonsFor(lang).filter((l) => !l.v3)).toEqual(run(`uiLanguage = ${JSON.stringify(lang)}; applyLessonLanguage(); LESSONS`));
     }
     run("uiLanguage = 'es'; applyLessonLanguage()");
   });
@@ -50,7 +50,7 @@ describe('Aprende · datos y lecciones', () => {
     for (let pc = 0; pc < 12; pc++) expect(noteNameFromPc(pc, 'english')).toBe(L.noteNameFromPc(pc as never));
     for (let s = 0; s < 6; s++) for (let f = 0; f <= 12; f++) { L.lessonPlayPos(s as never, f as never); expect(lessonPosNotes(s, f)).toEqual(plucks()); }
     for (let semi = 1; semi <= 12; semi++) { L.lessonPlayInterval(semi as never); expect(lessonIntervalNotes(semi)).toEqual(plucks()); }
-    LESSONS.forEach((l, i) => { L.lessonPlayScale(i as never); expect(lessonScaleNotes(l)).toEqual(plucks()); });
+    LESSONS.filter((l) => !l.v3).forEach((l, i) => { L.lessonPlayScale(i as never); expect(lessonScaleNotes(l)).toEqual(plucks()); });
     for (const ch of ['C', 'Cm', 'G', 'Am', 'F', 'Dm7', 'G7', 'Cmaj7', 'Bb', 'F#m']) {
       L.lessonPlayChordName(ch as never);
       const legacy = plucks();
@@ -60,10 +60,10 @@ describe('Aprende · datos y lecciones', () => {
   });
   it('lección completada: guarda y avisa solo la primera vez', () => {
     const st = memStore();
-    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/9)');
+    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/10)');
     expect(markLessonDone(st, 'notas', 'mic')).toBeNull();
     expect(st.readScores().lessons).toEqual({ notas: { at: '2026-12-20T10:00:00.000Z', how: 'quiz' } });
-    LESSONS.slice(1, 8).forEach((l) => markLessonDone(st, l.id, 'mic'));
+    LESSONS.slice(1, 9).forEach((l) => markLessonDone(st, l.id, 'mic'));
     expect(markLessonDone(st, 'pentatonica', 'quiz')).toBe('🎓 ¡Has completado todas las lecciones!');
   });
 });
