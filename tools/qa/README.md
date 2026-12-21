@@ -149,6 +149,14 @@ Genera WAV con rasgueos de la guitarra real de la app (`chord-wav.ts`, necesita 
 node tools/qa/chord-detector.js
 ```
 
+## v3-mastil.js · Mástil en la v3 comparado con la clásica
+
+Escritorio e iPhone 13. Pantalla igual que la clásica en 9 pasos (estilo, dificultad, BPM, modo, tónica y escalas), ajustes guardados con la misma forma, partida con teclado (cuenta atrás, puntos, pausa, récord que la clásica lee, reinicio), entradas (cabecera, Juegos › Mástil) y «Volver». Con micrófono simulado (`chord-wav.ts --seq`, necesita ffmpeg), desde la canción «Cinco Acordes» (G D Em C Am, estilo pop): cada acorde del juego marca su carril una vez y los de fuera nunca otro carril; cuenta aparte las repeticiones del acorde que sigue sonando (máximo 2). Necesita `app/dist` con la base por defecto (`npx vite build`). `ONLYMIC=1` hace solo la parte del micrófono.
+
+```bash
+node tools/qa/v3-mastil.js
+```
+
 ## legacy-mastil-mic.js · Mástil (app clásica) con el detector de acordes
 
 Micrófono simulado con 14 rasgueos de guitarra real (`chord-wav.ts --seq`, necesita ffmpeg). Acordes del juego G D Em C Am; también suenan A, E y Dm. Cada acorde del juego debe marcar su carril una vez, los de fuera nunca otro carril, y el fallo por nota pasada espera a la decisión del micrófono. Imprime la comparación con el método anterior (sin `window.TrasteoChord`) sobre el mismo audio.

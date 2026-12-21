@@ -144,12 +144,10 @@ const same = (label, name, a, b) => {
       check(`${tag}: …con el ritmo del reto`, await page.evaluate((p) => !document.getElementById('view-rhythm-cube')?.classList.contains('hidden') && rcPatternKey === p, salto.slice(6)), await page.evaluate(() => rcPatternKey));
       await v3Panels(page);
       const mastil = await page.getAttribute('#weekly-challenge [data-weekly^="mastil:"]', 'data-weekly');
-      const nav = page.waitForRequest((r) => r.url().includes(`vista=reto-mastil-${mastil.slice(7)}`), { timeout: 5000 }).then(() => true).catch(() => false);
       await page.click('#weekly-challenge [data-weekly^="mastil:"]');
-      const went = await nav;
-      await page.waitForTimeout(2500);
-      const gh = await page.evaluate(() => ({ open: !document.getElementById('view-game')?.classList.contains('hidden'), style: document.getElementById('gh-rhythm-style')?.value }));
-      check(`${tag}: la prueba ${mastil} abre el Mástil con ese estilo en la app actual`, went && gh.open && gh.style === mastil.slice(7), JSON.stringify(gh));
+      await page.waitForTimeout(1200);
+      const gh = await page.evaluate(() => ({ v3: !!document.getElementById('root'), open: !!document.getElementById('view-game') && !document.getElementById('view-game').classList.contains('hidden'), style: document.getElementById('gh-rhythm-style')?.value, chords: /bg-amber-500/.test(document.getElementById('gh-mode-chords')?.className || '') }));
+      check(`${tag}: la prueba ${mastil} abre el Mástil de la v3 con ese estilo y en acordes`, gh.v3 && gh.open && gh.style === mastil.slice(7) && gh.chords, JSON.stringify(gh));
       await v3Panels(page);
       await page.click('#weekly-challenge button:has-text("Ranking de la semana")');
       await page.waitForURL(/vista=ranking-semana/, { timeout: 5000 }).catch(() => {});

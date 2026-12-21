@@ -26,6 +26,7 @@ import { clampSongFontSize, clampUiScale } from '../theme';
 import type { Instrument } from '../../data/localStore';
 import { ChordDiagram } from '../chords/ChordDiagram';
 import { ChordModal } from '../chords/ChordModal';
+import { setPlayingSong } from '../../features/games/songContext';
 
 const INSTRUMENTS: { value: Instrument; es: string }[] = [
   { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
@@ -151,6 +152,9 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   };
 
   const shift = transpose - capo;
+  // El Mástil («Canción») toca esta canción con la versión y el tono que hay en pantalla.
+  useEffect(() => { setPlayingSong({ songId: String(song.id), versionId: version.id, shift }); }, [song.id, version.id, shift]);
+  useEffect(() => () => setPlayingSong(null), []);
   const tk = targetKey(version.key || song.key || 'C', shift);
   const show = (ch: string) => formatChordDisplay(ch, prefs.notation);
   const layout = useMemo(() => layoutSong(version.content || '', { shift, flats: tk.flats, easy }), [version.content, shift, tk.flats, easy]);

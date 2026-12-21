@@ -320,6 +320,14 @@ Pedido por el usuario. La v3 pasa a `https://kgonzalez0092.github.io/Trasteo/`; 
 - Salto «Palmas o guitarra»: detección de rasgueos por subida de energía. `tools/qa/legacy-mic.js` 13/13 (antes del cambio
   el rasgueo fuerte daba 4/16 y el flojo 2/16). Sin probar con guitarra real: lo confirma el usuario.
 
+## Bloque 9: «Destreza en el Mástil» en la v3 (21/12/2026) ✅
+- El juego tipo Guitar Hero ya es nativo en la v3 (ver CHANGELOG). Archivos: `app/src/features/games/{mastil,mastilMic,scores,songContext}.ts`,
+  `app/src/ui/games/MastilView.tsx`; cambios en `App.tsx`, `SongView.tsx`, `DailyPanels.tsx`, `LessonsModal.tsx`, `RhythmsTab.tsx`, `nav/legacy.ts`, `audio/synth.ts`.
+- Pruebas: `tests/mastil.test.ts` 9/9 contra el código de la clásica (mutación: 3 fallos); `tools/qa/v3-mastil.js` 55/55 en escritorio
+  e iPhone 13 (mutación del detector: 4 fallos); capturas iguales a la clásica (controles con el mismo tamaño y posición; la zona de juego mide 6 px menos de alto en el móvil).
+- Diferencias conscientes: sin el anuncio simulado; Salto, el ranking y las tareas de clases y grupos (`ct-style`) siguen en la clásica.
+- Sin probar con una guitarra real. Visto en la prueba: un acorde que sigue sonando puede volver a dispararse una vez (igual en la clásica).
+
 ## Bloque 9, primera parte completa: rutina de hoy y reto semanal (21/12/2026) ✅
 - Paneles de la lista trasladados con el mismo marcado y estado. `tools/qa/v3-panels.js` 106/106 en escritorio e iPhone 13,
   con el reloj fijado en tres semanas (retos con «subir», «rutina 3 días» y «oído»; lunes, jueves y domingo): mismo texto en

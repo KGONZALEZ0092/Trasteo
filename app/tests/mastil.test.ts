@@ -1,0 +1,203 @@
+// El Mástil de la v3 (features/games/mastil.ts) frente al de Trasteo clásico (index.html), ejecutado en un contexto
+// aislado con el mismo estado: carriles, notas que caen, batería y bajo, sonido de cada rasgueo y puntuación.
+import { describe, expect, it } from 'vitest';
+import vm from 'node:vm';
+import { extractLegacyCode, plain } from './legacy';
+import { DIFFICULTY, GAME_STYLES, MastilGame, readGameSettings, songChordsForGame, strumPreview, type Difficulty, type GameAudio, type ItemMode, type StrumDir } from '../src/features/games/mastil';
+import { transposeChord } from '../src/music/notes';
+
+const NAMES = [
+  'normalizeRoot', 'parseChordSymbol', 'transposeChord', 'keyUsesFlats', 'spellPc', 'noteToFreq', 'getChordNotes', 'getChordVoicings', 'getChordFretShape',
+  'voicingFreqs', 'chordPitchClasses', 'chordQualityKey', 'ukuleleShape', 'bassShape',
+  'SHARP_NOTES', 'FLAT_TO_SHARP', 'FLAT_NOTES', 'CHORD_SHAPES_GUITAR', 'GTR_OPEN_MIDI', 'OPEN_VOICINGS', 'E_SHAPES', 'A_SHAPES', 'UKE_TUNING', 'BASS_TUNING', 'UKE_COMMON',
+  'NOTE_TO_LATIN', 'FLAT_TO_LATIN', 'SCALE_INTERVALS',
+  'GH_STYLE_CONFIGS', 'GH_EXTRA_STYLES', 'RC_DIFFICULTY',
+  'ghRunning', 'ghNotes', 'ghScore', 'ghCombo', 'ghHits', 'ghAttempts', 'ghBpm', 'ghItemMode', 'ghRhythmStyle', 'ghRhythmStepIndex', 'ghChordStepIndex',
+  'ghSongChordSequence', 'ghDifficulty', 'ghBestCombo', 'ghT0', 'ghGenK', 'ghPerfect', 'ghPool',
+  'ghCfg', 'ghStepDur', 'ghBeatDur', 'ghBarSteps', 'ghWindows', 'ghChordForStep', 'ghStepPlayable', 'ghLaneForChord', 'ghEnsureNotes',
+  'ghPlayStrum', 'ghScheduleBacking', 'ghHitAt', 'rebuildGamePool', 'getActiveSongChordsForGame', 'setGameRhythmStyle',
+] as const;
+
+interface Legacy { run(src: string): unknown; take(): unknown[]; judged(): unknown[] }
+function loadLegacyGame(): Legacy {
+  const prelude = `var notationSystem = 'english', leftHanded = false, ghMicActive = false, ghAnimId = null, ghSpawnTimer = null;
+var songs = [], currentSongId = null, currentTranspose = 0, currentCapo = 0;
+var __els = { 'gh-root': { value: 'G', disabled: false, querySelector(sel) { return /value="(C|D|E|F|G|A|B)"/.test(sel) ? {} : null; } }, 'gh-scale': { value: 'pent_minor' } };
+var document = { getElementById(id) { return __els[id] || null; }, querySelectorAll() { return []; } };
+var __calls = [], __judged = [];
+function ensureAudio() { return {}; }
+function playAcousticString(freq, duration, delay, velocity) { __calls.push(['string', freq, duration, delay, velocity]); }
+function playGameDrum(kind, delay, velocity) { __calls.push(['drum', kind, delay, velocity]); }
+function playDrumHit(kind, delay, velocity) { __calls.push(['kick', delay, velocity]); }
+function playBassNote(note, duration, delay, velocity) { __calls.push(['bass', note, duration, delay, velocity]); }
+function ghJudgeFx(lane, ok, text) { __judged.push({ lane, ok, text }); }
+function updateGuitarHeroHUD() {} function renderGuitarHeroLanes() {} function ghSaveSettings() {} function ghSyncControls() {}
+function stopGuitarHeroLoop() { ghRunning = false; } function resetGuitarHeroScore() {}
+function ensureSongVersions() {} function getActiveVersion(s) { return s.versions[0]; }
+`;
+  const code = prelude + extractLegacyCode(NAMES) + `
+Object.assign(GH_STYLE_CONFIGS, GH_EXTRA_STYLES);
+globalThis.__lg = { run(src) { return eval(src); }, take() { const c = __calls; __calls = []; return c; }, judged() { const j = __judged; __judged = []; return j; } };`;
+  const ctx = vm.createContext({});
+  vm.runInContext(code, ctx);
+  return (ctx as { __lg: Legacy }).__lg;
+}
+
+function recorder(): GameAudio & { calls: unknown[][] } {
+  const calls: unknown[][] = [];
+  return {
+    calls,
+    string: (f, d, dl, v) => { calls.push(['string', f, d, dl, v]); },
+    drum: (k, dl, v) => { calls.push(['drum', k, dl, v]); },
+    kick: (dl, v) => { calls.push(['kick', dl, v]); },
+    bass: (n, d, dl, v) => { calls.push(['bass', n, d, dl, v]); },
+  };
+}
+const round = (x: unknown): unknown => JSON.parse(JSON.stringify(x, (_k, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
+
+const L = loadLegacyGame();
+function setLegacy(o: { style: string; difficulty: Difficulty; mode: ItemMode; root: string; scale: string; bpm?: number }) {
+  L.run(`ghRhythmStyle = ${JSON.stringify(o.style)}; ghDifficulty = ${JSON.stringify(o.difficulty)}; ghItemMode = ${JSON.stringify(o.mode)};
+    __els['gh-root'].value = ${JSON.stringify(o.root)}; __els['gh-scale'].value = ${JSON.stringify(o.scale)}; ghBpm = ${o.bpm ?? 'ghCfg().bpm'};
+    ghNotes = []; ghGenK = 0; ghSchedK = -1; ghCurT = 0; ghRunning = false; ghScore = 0; ghCombo = 0; ghHits = 0; ghAttempts = 0; ghBestCombo = 0;
+    ghPerfect = 0; ghGood = 0; ghMissCount = 0; ghExtra = 0; ghOffsetSum = 0; ghOffsetN = 0; rebuildGamePool();`);
+  L.take(); L.judged();
+}
+function makeV3(o: { style: string; difficulty: Difficulty; mode: ItemMode; root: string; scale: string; bpm?: number }) {
+  const rec = recorder();
+  const g = new MastilGame(rec);
+  g.style = o.style; g.difficulty = o.difficulty; g.itemMode = o.mode; g.root = o.root; g.scale = o.scale as MastilGame['scale'];
+  g.bpm = o.bpm ?? GAME_STYLES[o.style]!.bpm;
+  g.rebuildPool();
+  return { g, rec };
+}
+const STYLES = Object.keys(GAME_STYLES);
+const noteKey = (n: { k: number; t: number; lane: number; label: string; chord: string; isChord: boolean; strumDir: StrumDir | null; accent: boolean }) =>
+  ({ k: n.k, t: n.t, lane: n.lane, label: n.label, chord: n.chord, isChord: n.isChord, strumDir: n.strumDir, accent: n.accent });
+
+describe('Mástil: igual que en Trasteo clásico', () => {
+  it('los mismos 23 estilos, con sus grupos, y las mismas dificultades', () => {
+    const legacyStyles = plain(L.run('GH_STYLE_CONFIGS')) as Record<string, { group?: string }>;
+    // la clásica asigna los grupos al construir el selector
+    L.run(`Object.keys(GH_STYLE_CONFIGS).forEach(k => { if (!GH_STYLE_CONFIGS[k].group) GH_STYLE_CONFIGS[k].group = ({ pop: 'Pop, rock y balada', rock: 'Pop, rock y balada', ballad: 'Pop, rock y balada', folk: 'Pop, rock y balada', balada68: 'Pop, rock y balada', waltz: 'Pop, rock y balada', blues: 'Pop, rock y balada', rumba: 'Flamenco', reggae: 'Funk, reggae y groove', funky: 'Funk, reggae y groove', cumbia: 'Latino y Sudamérica', bossa: 'Jazz y bossa' })[k] || 'Pop, rock y balada'; })`);
+    expect(Object.keys(legacyStyles)).toEqual(STYLES);
+    expect(STYLES.length).toBe(23);
+    expect(plain(L.run('GH_STYLE_CONFIGS'))).toEqual(plain(GAME_STYLES));
+    const d = plain(L.run('RC_DIFFICULTY')) as Record<string, { name: string; good: number; perfect: number; mult: number }>;
+    for (const k of Object.keys(DIFFICULTY)) expect({ name: d[k]!.name, good: d[k]!.good, perfect: d[k]!.perfect, mult: d[k]!.mult }).toEqual(DIFFICULTY[k as Difficulty]);
+  });
+
+  it('carriles y notas que caen: todos los estilos, tónicas, dificultades y modos', () => {
+    let n = 0;
+    for (const style of STYLES) for (const root of ['C', 'G', 'A', 'F', 'B']) for (const difficulty of Object.keys(DIFFICULTY) as Difficulty[]) for (const mode of ['chords', 'notes'] as ItemMode[]) {
+      const scale = mode === 'notes' ? (['pent_minor', 'pent_major', 'blues', 'major'] as const)[n % 4]! : 'pent_minor';
+      const o = { style, difficulty, mode, root, scale };
+      setLegacy(o);
+      const { g } = makeV3(o);
+      expect(g.pool).toEqual(plain(L.run('ghPool')));
+      L.run('ghEnsureNotes(24)'); g.ensureNotes(24);
+      const ln = plain(L.run('ghNotes')) as Parameters<typeof noteKey>[0][];
+      expect(g.notes.map(noteKey)).toEqual(ln.map(noteKey));
+      expect(round(g.windows())).toEqual(round(L.run('ghWindows()')));
+      n++;
+    }
+    expect(n).toBe(23 * 5 * 4 * 2);
+  });
+
+  it('modo «Canción»: carriles y acordes de la canción abierta', () => {
+    const content = '[Am]Hola [G]que tal [F]bien [E7]y tú [Am]otra [C/G]vez [Dm7]fin [Bb]más';
+    for (const shift of [0, 2, -3]) {
+      L.run(`songs = [{ id: 7, title: 'Mi canción', artist: 'Yo', key: 'Am', versions: [{ content: ${JSON.stringify(content)}, key: 'Am' }] }]; currentSongId = 7; currentTranspose = ${shift}; currentCapo = 0;`);
+      const o = { style: 'pop', difficulty: 'normal' as Difficulty, mode: 'chords' as ItemMode, root: 'G', scale: 'song' };
+      setLegacy(o);
+      const legacySong = plain(L.run('getActiveSongChordsForGame()'));
+      const song = songChordsForGame(content, shift, transposeChord, 'Mi canción — Yo', 'Am');
+      expect(song).toEqual(legacySong);
+      const rec = recorder(); const g = new MastilGame(rec);
+      Object.assign(g, { style: 'pop', difficulty: 'normal', itemMode: 'chords', root: 'G', scale: 'song', bpm: 96, song });
+      g.rebuildPool();
+      expect(g.pool).toEqual(plain(L.run('ghPool')));
+      L.run('ghEnsureNotes(30)'); g.ensureNotes(30);
+      expect(g.notes.map(noteKey)).toEqual((plain(L.run('ghNotes')) as Parameters<typeof noteKey>[0][]).map(noteKey));
+    }
+    expect(songChordsForGame('sin acordes', 0, transposeChord, 'X', 'Em')).toEqual({ title: 'X', chords: ['Em'], sequence: ['Em'] });
+  });
+
+  it('batería, bajo y cuenta atrás: los mismos sonidos en el mismo instante', () => {
+    for (const style of STYLES) {
+      const o = { style, difficulty: 'normal' as Difficulty, mode: 'chords' as ItemMode, root: 'D', scale: 'pent_minor' };
+      setLegacy(o);
+      const { g, rec } = makeV3(o);
+      for (let t = -0.5; t < 12; t += 0.37) { L.run(`ghScheduleBacking(${t})`); g.scheduleBacking(t); }
+      expect(round(rec.calls)).toEqual(round(L.take()));
+    }
+  });
+
+  it('cada rasgueo suena igual (abajo, arriba, apagado, bajo y rasgueo flamenco)', () => {
+    for (const style of ['pop', 'rock', 'rumba', 'funky', 'solea', 'bossa']) {
+      const o = { style, difficulty: 'normal' as Difficulty, mode: 'chords' as ItemMode, root: 'A', scale: 'pent_minor' };
+      setLegacy(o);
+      const { g, rec } = makeV3(o);
+      for (const chord of ['C', 'Am', 'G7', 'Fmaj7', 'Bb', 'E', 'Dm7', 'F#m']) for (const dir of ['down', 'up', 'mute', 'bass', 'rasg'] as StrumDir[]) for (const curT of [0, 0.7]) {
+        L.run(`ghCurT = ${curT}; ghPlayStrum(${JSON.stringify(chord)}, ${JSON.stringify(dir)}, true, 0.05)`);
+        g.curT = curT; g.playStrum(chord, dir, true, 0.05);
+      }
+      expect(round(rec.calls)).toEqual(round(L.take()));
+    }
+  });
+
+  it('puntuación: aciertos, perfectos, otro acorde, fuera de ritmo y micrófono', () => {
+    for (const [style, difficulty] of [['rumba', 'normal'], ['funky', 'hard'], ['pop', 'easy'], ['solea', 'master']] as [string, Difficulty][]) {
+      const o = { style, difficulty, mode: 'chords' as ItemMode, root: 'A', scale: 'pent_minor' };
+      setLegacy(o);
+      const { g, rec } = makeV3(o);
+      L.run('ghRunning = true; ghEnsureNotes(16)'); g.running = true; g.ensureNotes(16);
+      const notes = g.notes.slice();
+      const judged: unknown[] = [];
+      let i = 0;
+      for (const n of notes) {
+        // a tiempo, un poco pronto, tarde, otro carril, fuera de ritmo, con micrófono…
+        const kind = i++ % 6;
+        const t = kind === 0 ? n.t : kind === 1 ? n.t - 0.03 : kind === 2 ? n.t + 0.06 : kind === 5 ? n.t + 0.012 : n.t;
+        const lane = kind === 3 ? (n.lane + 1) % g.pool.length : kind === 4 ? -1 : n.lane;
+        const tt = kind === 4 ? n.t + 0.5 * g.stepDur() : t;
+        const mic = kind === 5;
+        L.run(`ghHitAt(${lane}, ${tt}, { mic: ${mic} })`);
+        const r = g.hitAt(lane, tt, mic);
+        if (r) judged.push(r);
+      }
+      expect(round(judged)).toEqual(round(L.judged()));
+      expect(round(rec.calls)).toEqual(round(L.take()));
+      const st = plain(L.run('({ s: ghScore, c: ghCombo, h: ghHits, a: ghAttempts, b: ghBestCombo, p: ghPerfect, g: ghGood, x: ghExtra, o: ghOffsetSum, n: ghOffsetN })'));
+      expect(round({ s: g.score, c: g.combo, h: g.hits, a: g.attempts, b: g.bestCombo, p: g.perfect, g: g.good, x: g.extra, o: g.offsetSum, n: g.offsetN })).toEqual(round(st));
+      expect(g.notes.map((n) => n.result)).toEqual((plain(L.run('ghNotes')) as { result: unknown }[]).map((n) => n.result));
+    }
+  });
+
+  it('elegir estilo trae su tempo y su tónica', () => {
+    for (const style of STYLES) {
+      L.run(`__els['gh-root'].value = 'G'; setGameRhythmStyle(${JSON.stringify(style)})`);
+      const g = new MastilGame(recorder()); g.root = 'G'; g.setStyle(style);
+      expect({ bpm: g.bpm, root: g.root }).toEqual(plain(L.run(`({ bpm: ghBpm, root: __els['gh-root'].value })`)));
+    }
+  });
+
+  it('ajustes guardados y vista previa del rasgueo', () => {
+    expect(readGameSettings('{"style":"bossa","difficulty":"hard","bpm":300}')).toEqual({ style: 'bossa', difficulty: 'hard', bpm: 180 });
+    expect(readGameSettings('{"style":"nada","difficulty":"x"}')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100 });
+    expect(readGameSettings('no es json')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100 });
+    expect(strumPreview(GAME_STYLES.rumba!)).toBe('↓↑ ✕↑ ↓↑ ✕↑');
+  });
+
+  it('el fotograma da por falladas las notas pasadas, con el margen del micrófono', () => {
+    let now = 0;
+    const g = new MastilGame(recorder(), () => now);
+    g.style = 'rock'; g.bpm = 120; g.rebuildPool(); g.start();
+    now = 2000 + 1000 * 0.4; // t = 0,4 s: la nota de 0 s queda atrás
+    g.frame(0.5);
+    expect(g.missCount).toBe(0);
+    g.frame(0);
+    expect(g.missCount).toBeGreaterThan(0);
+    expect(g.combo).toBe(0);
+  });
+});
