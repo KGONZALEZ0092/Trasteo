@@ -244,7 +244,9 @@ async function changesScript(page) {
           pattern: typeof rcPattern !== 'undefined' ? JSON.stringify(rcPattern) : null, style: document.getElementById('gh-rhythm-style')?.value ?? null,
         }));
       }
-      check(`${label}: «${sel}» (${id}) abre el juego en la app actual igual que si se pulsa allí`, JSON.stringify(res.legacy) === JSON.stringify(res.v3) && res.v3.legacy && (game === 'salto' ? res.v3.cube : res.v3.game), res);
+      if (game === 'salto') check(`${label}: «${sel}» (${id}) abre el juego en la app actual igual que si se pulsa allí`, JSON.stringify(res.legacy) === JSON.stringify(res.v3) && res.v3.legacy && res.v3.cube, res);
+      // El Mástil ya es de la v3: se abre en ella con el mismo estilo que en la app actual
+      else check(`${label}: «${sel}» (${id}) abre el Mástil de la v3 con el mismo estilo que la app actual`, !res.v3.legacy && res.v3.game && res.legacy.game && res.v3.style === res.legacy.style && !res.v3.lessons, res);
     }
 
     // ---------- Cambios (modo Toque, reloj simulado) ----------

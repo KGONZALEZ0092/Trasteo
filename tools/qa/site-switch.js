@@ -85,9 +85,10 @@ async function externals(ctx) {
     // 2) Pantallas de la v3 se quedan; lo demás va a la clásica con sus parámetros
     await go(`${BASE}?vista=afinador`);
     check(`${label}: ?vista=afinador se queda en la v3 (afinador abierto)`, at().pathname === '/Trasteo/' && await page.locator('#tuner-view, [data-view="tuner"], h2:has-text("Afinador")').count() > 0, page.url());
+    await go(`${BASE}?vista=mastil`, 1800);
+    check(`${label}: ?vista=mastil se queda en la v3 (Mástil abierto)`, at().pathname === '/Trasteo/' && await page.evaluate(() => !!document.getElementById('view-game') && !!document.getElementById('root')), page.url());
     for (const [q, what, test] of [
       ['?vista=salto', 'el Salto (o, sin PRO, la ventana del plan PRO, como en la app anterior)', () => page.evaluate(() => !document.getElementById('view-rhythm-cube').classList.contains('hidden') || !!document.querySelector('#pro-modal:not(.hidden)'))],
-      ['?vista=mastil', 'el Mástil', () => page.evaluate(() => !document.getElementById('view-game').classList.contains('hidden'))],
       ['?cancion=11', 'la canción', () => page.evaluate(() => !document.getElementById('view-song').classList.contains('hidden'))],
       ['?vista=ajustes', 'Ajustes', () => page.evaluate(() => !document.getElementById('settings-modal').classList.contains('hidden'))],
       ['?vista=setlists', 'la pestaña de setlists', () => page.evaluate(() => /amber-500/.test(document.getElementById('tab-setlists').className))],
@@ -105,8 +106,11 @@ async function externals(ctx) {
       await go(BASE, 1800); await act(); await page.waitForURL(/\/clasica\//, { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(2600);
       check(`${label}: ${name} abre Trasteo clásico en su sitio`, at().pathname === '/Trasteo/clasica/' && await expect(), page.url());
     };
-    await bridge('«Mástil» (juegos)', async () => { if (label === 'desktop') await page.click('#game-header-btn'); else { await page.locator('#bottom-nav button', { hasText: 'Juegos' }).click(); await page.locator('.bn-panel button', { hasText: 'Mástil' }).click(); } },
-      () => page.evaluate(() => !document.getElementById('view-game').classList.contains('hidden')));
+    // El Mástil ya es de la v3: se abre en la raíz, sin ir a la clásica
+    await go(BASE, 1800);
+    if (label === 'desktop') await page.click('#game-header-btn'); else { await page.locator('#bottom-nav button', { hasText: 'Juegos' }).click(); await page.locator('.bn-panel button', { hasText: 'Mástil' }).click(); }
+    await page.waitForTimeout(1200);
+    check(`${label}: «Mástil» (juegos) se abre en la v3`, at().pathname === '/Trasteo/' && await page.evaluate(() => !!document.getElementById('view-game') && !!document.getElementById('root')), page.url());
     await bridge('«Banda» de la canción', async () => { await page.getByText('Canción Uno').first().click(); await page.waitForTimeout(400); if (label === 'mobile' && !(await page.locator('#song-band-btn').isVisible())) await page.locator('button', { hasText: 'Controles' }).first().click(); await page.click('#song-band-btn'); },
       () => page.evaluate(() => !document.getElementById('view-song').classList.contains('hidden') && /Canción Uno/.test(document.getElementById('view-song').textContent)));
     await bridge('«Setlists de grupo»', async () => { await page.locator('button[aria-pressed]', { hasText: 'Setlists' }).first().click(); await page.click('#setlists-group-btn'); },

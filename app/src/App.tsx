@@ -26,6 +26,15 @@ import { ScalesView } from './ui/tools/ScalesView';
 import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 import { PlayableModal } from './ui/discover/PlayableModal';
+import { MastilView, type MastilStart } from './ui/games/MastilView';
+import { DEMO_SONG, songChordsForGame, type SongChords } from './features/games/mastil';
+import { playingSong } from './features/games/songContext';
+import { bestVotedVersion } from './features/library/filterSongs';
+import { transposeChord } from './music/notes';
+import { PATH_NODES } from './features/learn/learn';
+import { RHYTHM_LIBRARY } from './features/learn/rhythmData';
+import { weeklyState } from './features/progress/weekly';
+import type { Difficulty } from './features/games/mastil';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -35,9 +44,9 @@ function readSongFromHistory(): string | null {
 }
 
 // Pantallas de herramientas que ya tiene la v3, con su dirección (?vista=…), igual que en la app actual.
-type Tool = 'tuner' | 'scales';
-const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador', scales: 'escalas' };
-const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner', escalas: 'scales' };
+type Tool = 'tuner' | 'scales' | 'mastil';
+const TOOL_SLUG: Record<Tool, LegacyView> = { tuner: 'afinador', scales: 'escalas', mastil: 'mastil' };
+const SLUG_TOOL: Partial<Record<LegacyView, Tool>> = { afinador: 'tuner', escalas: 'scales', mastil: 'mastil' };
 function readToolFromHistory(): Tool | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string };
   return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
@@ -130,9 +139,29 @@ function Shell() {
 
   const openTool = useCallback((t: Tool) => {
     if (readToolFromHistory() === t) return;
-    try { window.history.pushState({ trasteo: 'view', id: t }, '', `${basePath()}?vista=${TOOL_SLUG[t]}`); } catch { /* sin historial */ }
+    try {
+      // Desde Aprende (Ritmos o el Camino), la pantalla sustituye a la ventana, como en la clásica (closeLessons).
+      const st = { trasteo: 'view', id: t }, url = `${basePath()}?vista=${TOOL_SLUG[t]}`;
+      if (readLearnFromHistory()) window.history.replaceState(st, '', url); else window.history.pushState(st, '', url);
+    } catch { /* sin historial */ }
+    setLearn(null);
     setTool(t);
   }, []);
+  // El Mástil: acordes de la canción abierta (o de la primera) y, desde retos, Ritmos o el Camino, su estilo y meta.
+  const [mastil, setMastil] = useState<{ song: SongChords; fromSong: boolean; start: MastilStart | null } | null>(null);
+  const mastilSong = useCallback((): { song: SongChords; fromSong: boolean } => {
+    const ps = playingSong();
+    const target = (ps && songs.find((s) => String(s.id) === ps.songId)) || songs[0];
+    if (!target) return { song: DEMO_SONG, fromSong: false };
+    const ver = (ps && target.versions.find((v) => v.id === ps.versionId)) || bestVotedVersion(target);
+    const shift = ps && String(target.id) === ps.songId ? ps.shift : 0;
+    const title = `${target.title}${target.artist ? ' — ' + target.artist : ''}`;
+    return { song: songChordsForGame(ver.content || '', shift, transposeChord, title, ver.key || target.key || 'Am'), fromSong: !!ps };
+  }, [songs]);
+  const openMastil = useCallback((start: MastilStart | null = null) => {
+    setMastil({ ...mastilSong(), start });
+    openTool('mastil');
+  }, [mastilSong, openTool]);
   const closeTool = useCallback(() => {
     if (readToolFromHistory()) window.history.back();
     else setTool(null);
@@ -143,10 +172,25 @@ function Shell() {
       if (p) { setDictTab(undefined); setPanel(p); return true; }
       const lt = learnTabFromSlug(v);
       if (lt) { openLearn(lt); return true; }
+      const GOAL = 'Meta: al menos 20 golpes con un 65% de precisión';
+      if (v === 'mastil') { openMastil(); return true; }
+      const reto = /^reto-mastil-([a-z0-9]+)$/.exec(v);
+      if (reto) {
+        if (weeklyState(store.readScores(), new Date()).done['mastil:' + reto[1]]) { toast(tr.tx('Esta prueba ya está superada')); return true; }
+        openMastil({ style: reto[1], chords: true, goal: GOAL }); return true;
+      }
+      const ritmo = /^ritmo-mastil-([a-z0-9]+)$/.exec(v);
+      if (ritmo) { const r = RHYTHM_LIBRARY.find((x) => x.id === ritmo[1]); if (!r?.mastil) return true; openMastil({ style: r.mastil, chords: true }); return true; }
+      const camino = /^camino-(\d+)$/.exec(v);
+      if (camino) {
+        const n = PATH_NODES[Number(camino[1])];
+        if (n?.type !== 'mastil') return false;
+        openMastil({ style: n.ref, chords: true, difficulty: (n.diff || 'normal') as Difficulty, goal: GOAL }); return true;
+      }
       const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true;
     });
     return () => setNativeViews(null);
-  }, [openTool, openLearn]);
+  }, [openTool, openLearn, openMastil, store, toast, tr]);
 
   useEffect(() => {
     const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); };
@@ -211,6 +255,8 @@ function Shell() {
     <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
       {tool === 'tuner' ? (
         <TunerView onBack={closeTool} />
+      ) : tool === 'mastil' ? (
+        <MastilView key={mastil ? 'm' : 'b'} onBack={closeTool} {...(mastil ?? { ...mastilSong(), start: null })} />
       ) : tool === 'scales' ? (
         <ScalesView onBack={closeTool} />
       ) : song ? (
@@ -220,7 +266,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
