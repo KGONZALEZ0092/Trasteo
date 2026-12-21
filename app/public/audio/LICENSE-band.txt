@@ -6,7 +6,7 @@ Instrumentos de la Banda (todos CC0 1.0 Universal: dominio público, uso comerci
   sax.mp3 (saxo tenor): Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL
 - bass.mp3 (bajo eléctrico «Black and Blue Basses», darkblack): Karoryfer Samples,
   https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
-- ukulele.mp3 (ukelele tenor): FreePats, https://github.com/freepats/ukulele1
+- ukulele.mp3 (ukelele tenor) y el golpe en la tapa de drums.mp3: FreePats, https://github.com/freepats/ukulele1
 - electric.mp3 (guitarra eléctrica Gretsch, limpia): «Black And Green Guitars», Karoryfer Samples,
   https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
 Generados con tools/audio/build-piano-sprite.mjs, build-drums-sprite.mjs y build-band-sprites.mjs.

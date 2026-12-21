@@ -9,7 +9,7 @@
 // esa cuerda se vuelve a tocar (o un ✕ la apaga) y el rasgueo se humaniza un poco.
 import { ensureAudio, karplusStrongBuffer, noiseBuffer, playGameDrum, studioInput } from './synth';
 import type { RhythmEvent } from '../features/learn/rhythms';
-import { electricGtr, nylonGtr, ukulele, type SpriteSampler } from './sampler';
+import { drumKit, electricGtr, nylonGtr, ukulele, type SpriteSampler } from './sampler';
 
 export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64]; // Mi grave … Mi agudo (MIDI)
 
@@ -146,11 +146,14 @@ export function planGuitar(events: AnyEvent[], opts: { ring?: number; humanize?:
 }
 
 // ---------- Guitarra elegida (acústica, clásica o eléctrica) ----------
-export type GuitarTone = 'steel' | 'nylon' | 'electric' | 'ukulele';
+/** flamenco: la guitarra española con ataque más brillante y seco, menos sustain y golpe en la tapa en los ✕
+ *  (aproximación: no hay guitarra flamenca grabada con licencia CC0). */
+export type GuitarTone = 'steel' | 'nylon' | 'electric' | 'ukulele' | 'flamenco';
 let tone: GuitarTone = 'steel';
-const TONE_SAMPLER: Partial<Record<GuitarTone, SpriteSampler>> = { nylon: nylonGtr, electric: electricGtr, ukulele };
+const TONE_SAMPLER: Partial<Record<GuitarTone, SpriteSampler>> = { nylon: nylonGtr, electric: electricGtr, ukulele, flamenco: nylonGtr };
+const GOLPE = 26; // drums.mp3: golpe en la tapa
 /** Guitarra con la que suenan Ritmos (y lo que use playStrumEvents) a partir de ahora. */
-export function setGuitarTone(t: GuitarTone): void { tone = t; TONE_SAMPLER[t]?.prefetch(); }
+export function setGuitarTone(t: GuitarTone): void { tone = t; TONE_SAMPLER[t]?.prefetch(); if (t === 'flamenco') drumKit.prefetch(); }
 export const getGuitarTone = () => tone;
 
 // ---------- Muestras ----------
@@ -253,7 +256,7 @@ export function stopGuitar(): void {
 type LogEntry = { f: number; t: number; end: number; at: number; string: number; mode: 'muestra' | 'sintesis'; sampleMidi?: number; rate?: number; offset?: number };
 const testLog = (e: LogEntry) => { const w = window as unknown as { __trasteoGuitar?: LogEntry[] }; if (Array.isArray(w.__trasteoGuitar)) w.__trasteoGuitar.push(e); };
 
-function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }, nodes: AudioScheduledSourceNode[], alt?: SpriteSampler) {
+function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }, nodes: AudioScheduledSourceNode[], alt?: SpriteSampler, altDest?: AudioNode) {
   const start = t0 + v.t, end = t0 + v.end;
   const log: LogEntry = { f: v.freq, t: v.t, end: v.end, at: start, string: v.string, mode: 'sintesis' };
   const cut = v.cut ?? 0.025;
@@ -265,7 +268,7 @@ function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { bo
       if (v.string < 2) return;
       while (midi < 60) midi += 12;
     }
-    const g = c.createGain(); g.connect(room.dry);
+    const g = c.createGain(); g.connect(altDest ?? room.dry);
     const src = alt.note(c, start, midi, v.velocity * GUITAR_GAIN * (alt === ukulele ? 1.3 : 1.15), Math.max(0.02, end - start), g, cut * 3);
     if (src) { nodes.push(src); testLog({ ...log, mode: 'muestra' }); }
     return;
@@ -313,8 +316,24 @@ function renderPlan(plan: GuitarPlan, dest?: AudioNode, c0?: BaseAudioContext, u
   const { out, room, nodes } = newSession(c, dest);
   const t0 = c.currentTime;
   const alt = TONE_SAMPLER[useTone];
-  for (const v of plan.voices) renderVoice(c, v, t0, room, nodes, alt && alt.isReady(c) ? alt : undefined);
-  for (const d of plan.drums) nodes.push(...playGameDrum(d.drum, d.delay, d.velocity, out));
+  const flamenco = useTone === 'flamenco';
+  let altDest: AudioNode = room.dry;
+  if (flamenco) {
+    // Brillo y ataque de una guitarra flamenca (tapa fina, cuerdas bajas): más agudos y presencia, menos graves.
+    const lo = c.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 200; lo.gain.value = -4;
+    const pres = c.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 2800; pres.Q.value = 0.9; pres.gain.value = 5;
+    const air = c.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 6000; air.gain.value = 4;
+    lo.connect(pres); pres.connect(air); air.connect(room.dry); altDest = lo;
+  }
+  for (const v of plan.voices) renderVoice(c, flamenco ? { ...v, end: Math.min(v.end, v.t + 0.7) } : v, t0, room, nodes, alt && alt.isReady(c) ? alt : undefined, altDest);
+  for (const d of plan.drums) {
+    if (flamenco && d.drum === 'chuck' && drumKit.isReady(c)) {
+      const g = c.createGain(); g.connect(out);
+      const src = drumKit.note(c, t0 + d.delay, GOLPE, 0.5 * (d.velocity || 1), 0.25, g, 0.05);
+      if (src) nodes.push(src);
+    }
+    nodes.push(...playGameDrum(d.drum, d.delay, flamenco && d.drum === 'chuck' ? d.velocity * 0.5 : d.velocity, out));
+  }
 }
 
 const humanize = () => Math.random() * 2 - 1;
@@ -326,6 +345,7 @@ export async function playStrumEvents(events: RhythmEvent[], opts: { dest?: Audi
   stopGuitar(); const my = ++playSeq;
   await guitarReady(c);
   const alt = TONE_SAMPLER[tone]; if (alt) await alt.ready(c, 4000);
+  if (tone === 'flamenco') await drumKit.ready(c, 4000);
   if (my !== playSeq) return; // mientras cargaban las muestras se pidió otro sonido o se paró
   renderPlan(planGuitar(events, { humanize }), opts.dest, c, tone);
 }

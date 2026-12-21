@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Ritmos: guitarra «Flamenca» aproximada] · 21/12/2026 · Ritmos
+
+- Nueva opción «Flamenca» en el selector de instrumento de Ritmos. No existe guitarra flamenca grabada con licencia CC0, así que es una aproximación sobre la guitarra española grabada (Meta Nylon Guitar): más agudos y presencia, menos graves, menos sustain y un golpe en la tapa grabado (FreePats, CC0) en cada ✕.
+- Prueba básica en navegador (escritorio e iPhone 13): suena con la guitarra grabada y los golpes; sin errores.
+
 ## [Ritmos con guitarra española, acústica, eléctrica o ukelele, y corte más realista] · 21/12/2026 · Ritmos
 
 - Ritmos: nuevo selector «Instrumento» (Española, Acústica, Eléctrica, Ukelele); se recuerda en el dispositivo y también lo usa «Cómo tocarla» en la canción. Eléctrica: Gretsch limpia de Karoryfer «Black And Green Guitars» (CC0). Ukelele: FreePats (CC0), solo sus 4 cuerdas. Española: Meta Nylon Guitar (CC0).
