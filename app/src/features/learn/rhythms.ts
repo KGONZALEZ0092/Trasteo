@@ -48,9 +48,52 @@ export function rhythmStrumAt(chord: string, dir0: string, when: number, accent:
   return out;
 }
 
+/** ¿Se toca con rasgueado flamenco? Los palos y las técnicas de mano derecha flamenca. */
+export const usesFlamencoStrum = (r: Rhythm) => r.cat === 'flamenco' || ['abanico', 'rasgueo4', 'alzapua'].includes(r.id);
+
+/** Rasgueado flamenco real (v3): cada golpe de la mano es un barrido de cuerdas con su propio dedo.
+ *  · R (rasgueo continuo e-a-m-i): cuatro barridos hacia abajo muy seguidos, en crescendo, que caen dentro del paso.
+ *  · Acento con R en los palos de 12 (bulería, soleá, alegrías…): abanico en tresillo, dedos ↓, pulgar ↓, pulgar ↑.
+ *  · D con la uña del índice: barrido rápido y brillante; U: índice hacia arriba sobre las 4 agudas.
+ *  · Pulgar (p): barrido lento y redondo de graves a agudas. */
+export function flamencoStrumAt(chord: string, dir0: string, when: number, accent: boolean, stepSec: number, twelve: boolean): RhythmEvent[] {
+  const v = getChordVoicings(chord)[0];
+  if (!v) return rhythmStrumAt(chord, dir0, when, accent, true);
+  const freqs = voicingFreqs(v.shape);
+  const strs = v.shape.map((f, i) => (f < 0 ? -1 : i)).filter((i) => i >= 0);
+  const out: RhythmEvent[] = [];
+  const base = accent ? 0.13 : 0.09;
+  const sweep = (t: number, up: boolean, perStr: number, vel: number, dur: number, onlyTop = 0) => {
+    let idx = freqs.map((_, k) => k);
+    if (onlyTop) idx = idx.slice(-onlyTop);
+    if (up) idx.reverse();
+    idx.forEach((k, n) => out.push({ kind: 'string', freq: freqs[k]!, duration: dur, delay: t + n * perStr, velocity: vel * (1 - n * 0.03), string: strs[k] }));
+  };
+  const dir = dir0;
+  if (dir === 'X') return [{ kind: 'drum', drum: 'chuck', delay: when, velocity: accent ? 0.16 : 0.1 }];
+  if (dir === 'R') {
+    if (twelve && accent) {
+      // Abanico: tres golpes iguales repartidos en el tiempo (tresillo).
+      const g = Math.min(stepSec / 3, 0.16);
+      sweep(when, false, 0.006, base, 0.5);            // dedos ↓
+      sweep(when + g, false, 0.011, base * 0.9, 0.5);  // pulgar ↓
+      sweep(when + 2 * g, true, 0.009, base * 0.85, 0.6, 4); // pulgar ↑
+      return out;
+    }
+    // Rasgueo continuo: e, a, m, i. El último, el más fuerte.
+    const g = Math.min(stepSec * 0.85 / 4, 0.045);
+    [0.6, 0.7, 0.82, 1].forEach((m, n) => sweep(when + n * g, false, 0.005, base * m, n === 3 ? 0.7 : 0.25));
+    return out;
+  }
+  if (dir === 'p' || dir === 'P') { if (dir === 'P') { out.push({ kind: 'string', freq: freqs[0]!, duration: 0.7, delay: when, velocity: 0.14, string: strs[0] }); return out; } sweep(when, false, 0.013, base * 0.9, 0.6); return out; }
+  if (dir === 'U' || dir === 'u') { sweep(when, true, 0.008, base * 0.75, 0.5, 4); return out; }
+  sweep(when, false, 0.007, base, 0.6); // D / a: índice o dedos hacia abajo
+  return out;
+}
+
 /** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
 /** opts (v3): tempo = factor de velocidad (0,7 = lento); bars = otra progresión, un acorde por compás. */
-export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[] } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
   const stepSec = 60 / (r.bpm * (opts.tempo ?? 1)) / r.sub;
   const cycle = r.beats * r.sub;
   const bars = opts.bars?.length ? opts.bars : r.bars;
@@ -63,7 +106,10 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     const ch = r.strum[i % r.strum.length]!;
     if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
-    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i, opts.bars), ch, when, acc, withStrings));
+    if (ch && ch !== '-') {
+      const chord = rhythmChordAt(r, c, i, opts.bars);
+      events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
+    }
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }
   return { events, steps, stepSec, end: nCycles * cycle * stepSec * 1000 + 300 };

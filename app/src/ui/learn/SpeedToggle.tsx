@@ -1,10 +1,12 @@
-// Interruptor «Normal / Lento» que va debajo de cada «Escuchar» (Ritmos y arpegios del diccionario).
-export function SpeedToggle({ slow, onChange, tx }: { slow: boolean; onChange: (slow: boolean) => void; tx: (s: string) => string }) {
-  const btn = (on: boolean) => `flex-1 px-2 py-0.5 text-[10px] font-bold transition ${on ? 'bg-stone-900 text-white' : 'bg-white text-stone-600'}`;
+// Interruptor de velocidad que va debajo de cada «Escuchar»: «Normal / Lento» (arpegios del diccionario) o
+// «Lento / Normal / Rápido» (Ritmos, con fast).
+export type Speed = 'slow' | 'normal' | 'fast';
+export function SpeedToggle({ speed, onChange, tx, fast = false }: { speed: Speed; onChange: (v: Speed) => void; tx: (s: string) => string; fast?: boolean }) {
+  const btn = (on: boolean) => `flex-1 px-1.5 py-0.5 text-[10px] font-bold transition ${on ? 'bg-stone-900 text-white' : 'bg-white text-stone-600'}`;
+  const opts: [Speed, string][] = fast ? [['slow', 'Lento'], ['normal', 'Normal'], ['fast', 'Rápido']] : [['normal', 'Normal'], ['slow', 'Lento']];
   return (
     <div role="group" aria-label={tx('Velocidad')} data-speed-toggle="" className="mt-1 flex rounded-lg border border-[#DED5C1] overflow-hidden">
-      <button type="button" aria-pressed={!slow} onClick={() => onChange(false)} className={btn(!slow)}>{tx('Normal')}</button>
-      <button type="button" aria-pressed={slow} onClick={() => onChange(true)} className={btn(slow)}>{tx('Lento')}</button>
+      {opts.map(([v, label]) => <button key={v} type="button" data-speed={v} aria-pressed={speed === v} onClick={() => onChange(v)} className={btn(speed === v)}>{tx(label)}</button>)}
     </div>
   );
 }
