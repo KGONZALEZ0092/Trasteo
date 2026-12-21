@@ -18,7 +18,7 @@ const ORIGIN = 'https://app.local';
 const BLANK = `${ORIGIN}/Trasteo/v3/vacio`;
 
 const AUDIO_SPY = () => {
-  window.__osc = [];
+  window.__osc = []; window.__trasteoGuitar = [];
   const orig = BaseAudioContext.prototype.createOscillator;
   BaseAudioContext.prototype.createOscillator = function () {
     const o = orig.call(this); const ctx = this; let logged = false;
@@ -27,11 +27,20 @@ const AUDIO_SPY = () => {
     return o;
   };
 };
-const takeOsc = (page) => page.evaluate(() => { const o = window.__osc.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; return o; });
-const sameOsc = (a, b) => a.length === b.length && a.every((x, i) => {
-  const [p, t] = x.split('@'), [q, u] = b[i].split('@');
-  return p === q && Math.abs(Number(t) - Number(u)) <= 0.02;
+// Los arpegios de la v3 suenan con la guitarra (muestras grabadas), que apunta cada nota en __trasteoGuitar.
+const takeOsc = (page) => page.evaluate(() => {
+  const g = (window.__trasteoGuitar || []).map((x) => ({ f: Math.round(x.f * 100) / 100, t: x.t, type: 'guitarra' }));
+  const o = [...window.__osc, ...g].sort((a, b) => a.t - b.t).map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; window.__trasteoGuitar = []; return o;
 });
+const settleOsc = async (page, ms = 6000) => { let n = -1; for (let t = 0; t < ms; t += 250) { const k = await page.evaluate(() => window.__osc.length + (window.__trasteoGuitar || []).length); if (k > 0 && k === n) return; n = k; await page.waitForTimeout(250); } };
+// Mismo tono (la onda triangular de la actual o la guitarra de la v3) y mismo momento (±20 ms, ±25 ms con el
+// pequeño adelanto o retraso humano de la guitarra), sin importar el orden.
+const sameOsc = (a, b) => {
+  if (a.length !== b.length) return false;
+  const used = new Array(b.length).fill(false);
+  const tone = (p, q) => p === q || (() => { const [k1, f1] = p.split(':'), [k2, f2] = q.split(':'); return [k1, k2].sort().join() === 'guitarra,triangle' && Math.abs(f1 / f2 - 1) < 0.002; })();
+  return a.every((x) => { const [p, t] = x.split('@'); const j = b.findIndex((y, k) => { if (used[k]) return false; const [q, u] = y.split('@'); return tone(p, q) && Math.abs(Number(t) - Number(u)) <= 0.025; }); if (j < 0) return false; used[j] = true; return true; });
+};
 
 const legacyBoot = async (page, q = '?vista=diccionario') => {
   await page.goto(`${ORIGIN}/Trasteo/${q}`, { waitUntil: 'load' }); await page.waitForTimeout(2300);
@@ -78,7 +87,7 @@ const gridItem = (page, i) => page.locator('#explorer-chords-grid > *').nth(i).c
 
 async function script(page) {
   const out = [];
-  const step = async (name, fn) => { await fn(); await page.waitForTimeout(150); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
+  const step = async (name, fn) => { await fn(); await page.waitForTimeout(150); if (/escuchar/.test(name)) await settleOsc(page); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
   await takeOsc(page);
   await step('inicio', async () => {});
   await step('elige G', () => gridItem(page, 14));

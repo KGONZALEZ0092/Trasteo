@@ -1,0 +1,11 @@
+guitar-steel.mp3 / guitar-steel.json
+
+Origen: «Meta Steel Guitar», de Meta Open Sound (Creative Audio team de Meta)
+https://github.com/facebookincubator/Meta-open-sound — systems/instruments/meta-steel-guitar
+Licencia: Creative Commons CC0 1.0 Universal (dominio público): uso comercial, modificación y
+redistribución permitidos, sin obligación de atribución.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Trasteo usa 60 de sus 375 muestras (trastes 0, 3, 6, 9 y 12 de cada cuerda, capas Vel02 y Vel03),
+recortadas a 1,6 s con un final suave y unidas en un MP3 de 64 kbps.
+Se regeneran con: node tools/audio/build-guitar-sprite.mjs <carpeta ogg de meta-steel-guitar>

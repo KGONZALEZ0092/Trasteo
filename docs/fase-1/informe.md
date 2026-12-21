@@ -295,6 +295,14 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Sonido de guitarra real en Ritmos, «Cómo tocarla» y arpegios (21/12/2026) ✅
+- Muestras «Meta Steel Guitar» (Meta Open Sound, CC0 1.0, licencia leída en su repositorio): 60 notas, ≈ 770 KB,
+  carga diferida. Motor `app/src/audio/guitar.ts` con cuerda real por nota, resonancia hasta volver a tocar la cuerda,
+  apagado con ✕, humanización y guitarra sintetizada de respaldo sin conexión.
+- Pruebas: `tests/guitar.test.ts`; `tools/qa/v3-guitar-audio.js` 39/39 (salida grabada: notas del acorde en cada
+  tramo, sin saturar; mutación del desplazamiento de muestras: 6 fallos); v3-rhythms 44/44, v3-dictionary 25/25,
+  v3-feedback 39/39. Sin probar en un altavoz real: lo valora el usuario.
+
 ## Micrófono en la app actual y Salto con guitarra (21/12/2026) ✅
 - La sensibilidad del micrófono se aplica también en la app actual, donde siguen los juegos. Ajuste compartido con la v3.
 - Salto «Palmas o guitarra»: detección de rasgueos por subida de energía. `tools/qa/legacy-mic.js` 13/13 (antes del cambio

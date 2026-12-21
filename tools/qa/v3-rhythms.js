@@ -37,7 +37,7 @@ function wavChords(name) {
 }
 
 const AUDIO_SPY = () => {
-  window.__osc = []; window.__drums = 0;
+  window.__osc = []; window.__drums = 0; window.__trasteoGuitar = [];
   const orig = BaseAudioContext.prototype.createOscillator;
   BaseAudioContext.prototype.createOscillator = function () {
     const o = orig.call(this); const ctx = this; let logged = false;
@@ -55,6 +55,7 @@ const AUDIO_SPY = () => {
       // La v3 toca las cuerdas de «Ritmos» con una cuerda pulsada (búfer de 1,6 s): se mide su tono real por
       // autocorrelación del sonido. El ruido de la percusión (búfer de 0,5 s) sigue apuntándose como «ruido».
       const b = s.buffer; let rec = { f: 'ruido', type: 'noise' };
+      if (b && b.duration > 10) return st(when, ...r); // muestras de guitarra: se apuntan en __trasteoGuitar
       if (b && b.duration > 1) {
         const x = b.getChannelData(0), sr = b.sampleRate; let best = -1, lag0 = 0;
         for (let lag = Math.floor(sr / 1400); lag < Math.floor(sr / 30); lag++) { let acc = 0; for (let n = 1000; n < 5000; n++) acc += x[n] * x[n + lag]; if (acc > best) { best = acc; lag0 = lag; } }
@@ -65,12 +66,22 @@ const AUDIO_SPY = () => {
     return s;
   };
 };
-const takeOsc = (page) => page.evaluate(() => { const o = window.__osc.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; return o; });
-const sameOsc = (a, b) => a.length === b.length && a.every((x, i) => {
-  const [p, t] = x.split('@'), [q, u] = b[i].split('@');
-  const sameTone = p === q || (() => { const [k1, f1] = p.split(':'), [k2, f2] = q.split(':'); return [k1, k2].sort().join() === 'cuerda,triangle' && Math.abs(f1 / f2 - 1) < 0.02; })();
-  return sameTone && Math.abs(Number(t) - Number(u)) <= 0.03;
+// La guitarra de la v3 (muestras reales o síntesis) apunta cada nota que toca (tono y momento) en __trasteoGuitar.
+const takeOsc = (page) => page.evaluate(() => {
+  const g = (window.__trasteoGuitar || []).map((x) => ({ f: Math.round(x.f * 100) / 100, t: x.t, type: 'cuerda' }));
+  const o = [...window.__osc, ...g].map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`);
+  window.__osc = []; window.__trasteoGuitar = []; return o;
 });
+const takeGuitar = (page) => page.evaluate(() => window.__trasteoGuitar.slice());
+// Espera a que lo programado deje de crecer (la v3 espera a las muestras la primera vez).
+const settleOsc = async (page, ms = 6000) => { let n = -1; for (let t = 0; t < ms; t += 250) { const k = await page.evaluate(() => window.__osc.length + (window.__trasteoGuitar || []).length); if (k > 0 && k === n) return; n = k; await page.waitForTimeout(250); } };
+const sameTone = (p, q) => p === q || (() => { const [k1, f1] = p.split(':'), [k2, f2] = q.split(':'); return [k1, k2].sort().join() === 'cuerda,triangle' && Math.abs(f1 / f2 - 1) < 0.02; })();
+// Mismas notas y golpes (cada uno con su pareja: mismo tono y ±30 ms), sin importar el orden en que se programan.
+const sameOsc = (a, b) => {
+  if (a.length !== b.length) return false;
+  const used = new Array(b.length).fill(false);
+  return a.every((x) => { const [p, t] = x.split('@'); const j = b.findIndex((y, k) => { if (used[k]) return false; const [q, u] = y.split('@'); return sameTone(p, q) && Math.abs(Number(t) - Number(u)) <= 0.03; }); if (j < 0) return false; used[j] = true; return true; });
+};
 
 const legacyBoot = async (page, q) => {
   await page.goto(`${ORIGIN}/Trasteo/${q}`, { waitUntil: 'load' }); await page.waitForTimeout(2300);
@@ -130,10 +141,11 @@ async function rhythmsScript(page, app) {
     await page.evaluate(WATCH_DEMO, id);
     const card = page.locator(`#lessons-body > div:has(#rhy-grid-${id})`);
     await card.locator('button', { hasText: 'Escuchar' }).click();
-    await page.waitForTimeout(400);
+    await settleOsc(page);
+    const guitar = app === 'v3' ? await takeGuitar(page) : [];
     const osc = await takeOsc(page);
     await page.waitForTimeout(12000);
-    demos[id] = { osc, live: await page.evaluate(() => window.__live), hand: await page.evaluate(() => window.__hand), after: await page.evaluate(() => document.querySelectorAll('.rhy-step-live').length) };
+    demos[id] = { osc, guitar, live: await page.evaluate(() => window.__live), hand: await page.evaluate(() => window.__hand), after: await page.evaluate(() => document.querySelectorAll('.rhy-step-live').length) };
   }
   // Cambiar de pestaña a mitad de la demostración la para
   await page.locator('#lessons-body > div.flex button').nth(0).click(); await page.waitForTimeout(100);
@@ -205,6 +217,13 @@ async function changesScript(page) {
         check(`${label} · ${variant}: «Escuchar» ${id}: las mismas ${L.osc.length} notas y golpes, las mismas casillas iluminadas y la misma mano`,
           sameOsc(L.osc, V.osc) && L.osc.length > 20 && JSON.stringify(L.live) === JSON.stringify(V.live) && L.live.length > 4 && JSON.stringify(L.hand) === JSON.stringify(V.hand) && V.after === 0,
           { L: { n: L.osc.length, live: L.live.slice(0, 20), hand: L.hand.slice(0, 12), after: L.after, osc: L.osc.slice(0, 6) }, V: { n: V.osc.length, live: V.live.slice(0, 20), hand: V.hand.slice(0, 12), after: V.after, osc: V.osc.slice(0, 6) } });
+      }
+      {
+        // La v3 toca con las muestras grabadas: cada nota sale de una muestra de su cuerda, afinada a su tono.
+        const G = Object.values(R.v3.demos).flatMap((d) => d.guitar);
+        const OPEN = [40, 45, 50, 55, 59, 64];
+        const okNote = (g) => { if (g.mode !== 'muestra') return false; const played = 440 * Math.pow(2, (g.sampleMidi - 69) / 12) * g.rate; const m = 69 + 12 * Math.log2(g.f / 440); return Math.abs(played / g.f - 1) < 0.002 && Math.abs(12 * Math.log2(g.rate)) <= 1.5 && m >= OPEN[g.string] - 0.01 && g.end > g.t; };
+        check(`${label} · ${variant}: «Escuchar» suena con la guitarra grabada (${G.length} notas, cada una en su cuerda y afinada)`, G.length > 60 && G.every(okNote), G.filter((g) => !okNote(g)).slice(0, 3));
       }
       check(`${label} · ${variant}: cambiar de pestaña para la demostración y el estilo elegido se mantiene`, JSON.stringify(R.legacy.stop) === JSON.stringify(R.v3.stop) && R.v3.stop.lit === 0, { L: R.legacy.stop, V: R.v3.stop });
       if (variant !== 'ámbar') break;

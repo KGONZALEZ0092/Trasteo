@@ -1,10 +1,10 @@
 // «Cómo tocarla»: ritmo y arpegio sugeridos según las etiquetas de la canción (función nueva de Trasteo 3.0).
 // Se escuchan con los acordes de la propia canción y llevan a su ficha en Aprende › Ritmos o en el diccionario.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ensureAudio, playGameDrum, playPluckedString } from '../../audio/synth';
+import { playGuitarNotes, playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
 import { rhythmDemo, rhythmGridHtml } from '../../features/learn/rhythms';
 import { rhythmWithSongChords, suggestForTags } from '../../features/song/suggest';
-import { arpeggioSchedule, buildArpeggioTabHtml } from '../../music/arpeggios';
+import { arpeggioScheduleStrings, buildArpeggioTabHtml } from '../../music/arpeggios';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { openView } from '../nav/legacy';
@@ -30,12 +30,15 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const rhythm = useMemo(() => rhythmWithSongChords(sug.rhythm, songChords), [sug, songChords]);
   const firstChord = songChords[0] || 'C';
 
+  const token = useRef(0);
   const stop = () => {
+    token.current++; stopGuitar();
     timers.current.forEach(clearTimeout); timers.current = [];
     document.querySelectorAll('#song-suggest .rhy-step-live').forEach((e) => e.classList.remove('rhy-step-live'));
     setPlaying(null);
   };
-  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
+  useEffect(() => () => { token.current++; stopGuitar(); timers.current.forEach(clearTimeout); timers.current = []; }, []);
+  useEffect(() => { if (!collapsed) prefetchGuitar(); }, [collapsed]);
   useEffect(() => { stop(); }, [sug.rhythm.id, sug.arpeggio.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleCollapsed = () => {
@@ -46,28 +49,29 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
 
   const playRhythm = () => {
     if (playing === 'rhythm') { stop(); return; }
-    stop(); ensureAudio();
-    const demo = rhythmDemo(rhythm, Math.max(2, songChords.length));
-    for (const e of demo.events) {
-      if (e.kind === 'drum') playGameDrum(e.drum, e.delay, e.velocity);
-      else playPluckedString(e.freq, e.duration, e.delay, e.velocity);
-    }
-    for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
-      document.querySelectorAll('#song-suggest .rhy-step').forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
-    }, s.at));
-    timers.current.push(window.setTimeout(stop, demo.end));
+    stop();
+    const demo = rhythmDemo(rhythm, Math.max(2, songChords.length), true);
+    const my = token.current;
     setPlaying('rhythm');
+    void playStrumEvents(demo.events).then(() => {
+      if (my !== token.current) return;
+      for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
+        document.querySelectorAll('#song-suggest .rhy-step').forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
+      }, s.at));
+      timers.current.push(window.setTimeout(stop, demo.end));
+    });
   };
 
   const playArpeggio = () => {
     if (playing === 'arp') { stop(); return; }
-    stop(); ensureAudio();
+    stop();
     const arp = sug.arpeggio;
     const perChord = (2 * arp.steps.length * arp.stepMs) / 1000; // arpeggioSchedule toca el patrón dos veces
     const list = songChords.length ? songChords : ['C'];
-    list.forEach((c, k) => arpeggioSchedule(arp, c, false).forEach((p) => playPluckedString(p.freq, p.duration, p.delay + k * perChord, p.velocity)));
-    timers.current.push(window.setTimeout(stop, list.length * perChord * 1000 + 600));
+    const notes = list.flatMap((c, k) => arpeggioScheduleStrings(arp, c, false).map((p) => ({ ...p, delay: p.delay + k * perChord })));
+    const my = token.current;
     setPlaying('arp');
+    void playGuitarNotes(notes).then(() => { if (my === token.current) timers.current.push(window.setTimeout(stop, list.length * perChord * 1000 + 600)); });
   };
 
   const openRhythm = () => { stop(); focusRhythm(sug.rhythm.id); openView('aprende-rhythms'); };
