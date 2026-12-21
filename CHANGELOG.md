@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · bloque 9, primera entrega] · 21/12/2026 · «¿Qué puedo tocar?», «Mi tono», sensibilidad del micrófono y PRO de pruebas sin enlace
+- «¿Qué puedo tocar?» ya es de la v3 (antes abría la app actual): grupos de acordes con «Los sé todos», «Simplificar», «Tu siguiente acorde» con «Ya lo sé», canciones que puedes tocar (con cejilla) y las que te falta un acorde. Comparte los acordes con la app actual.
+- «Mi tono» en la canción (faltaba en la v3): mide tu tesitura cantando 8 s y recomienda tono y cejilla; «Aplicar a la canción».
+- Micrófono (pedido por el usuario: «no me detecta bien, muy bajito»): toda la entrada de micrófono de la v3 pasa por una ganancia ajustable (`app/src/audio/micInput.ts`), ×3 por defecto. Ajustes › «Sensibilidad del micrófono»: Normal (×1, como antes), Alta, Muy alta, Máxima. Afecta al afinador, lecciones, Cambios, «Oír acorde» y «Mi tono». La app actual no cambia.
+- PRO de pruebas sin enlace (pedido por el usuario: le salía la ventana de pago): cinco toques seguidos en «Plan Trasteo» (app actual) o en el título «Ajustes» (v3) marcan el dispositivo como de pruebas. Sirve en la app instalada, donde no se puede abrir la dirección con `?modo-pruebas=1`.
+- Pruebas: `tools/qa/v3-playable.js` 112/112; `tools/qa/v3-pro-test.js` 32/32; unitarias nuevas `tests/micInput.test.ts`.
+
 ## [Fase 1 · PRO de pruebas] · 21/12/2026 · Activar el PRO desde Ajustes sin pagar, solo en dispositivos de pruebas
 - Pedido por el usuario: poder activar el PRO desde Ajustes mientras se prueba la app. Antes el interruptor abría siempre el pago de Stripe (`TRASTEO_TESTING = false`).
 - App actual (`index.html`): `TRASTEO_TESTING` ya no es fijo; vale `true` solo en los dispositivos abiertos una vez con `?modo-pruebas=1` (se guarda en `trasteo_test_device_v1`; `?modo-pruebas=0` lo quita y apaga el PRO de pruebas). En esos dispositivos el interruptor de Ajustes activa y desactiva el PRO sin pagar, con el mecanismo que ya existía (`trasteo_test_pro_v1`). El resto de usuarios sigue viendo el plan de pago.

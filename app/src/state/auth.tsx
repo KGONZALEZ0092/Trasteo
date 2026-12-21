@@ -41,6 +41,8 @@ interface AuthApi {
   /** PRO de pruebas activado en este dispositivo. */
   testPro: boolean;
   setTestPro(on: boolean): void;
+  /** Cinco toques en el título de Ajustes: marca el dispositivo como de pruebas (como ?modo-pruebas=1). */
+  markTestDevice(): void;
   signInWithPassword(email: string, password: string): Promise<boolean>;
   signUp(name: string, email: string, password: string): Promise<boolean>;
   signInWithGoogle(): Promise<void>;
@@ -65,7 +67,12 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const sb = useMemo(() => client ?? getSupabase(), [client]);
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
   const [serverPro, setIsPro] = useState(false);
-  const [testDevice] = useState(() => initTestDevice(typeof location === 'undefined' ? '' : location.search));
+  const [testDevice, setTestDevice] = useState(() => initTestDevice(typeof location === 'undefined' ? '' : location.search));
+  const markTestDevice = useCallback(() => {
+    if (testDevice) { toast(tx('Este dispositivo ya está en modo pruebas')); return; }
+    setTestDevice(initTestDevice('?modo-pruebas=1'));
+    toast(tx('Modo pruebas activado: ya puedes activar el PRO'));
+  }, [testDevice, toast, tx]);
   const [testPro, setTestProState] = useState(() => readTestPro());
   const setTestPro = useCallback((on: boolean) => {
     writeTestPro(on);
@@ -175,8 +182,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 
   const clearWelcome = useCallback(() => setWelcome(null), [setWelcome]);
 
-  const api = useMemo<AuthApi>(() => ({ user, isPro, testDevice, testPro, setTestPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
-    [user, isPro, testDevice, testPro, setTestPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
+  const api = useMemo<AuthApi>(() => ({ user, isPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
+    [user, isPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

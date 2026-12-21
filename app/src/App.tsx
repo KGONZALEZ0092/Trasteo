@@ -25,6 +25,7 @@ import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
 import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
+import { PlayableModal } from './ui/discover/PlayableModal';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -54,8 +55,8 @@ function bootToolFromUrl(): void {
 }
 
 // Ventanas de la v3 que se abren con ?vista=… (como en la app actual: se abren y la dirección vuelve a la de inicio).
-type Panel = 'dictionary';
-const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary' };
+type Panel = 'dictionary' | 'playable';
+const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary', tocar: 'playable' };
 function bootPanelFromUrl(): Panel | null {
   const panel = SLUG_PANEL[new URLSearchParams(window.location.search).get('vista') as LegacyView];
   if (!panel) return null;
@@ -228,6 +229,7 @@ function Shell() {
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
+      <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
       <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
         onOpenArpeggios={() => {
