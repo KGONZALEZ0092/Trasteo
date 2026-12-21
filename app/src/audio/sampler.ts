@@ -84,3 +84,5 @@ export const tenorSax = sprite('sax');
 /** Diccionario de acordes: bajo eléctrico (Karoryfer «Black and Blue Basses») y ukelele (FreePats), CC0. */
 export const bassGtr = sprite('bass');
 export const ukulele = sprite('ukulele');
+/** Ritmos: guitarra eléctrica (Karoryfer «Black And Green Guitars», Gretsch limpia), CC0. */
+export const electricGtr = sprite('electric');
