@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## [Cambio de app · v3 en la raíz] · 21/12/2026 · Trasteo v3 sustituye a la app actual en /Trasteo/
+- Pedido por el usuario: «Sustituyamos la app trasteo con la v3 con el nuevo código».
+- `https://kgonzalez0092.github.io/Trasteo/` es ahora la v3. La app anterior sigue completa en `/Trasteo/clasica/` («Trasteo clásico»), con una pastilla «Volver a Trasteo». `/Trasteo/v3/` redirige a la raíz. `index1.html` sigue publicado.
+- Nada se pierde: lo que aún no está en la v3 (Salto, Mástil y demás juegos, perfil y ranking, compositor, Banda y metrónomo, looper, grupos y clases, compra del PRO, copia de seguridad, instalar, contacto, enlaces de recuperación de contraseña) se abre en la clásica. Botones nuevos en la v3: «Banda» en la canción, «Setlists de grupo», «Más opciones» en Ajustes y búsqueda por voz en la lista.
+- Las dos apps comparten los datos del dispositivo (favoritas, setlists, ajustes, puntos) y la sesión.
+- Enlaces antiguos: `?vista=` de algo que aún no es de la v3, `?cancion=`, `trasteo_share`, `?pro=` (vuelta de Stripe) y la recuperación de contraseña se reenvían a la clásica (`classicForwardUrl`).
+- Sin conexión: la v3 tiene su propio `sw.js` (red primero, copia si no hay red), que cubre también la clásica y borra la copia vieja `trasteo-shell-v1`. Mantiene el recordatorio diario.
+- Publicación: `tools/deploy/build-site.mjs` monta la web (v3 en la raíz, clásica en `clasica/` con el manifiesto, los iconos y el `sw.js` de la raíz).
+- Pruebas: `tools/qa/site-switch.js` 36/36 en un servidor real con la web montada (rompiendo el reenvío: 24/36); unitarias `tests/classic.test.ts`.
+
 ## [Fase 1 · sonido de guitarra] · 21/12/2026 · Rasgueos y arpegios con guitarra real (muestras CC0) y guitarra sintetizada mejorada
 - Pedido por el usuario («A y B»: mejorar el sonido generado y usar grabaciones de guitarra real con licencia libre).
 - B · Muestras reales: «Meta Steel Guitar» de Meta Open Sound, licencia **CC0 1.0** comprobada en el propio repositorio (`LICENSE`, dominio público, uso comercial sin atribución). Se usan 60 de sus 375 notas (trastes 0, 3, 6, 9 y 12 de cada cuerda, capas media y fuerte), recortadas y unidas en `app/public/audio/guitar-steel.mp3` (≈ 770 KB) + `guitar-steel.json`; aviso en `app/public/audio/LICENSE-guitar-steel.txt`; se regeneran con `tools/audio/build-guitar-sprite.mjs`. Se descargan una vez, la primera vez que se escucha algo.
