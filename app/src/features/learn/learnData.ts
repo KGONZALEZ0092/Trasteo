@@ -8,8 +8,10 @@ export interface Lesson {
   quiz: { q: string; options: string[]; answer: number; explain: string }; mic: { type: 'note' | 'chord'; target: string; label: string };
   /** Lección nueva de la v3 (la app clásica no la tiene). */
   v3?: boolean;
+  /** Botones para oír técnicas de punteo (v3). */
+  techniques?: { label: string; kind: 'hammer' | 'pull' | 'slide' | 'bend' | 'vibrato' }[];
 }
-export interface LessonEn { title: string; body: string[]; quiz: { q: string; options: string[]; explain: string }; mic: string; listen?: string[]; listenChords?: string[] }
+export interface LessonEn { techniques?: string[]; title: string; body: string[]; quiz: { q: string; options: string[]; explain: string }; mic: string; listen?: string[]; listenChords?: string[] }
 export type PathNodeType = 'lesson' | 'salto' | 'mastil' | 'ear';
 export interface PathNodeDef { id: string; type: PathNodeType; ref: string; label: string; diff?: string }
 export interface PathUnit { title: string; icon: string; nodes: PathNodeDef[] }
@@ -144,6 +146,22 @@ export const LESSONS: Lesson[] = [
         quiz: { q: '¿Qué nota NO está en la pentatónica de La menor?', options: ['Re', 'Fa', 'Sol'], answer: 1, explain: 'La pentatónica de La menor es La, Do, Re, Mi y Sol. Fa se queda fuera.' },
         mic: { type: 'note', target: 'D', label: 'Toca un Re dentro de la caja (5ª cuerda, traste 5)' }
     }
+    ,{
+        id: 'tecnicas', v3: true, title: 'Técnicas de punteo: hammer-on, bending…', icon: 'fa-hand',
+        body: [
+            'Al puntear no todas las notas se tocan con la púa. Estas técnicas hacen que la guitarra «hable» y son la base de cualquier solo. Practícalas en la 3ª cuerda (Sol), en los trastes 5 y 7, y escucha cada una con los botones.',
+            '<b>Hammer-on (ligado ascendente, «h»)</b>: pulsa el traste 5 y toca la cuerda; sin volver a tocarla, deja caer otro dedo con fuerza sobre el traste 7, como un martillo. La nota sube sin púa. En tablatura: <b>5h7</b>.',
+            '<b>Pull-off (ligado descendente, «p»)</b>: con los dedos en los trastes 5 y 7, toca la cuerda y retira el dedo del 7 tirando un poco de la cuerda hacia abajo, como si la pellizcaras. Suena el 5 sin púa. En tablatura: <b>7p5</b>.',
+            '<b>Slide (deslizamiento, «/» o «\\»)</b>: toca el traste 5 y, sin dejar de apretar, desliza el dedo hasta el 9. Se oyen todas las notas de en medio. En tablatura: <b>5/9</b> (subiendo) o <b>9\\5</b> (bajando).',
+            '<b>Bending (estirar la cuerda, «b»)</b>: toca el traste 7 y empuja la cuerda hacia arriba con dos o tres dedos juntos hasta que suene <b>un tono más aguda</b> (como el traste 9); luego suéltala despacio (release). En tablatura: <b>7b9r7</b>. Compara con el traste 9 para comprobar que llegas a la nota.',
+            '<b>Vibrato (~)</b>: toca una nota y mueve la cuerda arriba y abajo muy poco y de forma regular, con el giro de la muñeca. Hace que la nota respire y dure más.',
+            'Consejo: empieza despacio y que cada nota ligada suene casi tan fuerte como la tocada con púa. Con cuerdas de nailon el bending apenas funciona: es una técnica de guitarra acústica de acero o eléctrica.'
+        ],
+        board: { from: 4, to: 10, custom: [{ s: 3, f: 5, role: 'R' }, { s: 3, f: 7, role: '5' }, { s: 3, f: 9, role: '3' }] },
+        techniques: [{ label: 'Hammer-on 5h7', kind: 'hammer' }, { label: 'Pull-off 7p5', kind: 'pull' }, { label: 'Slide 5/9', kind: 'slide' }, { label: 'Bending 7b9r7', kind: 'bend' }, { label: 'Vibrato', kind: 'vibrato' }],
+        quiz: { q: '¿Qué técnica sube la nota golpeando la cuerda con otro dedo, sin púa?', options: ['Pull-off', 'Hammer-on', 'Bending'], answer: 1, explain: 'El hammer-on «martillea» un traste más agudo; el pull-off baja tirando de la cuerda y el bending la estira.' },
+        mic: { type: 'note', target: 'D', label: 'Haz un hammer-on 5h7 en la 3ª cuerda: debe sonar Re' }
+    }
 ];
 export const LESSONS_EN: Record<string, LessonEn> = {
     notas: {
@@ -262,6 +280,21 @@ export const LESSONS_EN: Record<string, LessonEn> = {
         ],
         quiz: { q: 'Which note is NOT in the A minor pentatonic?', options: ['D', 'F', 'G'], explain: 'The A minor pentatonic is A, C, D, E and G. F is left out.' },
         mic: 'Play a D inside the box (string 5, fret 5)'
+    },
+    tecnicas: {
+        title: 'Lead techniques: hammer-on, bending…',
+        body: [
+            'Not every note is picked. These techniques make the guitar «talk» and are the basis of any solo. Practise them on string 3 (G), frets 5 and 7, and listen with the buttons.',
+            '<b>Hammer-on («h»)</b>: fret 5 and pick; without picking again, bring another finger down hard on fret 7. Tab: <b>5h7</b>.',
+            '<b>Pull-off («p»)</b>: fingers on frets 5 and 7, pick, then pull the finger off fret 7 plucking the string slightly. Tab: <b>7p5</b>.',
+            '<b>Slide («/» or «\\»)</b>: pick fret 5 and slide to 9 keeping pressure. Tab: <b>5/9</b> or <b>9\\5</b>.',
+            '<b>Bending («b»)</b>: pick fret 7 and push the string up until it sounds <b>a whole tone higher</b> (like fret 9), then release slowly. Tab: <b>7b9r7</b>.',
+            '<b>Vibrato (~)</b>: move the string slightly up and down at a steady pace with your wrist.',
+            'Tip: go slow and make slurred notes almost as loud as picked ones. Bending barely works on nylon strings.'
+        ],
+        quiz: { q: 'Which technique raises the note by hammering another finger, without picking?', options: ['Pull-off', 'Hammer-on', 'Bending'], explain: 'A hammer-on hammers a higher fret; a pull-off plucks down and a bend stretches the string.' },
+        mic: 'Do a hammer-on 5h7 on string 3: it should sound D',
+        techniques: ['Hammer-on 5h7', 'Pull-off 7p5', 'Slide 5/9', 'Bend 7b9r7', 'Vibrato']
     }
 };
 export const LEARN_PATH: PathUnit[] = [

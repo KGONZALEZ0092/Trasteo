@@ -17,7 +17,7 @@ const memStore = () => { const m = new Map<string, string>(); return new LocalSt
 describe('Aprende · datos y lecciones', () => {
   it('lecciones, inglés, camino, niveles, oído y logros son los de la app actual', () => {
     expect(LESSONS.filter((l) => !l.v3)).toEqual(run('LESSONS_ES_COPY'));
-    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => k !== 'cifrado'))).toEqual(run('LESSONS_EN'));
+    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => k !== 'cifrado' && k !== 'tecnicas'))).toEqual(run('LESSONS_EN'));
     expect(LEARN_PATH).toEqual(run('LEARN_PATH'));
     expect(PATH_NODES).toEqual(run('PATH_NODES'));
     expect(LEVEL_OPTIONS).toEqual(run('LEVEL_OPTIONS'));
@@ -37,7 +37,7 @@ describe('Aprende · datos y lecciones', () => {
     for (const notation of ['english', 'latin'] as const) for (const leftHanded of [false, true]) {
       L.setNotation(notation); L.setLeftHanded(leftHanded);
       for (const l of LESSONS) {
-        if (!l.board) continue;
+        if (!l.board || l.v3) continue;
         const v3 = lessonFretboardSvg(l.board, { leftHanded, notation, accent: (s) => '#AC' + s });
         expect(strip(v3)).toBe(strip(String(L.lessonFretboardSvg(l.board as never))));
         expect((v3.match(/data-s=/g) ?? []).length).toBe((String(L.lessonFretboardSvg(l.board as never)).match(/onclick=/g) ?? []).length);
@@ -60,10 +60,10 @@ describe('Aprende · datos y lecciones', () => {
   });
   it('lección completada: guarda y avisa solo la primera vez', () => {
     const st = memStore();
-    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/10)');
+    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/11)');
     expect(markLessonDone(st, 'notas', 'mic')).toBeNull();
     expect(st.readScores().lessons).toEqual({ notas: { at: '2026-12-20T10:00:00.000Z', how: 'quiz' } });
-    LESSONS.slice(1, 9).forEach((l) => markLessonDone(st, l.id, 'mic'));
+    LESSONS.filter((l) => l.id !== 'notas' && l.id !== 'pentatonica').forEach((l) => markLessonDone(st, l.id, 'mic'));
     expect(markLessonDone(st, 'pentatonica', 'quiz')).toBe('🎓 ¡Has completado todas las lecciones!');
   });
 });
