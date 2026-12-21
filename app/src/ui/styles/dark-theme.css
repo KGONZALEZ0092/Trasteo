@@ -1,0 +1,175 @@
+/*
+ * Modo oscuro renovado (Trasteo 3.0). Cambio visual autorizado por el usuario:
+ * «revisa el modo oscuro: algunas letras sobre fondo blanco no pueden leerse bien;
+ *  añade variedad de color en el oscuro, ahora se ve todo negro del mismo color».
+ *
+ * Se carga después de legacy.css y solo actúa con body.dark-mode, así que el modo
+ * claro no cambia. Dos objetivos:
+ *  1. Legibilidad: ningún fondo claro (blanco, crema, *-50/100/200) queda sin su
+ *     equivalente oscuro, y los textos oscuros (*-700/800/900) pasan a tonos claros.
+ *  2. Variedad: capas de grafito cálido en vez de un único negro, tintes del color
+ *     de acento y de color en fichas, avisos y etiquetas.
+ */
+body.dark-mode {
+  --dk-0: #0d0c0b;   /* fondo de página */
+  --dk-1: #171513;   /* tarjetas y paneles */
+  --dk-2: #211e1b;   /* elementos elevados, campos */
+  --dk-3: #2f2a25;   /* bordes y hover */
+  --dk-tx: #f5f5f4;
+  --dk-tx2: #b8b2ab;
+  background-color: var(--dk-0) !important;
+  color: var(--dk-tx) !important;
+}
+
+/* ---------- Capas: vistas, cabecera y barra inferior ---------- */
+body.dark-mode #app-shell,
+body.dark-mode #view-list,
+body.dark-mode #view-song,
+body.dark-mode #view-tuner,
+body.dark-mode #view-scales,
+body.dark-mode #song-content,
+body.dark-mode #song-count-header,
+body.dark-mode #scale-diagram-container {
+  background-color: var(--dk-0) !important;
+  color: var(--dk-tx) !important;
+  border-color: var(--dk-3) !important;
+}
+body.dark-mode #chord-strip,
+body.dark-mode #song-controls-bar,
+body.dark-mode #setlists-panel,
+body.dark-mode #tuner-strings-box,
+body.dark-mode #song-versions-bar,
+body.dark-mode #live-performance-bar,
+body.dark-mode #notes-panel,
+body.dark-mode #scale-notes-buttons,
+body.dark-mode #fifths-triangle-container,
+body.dark-mode #prog-builder-box,
+body.dark-mode #explorer-chords-grid > div {
+  background-color: var(--dk-1) !important;
+  color: var(--dk-tx) !important;
+  border-color: var(--dk-3) !important;
+}
+body.dark-mode .app-bar {
+  background: linear-gradient(180deg, #1b1815 0%, #121110 100%) !important;
+  border-bottom-color: rgb(var(--ac-500) / 0.35) !important;
+}
+body.dark-mode .app-bar .bg-zinc-900 { background-color: #24201c !important; }
+body.dark-mode .app-bar .border-zinc-800,
+body.dark-mode .app-bar .border-zinc-700 { border-color: #3a342e !important; }
+body.dark-mode #bottom-nav { background: rgba(23, 21, 19, 0.97); border-top-color: rgb(var(--ac-500) / 0.3); }
+body.dark-mode #bottom-nav button:not(.bn-on):not(.bn-fav-on) .bn-tile:not(.bn-tile-main) { background: var(--dk-2); border-color: #3a342e; }
+body.dark-mode #bn-sheet .bn-panel { background: var(--dk-1); }
+
+/* ---------- Lista de canciones: tarjetas en vez de negro sobre negro ---------- */
+body.dark-mode #song-list { border-color: var(--dk-3) !important; }
+body.dark-mode #song-list > div {
+  background-color: var(--dk-1) !important;
+  border-color: var(--dk-3) !important;
+  color: var(--dk-tx) !important;
+  box-shadow: inset 3px 0 0 rgb(var(--ac-500) / 0.55);
+}
+body.dark-mode #song-list > div:hover { background-color: var(--dk-2) !important; }
+@media (max-width: 1023px) {
+  body.dark-mode #song-list > div { margin: 6px 10px; border-radius: 14px; border: 1px solid var(--dk-3) !important; }
+  body.dark-mode #song-list { border-top: 0 !important; }
+  body.dark-mode #song-list.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+}
+/* Barra «¿Qué puedo tocar? / Peticiones» con su color */
+body.dark-mode #discover-bar > button:first-child { background: linear-gradient(135deg, rgb(var(--ac-500) / 0.16), var(--dk-1)) !important; border-color: rgb(var(--ac-500) / 0.4) !important; }
+body.dark-mode #discover-bar > button:last-child { background: linear-gradient(135deg, rgb(236 72 153 / 0.16), var(--dk-1)) !important; border-color: rgb(236 72 153 / 0.4) !important; }
+
+/* ---------- Canción ---------- */
+body.dark-mode .lyric-line { color: var(--dk-tx) !important; }
+body.dark-mode .chord-line { color: rgb(var(--ac-300)) !important; }
+
+/* ---------- Fondos claros → oscuros (texto legible siempre) ---------- */
+body.dark-mode .bg-white,
+body.dark-mode .bg-\[\#FFFDF9\],
+body.dark-mode .bg-\[\#F7F4EE\],
+body.dark-mode .bg-\[\#FAF7F2\],
+body.dark-mode .bg-\[\#FAF7F2\]\/60,
+body.dark-mode .bg-stone-50,
+body.dark-mode .hover\:bg-stone-50:hover {
+  background-color: var(--dk-1) !important;
+  color: var(--dk-tx) !important;
+  border-color: var(--dk-3) !important;
+}
+body.dark-mode .bg-stone-100,
+body.dark-mode .bg-stone-200,
+body.dark-mode .bg-\[\#E6DEC8\],
+body.dark-mode .bg-\[\#EFE9DC\] {
+  background-color: var(--dk-2) !important;
+  color: #f4f4f5 !important;
+  border-color: #3a342e !important;
+}
+body.dark-mode .hover\:bg-stone-100:hover,
+body.dark-mode .hover\:bg-stone-200:hover,
+body.dark-mode .bg-stone-100:hover { background-color: var(--dk-3) !important; color: #fff !important; }
+body.dark-mode .lg\:bg-white { background-color: var(--dk-1) !important; }
+body.dark-mode [class*="border-[#"] { border-color: var(--dk-3) !important; }
+body.dark-mode .divide-\[\#EFE9DC\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--dk-3) !important; }
+
+/* Tintes de acento (amber → color de acento elegido) */
+body.dark-mode .bg-amber-50,
+body.dark-mode .bg-amber-50\/70,
+body.dark-mode .hover\:bg-amber-50:hover,
+body.dark-mode .hover\:bg-amber-50\/60:hover { background-color: rgb(var(--ac-500) / 0.12) !important; border-color: rgb(var(--ac-500) / 0.4) !important; }
+body.dark-mode .bg-amber-100,
+body.dark-mode .bg-amber-100\/70,
+body.dark-mode .hover\:bg-amber-100:hover { background-color: rgb(var(--ac-500) / 0.22) !important; border-color: rgb(var(--ac-500) / 0.5) !important; }
+body.dark-mode .bg-amber-200,
+body.dark-mode .hover\:bg-amber-200:hover { background-color: rgb(var(--ac-500) / 0.32) !important; }
+body.dark-mode .text-amber-700,
+body.dark-mode .text-amber-800,
+body.dark-mode .text-amber-900,
+body.dark-mode .text-amber-950 { color: rgb(var(--ac-300)) !important; }
+body.dark-mode .border-amber-200,
+body.dark-mode .border-amber-300 { border-color: rgb(var(--ac-500) / 0.45) !important; }
+
+/* Tintes de color para avisos y estados */
+body.dark-mode .bg-emerald-50,
+body.dark-mode .hover\:bg-emerald-50:hover { background-color: rgb(16 185 129 / 0.14) !important; border-color: rgb(16 185 129 / 0.45) !important; }
+body.dark-mode .text-emerald-700,
+body.dark-mode .text-emerald-800 { color: #6ee7b7 !important; }
+body.dark-mode .bg-rose-50,
+body.dark-mode .bg-rose-100,
+body.dark-mode .hover\:bg-rose-50:hover,
+body.dark-mode .hover\:bg-rose-100:hover { background-color: rgb(244 63 94 / 0.15) !important; border-color: rgb(244 63 94 / 0.45) !important; }
+body.dark-mode .text-rose-700,
+body.dark-mode .text-rose-800 { color: #fda4af !important; }
+body.dark-mode .bg-sky-50,
+body.dark-mode .bg-sky-100,
+body.dark-mode .hover\:bg-sky-200:hover { background-color: rgb(14 165 233 / 0.15) !important; border-color: rgb(14 165 233 / 0.45) !important; }
+body.dark-mode .text-sky-700,
+body.dark-mode .text-sky-900 { color: #7dd3fc !important; }
+body.dark-mode .bg-violet-50 { background-color: rgb(139 92 246 / 0.16) !important; border-color: rgb(139 92 246 / 0.45) !important; }
+body.dark-mode .text-violet-700 { color: #c4b5fd !important; }
+
+/* Textos secundarios algo más claros que antes (contraste ≥ 4.5 sobre las capas) */
+body.dark-mode .text-stone-500,
+body.dark-mode .text-stone-400 { color: var(--dk-tx2) !important; }
+
+/* Guiones de las tablaturas y textos zinc-600 sobre negro: más claros */
+body.dark-mode .text-zinc-600 { color: #7c7c85 !important; }
+
+/* Campos */
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: var(--dk-2) !important;
+  color: var(--dk-tx) !important;
+  border-color: #3a342e !important;
+}
+
+/* Ventanas: panel en grafito, no negro puro */
+body.dark-mode .modal-panel { background-color: var(--dk-1) !important; }
+
+/* Etiquetas de colores (al final, para que ganen a los fondos genéricos) (data-tone 0-5 según el nombre de la etiqueta) */
+body.dark-mode #app-shell [data-tone] { border: 1px solid transparent !important; }
+body.dark-mode #app-shell [data-tone="0"] { background-color: rgb(14 165 233 / 0.16) !important; color: #7dd3fc !important; border-color: rgb(14 165 233 / 0.35) !important; }
+body.dark-mode #app-shell [data-tone="1"] { background-color: rgb(16 185 129 / 0.16) !important; color: #6ee7b7 !important; border-color: rgb(16 185 129 / 0.35) !important; }
+body.dark-mode #app-shell [data-tone="2"] { background-color: rgb(139 92 246 / 0.18) !important; color: #c4b5fd !important; border-color: rgb(139 92 246 / 0.4) !important; }
+body.dark-mode #app-shell [data-tone="3"] { background-color: rgb(244 63 94 / 0.16) !important; color: #fda4af !important; border-color: rgb(244 63 94 / 0.35) !important; }
+body.dark-mode #app-shell [data-tone="4"] { background-color: rgb(249 115 22 / 0.16) !important; color: #fdba74 !important; border-color: rgb(249 115 22 / 0.35) !important; }
+body.dark-mode #app-shell [data-tone="5"] { background-color: rgb(20 184 166 / 0.16) !important; color: #5eead4 !important; border-color: rgb(20 184 166 / 0.35) !important; }
+

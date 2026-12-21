@@ -8,6 +8,8 @@ import { playChordAudio } from '../../audio/synth';
 import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
+import { SongSuggestions } from './SongSuggestions';
+import { tagTone } from '../tagTone';
 import type { SongDraft } from '../contrib/CreateSongModal';
 import { ShareModal } from '../share/ShareModal';
 import { ReportModal } from './ReportModal';
@@ -381,7 +383,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                   <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1 min-w-0">
                       {song.tags.length ? song.tags.map((tg) => (
-                        <span key={tg} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[9px] font-bold shrink-0">
+                        <span key={tg} data-tone={tagTone(tg)} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[9px] font-bold shrink-0">
                           <span>#{tg}</span>
                           <button type="button" onClick={() => setSongTags(song.id, removeTag(song.tags, tg))} className="hover:text-rose-700" aria-label={tx(`Quitar etiqueta ${tg}`)}><i className="fa-solid fa-xmark text-[8px]" aria-hidden="true"></i></button>
                         </span>
@@ -435,6 +437,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               </div>
             )}
           </div>
+          {!fullscreen && <SongSuggestions tags={song.tags} chords={layout.uniqueChords} />}
         </div>
 
         <main id="song-content" className="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto">
@@ -474,7 +477,14 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
         </main>
       </div>
       {fullscreen && createPortal(
-        <div className="fixed left-1/2 -translate-x-1/2 z-[70] bg-black/90 text-white border border-zinc-700 rounded-2xl px-2.5 py-2 shadow-xl flex items-center gap-1.5 max-w-[calc(100vw-16px)]" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
+        <div id="fullscreen-floating-bar" className="fixed left-1/2 -translate-x-1/2 z-[70] bg-black/90 text-white border border-zinc-700 rounded-2xl px-2.5 py-2 shadow-xl flex flex-col items-center gap-1.5 max-w-[calc(100vw-16px)]" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
+          <div className="flex items-center gap-1.5" role="group" aria-label={tx('Velocidad del auto-scroll')}>
+            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide mr-0.5"><i className="fa-solid fa-gauge-high mr-1" aria-hidden="true"></i>{tx('Velocidad')}</span>
+            <button type="button" onClick={() => changeScrollSpeed(-0.25)} disabled={speed <= 0.25} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más lento')}>−</button>
+            <span id="fs-scroll-speed" className="min-w-[3.2rem] text-center font-mono text-xs font-extrabold text-amber-300" aria-live="polite">{speed.toFixed(2).replace(/0$/, '')}x</span>
+            <button type="button" onClick={() => changeScrollSpeed(0.25)} disabled={speed >= 3} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más rápido')}>+</button>
+          </div>
+          <div className="flex items-center gap-1.5">
           <button type="button" onClick={() => changeFontSize(-1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Reducir letra')}>A-</button>
           <button type="button" onClick={() => changeFontSize(1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Aumentar letra')}>A+</button>
           <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Bajar medio tono')}>-½</button>
@@ -483,6 +493,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
             <i className={`fa-solid ${scrolling ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
           </button>
           <button type="button" onClick={() => setFullscreen(false)} className="px-3 h-10 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i className="fa-solid fa-compress mr-1" aria-hidden="true"></i>{tx('Salir')}</button>
+          </div>
         </div>, document.body,
       )}
       <ShareModal payload={share} onClose={() => setShare(null)} />
