@@ -2,7 +2,7 @@
 // Se escuchan con los acordes de la propia canción y llevan a su ficha en Aprende › Ritmos o en el diccionario.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playGuitarNotes, playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
-import { rhythmDemo, rhythmGridHtml } from '../../features/learn/rhythms';
+import { rhythmDemo, rhythmGridHtml, usesFlamencoStrum } from '../../features/learn/rhythms';
 import { rhythmWithSongChords, suggestForTags } from '../../features/song/suggest';
 import { arpeggioScheduleStrings, buildArpeggioTabHtml } from '../../music/arpeggios';
 import { formatChordDisplay } from '../../music/notes';
@@ -50,7 +50,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const playRhythm = () => {
     if (playing === 'rhythm') { stop(); return; }
     stop();
-    const demo = rhythmDemo(rhythm, Math.max(2, songChords.length), true);
+    const demo = rhythmDemo(rhythm, Math.max(2, songChords.length), true, { flamenco: usesFlamencoStrum(rhythm) });
     const my = token.current;
     setPlaying('rhythm');
     void playStrumEvents(demo.events).then(() => {
