@@ -4,7 +4,7 @@
 // suenan a ese estilo: al pulsar una, el ritmo suena con esos acordes. Pulsar otro «Escuchar» para el anterior.
 // «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
 import { useEffect, useRef, useState } from 'react';
-import { playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
+import { getGuitarTone, playStrumEvents, prefetchGuitar, setGuitarTone, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
@@ -13,6 +13,8 @@ import { SpeedToggle } from './SpeedToggle';
 import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
+const TONE_KEY = 'trasteo_rhythm_guitar_v3';
+const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Española' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
 let lastCat: RhythmCatId = 'flamenco';
 let lastSlow = false;
 const SLOW_TEMPO = 0.7;
@@ -30,6 +32,9 @@ export function RhythmsTab() {
   const { prefs, tr } = usePrefs();
   const { tx } = tr;
   const [cat, setCat] = useState<RhythmCatId>(lastCat);
+  // Guitarra con la que suenan los ritmos (se recuerda en este dispositivo).
+  const [gtr, setGtr] = useState<GuitarTone>(() => { const v = localStorage.getItem(TONE_KEY) as GuitarTone | null; const t = v && TONES.some((x) => x.id === v) ? v : getGuitarTone(); setGuitarTone(t); return t; });
+  const chooseGtr = (t: GuitarTone) => { setGtr(t); setGuitarTone(t); try { localStorage.setItem(TONE_KEY, t); } catch { /* sin espacio */ } stop(); };
   const [slow, setSlowState] = useState(lastSlow);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
   const [playing, setPlaying] = useState<string | null>(null);
@@ -100,6 +105,13 @@ export function RhythmsTab() {
           <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[10px] pointer-events-none" aria-hidden="true"></i>
         </span>
       </label>
+      <div className="flex items-center gap-1.5 mb-2 flex-wrap" role="group" aria-label={tx("Instrumento")}>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Instrumento')}</span>
+        {TONES.map((o) => (
+          <button key={o.id} type="button" data-tone={o.id} aria-pressed={gtr === o.id} onClick={() => chooseGtr(o.id)}
+            className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition ${gtr === o.id ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(o.label)}</button>
+        ))}
+      </div>
       <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
         <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">

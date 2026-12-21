@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Ritmos con guitarra española, acústica, eléctrica o ukelele, y corte más realista] · 21/12/2026 · Ritmos
+
+- Ritmos: nuevo selector «Instrumento» (Española, Acústica, Eléctrica, Ukelele); se recuerda en el dispositivo y también lo usa «Cómo tocarla» en la canción. Eléctrica: Gretsch limpia de Karoryfer «Black And Green Guitars» (CC0). Ukelele: FreePats (CC0), solo sus 4 cuerdas. Española: Meta Nylon Guitar (CC0).
+- Corte del acorde más realista: al cambiar de acorde la mano suelta el anterior justo antes del rasgueo (las cuerdas que no se vuelven a tocar se apagan); en el ✕ la palma apaga en seco y la púa raspa las cuerdas muertas; una cuerda repetida se corta más rápido.
+- Prueba básica en navegador (escritorio e iPhone 13): las cuatro opciones suenan con sus grabaciones; sin errores. Pruebas unitarias actualizadas.
+
 ## [Piano, ukelele y bajo reales en el diccionario] · 21/12/2026 · Diccionario y Banda
 
 - El diccionario de acordes y la ventana de acorde suenan con el instrumento del diagrama: piano grabado (Meta Piano), ukelele tenor (FreePats) y bajo eléctrico (Karoryfer «Black and Blue Basses»), todos CC0 1.0. Las notas son las mismas que dibuja cada diagrama. Antes sonaba siempre la guitarra o la síntesis.
