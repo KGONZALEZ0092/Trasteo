@@ -1988,7 +1988,7 @@
                 <div class="grid grid-cols-12 gap-1">
                     <div id="rc-input-group" role="radiogroup" aria-label="Entrada" class="col-span-12 grid grid-cols-2 gap-1 bg-zinc-900 border border-zinc-800 rounded-xl p-0.5">
                         <button type="button" id="rc-input-tap" role="radio" aria-checked="true" onclick="rcSetInputMode('tap')" class="py-1 rounded-lg font-bold text-[10px] transition bg-amber-500 text-zinc-950"><i class="fa-solid fa-hand-pointer mr-1"></i>Toque</button>
-                        <button type="button" id="rc-input-clap" role="radio" aria-checked="false" onclick="rcSetInputMode('clap')" class="py-1 rounded-lg font-bold text-[10px] transition bg-zinc-950 text-zinc-300"><i class="fa-solid fa-hands-clapping mr-1"></i>Palmas</button>
+                        <button type="button" id="rc-input-clap" role="radio" aria-checked="false" onclick="rcSetInputMode('clap')" class="py-1 rounded-lg font-bold text-[10px] transition bg-zinc-950 text-zinc-300"><i class="fa-solid fa-hands-clapping mr-1"></i>Palmas o guitarra</button>
                     </div>
                     <div id="rc-clap-lat" title="Compensa el retraso del micrófono" class="hidden col-span-5 flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-1 text-[10px]">
                         <button type="button" onclick="rcChangeClapLatency(-10)" class="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 font-bold">-</button>
@@ -2335,6 +2335,16 @@
                             <span id="accent-name-lime" class="text-[10px] font-bold text-stone-700 leading-none">Lima</span>
                         </button>
                         </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
+                        <div class="min-w-0">
+                            <label for="settings-mic-gain" class="text-xs font-bold text-stone-900">Sensibilidad del micrófono</label>
+                            <div class="text-[11px] text-stone-500">Súbela si el afinador o los juegos no oyen bien tu guitarra</div>
+                        </div>
+                        <select id="settings-mic-gain" onchange="setMicGainSetting(this.value)" class="bg-white border border-[#DED5C1] rounded-xl px-2.5 py-2 text-xs font-semibold text-stone-800 shrink-0">
+                            <option value="1">Normal</option><option value="3">Alta</option><option value="6">Muy alta</option><option value="12">Máxima</option>
+                        </select>
                     </div>
 
                     <div class="flex items-center justify-between gap-3 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
@@ -3851,7 +3861,7 @@ Final:
         let rcSavedInput = 'tap';
         let rcClapLatency = 0.07;
         let rcMicStream = null, rcMicSource = null, rcMicAnalyser = null, rcMicBuf = null;
-        let rcMicBase = 0.01, rcMicLevel = 0, rcMicLastOnset = 0, rcMicMuteUntil = 0;
+        let rcMicBase = 0.01, rcMicLevel = 0, rcMicLastOnset = 0, rcMicMuteUntil = 0, rcMicHist = [];
         let rcIdleRaf = null;
         let rcLastBeatTime = -99;
         let uiLanguage = 'es';
@@ -5990,6 +6000,7 @@ Final:
 
         function openSettingsModal() {
             try { syncReminderUI(); } catch (e) {}
+            try { syncMicGainSelect(); } catch (e) {}
             syncSettingsControls();
             document.getElementById('settings-modal')?.classList.remove('hidden');
         }
@@ -7844,7 +7855,7 @@ Final:
                 const stream = await navigator.mediaDevices.getUserMedia({
                     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
                 });
-                const source = ctx.createMediaStreamSource(stream);
+                const source = micIn(ctx, stream);
                 const analyser = ctx.createAnalyser();
                 analyser.fftSize = 4096;
                 source.connect(analyser);
@@ -8057,7 +8068,7 @@ Final:
             const ctx = ensureAudio();
             if (!ctx || !stream) return;
             try {
-                const src = ctx.createMediaStreamSource(stream);
+                const src = micIn(ctx, stream);
                 const analyser = ctx.createAnalyser();
                 analyser.fftSize = 4096;
                 src.connect(analyser);
@@ -8813,7 +8824,7 @@ Final:
                 const ctx = ensureAudio();
                 if (!ctx) return;
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                const source = ctx.createMediaStreamSource(stream);
+                const source = micIn(ctx, stream);
                 const analyser = ctx.createAnalyser();
                 analyser.fftSize = 4096;
                 source.connect(analyser);
@@ -9560,7 +9571,7 @@ Final:
                 // Sin cancelación de eco: en móviles apagaba la guitarra mientras sonaba la batería.
                 // Los golpes del juego se filtran porque no forman un acorde/nota clara.
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-                const source = ctx.createMediaStreamSource(stream);
+                const source = micIn(ctx, stream);
                 const onset = ctx.createAnalyser();
                 onset.fftSize = 2048;
                 onset.smoothingTimeConstant = 0;
@@ -9776,7 +9787,7 @@ Final:
                 // acompañamiento), así las palmadas se oyen aunque coincidan con el clic del tiempo.
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
                 if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
-                const source = ctx.createMediaStreamSource(stream);
+                const source = micIn(ctx, stream);
                 const analyser = ctx.createAnalyser();
                 analyser.fftSize = 512;
                 analyser.smoothingTimeConstant = 0;
@@ -9798,12 +9809,31 @@ Final:
             rcMicStream = null; rcMicSource = null; rcMicAnalyser = null; rcMicBuf = null;
         }
 
-        // Devuelve true si hay una palmada: pico brusco muy por encima del ruido de fondo
+        // Devuelve true si hay un golpe: una palmada (pico brusco muy por encima del ruido de fondo) o un rasgueo de
+        // guitarra (la energía sube de golpe sobre lo que aún suena del acorde anterior, que no deja ver el pico).
+        // Sensibilidad del micrófono: la de Ajustes de Trasteo 3.0 (×3 por defecto; Normal ×1 es como antes). Muchos
+        // móviles captan la guitarra muy baja sin control automático de volumen. Todas las entradas de micrófono que
+        // analizan sonido pasan por micIn(): micrófono → ganancia → análisis. La grabación del looper no se amplifica.
+        function micGainSetting() {
+            try { const v = Number(localStorage.getItem('trasteo_v3_mic_gain')); return [1, 3, 6, 12].includes(v) ? v : 3; } catch (e) { return 3; }
+        }
+        function setMicGainSetting(v) {
+            try { localStorage.setItem('trasteo_v3_mic_gain', String(Number(v))); } catch (e) {}
+            showToast('Sensibilidad del micrófono: se aplica la próxima vez que se active');
+        }
+        function syncMicGainSelect() { const el = document.getElementById('settings-mic-gain'); if (el) el.value = String(micGainSetting()); }
+        function micIn(ctx, stream) {
+            const src = ctx.createMediaStreamSource(stream);
+            const g = ctx.createGain(); g.gain.value = micGainSetting();
+            src.connect(g);
+            return g;
+        }
         function rcDetectClap() {
             if (!rcMicAnalyser || !rcMicBuf) return false;
             rcMicAnalyser.getFloatTimeDomainData(rcMicBuf);
-            let peak = 0;
-            for (let i = 0; i < rcMicBuf.length; i++) { const a = Math.abs(rcMicBuf[i]); if (a > peak) peak = a; }
+            let peak = 0, sum = 0;
+            for (let i = 0; i < rcMicBuf.length; i++) { const a = Math.abs(rcMicBuf[i]); if (a > peak) peak = a; sum += a * a; }
+            const rms = Math.sqrt(sum / rcMicBuf.length);
             rcMicLevel = rcMicLevel * 0.8 + peak * 0.2;
             const nowS = performance.now() / 1000;
             // Antes se ignoraba el micrófono mientras sonaba el metrónomo, justo cuando cae la palmada.
@@ -9811,7 +9841,13 @@ Final:
             const strict = nowS < rcMicMuteUntil;
             const minPeak = strict ? 0.16 : 0.05;
             const ratio = strict ? 5 : 3;
-            const onset = peak > minPeak && peak > rcMicBase * ratio && nowS - rcMicLastOnset > 0.1;
+            const clap = peak > minPeak && peak > rcMicBase * ratio;
+            // Rasgueo: la energía es al menos el doble (el triple con el metrónomo sonando) que la más baja de los tres
+            // fotogramas anteriores, y por encima del ruido de la sala.
+            const prevMin = rcMicHist.length >= 3 ? Math.min(...rcMicHist.slice(-3)) : Infinity;
+            const strum = rms > (strict ? 0.06 : 0.02) && rms > Math.max(prevMin, 0.004) * (strict ? 3 : 2);
+            rcMicHist.push(rms); if (rcMicHist.length > 8) rcMicHist.shift();
+            const onset = (clap || strum) && nowS - rcMicLastOnset > 0.15;
             rcMicBase = rcMicBase * 0.96 + Math.min(peak, rcMicBase * 2.5 + 0.02) * 0.04;
             if (onset) { rcMicLastOnset = nowS; return true; }
             return false;
@@ -12115,7 +12151,7 @@ Final:
                 if (ghMicActive) stopGuitarHeroMic();
                 const ctx = ensureAudio();
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-                const src = ctx.createMediaStreamSource(stream);
+                const src = micIn(ctx, stream);
                 const an = ctx.createAnalyser();
                 an.fftSize = 8192;
                 an.smoothingTimeConstant = 0;
@@ -13953,7 +13989,7 @@ Final:
             try {
                 const ctx = ensureAudio();
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
-                const src = ctx.createMediaStreamSource(stream);
+                const src = micIn(ctx, stream);
                 const an = ctx.createAnalyser(); an.fftSize = 4096; src.connect(an);
                 const buf = new Float32Array(an.fftSize);
                 const notes = [];
@@ -13989,7 +14025,7 @@ Final:
                 if (ghMicActive) stopGuitarHeroMic();
                 const ctx = ensureAudio();
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-                const src = ctx.createMediaStreamSource(stream);
+                const src = micIn(ctx, stream);
                 const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
                 ghMicChromaAnalyser = an; ghMicFreqBuf = new Float32Array(an.frequencyBinCount);
                 const tb = new Float32Array(2048);
@@ -14089,7 +14125,7 @@ Final:
                     if (typeof transcribe !== 'undefined' && transcribe) stopTranscribe();
                     const ctx = ensureAudio();
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-                    const src = ctx.createMediaStreamSource(stream);
+                    const src = micIn(ctx, stream);
                     const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
                     ghMicChromaAnalyser = an; ghMicFreqBuf = new Float32Array(an.frequencyBinCount);
                     chg.stream = stream; chg.an = an; chg.tb = new Float32Array(2048); chg.ctx = ctx;
