@@ -52,17 +52,22 @@ export interface PluckEvent { freq: number; duration: number; delay: number; vel
 
 /** Notas que suenan al pulsar «Escuchar»: el patrón dos veces, en «Lento» a 1,6 veces el tiempo. */
 export function arpeggioSchedule(arp: RhythmArpeggio, chord: string, slow: boolean): PluckEvent[] {
+  return arpeggioScheduleStrings(arp, chord, slow).map(({ string: _s, ...p }) => p);
+}
+
+/** Igual que arpeggioSchedule, indicando además en qué cuerda (0 = Mi grave) suena cada nota. */
+export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow: boolean): (PluckEvent & { string: number })[] {
   const openMidi = [40, 45, 50, 55, 59, 64];
   const { primary, secondary, shape } = getChordBassStrings(chord);
   const stepSec = arp.stepMs * (slow ? 1.6 : 1) / 1000;
-  const out: PluckEvent[] = [];
+  const out: (PluckEvent & { string: number })[] = [];
   [0, 1].forEach((rep) => arp.steps.forEach((step, idx0) => {
     const idx = idx0 + rep * arp.steps.length;
     arpStepTargets(step, primary, secondary).forEach((strIdx, subIdx) => {
       const fret = Math.max(0, shape[strIdx] ?? 0);
       const midi = (openMidi[strIdx] || 52) + fret;
       const isBass = strIdx <= 2;
-      out.push({ freq: 440 * Math.pow(2, (midi - 69) / 12), duration: isBass ? 0.95 : 0.72, delay: idx * stepSec + subIdx * 0.012, velocity: isBass ? 0.14 : 0.105 });
+      out.push({ freq: 440 * Math.pow(2, (midi - 69) / 12), duration: isBass ? 0.95 : 0.72, delay: idx * stepSec + subIdx * 0.012, velocity: isBass ? 0.14 : 0.105, string: strIdx });
     });
   }));
   return out;

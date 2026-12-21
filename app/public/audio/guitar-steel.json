@@ -1,0 +1,437 @@
+{
+ "source": "Meta Steel Guitar — Meta Open Sound (https://github.com/facebookincubator/Meta-open-sound), CC0 1.0 Universal",
+ "rate": 32000,
+ "slot": 1.6,
+ "lead": 0.1,
+ "pre": 0.004,
+ "strings": [
+  40,
+  45,
+  50,
+  55,
+  59,
+  64
+ ],
+ "samples": [
+  {
+   "string": 0,
+   "midi": 40,
+   "layer": "mid",
+   "at": 0,
+   "peak": 0.1319
+  },
+  {
+   "string": 0,
+   "midi": 43,
+   "layer": "mid",
+   "at": 1.6,
+   "peak": 0.3303
+  },
+  {
+   "string": 0,
+   "midi": 46,
+   "layer": "mid",
+   "at": 3.2,
+   "peak": 0.1409
+  },
+  {
+   "string": 0,
+   "midi": 49,
+   "layer": "mid",
+   "at": 4.8,
+   "peak": 0.1128
+  },
+  {
+   "string": 0,
+   "midi": 52,
+   "layer": "mid",
+   "at": 6.4,
+   "peak": 0.2991
+  },
+  {
+   "string": 1,
+   "midi": 45,
+   "layer": "mid",
+   "at": 8,
+   "peak": 0.2016
+  },
+  {
+   "string": 1,
+   "midi": 48,
+   "layer": "mid",
+   "at": 9.6,
+   "peak": 0.1603
+  },
+  {
+   "string": 1,
+   "midi": 51,
+   "layer": "mid",
+   "at": 11.2,
+   "peak": 0.1309
+  },
+  {
+   "string": 1,
+   "midi": 54,
+   "layer": "mid",
+   "at": 12.8,
+   "peak": 0.2916
+  },
+  {
+   "string": 1,
+   "midi": 57,
+   "layer": "mid",
+   "at": 14.4,
+   "peak": 0.2446
+  },
+  {
+   "string": 2,
+   "midi": 50,
+   "layer": "mid",
+   "at": 16,
+   "peak": 0.1218
+  },
+  {
+   "string": 2,
+   "midi": 53,
+   "layer": "mid",
+   "at": 17.6,
+   "peak": 0.1575
+  },
+  {
+   "string": 2,
+   "midi": 56,
+   "layer": "mid",
+   "at": 19.2,
+   "peak": 0.2182
+  },
+  {
+   "string": 2,
+   "midi": 59,
+   "layer": "mid",
+   "at": 20.8,
+   "peak": 0.1111
+  },
+  {
+   "string": 2,
+   "midi": 62,
+   "layer": "mid",
+   "at": 22.4,
+   "peak": 0.1571
+  },
+  {
+   "string": 3,
+   "midi": 55,
+   "layer": "mid",
+   "at": 24,
+   "peak": 0.2544
+  },
+  {
+   "string": 3,
+   "midi": 58,
+   "layer": "mid",
+   "at": 25.6,
+   "peak": 0.1328
+  },
+  {
+   "string": 3,
+   "midi": 61,
+   "layer": "mid",
+   "at": 27.2,
+   "peak": 0.1741
+  },
+  {
+   "string": 3,
+   "midi": 64,
+   "layer": "mid",
+   "at": 28.8,
+   "peak": 0.1218
+  },
+  {
+   "string": 3,
+   "midi": 67,
+   "layer": "mid",
+   "at": 30.4,
+   "peak": 0.1165
+  },
+  {
+   "string": 4,
+   "midi": 59,
+   "layer": "mid",
+   "at": 32,
+   "peak": 0.123
+  },
+  {
+   "string": 4,
+   "midi": 62,
+   "layer": "mid",
+   "at": 33.6,
+   "peak": 0.1241
+  },
+  {
+   "string": 4,
+   "midi": 65,
+   "layer": "mid",
+   "at": 35.2,
+   "peak": 0.0897
+  },
+  {
+   "string": 4,
+   "midi": 68,
+   "layer": "mid",
+   "at": 36.8,
+   "peak": 0.0872
+  },
+  {
+   "string": 4,
+   "midi": 71,
+   "layer": "mid",
+   "at": 38.4,
+   "peak": 0.0812
+  },
+  {
+   "string": 5,
+   "midi": 64,
+   "layer": "mid",
+   "at": 40,
+   "peak": 0.1217
+  },
+  {
+   "string": 5,
+   "midi": 67,
+   "layer": "mid",
+   "at": 41.6,
+   "peak": 0.1206
+  },
+  {
+   "string": 5,
+   "midi": 70,
+   "layer": "mid",
+   "at": 43.2,
+   "peak": 0.1132
+  },
+  {
+   "string": 5,
+   "midi": 73,
+   "layer": "mid",
+   "at": 44.8,
+   "peak": 0.0899
+  },
+  {
+   "string": 5,
+   "midi": 76,
+   "layer": "mid",
+   "at": 46.4,
+   "peak": 0.0561
+  },
+  {
+   "string": 0,
+   "midi": 40,
+   "layer": "hard",
+   "at": 48,
+   "peak": 0.315
+  },
+  {
+   "string": 0,
+   "midi": 43,
+   "layer": "hard",
+   "at": 49.6,
+   "peak": 0.4474
+  },
+  {
+   "string": 0,
+   "midi": 46,
+   "layer": "hard",
+   "at": 51.2,
+   "peak": 0.2245
+  },
+  {
+   "string": 0,
+   "midi": 49,
+   "layer": "hard",
+   "at": 52.8,
+   "peak": 0.1682
+  },
+  {
+   "string": 0,
+   "midi": 52,
+   "layer": "hard",
+   "at": 54.4,
+   "peak": 0.587
+  },
+  {
+   "string": 1,
+   "midi": 45,
+   "layer": "hard",
+   "at": 56,
+   "peak": 0.3043
+  },
+  {
+   "string": 1,
+   "midi": 48,
+   "layer": "hard",
+   "at": 57.6,
+   "peak": 0.238
+  },
+  {
+   "string": 1,
+   "midi": 51,
+   "layer": "hard",
+   "at": 59.2,
+   "peak": 0.2382
+  },
+  {
+   "string": 1,
+   "midi": 54,
+   "layer": "hard",
+   "at": 60.8,
+   "peak": 0.4108
+  },
+  {
+   "string": 1,
+   "midi": 57,
+   "layer": "hard",
+   "at": 62.4,
+   "peak": 0.5937
+  },
+  {
+   "string": 2,
+   "midi": 50,
+   "layer": "hard",
+   "at": 64,
+   "peak": 0.2158
+  },
+  {
+   "string": 2,
+   "midi": 53,
+   "layer": "hard",
+   "at": 65.6,
+   "peak": 0.3291
+  },
+  {
+   "string": 2,
+   "midi": 56,
+   "layer": "hard",
+   "at": 67.2,
+   "peak": 0.4557
+  },
+  {
+   "string": 2,
+   "midi": 59,
+   "layer": "hard",
+   "at": 68.8,
+   "peak": 0.2256
+  },
+  {
+   "string": 2,
+   "midi": 62,
+   "layer": "hard",
+   "at": 70.4,
+   "peak": 0.2626
+  },
+  {
+   "string": 3,
+   "midi": 55,
+   "layer": "hard",
+   "at": 72,
+   "peak": 0.4402
+  },
+  {
+   "string": 3,
+   "midi": 58,
+   "layer": "hard",
+   "at": 73.6,
+   "peak": 0.2374
+  },
+  {
+   "string": 3,
+   "midi": 61,
+   "layer": "hard",
+   "at": 75.2,
+   "peak": 0.284
+  },
+  {
+   "string": 3,
+   "midi": 64,
+   "layer": "hard",
+   "at": 76.8,
+   "peak": 0.2426
+  },
+  {
+   "string": 3,
+   "midi": 67,
+   "layer": "hard",
+   "at": 78.4,
+   "peak": 0.2269
+  },
+  {
+   "string": 4,
+   "midi": 59,
+   "layer": "hard",
+   "at": 80,
+   "peak": 0.2737
+  },
+  {
+   "string": 4,
+   "midi": 62,
+   "layer": "hard",
+   "at": 81.6,
+   "peak": 0.2143
+  },
+  {
+   "string": 4,
+   "midi": 65,
+   "layer": "hard",
+   "at": 83.2,
+   "peak": 0.1839
+  },
+  {
+   "string": 4,
+   "midi": 68,
+   "layer": "hard",
+   "at": 84.8,
+   "peak": 0.3365
+  },
+  {
+   "string": 4,
+   "midi": 71,
+   "layer": "hard",
+   "at": 86.4,
+   "peak": 0.1509
+  },
+  {
+   "string": 5,
+   "midi": 64,
+   "layer": "hard",
+   "at": 88,
+   "peak": 0.2391
+  },
+  {
+   "string": 5,
+   "midi": 67,
+   "layer": "hard",
+   "at": 89.6,
+   "peak": 0.2463
+  },
+  {
+   "string": 5,
+   "midi": 70,
+   "layer": "hard",
+   "at": 91.2,
+   "peak": 0.2298
+  },
+  {
+   "string": 5,
+   "midi": 73,
+   "layer": "hard",
+   "at": 92.8,
+   "peak": 0.211
+  },
+  {
+   "string": 5,
+   "midi": 76,
+   "layer": "hard",
+   "at": 94.4,
+   "peak": 0.1804
+  }
+ ]
+}
