@@ -9,6 +9,7 @@ import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
 import { SongSuggestions } from './SongSuggestions';
+import { VoiceRangeModal } from './VoiceRangeModal';
 import { tagTone } from '../tagTone';
 import type { SongDraft } from '../contrib/CreateSongModal';
 import { ShareModal } from '../share/ShareModal';
@@ -72,6 +73,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const [notesOpen, setNotesOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
   const [tagInput, setTagInput] = useState('');
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   useEffect(() => { window.scrollTo?.(0, 0); }, [song.id]);
 
@@ -330,6 +332,10 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${easy ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
                 <i className="fa-solid fa-seedling" aria-hidden="true"></i><span>{tx('Fácil')}</span>
               </button>
+              <button type="button" onClick={() => setVoiceOpen(true)} title={tx('Busca el tono que mejor le va a tu voz')}
+                className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border bg-white border-[#DED5C1] text-stone-700">
+                <i className="fa-solid fa-microphone-lines" aria-hidden="true"></i><span>{tx('Mi tono')}</span>
+              </button>
               <div className="flex items-center gap-0.5 bg-white border border-[#DED5C1] rounded-md px-0.5 py-0.5 shrink-0">
                 <button type="button" onClick={() => changeFontSize(-1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Reducir letra')} aria-label={tx('Reducir letra')}>A-</button>
                 <button type="button" onClick={() => changeFontSize(1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Aumentar letra')} aria-label={tx('Aumentar letra')}>A+</button>
@@ -499,6 +505,12 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
       <ShareModal payload={share} onClose={() => setShare(null)} />
       <ReportModal target={reporting ? { song, version } : null} onClose={() => setReporting(false)} />
       <ChordModal chord={modalChord} instrument={instrument} onClose={() => setModalChord(null)} />
+      <VoiceRangeModal open={voiceOpen} onClose={() => setVoiceOpen(false)} songTitle={song.title} songKey={version.key || song.key || 'C'} content={version.content}
+        onApply={(tp, cp) => {
+          // applyVoiceKey: tono y cejilla, y aviso. (Como en la actual, no cambia el modo «Fácil».)
+          setTranspose(tp); setCapo(cp); setVoiceOpen(false);
+          toast(tx(`Tono ajustado a tu voz${cp ? ` · cejilla en el ${cp}` : ''}`));
+        }} />
     </div>
   );
 }

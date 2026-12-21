@@ -1,6 +1,7 @@
 // Ventana «Aprende» (lessons-modal de la app actual): Camino, Teoría, Ritmos, Cambios y Oído en la v3.
 // «Arpegios» abre el diccionario en esa pestaña, como la app actual. Los pasos del camino que son juegos
 // (Salto y Mástil) y los botones de práctica de Ritmos aún abren esos juegos en la app actual (bloque 9).
+import { micSource } from '../../audio/micInput';
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ensureAudio, playAcousticString, playChordAudio } from '../../audio/synth';
 import { getSupabase } from '../../data/supabase';
@@ -36,7 +37,7 @@ const EAR_MODES: [EarMode, string][] = [['intervals', 'Intervalos'], ['chords', 
 
 const play = (list: Pluck[]) => { ensureAudio(); list.forEach((n) => playAcousticString(n.freq, n.duration, n.delay, n.velocity)); };
 
-type MicState = { stream: MediaStream; src: MediaStreamAudioSourceNode; raf: number; hits: number; last: number };
+type MicState = { stream: MediaStream; src: AudioNode; raf: number; hits: number; last: number };
 type MicStatus = { kind: 'none' } | { kind: 'text'; text: string } | { kind: 'success' };
 
 export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
@@ -121,7 +122,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
     try {
       const ctx = ensureAudio(); if (!ctx) throw new Error('sin audio');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const src = ctx.createMediaStreamSource(stream);
+      const src = micSource(ctx, stream);
       const an = ctx.createAnalyser();
       an.fftSize = 8192;
       an.smoothingTimeConstant = 0;

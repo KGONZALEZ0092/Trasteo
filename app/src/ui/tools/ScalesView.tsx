@@ -2,6 +2,7 @@
 // toggleScaleDrone, renderFifthsWheel, setFifthsMode, selectFifthsKey, toggleFifthsMic, renderProgBuilder,
 // addChordToProgBuilder, selectProgSlot, clearProgBuilder y toggleProgLoop). El looper (bloque 9) aún se abre
 // en la app actual. Como en la actual, lo elegido se conserva mientras la app esté abierta.
+import { micSource } from '../../audio/micInput';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureAudio, playAcousticString, playChordAudio, studioInput } from '../../audio/synth';
 import { accentHex, accentRgba } from '../../music/diagram';
@@ -149,7 +150,7 @@ export function ScalesView({ onBack }: { onBack(): void }) {
       if (!alive.current) { stream.getTracks().forEach((tk) => tk.stop()); return; }
       const analyser = c.createAnalyser();
       analyser.fftSize = 4096;
-      c.createMediaStreamSource(stream).connect(analyser);
+      micSource(c, stream).connect(analyser);
       const data = new Float32Array(analyser.frequencyBinCount);
       mic.current = { stream, raf: 0 };
       setMicOn(true);

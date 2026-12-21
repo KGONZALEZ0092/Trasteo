@@ -56,6 +56,23 @@ async function openV3Settings(page) {
     await page.locator('#settings-pro-row button').first().click(); await page.waitForTimeout(300);
     await page.goto('http://app.local/Trasteo/?modo-pruebas=0'); await page.waitForTimeout(1200);
     check(`${label} · ?modo-pruebas=0 quita la marca y el PRO`, (await proLegacy()) === false && await page.evaluate(() => localStorage.getItem('trasteo_test_device_v1') === null));
+    // 6. Sin enlace: cinco toques en «Plan Trasteo» (app actual) y en el título de Ajustes (v3) marcan el dispositivo.
+    await page.goto('http://app.local/Trasteo/'); await page.waitForTimeout(1200);
+    await openLegacySettings();
+    for (let i = 0; i < 5; i++) await page.click('#settings-pro-title');
+    await page.waitForTimeout(2500);
+    await openLegacySettings(); await page.click('#pro-mode-toggle-btn'); await page.waitForTimeout(600);
+    check(`${label} · app actual: 5 toques en «Plan Trasteo» permiten activar el PRO`, (await proLegacy()) === true);
+    await page.goto('http://app.local/Trasteo/?modo-pruebas=0'); await page.waitForTimeout(1000);
+    await page.goto('http://app.local/Trasteo/v3/'); await page.waitForTimeout(1200);
+    await openV3Settings(page);
+    check(`${label} · v3: sin marca no hay interruptor`, (await page.locator('#settings-pro-row').count()) === 0);
+    for (let i = 0; i < 5; i++) await page.click('#settings-title');
+    await page.waitForTimeout(300);
+    await page.locator('#settings-pro-row button').first().click(); await page.waitForTimeout(300);
+    check(`${label} · v3: 5 toques en el título de Ajustes muestran el interruptor y activan el PRO`, (await page.textContent('#settings-pro-pill')).trim() === 'PRO');
+    await page.goto('http://app.local/Trasteo/?modo-pruebas=0'); await page.waitForTimeout(800);
+
     check(`${label} · sin errores de JavaScript`, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
