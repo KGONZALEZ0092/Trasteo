@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## [Fase 3 · detector de acordes] · 21/12/2026 · Detección de acordes por micrófono para el juego tipo Guitar Hero
+- Pedido por el usuario. Módulo `app/src/audio/ChordDetector.ts`, sin dependencias, por verificación de hipótesis: el juego dice qué acorde espera y el detector devuelve `{ chord, score, isHit, justHit, quality, rms, rmsDb, chroma, timestamp, rivalChord, rivalScore, state }`.
+- Micrófono sin cancelación de eco, supresión de ruido ni ganancia automática; reloj único `AudioContext.currentTime`; desbloqueo de iOS (resume + buffer mudo en el gesto, reanudación al tocar si se suspende).
+- Puerta RMS calibrada (`calibrateNoiseFloor`: mediana del ruido + 10 dB); ataques con un RMS de 21 ms y enmascarado de 50 ms; FFT 4096, 75-1300 Hz, picos con interpolación parabólica, afinación global compensada, amplitud comprimida (raíz) y bajos ×2 hasta 330 Hz; cromagrama L2; similitud de coseno con plantillas (tónica > tercera > quinta, resto −0,08).
+- Decisión: umbrales 0,72 / 0,84, 3 frames y ≥ 60 ms, un solo acierto por rasgueo, rasgueo reciente obligatorio (700 ms) y **superar al acorde rival** (mayores y menores): sin esto, D frente a Dm o A frente a Am llegan a 0,87 y darían falsos aciertos. `timestamp` es el momento del rasgueo corregido con `latencyOffsetMs`; `judge()` da great (±120 ms) / good (±220 ms) / miss.
+- Buffers reutilizados en cada frame. Ejemplo de bucle de juego con `requestAnimationFrame`: `app/src/audio/ChordDetector.example.ts`. Aún no está conectado a ninguna pantalla.
+- Pruebas: unitarias `tests/chordDetector.test.ts` (27: DSP, decisión por frames, cuerdas sintetizadas y guitarra real CC0 a 3 intensidades, afinada, +20 y −30 cents: 16/16 rasgueos, ±40 ms, 0 falsos positivos; ruido y palmas: 0). Rompiendo la interpolación fallan 8; quitando la comparación con el rival, 10. Navegador `tools/qa/chord-detector.js` 64/64 con el AnalyserNode real de Chromium y micrófono simulado.
+
 ## [Cambio de app · v3 en la raíz] · 21/12/2026 · Trasteo v3 sustituye a la app actual en /Trasteo/
 - Pedido por el usuario: «Sustituyamos la app trasteo con la v3 con el nuevo código».
 - `https://kgonzalez0092.github.io/Trasteo/` es ahora la v3. La app anterior sigue completa en `/Trasteo/clasica/` («Trasteo clásico»), con una pastilla «Volver a Trasteo». `/Trasteo/v3/` redirige a la raíz. `index1.html` sigue publicado.
