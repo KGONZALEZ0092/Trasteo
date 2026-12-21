@@ -2,7 +2,7 @@
 // rejilla de acentos, la mano animada y la demostración sonora. El estilo se elige en un desplegable; bajo
 // «Escuchar» está «Normal / Lento» (lento = 70 % del tempo) y cada ritmo propone progresiones de acordes que
 // suenan a ese estilo: al pulsar una, el ritmo suena con esos acordes. Pulsar otro «Escuchar» para el anterior.
-// «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
+// «Entrenar este ritmo» abre el Mástil con el ritmo elegido (variación, acordes y velocidad).
 import { useEffect, useRef, useState } from 'react';
 import { playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
@@ -11,14 +11,15 @@ import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { SpeedToggle, type Speed } from './SpeedToggle';
 import { TONES, saveTone, savedTone } from './guitarTones';
-import { openInLegacy, openView } from '../nav/legacy';
+import { setRhythmPractice } from '../../features/games/mastil';
+import { openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'flamenco';
 let lastSpeed: Speed = 'normal';
 const chosenVar: Record<string, number> = {};
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
-const TEMPO: Record<Speed, number> = { slow: 0.7, normal: 1, fast: 1.2 };
+const TEMPO: Record<Speed, number> = { slow: 0.7, normal: 1, fast: 1.2, superfast: 1.45 };
 // Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
 const chosenProg: Record<string, number> = {};
 // Ritmo que hay que mostrar al abrir la pestaña (las sugerencias de la canción llevan a él).
@@ -93,7 +94,16 @@ export function RhythmsTab() {
   };
   const pickVar = (id: string, k: number) => { if (k) chosenVar[id] = k; else delete chosenVar[id]; setVars({ ...chosenVar }); play(id, { v: k }); };
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
-  const practice = (id: string, game: 'salto' | 'mastil') => { stop(); if (game === 'mastil') openView(`ritmo-mastil-${id}`); else openInLegacy(`ritmo-salto-${id}`); };
+  // Entrenar el ritmo en el Mástil: el mismo rasgueo (con la variación elegida), sus acordes y la velocidad.
+  const practice = (id: string) => {
+    stop();
+    const r0 = RHYTHM_LIBRARY.find((x) => x.id === id); if (!r0) return;
+    const r = rhythmVariant(r0, vars[id]);
+    const pi = progs[id];
+    const chords = (pi != null ? r.progs?.[pi]?.[1] : undefined) || r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['Am']);
+    setRhythmPractice({ id, name: tx(r.name), beats: r.beats, sub: r.sub, bpm: r.bpm * TEMPO[speed], strum: r.strum, accents: r.accents, chords });
+    openView(`ritmo-mastil-${id}`);
+  };
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
   return (
     <>
@@ -156,8 +166,7 @@ export function RhythmsTab() {
           )}
           <p className="text-[11px] text-stone-500 mt-1.5"><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
           <div className="flex gap-1.5 mt-2">
-            {r.salto && <button type="button" onClick={() => practice(r.id, 'salto')} className="flex-1 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold"><i className="fa-solid fa-hands-clapping mr-1" aria-hidden="true"></i>{tx('Practicar (Salto)')}</button>}
-            {r.mastil && <button type="button" onClick={() => practice(r.id, 'mastil')} className="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold"><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx('Tocar (Mástil)')}</button>}
+            <button type="button" data-practice="" onClick={() => practice(r.id)} className="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold"><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx('Entrenar en Héroe del Mástil')}</button>
           </div>
         </div>
       ))}

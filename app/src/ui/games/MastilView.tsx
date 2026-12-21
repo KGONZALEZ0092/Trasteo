@@ -1,4 +1,4 @@
-// «Destreza en el Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
+// «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,7 +29,7 @@ const AUDIO: GameAudio = {
 };
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export interface MastilStart { style?: string; difficulty?: Difficulty; chords?: boolean; goal?: string }
+export interface MastilStart { style?: string; difficulty?: Difficulty; chords?: boolean; goal?: string; song?: SongChords; bpm?: number }
 
 /** song: acordes para la opción «Canción» (la canción abierta o, si no hay, la primera). fromSong: se abrió con una
  *  canción abierta, así que empieza en esa opción (como openGuitarHeroGame). */
@@ -250,6 +250,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     alive.current = true;
     game.rebuildPool();
     if (start?.style && GAME_STYLES[start.style]) { game.setStyle(start.style); saveSettings(); game.rebuildPool(); }
+    if (start?.song) { game.song = start.song; game.scale = 'song'; game.rebuildPool(); }
+    if (start?.bpm) game.bpm = Math.max(45, Math.min(180, Math.round(start.bpm)));
     if (start?.chords) { game.itemMode = 'chords'; game.rebuildPool(); }
     if (start?.difficulty) { game.difficulty = start.difficulty; saveSettings(); }
     if (start?.goal) toast(tx(start.goal));
