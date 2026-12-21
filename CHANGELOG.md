@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Arreglo: Banda de Escalas y Quintas] · 21/12/2026
+- «Tocar» usaba los acordes de la letra de una canción y avisaba «Esta canción no tiene acordes»; ahora toca los acordes del bucle (o I–V–vi–IV de la tonalidad).
+
 ## [Juegos de percusión: Eco rítmico y Dos manos] · 21/12/2026
 - Juegos › «Eco rítmico»: cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases y lo repites. Tres niveles (negras, corcheas, síncopas, tresillos, clave), reto del día con semilla y comparativa de golpes a tiempo, adelantados, atrasados y fallados.
 - Juegos › «Dos manos»: carril grave (izquierda) y agudo (derecha) sobre el mismo pulso, en modo guiado o fantasma. 6 patrones: pulso + contratiempo, bombo y caja, célula ternaria, clave 3-2, tresillo y polirritmo 3:2.
