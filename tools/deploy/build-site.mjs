@@ -49,6 +49,7 @@ writeFileSync(join(OUT, 'clasica/index.html'), classic);
 // Vista previa antigua
 mkdirSync(join(OUT, 'v3'), { recursive: true });
 writeFileSync(join(OUT, 'v3/index.html'), `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Trasteo</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../icons/icon-180.png">
 <script>location.replace('../' + location.search + location.hash);</script></head>
 <body><a href="../">Trasteo</a></body></html>
 `);
