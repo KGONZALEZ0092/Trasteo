@@ -295,6 +295,26 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Mejoras pedidas por el usuario (21/12/2026) ✅
+
+**Objetivo.** Cuatro peticiones tras probar la v3: (1) en el Modo Bolo no se podía cambiar la velocidad del auto-scroll; (2) en modo oscuro algunos textos sobre fondo blanco no se leían, y todo se veía del mismo negro; (3) en «Ritmos» se oía la percusión pero no los acordes; (4) sugerir un ritmo y un arpegio según la etiqueta de la canción, dentro de la canción.
+
+**Cambios.**
+1. *Velocidad en el Modo Bolo.* El Modo Bolo abre la pantalla completa, que oculta la cabecera donde están «−»/«+». La barra flotante solo tenía letra, tono, play y salir (igual en la app actual). Ahora tiene una fila «Velocidad − 1.0x +» (0,25x a 3x, en pasos de 0,25, guardada en `trasteo_prefs_v1`). Archivo: `app/src/ui/song/SongView.tsx`.
+2. *Modo oscuro.* Auditoría de contraste en 12 pantallas × 2 tamaños: había texto blanco sobre blanco (tarjetas de canción en escritorio, contraste 1:1), pasos bloqueados del camino ilegibles (1,04:1, también en la app actual), acordes en `amber-800` sobre negro (2,8:1), pestañas y celdas crema con texto blanco. `app/src/ui/styles/dark-theme.css` (nuevo, solo con `body.dark-mode`): capas `#0d0c0b / #171513 / #211e1b`, cabecera con degradado y borde del color de acento, tarjetas de canción con borde de color, etiquetas en 6 colores (`data-tone`, `app/src/ui/tagTone.ts`), tintes del color de acento y de color (verde, rosa, azul, violeta) para los fondos claros, y textos `*-700/800/900` en tonos claros. Resultado: 0 textos con contraste < 3:1 en las 24 capturas (antes: entre 4 y 32 por pantalla). El modo claro no cambia.
+3. *Acordes en Ritmos.* Medido: con la respuesta de un altavoz de móvil (paso alto de 800 Hz, 24 dB/oct), la onda triangular dejaba los acordes entre −5 y +9 dB respecto a la percusión según el ritmo. `playPluckedString` (`app/src/audio/synth.ts`) sintetiza una cuerda pulsada (Karplus-Strong, sin samples ni licencias): los acordes quedan entre +15 y +31 dB, con el mismo volumen total (RMS ×0,9) y el mismo pico. Se usa en Ritmos y en «Cómo tocarla»; el resto de la app sigue con el sonido de la actual hasta la Fase 4.
+4. *«Cómo tocarla».* `app/src/features/song/suggest.ts`: 37 reglas etiqueta → ritmo de Aprende + arpegio del diccionario (sin tildes ni mayúsculas, busca dentro de la etiqueta, la más concreta gana: «pop rock» → rock). `app/src/ui/song/SongSuggestions.tsx`: tarjeta en la columna de la canción con la rejilla del ritmo y la tablatura del arpegio, «Escuchar con sus acordes» (hasta 4 acordes de la canción), «Ver en Ritmos» y «Ver en el diccionario» (abren la ficha a la vista). Sin etiqueta de estilo: rasgueo universal + p-i-m-a, marcado como «sugerencia general». Se oculta en pantalla completa.
+
+**Pruebas.** Unitarias: `tests/pluck.test.ts` (tono correcto de la cuerda y audibilidad en los 41 ritmos con acordes) y `tests/suggest.test.ts` (6 pruebas). Navegador: `tools/qa/v3-feedback.js` 38/38 en escritorio e iPhone 13 (velocidad medida: 87 px en 2 s a 2x frente a 22 px a 0,5x; tono real de las cuerdas por autocorrelación; navegación a las fichas; contraste). Comprobación de que detecta fallos: con «+» roto y las etiquetas ignoradas fallan 12 comprobaciones. `tools/qa/v3-rhythms.js` adaptada para medir el tono de la cuerda pulsada y compararlo con las notas de la app actual.
+
+**Regresión.** 234 pruebas unitarias; v3-rhythms 39/39, v3-learn 37/37, v3-nav 31/31, v3-setlists 28/28, v3-tuner 43/43, v3-scales 26/26, v3-dictionary 25/25, v3-songs todo «igual», v3-auth 46/46, v3-contrib 54/54, v3-requests 34/34, smoke-v2 sin diálogos ni errores. v3-settings: modo claro idéntico a la app actual; en oscuro solo difieren los 6 colores del tema nuevo (fondo del panel y bordes), que es el cambio pedido. Encontrado y corregido durante las pruebas: la regla nueva del modo oscuro quitaba el color al botón central de la barra inferior (ahora lo comprueba v3-feedback, 39/39).
+
+**Pruebas que fallaban por la fecha, no por la app.** El 21/12/2026 empieza una semana cuyo «Reto semanal» es «Sube una canción o versión»: al publicar, su aviso tapa al de «Versión publicada» o al del premio de la petición (la app actual hace lo mismo). v3-contrib y v3-requests registran ahora todos los avisos mostrados tras publicar en lugar de leer solo el último.
+
+Comparación visual: `docs/fase-1/modo-oscuro-antes-ahora.png`.
+
+**Diferencias con la app actual.** Las cuatro son cambios pedidos: la app actual sigue sin velocidad en el Bolo, con el modo oscuro anterior y con la onda triangular, porque será sustituida por la v3.
+
 ## Arreglo H8 · Tablas de setlists y notas (preparado, sin ejecutar en producción)
 Ver [h8-setlists-notas.md](h8-setlists-notas.md). SQL con RLS probado en PostgreSQL (10/10). **Hallazgo:** crear las tablas sin más habría hecho perder la transposición por canción de las setlists (reproducido en el navegador). Por eso incluye un parche de 7 líneas en `index.html` que **debe publicarse antes** de ejecutar el SQL.
 

@@ -16,7 +16,16 @@ const REQS = [
 ];
 const USER = { id: 'u-1', email: 'ana@example.com', password: 'secreta1', name: 'Ana' };
 const results = []; const check = (name, ok, extra) => { results.push({ name, ok: !!ok, ...(ok ? {} : { extra }) }); };
+// Registro de todos los avisos mostrados: uno puede tapar a otro (p. ej. el del «Reto semanal» cuando el reto de
+// la semana es subir una canción), así que se comprueba lo que se mostró, no solo lo último.
+const TOAST_LOG = () => {
+  window.__toastLog = [];
+  new MutationObserver(() => document.querySelectorAll('[role=status]').forEach((e) => { const t = e.textContent.trim(); if (t && window.__toastLog[window.__toastLog.length - 1] !== t) window.__toastLog.push(t); }))
+    .observe(document, { subtree: true, childList: true, characterData: true });
+};
 const toastText = (page) => page.evaluate(() => [...document.querySelectorAll('[role=status]')].map((e) => e.textContent).join(' '));
+const resetToasts = (page) => page.evaluate(() => { window.__toastLog = []; });
+const toastsSeen = (page) => page.evaluate(() => [...(window.__toastLog || []), ...[...document.querySelectorAll('[role=status]')].map((e) => e.textContent)].join(' | '));
 const freshMock = () => createSupaMock({ users: [USER], tables: { songs: SONGS, song_versions: [], song_votes: [], song_scores: [], song_requests_ranked: REQS, song_requests: [], song_request_votes: [], profiles: [], user_favorites: [], user_song_notes: [], user_setlists: [], user_subscriptions: [] } });
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
@@ -25,7 +34,7 @@ const SCORES0 = { points: 5, dailyStreak: 2, bestDailyStreak: 5, dailyPoints: 40
 async function newPage(b, opts, mock, init) {
   const ctx = await b.newContext(opts);
   if (init) await ctx.addInitScript((s) => { if (!localStorage.getItem('trasteo_scores_v1')) localStorage.setItem('trasteo_scores_v1', s); }, JSON.stringify(init));
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.addInitScript(TOAST_LOG);
   const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('dialog', (d) => d.accept());
   await routes(page, SONGS, mock.handler);
   return { ctx, page, errs };
@@ -98,8 +107,10 @@ const listRows = (page) => page.locator('#requests-list > div.flex').evaluateAll
     await page.getByRole('button', { name: 'La subo yo' }).nth(1).click(); await page.waitForTimeout(250);
     check(`${label}: «La subo yo» abre el editor con la canción pedida`, (await page.inputValue('#new-song-title')) === 'Pedida Dos' && (await page.inputValue('#new-song-artist')) === 'Banda B' && /se marcará sola/.test(await toastText(page)));
     await page.fill('#new-song-content', '[Am]Primera línea larga\n[G]Segunda línea larga\n[F]Tercera línea larga\n[E]Cuarta línea larga');
+    await resetToasts(page);
     await page.click('#save-new-song-btn'); await page.waitForTimeout(2300);
-    check(`${label}: al publicarla avisa del premio de la petición`, /Petición «Pedida Dos» conseguida: \+30 puntos/.test(await toastText(page)), await toastText(page));
+    const seen = await toastsSeen(page);
+    check(`${label}: al publicarla avisa del premio de la petición`, /Petición «Pedida Dos» conseguida: \+30 puntos/.test(seen), seen);
 
     const legMock2 = freshMock(); const L2 = await newPage(b, opts, legMock2);
     await v3Boot(L2.page); await login(L2.page, mobile); await legacyBoot(L2.page);

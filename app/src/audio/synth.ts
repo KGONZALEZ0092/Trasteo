@@ -119,3 +119,66 @@ export function playClick(at: number, accent: boolean): void {
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(accent ? 0.22 : 0.14, at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
   o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.06);
 }
+
+// ---------- Cuerda pulsada (Karplus-Strong) ----------
+// La onda triangular de playAcousticString apenas tiene armónicos: en el altavoz de un móvil, que casi no
+// reproduce por debajo de 300 Hz, las cuerdas graves de un rasgueo no se oyen y solo queda la percusión.
+// Esta cuerda pulsada se sintetiza (sin samples, sin licencias): ruido filtrado que recircula por una línea de
+// retardo de un periodo. Suena a cuerda y tiene armónicos audibles en cualquier altavoz.
+const pluckCache = new Map<string, AudioBuffer>();
+
+/** Muestras de una cuerda pulsada, normalizadas a pico 1. Exportado para las pruebas. */
+export function karplusStrong(freq: number, sampleRate: number, seconds: number, rand: () => number = Math.random): Float32Array {
+  const len = Math.max(1, Math.floor(sampleRate * seconds));
+  const out = new Float32Array(len);
+  const period = Math.max(2, Math.round(sampleRate / Math.max(30, freq)));
+  // Excitación: ruido suavizado (púa media) para que no suene metálico.
+  const ring = new Float32Array(period);
+  let prev = 0;
+  for (let i = 0; i < period; i++) { const r = rand() * 2 - 1; prev = prev * 0.45 + r * 0.55; ring[i] = prev; }
+  // Caída: las cuerdas graves sostienen más que las agudas, como en una guitarra.
+  const decay = Math.min(0.9985, 0.996 + (110 / Math.max(110, freq)) * 0.0025);
+  let idx = 0, peak = 0;
+  for (let n = 0; n < len; n++) {
+    const a = ring[idx]!, b = ring[(idx + 1) % period]!;
+    const y = decay * 0.5 * (a + b);
+    out[n] = a;
+    ring[idx] = y;
+    idx = (idx + 1) % period;
+    const m = Math.abs(a); if (m > peak) peak = m;
+  }
+  if (peak > 0) for (let n = 0; n < len; n++) out[n]! /= peak;
+  return out;
+}
+
+function pluckBuffer(c: BaseAudioContext, freq: number): AudioBuffer {
+  const key = `${c.sampleRate}:${Math.round(freq * 10)}`;
+  let buf = pluckCache.get(key);
+  if (!buf) {
+    buf = c.createBuffer(1, Math.floor(c.sampleRate * 1.6), c.sampleRate);
+    buf.getChannelData(0).set(karplusStrong(freq, c.sampleRate, 1.6));
+    pluckCache.set(key, buf);
+  }
+  return buf;
+}
+
+/** Ganancia de una cuerda pulsada respecto a la velocidad de playAcousticString (misma escala de velocidades). */
+export const PLUCK_GAIN = 0.9;
+
+/** Cuerda pulsada con la misma firma que playAcousticString. `target` permite renderizar sin altavoz (pruebas). */
+export function playPluckedString(freq: number, duration = 0.8, delay = 0, velocity = 0.12, target?: { ctx: BaseAudioContext; out: AudioNode }): void {
+  const c = target?.ctx ?? ensureAudio();
+  if (!c) return;
+  const dest = target?.out ?? studioBus(c as AudioContext).input;
+  const now = c.currentTime + Math.max(0, delay);
+  const src = c.createBufferSource();
+  src.buffer = pluckBuffer(c, Math.max(32, Math.min(4200, freq)));
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(velocity * PLUCK_GAIN, now);
+  gain.gain.setValueAtTime(velocity * PLUCK_GAIN, now + duration * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.25);
+  src.connect(gain);
+  gain.connect(dest);
+  src.start(now);
+  src.stop(now + duration + 0.3);
+}

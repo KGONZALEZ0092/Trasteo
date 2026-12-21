@@ -1,5 +1,6 @@
 @import './accent-themes.css';
 @import './legacy.css';
+@import './dark-theme.css';
 
 @tailwind base;
 @tailwind components;

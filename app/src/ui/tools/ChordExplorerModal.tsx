@@ -22,6 +22,10 @@ const saved = {
   cat: 'basicos' as ArpeggioCat, slow: false, activeArp: null as string | null,
 };
 
+// Arpegio que hay que mostrar al abrir el diccionario (las sugerencias de la canción llevan a él).
+let pendingArp: { id: string; chord: string } | null = null;
+export function focusArpeggio(id: string, chord: string): void { pendingArp = { id, chord }; }
+
 const TAB_ON = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
 const TAB_OFF = 'py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:text-stone-950 transition flex items-center justify-center gap-1.5';
 const INST_ON = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white';
@@ -46,6 +50,15 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
   Object.assign(saved, { tab, instrument, chord, voicing, density, cat, slow, activeArp });
   useEffect(() => { if (open && openTab) setTab(openTab); }, [open, openTab]);
+  useEffect(() => {
+    if (!open || !pendingArp) return;
+    const { id, chord: c } = pendingArp; pendingArp = null;
+    const arp = RHYTHM_ARPEGGIOS.find((a) => a.id === id);
+    if (!arp) return;
+    setTab('arpeggios'); setCat(arp.cat); setActiveArp(id);
+    if (c) { setChord(c); setVoicing(0); }
+    window.setTimeout(() => document.querySelector(`[data-arp="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
+  }, [open]);
   const accentKey = `${prefs.accentTheme}|${dark}`;
   const sound = (c: string, arp = false) => playChordAudio(c, prefs.instrument, arp);
 
@@ -171,7 +184,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
             </div>
             <div className="text-[10px] text-stone-500">{tx(`p pulgar · i índice · m medio · a anular · (i+m) a la vez. ${RHYTHM_ARPEGGIOS.length} arpegios en total.`)}</div>
             {cards.map((arp) => (
-              <div key={arp.id} className={`p-3 rounded-2xl border transition space-y-2 ${activeArp === arp.id ? 'border-amber-500 bg-amber-50/70' : 'border-[#E6DEC8] bg-white'}`}>
+              <div key={arp.id} data-arp={arp.id} className={`p-3 rounded-2xl border transition space-y-2 ${activeArp === arp.id ? 'border-amber-500 bg-amber-50/70' : 'border-[#E6DEC8] bg-white'}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

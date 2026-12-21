@@ -2,7 +2,7 @@
 // rejilla de acentos, la mano animada y la demostración sonora. «Practicar (Salto)» y «Tocar (Mástil)» abren
 // esos juegos en la app actual, que llegan a la v3 en el bloque 9.
 import { useEffect, useRef, useState } from 'react';
-import { ensureAudio, playAcousticString, playGameDrum } from '../../audio/synth';
+import { ensureAudio, playPluckedString, playGameDrum } from '../../audio/synth';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
@@ -11,6 +11,13 @@ import { openInLegacy } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'flamenco';
+// Ritmo que hay que mostrar al abrir la pestaña (las sugerencias de la canción llevan a él).
+let pendingFocus: string | null = null;
+export function focusRhythm(id: string): void {
+  const r = RHYTHM_LIBRARY.find((x) => x.id === id);
+  if (!r) return;
+  lastCat = r.cat; pendingFocus = id;
+}
 
 export function RhythmsTab() {
   const { prefs, tr } = usePrefs();
@@ -25,6 +32,16 @@ export function RhythmsTab() {
   };
   // Al cambiar de pestaña o cerrar Aprende se para la demostración (setLearnTab / closeLessons).
   useEffect(() => stop, []);
+  useEffect(() => {
+    const id = pendingFocus; pendingFocus = null;
+    if (!id) return;
+    const el = document.querySelector<HTMLElement>(`[data-rhythm="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    el.classList.add('ring-2', 'ring-amber-500');
+    const t = window.setTimeout(() => el.classList.remove('ring-2', 'ring-amber-500'), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   const play = (id: string) => {
     stop();
@@ -34,7 +51,7 @@ export function RhythmsTab() {
     const demo = rhythmDemo(r);
     for (const e of demo.events) {
       if (e.kind === 'drum') playGameDrum(e.drum, e.delay, e.velocity);
-      else playAcousticString(e.freq, e.duration, e.delay, e.velocity);
+      else playPluckedString(e.freq, e.duration, e.delay, e.velocity);
     }
     for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
       document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
@@ -53,7 +70,7 @@ export function RhythmsTab() {
       ))}</div>
       <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
-        <div key={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
+        <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
