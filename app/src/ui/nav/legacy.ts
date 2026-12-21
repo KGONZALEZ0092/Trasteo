@@ -37,7 +37,7 @@ export function openView(v: LegacyView): void {
 
 /** ?vista=… que abre la propia v3. */
 export const NATIVE_VIEWS: readonly string[] = ['afinador', 'escalas', 'diccionario', 'tocar', 'aprende', 'aprende-path', 'aprende-theory',
-  'aprende-rhythms', 'aprende-changes', 'aprende-ear', 'aprende-arpeggios'];
+  'aprende-rhythms', 'aprende-changes', 'aprende-ear', 'aprende-arpeggios', 'mastil'];
 
 /** Si la dirección pide algo que solo hace Trasteo clásico, a dónde hay que llevarla (con todos sus parámetros):
  *  pantallas que la v3 aún no tiene (?vista=salto…), enlaces compartidos (?trasteo_share=…), canciones por

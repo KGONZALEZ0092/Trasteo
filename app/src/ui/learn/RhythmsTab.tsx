@@ -7,7 +7,7 @@ import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, 
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
+import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'flamenco';
@@ -61,7 +61,7 @@ export function RhythmsTab() {
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
-  const practice = (id: string, game: 'salto' | 'mastil') => { stop(); openInLegacy(`ritmo-${game}-${id}`); };
+  const practice = (id: string, game: 'salto' | 'mastil') => { stop(); if (game === 'mastil') openView(`ritmo-mastil-${id}`); else openInLegacy(`ritmo-salto-${id}`); };
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
   return (
     <>

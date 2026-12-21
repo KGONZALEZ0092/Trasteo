@@ -110,6 +110,40 @@ export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay 
   noise.connect(filter); filter.connect(gain); gain.connect(input);
   noise.start(now); noise.stop(now + dur + 0.02);
 }
+/** playDrumHit('kick'): bombo de la banda del Mástil (seno de 120 a 46 Hz). */
+export function playKick(delay = 0, velocity = 0.14): void {
+  const c = ensureAudio();
+  if (!c) return;
+  const now = c.currentTime + Math.max(0, delay);
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(120, now);
+  osc.frequency.exponentialRampToValueAtTime(46, now + 0.12);
+  gain.gain.setValueAtTime(velocity, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+  osc.connect(gain);
+  gain.connect(studioInput(c));
+  osc.start(now);
+  osc.stop(now + 0.22);
+}
+/** playBassNote: bajo de la banda del Mástil (seno en la 2.ª octava). */
+export function playBassNote(note: string, duration = 0.45, delay = 0, velocity = 0.18): void {
+  const c = ensureAudio();
+  if (!c) return;
+  const now = c.currentTime + Math.max(0, delay);
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(Math.max(36, Math.min(280, noteToFreq(note, 2))), now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(velocity, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(studioInput(c));
+  osc.start(now);
+  osc.stop(now + duration + 0.04);
+}
 /** lpClick: el «clic» de la cuenta atrás (va directo a la salida, como en la actual). */
 export function playClick(at: number, accent: boolean): void {
   const c = ensureAudio();
