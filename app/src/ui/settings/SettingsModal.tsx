@@ -1,11 +1,13 @@
 // Ajustes: traslado del modal #settings-modal de index.html, con el mismo marcado y las mismas clases.
-// Solo incluye lo que ya funciona en la v3. Lo demás (instalar app, plan PRO, copia de
+// Solo incluye lo que ya funciona en la v3 (el plan PRO, de momento solo el interruptor de pruebas en
+// los dispositivos marcados con ?modo-pruebas=1). Lo demás (instalar app, pago del PRO, copia de
 // seguridad, contacto y café) se añadirá en el bloque donde se traslade esa función: ver la matriz de paridad.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import { normalizeReminderTime, readReminder, saveReminder, toggleReminder } from '../../features/progress/reminder';
 import { usePrefs } from '../../state/prefs';
+import { useOptionalAuth } from '../../state/auth';
 import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
 import { Modal } from '../Modal';
 import { Toggle } from '../Toggle';
@@ -38,6 +40,7 @@ function SwitchRow({ title, sub, children, extra }: { title: string; sub: string
 export function SettingsModal({ open, onClose }: { open: boolean; onClose(): void }) {
   const { store, prefs, dark, tr, update, toast } = usePrefs();
   const { t, tx } = tr;
+  const auth = useOptionalAuth();
   const [lastKey, setLastKey] = useState<string | null>(null);
   const [reminder, setReminder] = useState(() => readReminder(store));
   useEffect(() => { if (open) setReminder(readReminder(store)); }, [open, store]);
@@ -167,6 +170,21 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             onChange={(e) => { const next = { ...readReminder(store), time: normalizeReminderTime(e.target.value) }; setReminder(next); void saveReminder(store, next); }}
             className="bg-white border border-[#DED5C1] rounded-lg px-2 py-1 text-xs" /></label>
         </div>
+
+        {auth?.testDevice && (
+          <div id="settings-pro-row" className={`flex items-center justify-between gap-3 ${BOX}`}>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-stone-900">{t('proPlanTitle')}</span>
+                <span id="settings-pro-pill" className={auth.isPro
+                  ? 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-400/70 shadow-[0_0_8px_rgba(16,185,129,0.55)]'
+                  : 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700'}>{auth.isPro ? 'PRO' : t('proFreeLabel')}</span>
+              </div>
+              <div className="text-[11px] text-stone-500">{tx('Modo pruebas: activa el PRO en este dispositivo sin pagar')}</div>
+            </div>
+            <Toggle on={auth.isPro} label={t('proPlanTitle')} onChange={() => auth.setTestPro(!auth.testPro)} />
+          </div>
+        )}
 
         <div className={`${BOX} space-y-2`}>
           <div>

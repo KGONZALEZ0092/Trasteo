@@ -6,6 +6,7 @@ import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 import { createProfile, deleteAccount, fetchProStatus } from '../data/account';
 import { getSupabase } from '../data/supabase';
 import { usePrefs } from './prefs';
+import { initTestDevice, readTestPro, writeTestPro } from '../features/pro/testPro';
 
 export interface AuthUser { id: string; email: string; key: string; name: string }
 
@@ -33,7 +34,13 @@ export function authErrorMessage(message: string): string {
 interface AuthApi {
   /** null: sin sesión. undefined: todavía comprobando. */
   user: AuthUser | null | undefined;
+  /** PRO por suscripción o, en un dispositivo de pruebas, por el interruptor de Ajustes. */
   isPro: boolean;
+  /** Este dispositivo es de pruebas (?modo-pruebas=1): Ajustes muestra el interruptor del PRO. */
+  testDevice: boolean;
+  /** PRO de pruebas activado en este dispositivo. */
+  testPro: boolean;
+  setTestPro(on: boolean): void;
   signInWithPassword(email: string, password: string): Promise<boolean>;
   signUp(name: string, email: string, password: string): Promise<boolean>;
   signInWithGoogle(): Promise<void>;
@@ -54,10 +61,18 @@ const Ctx = createContext<AuthApi | null>(null);
 
 export function AuthProvider({ children, client }: { children: ReactNode; client?: SupabaseClient }) {
   const { store, toast, tr } = usePrefs();
-  const { tx } = tr;
+  const { tx, t } = tr;
   const sb = useMemo(() => client ?? getSupabase(), [client]);
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
-  const [isPro, setIsPro] = useState(false);
+  const [serverPro, setIsPro] = useState(false);
+  const [testDevice] = useState(() => initTestDevice(typeof location === 'undefined' ? '' : location.search));
+  const [testPro, setTestProState] = useState(() => readTestPro());
+  const setTestPro = useCallback((on: boolean) => {
+    writeTestPro(on);
+    setTestProState(readTestPro());
+    toast(t(on ? 'proActiveToast' : 'proFreeToast'));
+  }, [toast, t]);
+  const isPro = serverPro || (testDevice && testPro);
   const [welcome, setWelcomeState] = useState<string | null>(null);
   const [welcomeStreak, setWelcomeStreak] = useState<string | null>(null);
   const welcomeAt = useRef(0);
@@ -160,8 +175,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 
   const clearWelcome = useCallback(() => setWelcome(null), [setWelcome]);
 
-  const api = useMemo<AuthApi>(() => ({ user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
-    [user, isPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
+  const api = useMemo<AuthApi>(() => ({ user, isPro, testDevice, testPro, setTestPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
+    [user, isPro, testDevice, testPro, setTestPro, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 
