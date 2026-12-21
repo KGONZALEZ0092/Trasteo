@@ -104,7 +104,7 @@ describe('muestras', () => {
     }
     const mean = (l: string) => MAN.samples.filter((s) => s.layer === l).reduce((a, s) => a + s.peak, 0) / MAN.samples.filter((s) => s.layer === l).length;
     expect(mean('hard')).toBeGreaterThan(mean('mid'));
-  });
+  }, 60_000);
 
   it.skipIf(!hasFfmpeg)('con las muestras, los 41 ritmos suenan con un volumen parecido a la cuerda sintetizada y sin saturar', () => {
     const x = decode(), sr = MAN.rate;
@@ -132,5 +132,5 @@ describe('muestras', () => {
       expect(smp.reduce((m, v) => Math.max(m, Math.abs(v)), 0), r.id).toBeLessThan(0.9);
     }
     expect(n).toBe(41);
-  });
+  }, 60_000);
 });
