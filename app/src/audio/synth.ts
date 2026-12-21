@@ -1,8 +1,6 @@
 // Sonido básico de la app actual (ensureAudio, getStudioBus, playAcousticString, playChordAudio): una onda
 // triangular con ataque y caída. El motor con instrumentos reales llegará en la Fase 4.
-import { getChordNotes } from '../music/chords';
 import { noteToFreq } from '../music/notes';
-import { getChordVoicings, voicingFreqs, type FretShape } from '../music/voicings';
 
 let ctx: AudioContext | null = null;
 let bus: { ctx: AudioContext; input: GainNode } | null = null;
@@ -47,29 +45,7 @@ export function playAcousticString(freq: number, duration = 0.8, delay = 0, velo
 }
 
 /** playChordAudio: con guitarra suena la digitación elegida; con otros instrumentos, las notas del acorde. */
-export function playChord(chord: string, guitarShape: FretShape | null, arpeggio = false): void {
-  if (guitarShape) {
-    voicingFreqs(guitarShape).forEach((f, i) => playAcousticString(f, 1.1, arpeggio ? i * 0.12 : i * 0.018, 0.1));
-    return;
-  }
-  getChordNotes(chord).forEach((n, i) => playAcousticString(noteToFreq(n, i === 0 ? 3 : 4), 0.85, arpeggio ? i * 0.14 : i * 0.02, 0.11));
-}
-
-// Último acorde abierto en la ventana de acorde y su digitación (currentModalChord y currentModalVoicingIndex
-// de la app actual; al empezar, Do con la primera forma). Con guitarra, ese acorde suena con esa digitación
-// también desde otras pantallas (escalas, entrenador…), como en la actual.
-const modal = { chord: 'C', idx: 0 };
-export function setModalChord(chord: string, voicingIndex = 0): void { modal.chord = chord || 'C'; modal.idx = voicingIndex; }
-
-/** playChordAudio de la app actual. */
-export function playChordAudio(chord: string, instrument: string, arpeggio = false): void {
-  if (instrument === 'guitar' && chord === modal.chord) {
-    const vs = getChordVoicings(chord);
-    const v = vs[modal.idx] ?? vs[0];
-    if (v) { playChord(chord, v.shape, arpeggio); return; }
-  }
-  playChord(chord, null, arpeggio);
-}
+// playChord / playChordAudio están en chordSound.ts (suenan con la guitarra acústica de guitar.ts).
 
 // ---------- Percusión de los ritmos (playGameDrum / getNoiseBuffer de index.html) ----------
 let noiseBufferCache: AudioBuffer | null = null;
@@ -81,9 +57,10 @@ function getNoiseBuffer(c: AudioContext): AudioBuffer {
   noiseBufferCache = buf;
   return buf;
 }
-export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay = 0, velocity = 0.1, dest?: AudioNode): void {
+export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay = 0, velocity = 0.1, dest?: AudioNode): AudioScheduledSourceNode[] {
   const c = (dest?.context as AudioContext | undefined) ?? ensureAudio();
-  if (!c) return;
+  if (!c) return [];
+  const nodes: AudioScheduledSourceNode[] = [];
   const input = dest ?? studioInput(c);
   const now = c.currentTime + Math.max(0, delay);
   const noise = c.createBufferSource();
@@ -104,11 +81,14 @@ export function playGameDrum(kind: 'snare' | 'hihat' | 'chuck' = 'snare', delay 
     bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
     body.connect(bodyGain); bodyGain.connect(input);
     body.start(now); body.stop(now + 0.12);
+    nodes.push(body);
   }
   gain.gain.setValueAtTime(velocity, now);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   noise.connect(filter); filter.connect(gain); gain.connect(input);
   noise.start(now); noise.stop(now + dur + 0.02);
+  nodes.push(noise);
+  return nodes;
 }
 /** playDrumHit('kick'): bombo de la banda del Mástil (seno de 120 a 46 Hz). */
 export function playKick(delay = 0, velocity = 0.14): void {

@@ -33,7 +33,7 @@ function wav(freqs, name) {
 }
 
 const AUDIO_SPY = () => {
-  window.__osc = [];
+  window.__osc = []; window.__trasteoGuitar = [];
   const orig = BaseAudioContext.prototype.createOscillator;
   BaseAudioContext.prototype.createOscillator = function () {
     const o = orig.call(this); const ctx = this; let logged = false;
@@ -49,11 +49,20 @@ const AUDIO_SPY = () => {
 const mulberry = (n) => { let s = n >>> 0; return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const pickIdx = (seed, len) => Math.floor(mulberry(seed)() * len);
 // Notas que suenan, ordenadas por momento (los acordes de una progresión llegan con setTimeout).
-const takeOsc = (page) => page.evaluate(() => { const o = window.__osc.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; return o; });
-const sameOsc = (a, b) => a.length === b.length && a.every((x, i) => {
-  const [p, t] = x.split('@'), [q, u] = b[i].split('@');
-  return p === q && Math.abs(Number(t) - Number(u)) <= 0.03;
+// Las notas de la v3 suenan con la guitarra acústica (guitar.ts), que las apunta en __trasteoGuitar: cuentan como
+// las del oscilador de la app clásica (mismo tono y momento).
+const takeOsc = (page) => page.evaluate(() => {
+  const g = (window.__trasteoGuitar || []).map((x) => ({ f: Math.round(x.f * 100) / 100, t: x.t, type: 'triangle' }));
+  const all = [...window.__osc, ...g].sort((a, b) => a.t - b.t);
+  window.__osc = []; window.__trasteoGuitar = []; return all.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`);
 });
+const settleOsc = async (page) => { let n = -1; for (let t = 0; t < 4000; t += 200) { const k = await page.evaluate(() => window.__osc.length + (window.__trasteoGuitar || []).length); if (k === n) return; n = k; await page.waitForTimeout(200); } };
+// Mismas notas (cada una con su pareja: mismo tono y ±30 ms), sin importar el orden de las que suenan a la vez.
+const sameOsc = (a, b) => {
+  if (a.length !== b.length) return false;
+  const used = new Array(b.length).fill(false);
+  return a.every((x) => { const [p, t] = x.split('@'); const j = b.findIndex((y, k) => { if (used[k]) return false; const [q, u] = y.split('@'); return p === q && Math.abs(Number(t) - Number(u)) <= 0.03; }); if (j < 0) return false; used[j] = true; return true; });
+};
 
 const legacyBoot = async (page, q = '?vista=aprende') => {
   await page.goto(`${ORIGIN}/Trasteo/${q}`, { waitUntil: 'load' }); await page.waitForTimeout(2300);
@@ -90,7 +99,7 @@ const bodyBtn = (page, text) => page.locator('#lessons-body button', { hasText: 
 
 async function script(page) {
   const out = [];
-  const step = async (name, fn, wait = 150) => { await fn(); await page.waitForTimeout(wait); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
+  const step = async (name, fn, wait = 150) => { await fn(); await page.waitForTimeout(wait); if (/escuchar|toca|repetir|despacio|: pregunta/i.test(name)) await settleOsc(page); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
   await takeOsc(page);
   await step('inicio: ¿cuál es tu nivel?', async () => {});
   await step('nivel 2', () => page.locator('#lessons-body button').nth(1).click());

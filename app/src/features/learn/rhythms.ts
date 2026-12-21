@@ -19,7 +19,8 @@ export interface RhythmStep { at: number; i: number; ch: string; finger: string 
 
 const esc = (s: string) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number): string {
+export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number, bars?: string[]): string {
+  if (bars?.length) return bars[cycleIdx % bars.length]!;
   if (r.harm) { const h = r.harm.filter((x) => x[0] <= i).pop(); return h ? h[1] : r.harm[0]![1]; }
   return r.bars ? r.bars[cycleIdx % r.bars.length]! : 'C';
 }
@@ -48,10 +49,12 @@ export function rhythmStrumAt(chord: string, dir0: string, when: number, accent:
 }
 
 /** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
-export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
-  const stepSec = 60 / r.bpm / r.sub;
+/** opts (v3): tempo = factor de velocidad (0,7 = lento); bars = otra progresión, un acorde por compás. */
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[] } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+  const stepSec = 60 / (r.bpm * (opts.tempo ?? 1)) / r.sub;
   const cycle = r.beats * r.sub;
-  const nCycles = r.bars ? Math.max(cycles, Math.min(4, r.bars.length)) : cycles;
+  const bars = opts.bars?.length ? opts.bars : r.bars;
+  const nCycles = bars ? Math.max(cycles, Math.min(4, bars.length)) : cycles;
   const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
   const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
   for (let c = 0; c < nCycles; c++) for (let i = 0; i < cycle; i++) {
@@ -60,7 +63,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false): { events
     const ch = r.strum[i % r.strum.length]!;
     if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
-    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i), ch, when, acc, withStrings));
+    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i, opts.bars), ch, when, acc, withStrings));
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }
   return { events, steps, stepSec, end: nCycles * cycle * stepSec * 1000 + 300 };

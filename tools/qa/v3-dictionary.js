@@ -76,8 +76,11 @@ const snap = (page) => page.evaluate(() => {
     const [quick, cats, note, ...cards] = [...p.children];
     out.arp = {
       quick: [...quick.querySelectorAll('button')].map((b) => [ns(b.textContent), sp(b.className)]), quickLabel: sp(quick.querySelector('span').textContent),
-      cats: [...cats.querySelectorAll('button')].map((b) => [ns(b.textContent), sp(b.className)]), note: sp(note.textContent),
-      cards: cards.map((c) => ({ cls: sp(c.className), text: sp(c.innerText), tab: c.querySelector('.bg-zinc-950').outerHTML })),
+      // «Normal / Lento»: en la app clásica es el último botón de la fila de categorías; en la v3 va debajo de cada
+      // «Escuchar» (cambio pedido). Se compara su estado, no su sitio.
+      cats: [...cats.querySelectorAll('button')].filter((b) => !/^(Normal|Lento)$/.test(ns(b.textContent))).map((b) => [ns(b.textContent), sp(b.className)]), note: sp(note.textContent),
+      slow: (() => { const lb = [...cats.querySelectorAll('button')].find((b) => /^(Normal|Lento)$/.test(ns(b.textContent))); if (lb) return ns(lb.textContent) === 'Lento'; const t = p.querySelector('[data-speed-toggle] button[aria-pressed="true"]'); return t ? ns(t.textContent) === 'Lento' : null; })(),
+      cards: cards.map((c) => { const k = c.cloneNode(true); k.querySelectorAll('[data-speed-toggle]').forEach((e) => e.remove()); return { cls: sp(c.className), text: sp(k.textContent), tab: c.querySelector('.bg-zinc-950').outerHTML }; }),
     };
   }
   return out;
@@ -106,7 +109,7 @@ async function script(page) {
   await step('escuchar 2º', () => page.locator('#explorer-arpeggios-panel button:has-text("Escuchar")').nth(1).click());
   await page.waitForTimeout(500); await takeOsc(page);
   await step('categoría folk', () => page.locator('#explorer-arpeggios-panel > div:nth-child(2) button').nth(3).click());
-  await step('lento', () => page.locator('#explorer-arpeggios-panel > div:nth-child(2) button').last().click());
+  await step('lento', async () => { if (await page.locator('[data-speed-toggle]').count()) await page.locator('[data-speed-toggle] button:has-text("Lento")').first().click(); else await page.locator('#explorer-arpeggios-panel > div:nth-child(2) button').last().click(); });
   await step('acorde base E7', () => page.locator('#explorer-arpeggios-panel > div:nth-child(1) button').nth(8).click());
   await step('escuchar 3º lento', () => page.locator('#explorer-arpeggios-panel button:has-text("Escuchar")').nth(2).click());
   await page.waitForTimeout(500); await takeOsc(page);
@@ -172,7 +175,7 @@ async function script(page) {
         .filter((x) => x.keys.length || x.osc);
       const nSound = L.reduce((n, l) => n + l.osc.length, 0);
       check(`${label} · ${variant}: ${L.length} pasos con la misma pantalla y las mismas ${nSound} notas que la app actual`, bad.length === 0 && nSound > 60,
-        bad.slice(0, 2).map((x) => ({ ...x, sample: x.keys.length ? { L: JSON.stringify(L.find((l) => l.name === x.step).s[x.keys[0]]).slice(0, 600), V: JSON.stringify(V.find((v) => v.name === x.step).s[x.keys[0]]).slice(0, 600) } : null })));
+        bad.slice(0, 2).map((x) => ({ ...x, sample: x.keys.length ? (() => { const a = L.find((l) => l.name === x.step).s[x.keys[0]], c = V.find((v) => v.name === x.step).s[x.keys[0]]; const sub = a && c && typeof a === 'object' ? Object.keys(a).find((k) => JSON.stringify(a[k]) !== JSON.stringify(c[k])) : null; const pick = (o) => JSON.stringify(sub ? o?.[sub] : o); const A = pick(a), C = pick(c); let i = 0; while (i < A.length && A[i] === C[i]) i++; return { sub, L: A.slice(Math.max(0, i - 80), i + 300), V: (C || '').slice(Math.max(0, i - 80), i + 300) }; })() : null })));
       if (variant.startsWith('violeta')) {
         check(`${label}: en Do Re Mi dice «Fa#m» (Fa# · La · Do#) y «Sib»`, V[2].s.title === 'Fa#m' && V[2].s.notes === 'Fa# · La · Do#' && V[6].s.title === 'Sib', [V[2].s.title, V[6].s.title, V[2].s.notes]);
       }

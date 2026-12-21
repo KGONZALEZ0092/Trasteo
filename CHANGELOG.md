@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## [Ritmos más completos y sonido único] · 21/12/2026 · Ritmos, diccionario y medidor del micrófono
+- Pedido por el usuario: estilos de Ritmos en un desplegable; un ritmo o arpegio nuevo para el anterior («ahora se solapan»); «Normal / Lento» debajo de «Escuchar»; más ritmos de funk y reggae con progresiones que suenen a ellos; el diccionario «sigue sonando a robot»; medidor del nivel del micrófono en todas las pantallas que lo usan.
+- Ritmos (`RhythmsTab.tsx`): desplegable de estilos (con el número de ritmos), «Normal / Lento» (70 % del tempo) bajo cada «Escuchar», que pasa a «Parar» mientras suena; progresiones recomendadas en cada ritmo (`progs` en `rhythmData.ts`, 45 ritmos): al pulsar una, el ritmo suena con esos acordes (`rhythmDemo(..., { bars, tempo })`).
+- 8 ritmos nuevos solo de la v3 en «Funk, reggae y groove»: funk scratch, disco funk, funk menor, funk de un acorde, one drop, double skank, rocksteady y soul (con «Tocar (Mástil)»; sin Salto, que sigue en la clásica).
+- Corte del sonido anterior (`guitar.ts`): además del fundido, cada nota y golpe recibe `stop()` y una petición que esperaba las muestras se descarta si llega otra. Notas simultáneas que caían en la misma cuerda ya no se cortan entre sí.
+- Diccionario, ventana de acorde, entrenador de la canción, escalas, lecciones y «Cambios» suenan con la guitarra acústica (nuevo `chordSound.ts`, mismas notas y tiempos que antes). El afinador (tono de referencia) y el Mástil mantienen su sonido.
+- Diccionario › Arpegios: «Normal / Lento» debajo de cada «Escuchar» (si el arpegio está sonando, vuelve a empezar a esa velocidad).
+- Medidor del micrófono (`MicLevelMeter.tsx`, analizador propio en `micSource`): afinador, «Oír acorde», lecciones, «Cambios en un minuto» y «Mi tono». Avisa si llega muy poco sonido o si satura.
+- Pruebas (reducidas a lo básico a petición del usuario): unitarias 298/298 (nuevo `tests/rhythm-extras.test.ts`); navegador nuevo `tools/qa/v3-rhythms-extra.js` 39/39 (detecta los fallos al quitar el `stop()` o las progresiones); v3-rhythms 44/44 y v3-scales 26/26 adaptadas. Sin regresión completa: `v3-dictionary.js` aún compara la fila de categorías de arpegios con la clásica y falla por el «Lento» movido (pendiente de adaptar).
+
 ## [Bloque 9 · Mástil en la v3] · 21/12/2026 · «Destreza en el Mástil» nativo en la v3
 - Pedido por el usuario («Continúa» tras «el guitar hero cuándo lo integrarás»). El juego ya no se abre en la clásica: está en la v3, con el mismo aspecto, los mismos 23 estilos, 4 dificultades, notas o acordes, tónica, escala, «Canción», BPM, teclado (1-5, A S D F G y espacio) y micrófono con el detector de acordes.
 - Lógica: `app/src/features/games/mastil.ts` (traslado fiel de la clásica: carriles, notas por paso, ventanas de acierto, acompañamiento de batería y bajo, rasgueo, puntuación y fallos); micrófono `mastilMic.ts` (misma regla de ataque y la decisión del detector); récords `scores.ts` (mismas claves que la clásica y subida de la fila propia a `user_scores` si hay sesión); `songContext.ts` (la canción abierta).
