@@ -1,0 +1,11 @@
+piano.mp3 / piano.json
+
+Origen: «Meta Piano», de Meta Open Sound (Creative Audio team de Meta)
+https://github.com/facebookincubator/Meta-open-sound — systems/instruments/meta-piano
+Licencia: Creative Commons CC0 1.0 Universal (dominio público): uso comercial, modificación y
+redistribución permitidos, sin obligación de atribución.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Trasteo usa 17 de sus 352 muestras (una nota cada 3 semitonos de Do2 a Do6, capa Vel03),
+recortadas a 2,2 s con un final suave y unidas en un MP3 de 64 kbps.
+Se regeneran con: node tools/audio/build-piano-sprite.mjs <carpeta ogg de meta-piano>

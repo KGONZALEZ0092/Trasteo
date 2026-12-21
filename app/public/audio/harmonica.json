@@ -1,0 +1,39 @@
+{
+ "source": "Harmonica Hohner Special 20 (C) — VCSL, CC0 1.0",
+ "rate": 32000,
+ "slot": 2,
+ "lead": 0.1,
+ "pre": 0.003,
+ "samples": [
+  {
+   "midi": 60,
+   "at": 0,
+   "peak": 0.1611
+  },
+  {
+   "midi": 64,
+   "at": 2,
+   "peak": 0.2098
+  },
+  {
+   "midi": 72,
+   "at": 4,
+   "peak": 0.2166
+  },
+  {
+   "midi": 76,
+   "at": 6,
+   "peak": 0.3441
+  },
+  {
+   "midi": 79,
+   "at": 8,
+   "peak": 0.2179
+  },
+  {
+   "midi": 84,
+   "at": 10,
+   "peak": 0.4642
+  }
+ ]
+}
