@@ -12,7 +12,7 @@ export * from './rhythmData';
 
 export type DrumKind = 'snare' | 'hihat' | 'chuck';
 export type RhythmEvent =
-  | { kind: 'string'; freq: number; duration: number; delay: number; velocity: number }
+  | { kind: 'string'; freq: number; duration: number; delay: number; velocity: number; string?: number }
   | { kind: 'drum'; drum: DrumKind; delay: number; velocity: number };
 /** Paso visible de la demostración: casilla iluminada y movimiento de la mano. */
 export interface RhythmStep { at: number; i: number; ch: string; finger: string | null }
@@ -24,23 +24,31 @@ export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number): string {
   return r.bars ? r.bars[cycleIdx % r.bars.length]! : 'C';
 }
 
-export function rhythmStrumAt(chord: string, dir0: string, when: number, accent: boolean): RhythmEvent[] {
+/** withStrings: añade a cada nota la cuerda real del acorde (0 = Mi grave) para la guitarra de la v3; sin él,
+ *  las notas son exactamente las de la app actual. */
+export function rhythmStrumAt(chord: string, dir0: string, when: number, accent: boolean, withStrings = false): RhythmEvent[] {
   const dir = ({ a: 'D', p: 'D', u: 'U' } as Record<string, string>)[dir0] || dir0;
   const v = getChordVoicings(chord)[0];
   const freqs = v ? voicingFreqs(v.shape) : getChordNotes(chord).map((n, k) => noteToFreq(n, k ? 4 : 3));
+  const strs = withStrings && v ? v.shape.map((f, i) => (f < 0 ? -1 : i)).filter((i) => i >= 0) : null;
   const vel = accent ? 0.12 : 0.085;
   const out: RhythmEvent[] = [];
-  const s = (freq: number, duration: number, delay: number, velocity: number) => out.push({ kind: 'string', freq, duration, delay, velocity });
+  const s = (k: number, duration: number, delay: number, velocity: number) => {
+    const e: RhythmEvent = { kind: 'string', freq: freqs[k]!, duration, delay, velocity };
+    if (strs) e.string = strs[k];
+    out.push(e);
+  };
+  const idx = freqs.map((_, k) => k);
   if (dir === 'X') return [{ kind: 'drum', drum: 'chuck', delay: when, velocity: accent ? 0.16 : 0.1 }];
-  if (dir === 'P') { s(freqs[0]!, 0.7, when, 0.14); return out; }
-  if (dir === 'U') { freqs.slice(-4).reverse().forEach((f, k) => s(f, 0.6, when + k * 0.012, vel * 0.75)); return out; }
-  if (dir === 'R') { [0, 0.035, 0.07].forEach((d, n) => freqs.forEach((f, k) => s(f, 0.7, when + d + k * 0.006, vel * (1 - n * 0.2)))); return out; }
-  freqs.forEach((f, k) => s(f, 0.8, when + k * 0.014, vel));
+  if (dir === 'P') { s(0, 0.7, when, 0.14); return out; }
+  if (dir === 'U') { idx.slice(-4).reverse().forEach((i, k) => s(i, 0.6, when + k * 0.012, vel * 0.75)); return out; }
+  if (dir === 'R') { [0, 0.035, 0.07].forEach((d, n) => idx.forEach((i) => s(i, 0.7, when + d + i * 0.006, vel * (1 - n * 0.2)))); return out; }
+  idx.forEach((i) => s(i, 0.8, when + i * 0.014, vel));
   return out;
 }
 
 /** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
-export function rhythmDemo(r: Rhythm, cycles = 2): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
   const stepSec = 60 / r.bpm / r.sub;
   const cycle = r.beats * r.sub;
   const nCycles = r.bars ? Math.max(cycles, Math.min(4, r.bars.length)) : cycles;
@@ -52,7 +60,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2): { events: RhythmEvent[]; step
     const ch = r.strum[i % r.strum.length]!;
     if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
-    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i), ch, when, acc));
+    if (ch && ch !== '-') events.push(...rhythmStrumAt(rhythmChordAt(r, c, i), ch, when, acc, withStrings));
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }
   return { events, steps, stepSec, end: nCycles * cycle * stepSec * 1000 + 300 };

@@ -2,7 +2,7 @@
 // rejilla de acentos, la mano animada y la demostración sonora. «Practicar (Salto)» y «Tocar (Mástil)» abren
 // esos juegos en la app actual, que llegan a la v3 en el bloque 9.
 import { useEffect, useRef, useState } from 'react';
-import { ensureAudio, playPluckedString, playGameDrum } from '../../audio/synth';
+import { playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
@@ -26,7 +26,10 @@ export function RhythmsTab() {
   const timers = useRef<number[]>([]);
 
   // stopRhythmDemo: cancela lo pendiente y apaga la casilla iluminada.
+  const token = useRef(0);
+  useEffect(() => { prefetchGuitar(); }, []);
   const stop = () => {
+    token.current++; stopGuitar();
     timers.current.forEach(clearTimeout); timers.current = [];
     document.querySelectorAll('.rhy-step-live').forEach((e) => e.classList.remove('rhy-step-live'));
   };
@@ -47,17 +50,15 @@ export function RhythmsTab() {
     stop();
     const r = RHYTHM_LIBRARY.find((x) => x.id === id);
     if (!r) return;
-    ensureAudio();
-    const demo = rhythmDemo(r);
-    for (const e of demo.events) {
-      if (e.kind === 'drum') playGameDrum(e.drum, e.delay, e.velocity);
-      else playPluckedString(e.freq, e.duration, e.delay, e.velocity);
-    }
-    for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
+    const demo = rhythmDemo(r, 2, true);
+    const my = token.current;
+    // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
+    void playStrumEvents(demo.events).then(() => { if (my === token.current) schedule(); });
+    const schedule = () => { for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
       document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
       if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger);
     }, s.at));
-    timers.current.push(window.setTimeout(stop, demo.end));
+    timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
   const practice = (id: string, game: 'salto' | 'mastil') => { stop(); openInLegacy(`ritmo-${game}-${id}`); };
