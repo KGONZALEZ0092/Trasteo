@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Lección de cifrado americano] · 21/12/2026 · Aprende › Teoría
+- Nueva lección «El cifrado americano: C, Am, G7…» (segunda de Teoría): letra de cada nota, mayor/menor, sostenidos y bemoles, séptimas y otros añadidos, acordes con barra; con acordes para escuchar, pregunta y ejercicio con micrófono. También en inglés.
+
 ## [Rasgueado flamenco y tempo rápido] · 21/12/2026 · Ritmos
 - Ritmos: velocidad «Lento / Normal / Rápido» (×0,7 / ×1 / ×1,2) y BPM real en cada tarjeta.
 - Rasgueado flamenco real en los palos y técnicas flamencas: abanico en tresillo (dedos ↓, pulgar ↓, pulgar ↑) en los acentos de los palos de 12 tiempos (bulería, soleá, alegrías…), rasgueo continuo e-a-m-i en crescendo, barridos de índice y de pulgar.
