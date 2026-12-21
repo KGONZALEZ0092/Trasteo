@@ -926,3 +926,18 @@
             #view-song { display: block !important; background: #FFFFFF !important; color: #000000 !important; }
             #print-song-header { display: block !important; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }
         }
+
+/* Banda: acorde que suena y su línea (index.html, .chord-token-live / .song-line-live). */
+.chord-token-live {
+  background-color: rgb(var(--ac-400));
+  color: #09090B !important;
+  box-shadow: 0 0 0 2px rgb(var(--ac-300) / 0.7), 0 0 14px rgb(var(--ac-400) / 0.7);
+  transition: background-color 0.15s ease;
+}
+.song-line-live {
+  background-color: rgb(var(--ac-100) / 0.55);
+  border-radius: 8px;
+  box-shadow: -4px 0 0 rgb(var(--ac-400));
+  transition: background-color 0.2s ease;
+}
+body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }

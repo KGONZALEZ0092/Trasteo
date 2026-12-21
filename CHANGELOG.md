@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## [Banda en la v3 con 12 instrumentos reales] · 21/12/2026 · Banda
+
+- La Banda de la canción ya funciona dentro de la v3 (antes abría Trasteo clásico), con los 12 estilos, estrofa/estribillo, redobles, velocidad, tempo, «Improvisar» y el acorde resaltado en la letra.
+- 12 instrumentos con grabaciones reales CC0: batería, cajón, congas y bongós, percusión (pandereta, shaker, güiro, claves, cencerro, palmas), bajo (guitarra española grabada una octava más grave: no existe bajo eléctrico CC0), guitarra acústica, guitarra española, piano, piano eléctrico, vibráfono, armónica y saxo tenor. Cada estilo enciende los suyos y se pueden encender o apagar todos.
+- Fuentes: Meta Open Sound (piano, guitarras) y Versilian Community Sample Library (VCSL), CC0 1.0. Ver `app/public/audio/LICENSE-band.txt` y `tools/audio/build-*-sprite(s).mjs`. Se descargan solo al abrir la Banda (≈ 2 MB en total).
+- El metrónomo sigue en Trasteo clásico (enlace en el panel).
+- Prueba básica en navegador (escritorio e iPhone 13): suena, se descargan los instrumentos, se resalta el acorde, estilo PRO bloqueado sin PRO, Parar; sin errores.
+
 ## [Ritmos más completos y sonido único] · 21/12/2026 · Ritmos, diccionario y medidor del micrófono
 - Pedido por el usuario: estilos de Ritmos en un desplegable; un ritmo o arpegio nuevo para el anterior («ahora se solapan»); «Normal / Lento» debajo de «Escuchar»; más ritmos de funk y reggae con progresiones que suenen a ellos; el diccionario «sigue sonando a robot»; medidor del nivel del micrófono en todas las pantallas que lo usan.
 - Ritmos (`RhythmsTab.tsx`): desplegable de estilos (con el número de ritmos), «Normal / Lento» (70 % del tempo) bajo cada «Escuchar», que pasa a «Parar» mientras suena; progresiones recomendadas en cada ritmo (`progs` en `rhythmData.ts`, 45 ritmos): al pulsar una, el ritmo suena con esos acordes (`rhythmDemo(..., { bars, tempo })`).

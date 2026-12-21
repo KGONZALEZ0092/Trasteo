@@ -1,0 +1,7 @@
+Instrumentos de la Banda (todos CC0 1.0 Universal: dominio público, uso comercial sin atribución):
+- piano.mp3, nylon.mp3: «Meta Piano» y «Meta Nylon Guitar», Meta Open Sound,
+  https://github.com/facebookincubator/Meta-open-sound
+- drums.mp3 (batería, cajón, congas, bongós, pandereta, güiro, claves, cencerro, palmas, shaker),
+  epiano.mp3 (TX81Z FM Piano), vibes.mp3 (vibráfono), harmonica.mp3 (Hohner Special 20),
+  sax.mp3 (saxo tenor): Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL
+Generados con tools/audio/build-piano-sprite.mjs, build-drums-sprite.mjs y build-band-sprites.mjs.
