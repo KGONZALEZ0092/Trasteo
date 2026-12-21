@@ -5,7 +5,7 @@
 // «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
 import { useEffect, useRef, useState } from 'react';
 import { playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
-import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, usesFlamencoStrum, type RhythmCatId } from '../../features/learn/rhythms';
+import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
@@ -16,6 +16,7 @@ import { openInLegacy, openView } from '../nav/legacy';
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'flamenco';
 let lastSpeed: Speed = 'normal';
+const chosenVar: Record<string, number> = {};
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
 const TEMPO: Record<Speed, number> = { slow: 0.7, normal: 1, fast: 1.2 };
 // Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
@@ -37,6 +38,7 @@ export function RhythmsTab() {
   const chooseGtr = (t: GuitarTone) => { setGtr(t); saveTone(t); stop(); };
   const [speed, setSpeedState] = useState<Speed>(lastSpeed);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
+  const [vars, setVars] = useState<Record<string, number>>({ ...chosenVar });
   const [playing, setPlaying] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
 
@@ -62,10 +64,11 @@ export function RhythmsTab() {
     return () => clearTimeout(t);
   }, []);
 
-  const play = (id: string, o: { speed?: Speed; prog?: number | null } = {}) => {
+  const play = (id: string, o: { speed?: Speed; prog?: number | null; v?: number } = {}) => {
     stop();
-    const r = RHYTHM_LIBRARY.find((x) => x.id === id);
-    if (!r) return;
+    const r0 = RHYTHM_LIBRARY.find((x) => x.id === id);
+    if (!r0) return;
+    const r = rhythmVariant(r0, o.v ?? vars[id]);
     const sp = o.speed ?? speed;
     const pi = o.prog === undefined ? progs[id] : o.prog;
     const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
@@ -88,6 +91,7 @@ export function RhythmsTab() {
     setProgs({ ...chosenProg });
     play(id, { prog: next });
   };
+  const pickVar = (id: string, k: number) => { if (k) chosenVar[id] = k; else delete chosenVar[id]; setVars({ ...chosenVar }); play(id, { v: k }); };
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
   const practice = (id: string, game: 'salto' | 'mastil') => { stop(); if (game === 'mastil') openView(`ritmo-mastil-${id}`); else openInLegacy(`ritmo-salto-${id}`); };
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
@@ -112,7 +116,7 @@ export function RhythmsTab() {
             className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition ${gtr === o.id ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(o.label)}</button>
         ))}
       </div>
-      <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
+      <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · ⟲ abanico · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
         <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
           <div className="flex items-start justify-between gap-2">
@@ -127,7 +131,16 @@ export function RhythmsTab() {
           </div>
           <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
           {/* Rejilla y mano: mismo HTML que la app actual; solo datos de la biblioteca, nunca texto del usuario. */}
-          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(r) }} />
+          {RHYTHM_VARIATIONS[r.id] && (
+            <div className="mt-2 flex flex-wrap items-center gap-1" data-vars="">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-0.5">{tx('Variación')}</span>
+              {[tx('Básico'), ...RHYTHM_VARIATIONS[r.id]!.map(([n]) => tx(n))].map((n, k) => (
+                <button key={k} type="button" data-var={k} aria-pressed={(vars[r.id] ?? 0) === k} onClick={() => pickVar(r.id, k)}
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${(vars[r.id] ?? 0) === k ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{n}</button>
+              ))}
+            </div>
+          )}
+          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, vars[r.id])) }} />
           <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s)) }} />
           {r.progs && r.progs.length > 0 && (
             <div className="mt-2" data-progs="">

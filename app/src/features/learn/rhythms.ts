@@ -6,7 +6,7 @@ import { noteToFreq } from '../../music/notes';
 import { getChordVoicings, voicingFreqs } from '../../music/voicings';
 import { localDayKey, type LocalStore } from '../../data/localStore';
 import { PATH_NODES, pathNextNodes, bumpPracticeHistory } from './learn';
-import type { Rhythm } from './rhythmData';
+import { RHYTHM_VARIATIONS, type Rhythm } from './rhythmData';
 
 export * from './rhythmData';
 
@@ -43,13 +43,18 @@ export function rhythmStrumAt(chord: string, dir0: string, when: number, accent:
   if (dir === 'X') return [{ kind: 'drum', drum: 'chuck', delay: when, velocity: accent ? 0.16 : 0.1 }];
   if (dir === 'P') { s(0, 0.7, when, 0.14); return out; }
   if (dir === 'U') { idx.slice(-4).reverse().forEach((i, k) => s(i, 0.6, when + k * 0.012, vel * 0.75)); return out; }
-  if (dir === 'R') { [0, 0.035, 0.07].forEach((d, n) => idx.forEach((i) => s(i, 0.7, when + d + i * 0.006, vel * (1 - n * 0.2)))); return out; }
+  if (dir === 'R' || dir === 'A') { [0, 0.035, 0.07].forEach((d, n) => idx.forEach((i) => s(i, 0.7, when + d + i * 0.006, vel * (1 - n * 0.2)))); return out; }
   idx.forEach((i) => s(i, 0.8, when + i * 0.014, vel));
   return out;
 }
 
 /** ¿Se toca con rasgueado flamenco? Los palos y las técnicas de mano derecha flamenca. */
-export const usesFlamencoStrum = (r: Rhythm) => r.cat === 'flamenco' || ['abanico', 'rasgueo4', 'alzapua'].includes(r.id);
+export const usesFlamencoStrum = (r: Rhythm) => r.cat === 'flamenco' || ['abanico', 'rasgueo4', 'alzapua'].includes(r.id) || r.strum.includes('A');
+/** El ritmo con la variación k (0 = básico). */
+export function rhythmVariant(r: Rhythm, k: number | null | undefined): Rhythm {
+  const v = k ? RHYTHM_VARIATIONS[r.id]?.[k - 1] : undefined;
+  return v ? { ...r, strum: v[1], fingers: undefined } : r;
+}
 
 /** Rasgueado flamenco real (v3): cada golpe de la mano es un barrido de cuerdas con su propio dedo.
  *  · R (rasgueo continuo e-a-m-i): cuatro barridos hacia abajo muy seguidos, en crescendo, que caen dentro del paso.
@@ -71,8 +76,8 @@ export function flamencoStrumAt(chord: string, dir0: string, when: number, accen
   };
   const dir = dir0;
   if (dir === 'X') return [{ kind: 'drum', drum: 'chuck', delay: when, velocity: accent ? 0.16 : 0.1 }];
-  if (dir === 'R') {
-    if (twelve && accent) {
+  if (dir === 'R' || dir === 'A') {
+    if (dir === 'A' || (twelve && accent)) {
       // Abanico: tres golpes iguales repartidos en el tiempo (tresillo).
       const g = Math.min(stepSec / 3, 0.16);
       sweep(when, false, 0.006, base, 0.5);            // dedos ↓
@@ -115,7 +120,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
   return { events, steps, stepSec, end: nCycles * cycle * stepSec * 1000 + 300 };
 }
 
-export const RHYTHM_SYM: Record<string, string> = { D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', a: '↓', p: '↓', u: '↑', '-': '·' };
+export const RHYTHM_SYM: Record<string, string> = { D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', A: '⟲', a: '↓', p: '↓', u: '↑', '-': '·' };
 
 /** rhythmGridHtml: la rejilla de pasos (mismo HTML que la actual). */
 export function rhythmGridHtml(r: Rhythm): string {
@@ -161,7 +166,7 @@ export function animateHandStep(id: string, ch: string, stepSec: number, finger:
   else if (ch === 'U' || ch === 'u') { set(70, 0.01); setTimeout(() => set(-4, dur), 15); }
   else if (ch === 'X') { set(30, 0.04, 150); g.style.opacity = '1'; setTimeout(() => set(36, 0.05, 150), 40); setTimeout(() => set(30, 0.05, 150), 110); }
   else if (ch === 'P') { set(-4, 0.01, 120); setTimeout(() => set(18, dur, 120), 15); }
-  else if (ch === 'R') { [0, 1, 2].forEach((n) => setTimeout(() => { set(-4, 0.01); setTimeout(() => set(70, Math.max(0.03, dur / 3)), 10); }, n * Math.max(25, dur * 330))); }
+  else if (ch === 'R' || ch === 'A') { [0, 1, 2].forEach((n) => setTimeout(() => { set(-4, 0.01); setTimeout(() => set(70, Math.max(0.03, dur / 3)), 10); }, n * Math.max(25, dur * 330))); }
 }
 
 // ---------- Cambios en un minuto ----------
