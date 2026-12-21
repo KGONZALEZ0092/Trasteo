@@ -1,5 +1,6 @@
 // «El tono para tu voz» (voice-range-modal de la app actual): cantas un «aaa» de grave a agudo durante 8 s, se
 // guarda tu tesitura y te dice en qué tono te queda mejor la canción y con qué cejilla tocarla con acordes fáciles.
+import { micSource } from '../../audio/micInput';
 import { useEffect, useRef, useState } from 'react';
 import { ensureAudio } from '../../audio/synth';
 import { detectPitchAutocorrelation } from '../../features/learn/micDetect';
@@ -40,7 +41,7 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
     try {
       const ctx = ensureAudio(); if (!ctx || !navigator.mediaDevices?.getUserMedia) throw new Error('sin micrófono');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
-      const src = ctx.createMediaStreamSource(stream);
+      const src = micSource(ctx, stream);
       const an = ctx.createAnalyser(); an.fftSize = 4096; src.connect(an);
       const buf = new Float32Array(an.fftSize);
       const notes: number[] = [];

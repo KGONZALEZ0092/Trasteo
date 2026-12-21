@@ -295,6 +295,17 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Bloque 9, primera entrega (21/12/2026) ✅
+- «¿Qué puedo tocar?» nativo en la v3 y botón «Mi tono» en la canción, comparados con la app actual: `tools/qa/v3-playable.js`
+  112/112 (escritorio e iPhone 13): texto de la ventana idéntico en 6 pasos y acordes guardados iguales; misma
+  recomendación de tono en 12 combinaciones de tesitura y canción, y «Aplicar» deja la canción igual; con micrófono
+  simulado (barrido Do3–Do5) las dos apps miden una tesitura a ±1 semitono, y con una nota fija dan el mismo aviso.
+- Sensibilidad del micrófono (pedido del usuario): ganancia ×3 por defecto en la v3, ajustable en Ajustes. Unitarias: una
+  cuerda a RMS 0,003 no se detecta sin ganancia y sí con ×3, en el mismo tono; el ruido de fondo sigue sin dar notas.
+  Sin probar con una guitarra real: lo debe confirmar el usuario.
+- PRO de pruebas con cinco toques (app actual y v3): `v3-pro-test.js` 32/32.
+- Pendiente del bloque 9, primera parte: paneles «Tu rutina de hoy» y «Reto semanal».
+
 ## PRO de pruebas desde Ajustes (21/12/2026) ✅
 Pedido por el usuario («Permíteme activar el modo pro desde ajustes de momento»). El interruptor de Ajustes solo activa el PRO
 sin pagar en dispositivos marcados con `?modo-pruebas=1`; en los demás sigue abriendo el pago. Así el resto de usuarios no

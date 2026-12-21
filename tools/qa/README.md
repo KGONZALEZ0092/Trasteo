@@ -78,6 +78,14 @@ del navegador simulado, el modo micrófono con un micrófono simulado que altern
 (cd app && npm run build) && node tools/qa/v3-rhythms.js
 ```
 
+## v3-playable.js · «¿Qué puedo tocar?» y «Mi tono»
+Escritorio e iPhone 13, en https://app.local con micrófono simulado (WAV). Compara con la app actual el texto de
+«¿Qué puedo tocar?» paso a paso, la recomendación de «Mi tono» y su «Aplicar», y la medición de la tesitura.
+
+```
+(cd app && npm run build) && node tools/qa/v3-playable.js
+```
+
 ## v3-pro-test.js · PRO de pruebas desde Ajustes
 Escritorio e iPhone 13. Sin marca, el interruptor de la app actual abre el pago y la v3 no muestra el interruptor; con
 `?modo-pruebas=1` las dos apps activan y desactivan el PRO y lo comparten; `?modo-pruebas=0` quita la marca.
