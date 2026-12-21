@@ -6,6 +6,8 @@ export interface Lesson {
   listen?: { label: string; interval: number }[]; listenChords?: { label: string; chord: string }[];
   listenScale?: { root: string; steps: number[]; octave?: number }; progressions?: { label: string; chords: string[] }[];
   quiz: { q: string; options: string[]; answer: number; explain: string }; mic: { type: 'note' | 'chord'; target: string; label: string };
+  /** Lección nueva de la v3 (la app clásica no la tiene). */
+  v3?: boolean;
 }
 export interface LessonEn { title: string; body: string[]; quiz: { q: string; options: string[]; explain: string }; mic: string; listen?: string[]; listenChords?: string[] }
 export type PathNodeType = 'lesson' | 'salto' | 'mastil' | 'ear';
@@ -25,6 +27,21 @@ export const LESSONS: Lesson[] = [
         board: { from: 0, to: 12, pcs: [0, 2, 4, 5, 7, 9, 11], strings: [0] },
         quiz: { q: 'En la 6ª cuerda, ¿qué nota suena en el traste 3?', options: ['Fa', 'Sol', 'La'], answer: 1, explain: 'La cuerda al aire es Mi. Traste 1 = Fa, traste 2 = Fa#, traste 3 = Sol.' },
         mic: { type: 'note', target: 'G', label: 'Toca un Sol: 6ª cuerda, traste 3' }
+    },
+    {
+        id: 'cifrado', v3: true, title: 'El cifrado americano: C, Am, G7…', icon: 'fa-font',
+        body: [
+            'En los cancioneros los acordes casi nunca se escriben «Do mayor» o «La menor», sino con <b>letras</b>: es el <b>cifrado americano</b>, y es el que usa Trasteo.',
+            'Cada nota tiene su letra: <b>C = Do, D = Re, E = Mi, F = Fa, G = Sol, A = La, B = Si</b>. Truco: empieza en <b>A = La</b> y sigue el abecedario (A La, B Si, C Do, D Re, E Mi, F Fa, G Sol).',
+            'La letra sola es el acorde <b>mayor</b>: <b>C</b> = Do mayor, <b>F</b> = Fa mayor, <b>G</b> = Sol mayor. Una <b>m</b> detrás lo hace <b>menor</b>: <b>Cm</b> = Do menor, <b>Am</b> = La menor, <b>Em</b> = Mi menor.',
+            'Sostenidos y bemoles van pegados a la letra: <b>F#</b> = Fa sostenido mayor, <b>F#m</b> = Fa sostenido menor, <b>Bb</b> = Si bemol mayor.',
+            'Lo que va después añade notas al acorde: <b>G7</b> = Sol séptima, <b>Cmaj7</b> = Do séptima mayor, <b>Am7</b> = La menor séptima, <b>Dsus4</b> = Re con cuarta suspendida, <b>Cdim</b> = Do disminuido, <b>Caug</b> = Do aumentado.',
+            'Si ves una barra, como <b>C/G</b>, es el acorde de Do mayor con <b>Sol en el bajo</b>: tocas Do pero la nota más grave es Sol.',
+            'Si prefieres leer Do, Re, Mi, en cualquier canción puedes cambiar entre «C D E» y «Do Re Mi». Escucha la diferencia entre mayor, menor y séptima:'
+        ],
+        listenChords: [{ label: 'C (Do mayor)', chord: 'C' }, { label: 'Cm (Do menor)', chord: 'Cm' }, { label: 'G7 (Sol séptima)', chord: 'G7' }, { label: 'Am (La menor)', chord: 'Am' }],
+        quiz: { q: '¿Qué acorde es «Dm»?', options: ['Re mayor', 'Re menor', 'Mi menor'], answer: 1, explain: 'D es Re, y la «m» lo hace menor: Dm = Re menor.' },
+        mic: { type: 'chord', target: 'G', label: 'Toca un G (Sol mayor)' }
     },
     {
         id: 'cuerdas', title: 'Las seis cuerdas al aire', icon: 'fa-grip-lines',
@@ -139,6 +156,21 @@ export const LESSONS_EN: Record<string, LessonEn> = {
         ],
         quiz: { q: 'On string 6, which note sounds at fret 3?', options: ['F', 'G', 'A'], explain: 'The open string is E. Fret 1 = F, fret 2 = F#, fret 3 = G.' },
         mic: 'Play a G: string 6, fret 3'
+    },
+    cifrado: {
+        title: 'Chord symbols: C, Am, G7…',
+        body: [
+            'Songbooks write chords with <b>letters</b>, not names: this is the <b>chord-symbol</b> system Trasteo uses.',
+            'Each note has a letter: <b>C, D, E, F, G, A, B</b> (Do, Re, Mi, Fa, Sol, La, Si in Spanish).',
+            'A letter alone is a <b>major</b> chord: <b>C</b> = C major, <b>F</b> = F major. An <b>m</b> after it makes it <b>minor</b>: <b>Cm</b> = C minor, <b>Am</b> = A minor.',
+            'Sharps and flats go right after the letter: <b>F#</b> = F sharp major, <b>F#m</b> = F sharp minor, <b>Bb</b> = B flat major.',
+            'What follows adds notes: <b>G7</b> = G seventh, <b>Cmaj7</b> = C major seventh, <b>Am7</b> = A minor seventh, <b>Dsus4</b> = D suspended fourth, <b>Cdim</b> = C diminished, <b>Caug</b> = C augmented.',
+            'A slash, as in <b>C/G</b>, means a C chord with <b>G in the bass</b>.',
+            'You can switch any song between «C D E» and «Do Re Mi». Listen to major, minor and seventh:'
+        ],
+        quiz: { q: 'Which chord is «Dm»?', options: ['D major', 'D minor', 'E minor'], explain: 'The «m» makes it minor: Dm = D minor.' },
+        mic: 'Play a G (G major)',
+        listenChords: ['C (major)', 'Cm (minor)', 'G7 (seventh)', 'Am (minor)']
     },
     cuerdas: {
         title: 'The six open strings',
