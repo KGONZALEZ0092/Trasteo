@@ -68,7 +68,9 @@ describe('muestras', () => {
     for (const r of RHYTHM_LIBRARY) {
       const d = rhythmDemo(r, 2);
       const plan = planGuitar(rhythmDemo(r, 2, true).events);
-      expect(plan.voices.length).toBe(d.events.filter((e) => e.kind === 'string').length);
+      expect(plan.voices.filter((v) => !v.dead).length).toBe(d.events.filter((e) => e.kind === 'string').length);
+      // ✕: tras apagar, la púa raspa las cuerdas muertas (notas cortísimas)
+      for (const v of plan.voices.filter((x) => x.dead)) expect(v.end - v.t).toBeLessThan(0.05);
       expect(plan.drums.length).toBe(d.events.filter((e) => e.kind === 'drum').length);
       for (const s of OPEN_STRINGS.keys()) {
         const vs = plan.voices.filter((v) => v.string === s).sort((a, b) => a.t - b.t);

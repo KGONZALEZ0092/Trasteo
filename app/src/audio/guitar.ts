@@ -9,6 +9,7 @@
 // esa cuerda se vuelve a tocar (o un ✕ la apaga) y el rasgueo se humaniza un poco.
 import { ensureAudio, karplusStrongBuffer, noiseBuffer, playGameDrum, studioInput } from './synth';
 import type { RhythmEvent } from '../features/learn/rhythms';
+import { electricGtr, nylonGtr, ukulele, type SpriteSampler } from './sampler';
 
 export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64]; // Mi grave … Mi agudo (MIDI)
 
@@ -37,7 +38,8 @@ export function pickSample(man: SampleManifest, string: number, midi: number, ve
   return best ? { sample: best, rate: Math.pow(2, (midi - best.midi) / 12) } : null;
 }
 
-export interface GuitarVoice { t: number; string: number; midi: number; freq: number; velocity: number; end: number }
+/** cut: cómo deja de sonar (constante de tiempo en s): dedos al cambiar de acorde, palma en el ✕, cuerda repetida. */
+export interface GuitarVoice { t: number; string: number; midi: number; freq: number; velocity: number; end: number; cut?: number; dead?: boolean }
 export interface GuitarPlan { voices: GuitarVoice[]; mutes: number[]; drums: Extract<RhythmEvent, { kind: 'drum' }>[] }
 
 type AnyEvent = RhythmEvent | ({ kind?: undefined } & GuitarNote);
@@ -107,25 +109,49 @@ export function planGuitar(events: AnyEvent[], opts: { ring?: number; humanize?:
   const stringOf = new Map(notes.map((n, k) => [n, strings[k]!]));
   const voices: GuitarVoice[] = [], mutes: number[] = [], drums: GuitarPlan['drums'] = [];
   const last: (GuitarVoice | null)[] = OPEN_STRINGS.map(() => null);
+  // Rasgueos: notas que empiezan casi a la vez. Si el rasgueo trae otro acorde (otras notas), la mano izquierda
+  // suelta el anterior justo antes: las cuerdas que no se vuelven a tocar se apagan, como en una guitarra.
+  let strumAt = -1; let strumPcs = new Set<number>(); let prevPcs = new Set<number>();
+  const strumOf = (i: number) => { const t0 = notes[i]!.delay; const pcs = new Set<number>(); for (let j = i; j < notes.length && notes[j]!.delay - t0 < 0.06; j++) pcs.add(Math.round(freqToMidi(notes[j]!.freq)) % 12); return pcs; };
+  const silence = (at: number, cut: number) => last.forEach((v, s) => { if (v && v.end > at) { v.end = Math.max(v.t, at); v.cut = cut; last[s] = null; } });
   for (const e of sorted) {
     if (e.kind === 'drum') {
       drums.push(e);
       if (e.drum === 'chuck') {
         mutes.push(e.delay);
-        last.forEach((v, s) => { if (v && v.end > e.delay) { v.end = Math.max(v.t, e.delay); last[s] = null; } });
+        // ✕: la palma apaga las cuerdas y la púa raspa las cuerdas muertas (notas muy cortas y suaves).
+        const ringing = last.map((v, s) => (v && v.end > e.delay ? { v, s } : null)).filter((x): x is { v: GuitarVoice; s: number } => !!x);
+        silence(e.delay, 0.008);
+        ringing.forEach(({ v, s }, k) => voices.push({ t: e.delay + 0.004 + k * 0.004, string: s, midi: v.midi, freq: v.freq, velocity: v.velocity * 0.35 * (e.velocity || 1), end: e.delay + 0.03 + k * 0.004, cut: 0.006, dead: true }));
+        prevPcs = new Set(); strumAt = -1;
       }
       continue;
+    }
+    const i = notes.indexOf(e);
+    if (strumAt < 0 || e.delay - strumAt >= 0.06) {
+      strumAt = e.delay; strumPcs = strumOf(i);
+      const changed = prevPcs.size > 0 && [...strumPcs].some((pc) => !prevPcs.has(pc));
+      if (changed) silence(e.delay - 0.012, 0.03);
+      prevPcs = strumPcs;
     }
     const midi = freqToMidi(e.freq);
     const string = stringOf.get(e)!;
     const t = Math.max(0, e.delay + hum() * 0.002);
     const prev = last[string];
-    if (prev && prev.end > t) prev.end = Math.max(prev.t + 0.01, t);
+    if (prev && prev.end > t) { prev.end = Math.max(prev.t + 0.01, t); prev.cut = 0.015; }
     const v: GuitarVoice = { t, string, midi, freq: e.freq, velocity: e.velocity * (1 + hum() * 0.08), end: t + Math.max(ring, e.duration) };
     voices.push(v); last[string] = v;
   }
   return { voices, mutes, drums };
 }
+
+// ---------- Guitarra elegida (acústica, clásica o eléctrica) ----------
+export type GuitarTone = 'steel' | 'nylon' | 'electric' | 'ukulele';
+let tone: GuitarTone = 'steel';
+const TONE_SAMPLER: Partial<Record<GuitarTone, SpriteSampler>> = { nylon: nylonGtr, electric: electricGtr, ukulele };
+/** Guitarra con la que suenan Ritmos (y lo que use playStrumEvents) a partir de ahora. */
+export function setGuitarTone(t: GuitarTone): void { tone = t; TONE_SAMPLER[t]?.prefetch(); }
+export const getGuitarTone = () => tone;
 
 // ---------- Muestras ----------
 const SAMPLE_URL = `${import.meta.env.BASE_URL}audio/guitar-steel`;
@@ -227,9 +253,23 @@ export function stopGuitar(): void {
 type LogEntry = { f: number; t: number; end: number; at: number; string: number; mode: 'muestra' | 'sintesis'; sampleMidi?: number; rate?: number; offset?: number };
 const testLog = (e: LogEntry) => { const w = window as unknown as { __trasteoGuitar?: LogEntry[] }; if (Array.isArray(w.__trasteoGuitar)) w.__trasteoGuitar.push(e); };
 
-function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }, nodes: AudioScheduledSourceNode[]) {
+function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }, nodes: AudioScheduledSourceNode[], alt?: SpriteSampler) {
   const start = t0 + v.t, end = t0 + v.end;
   const log: LogEntry = { f: v.freq, t: v.t, end: v.end, at: start, string: v.string, mode: 'sintesis' };
+  const cut = v.cut ?? 0.025;
+  if (alt) {
+    // Guitarra clásica o eléctrica grabada: misma nota, mismo final.
+    let midi = Math.round(v.midi);
+    if (alt === ukulele) {
+      // Ukelele: 4 cuerdas. Las dos graves de la guitarra no existen; el resto sube a su registro (Do4–La5).
+      if (v.string < 2) return;
+      while (midi < 60) midi += 12;
+    }
+    const g = c.createGain(); g.connect(room.dry);
+    const src = alt.note(c, start, midi, v.velocity * GUITAR_GAIN * (alt === ukulele ? 1.3 : 1.15), Math.max(0.02, end - start), g, cut * 3);
+    if (src) { nodes.push(src); testLog({ ...log, mode: 'muestra' }); }
+    return;
+  }
   const g = c.createGain();
   const src = c.createBufferSource();
   let level: number;
@@ -262,17 +302,18 @@ function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { bo
   }
   // Suena hasta que se vuelve a tocar la cuerda o se apaga; luego cae rápido como al apoyar los dedos.
   g.gain.setValueAtTime(level, end);
-  g.gain.setTargetAtTime(0, end, 0.025);
-  src.stop(end + 0.2);
+  g.gain.setTargetAtTime(0, end, cut);
+  src.stop(end + Math.max(0.2, cut * 8));
   testLog(log);
 }
 
-function renderPlan(plan: GuitarPlan, dest?: AudioNode, c0?: BaseAudioContext) {
+function renderPlan(plan: GuitarPlan, dest?: AudioNode, c0?: BaseAudioContext, useTone: GuitarTone = 'steel') {
   const c = c0 ?? ensureAudio();
   if (!c) return;
   const { out, room, nodes } = newSession(c, dest);
   const t0 = c.currentTime;
-  for (const v of plan.voices) renderVoice(c, v, t0, room, nodes);
+  const alt = TONE_SAMPLER[useTone];
+  for (const v of plan.voices) renderVoice(c, v, t0, room, nodes, alt && alt.isReady(c) ? alt : undefined);
   for (const d of plan.drums) nodes.push(...playGameDrum(d.drum, d.delay, d.velocity, out));
 }
 
@@ -284,8 +325,9 @@ export async function playStrumEvents(events: RhythmEvent[], opts: { dest?: Audi
   if (!c) return;
   stopGuitar(); const my = ++playSeq;
   await guitarReady(c);
+  const alt = TONE_SAMPLER[tone]; if (alt) await alt.ready(c, 4000);
   if (my !== playSeq) return; // mientras cargaban las muestras se pidió otro sonido o se paró
-  renderPlan(planGuitar(events, { humanize }), opts.dest, c);
+  renderPlan(planGuitar(events, { humanize }), opts.dest, c, tone);
 }
 
 /** Arpegio u otras notas sueltas de guitarra. */
