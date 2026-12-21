@@ -140,3 +140,11 @@ Monta la web como en GitHub Pages (v3 en `/Trasteo/`, app anterior en `/Trasteo/
 APP_DIST=/ruta/distroot node tools/deploy/build-site.mjs /ruta/site
 SITE=/ruta/site node tools/qa/site-switch.js
 ```
+
+## chord-detector.js · Detector de acordes en Chromium
+
+Genera WAV con rasgueos de la guitarra real de la app (`chord-wav.ts`, necesita ffmpeg) y los usa como micrófono de Chromium: `start()`, `calibrateNoiseFloor()`, `evaluateTargetChord()` en `requestAnimationFrame` y `stop()` con el AnalyserNode real.
+
+```bash
+node tools/qa/chord-detector.js
+```
