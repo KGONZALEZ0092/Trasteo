@@ -13,6 +13,7 @@ import { SetlistsPanel } from '../setlists/SetlistsPanel';
 import { hasSong } from '../../features/library/setlists';
 import type { Song } from '../../data/types';
 import { tagTone } from '../tagTone';
+import { DailyRoutine, WeeklyChallenge } from './DailyPanels';
 
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
 const TAB_ON = 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition';
@@ -38,6 +39,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
   const [tag, setTag] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const countRef = useRef<HTMLDivElement>(null);
+  const listBusy = !!query.trim() || favoritesOnly || tab !== 'all';
 
   const items = useMemo(() => filterSongs(songs, { query, favoritesOnly, favorites, tag, tab, stats }), [songs, query, favoritesOnly, favorites, tag, tab, stats]);
   const tags = useMemo(() => availableTags(songs), [songs]);
@@ -135,7 +137,10 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
       <div ref={countRef} className="px-3 lg:px-6 py-1.5 text-center lg:text-left text-[11px] font-semibold text-stone-500 bg-[#FAF7F2] border-b border-[#EFE9DC] tabular-nums" aria-live="polite">
         {items.length} {items.length === 1 ? t('songsFoundSingle') : t('songsFoundPlural')}
       </div>
-      <div id="discover-bar" className="mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2">
+      {/* Mientras buscas, la rutina, el reto y los accesos se ocultan para que los resultados salgan arriba (syncListExtras) */}
+      {!listBusy && <DailyRoutine onOpenSong={onOpenSong} />}
+      {!listBusy && <WeeklyChallenge onCreateSong={onCreateSong} />}
+      <div id="discover-bar" className={`mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2${listBusy ? ' hidden' : ''}`}>
         <button type="button" onClick={() => openView('tocar')} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-amber-400 text-left min-w-0">
           <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i className="fa-solid fa-unlock-keyhole" aria-hidden="true"></i></span>
           <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('¿Qué puedo tocar?')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Canciones con tus acordes')}</span></span>

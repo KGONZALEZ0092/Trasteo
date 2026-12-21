@@ -295,6 +295,14 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Bloque 9, primera parte completa: rutina de hoy y reto semanal (21/12/2026) ✅
+- Paneles de la lista trasladados con el mismo marcado y estado. `tools/qa/v3-panels.js` 106/106 en escritorio e iPhone 13,
+  con el reloj fijado en tres semanas (retos con «subir», «rutina 3 días» y «oído»; lunes, jueves y domingo): mismo texto en
+  las dos apps con 4 estados guardados, lo que se hace en la v3 lo lee igual la actual, el tercer día de rutina supera la
+  prueba igual que la actual, Salto/Mástil/ranking se abren en la actual con el ritmo o estilo del reto, y los paneles se
+  ocultan al buscar. Mutación (días que quedan y tarea de canción): 42 comprobaciones fallan.
+- Puente: las pruebas de Salto y Mástil y el ranking siguen en la app actual hasta que se trasladen (resto del bloque 9).
+
 ## Bloque 9, primera entrega (21/12/2026) ✅
 - «¿Qué puedo tocar?» nativo en la v3 y botón «Mi tono» en la canción, comparados con la app actual: `tools/qa/v3-playable.js`
   112/112 (escritorio e iPhone 13): texto de la ventana idéntico en 6 pasos y acordes guardados iguales; misma
@@ -304,7 +312,6 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
   cuerda a RMS 0,003 no se detecta sin ganancia y sí con ×3, en el mismo tono; el ruido de fondo sigue sin dar notas.
   Sin probar con una guitarra real: lo debe confirmar el usuario.
 - PRO de pruebas con cinco toques (app actual y v3): `v3-pro-test.js` 32/32.
-- Pendiente del bloque 9, primera parte: paneles «Tu rutina de hoy» y «Reto semanal».
 
 ## PRO de pruebas desde Ajustes (21/12/2026) ✅
 Pedido por el usuario («Permíteme activar el modo pro desde ajustes de momento»). El interruptor de Ajustes solo activa el PRO
