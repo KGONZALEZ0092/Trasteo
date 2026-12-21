@@ -51,14 +51,25 @@ const AUDIO_SPY = () => {
   const origBuf = BaseAudioContext.prototype.createBufferSource;
   BaseAudioContext.prototype.createBufferSource = function () {
     const s = origBuf.call(this); const ctx = this; const st = s.start.bind(s);
-    s.start = (when, ...r) => { window.__osc.push({ f: 'ruido', t: (when || 0) - ctx.currentTime, type: 'noise' }); return st(when, ...r); };
+    s.start = (when, ...r) => {
+      // La v3 toca las cuerdas de «Ritmos» con una cuerda pulsada (búfer de 1,6 s): se mide su tono real por
+      // autocorrelación del sonido. El ruido de la percusión (búfer de 0,5 s) sigue apuntándose como «ruido».
+      const b = s.buffer; let rec = { f: 'ruido', type: 'noise' };
+      if (b && b.duration > 1) {
+        const x = b.getChannelData(0), sr = b.sampleRate; let best = -1, lag0 = 0;
+        for (let lag = Math.floor(sr / 1400); lag < Math.floor(sr / 30); lag++) { let acc = 0; for (let n = 1000; n < 5000; n++) acc += x[n] * x[n + lag]; if (acc > best) { best = acc; lag0 = lag; } }
+        rec = { f: Math.round(sr / lag0 * 100) / 100, type: 'cuerda' };
+      }
+      window.__osc.push({ ...rec, t: (when || 0) - ctx.currentTime }); return st(when, ...r);
+    };
     return s;
   };
 };
 const takeOsc = (page) => page.evaluate(() => { const o = window.__osc.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; return o; });
 const sameOsc = (a, b) => a.length === b.length && a.every((x, i) => {
   const [p, t] = x.split('@'), [q, u] = b[i].split('@');
-  return p === q && Math.abs(Number(t) - Number(u)) <= 0.03;
+  const sameTone = p === q || (() => { const [k1, f1] = p.split(':'), [k2, f2] = q.split(':'); return [k1, k2].sort().join() === 'cuerda,triangle' && Math.abs(f1 / f2 - 1) < 0.02; })();
+  return sameTone && Math.abs(Number(t) - Number(u)) <= 0.03;
 });
 
 const legacyBoot = async (page, q) => {

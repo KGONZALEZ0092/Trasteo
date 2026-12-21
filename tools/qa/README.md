@@ -77,3 +77,14 @@ del navegador simulado, el modo micrófono con un micrófono simulado que altern
 ```bash
 (cd app && npm run build) && node tools/qa/v3-rhythms.js
 ```
+
+## v3-feedback.js · Velocidad en el Modo Bolo, modo oscuro, cuerdas de Ritmos y «Cómo tocarla»
+Escritorio e iPhone 13 con Supabase simulado. Comprueba la fila de velocidad de la barra flotante del Modo Bolo
+(y mide que el auto-scroll va más rápido o más despacio), la tarjeta «Cómo tocarla» (sugerencia general sin
+etiqueta, #Rumba → rumba, #bolero al momento, «Escuchar con sus acordes» con el tono real de las cuerdas medido por
+autocorrelación, «Ver en Ritmos» y «Ver en el diccionario» con la ficha a la vista, plegado recordado) y el
+contraste del modo oscuro (ningún texto por debajo de 3:1) con etiquetas de colores.
+
+```
+(cd app && npm run build) && OUT=/ruta/capturas node tools/qa/v3-feedback.js
+```

@@ -12,6 +12,7 @@ import { BrandMark } from '../BrandMark';
 import { SetlistsPanel } from '../setlists/SetlistsPanel';
 import { hasSong } from '../../features/library/setlists';
 import type { Song } from '../../data/types';
+import { tagTone } from '../tagTone';
 
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
 const TAB_ON = 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition';
@@ -155,7 +156,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
       )}
 
       {items.length > 0 ? (
-        <main className="flex-1 divide-y divide-[#EFE9DC] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:p-6 lg:content-start pb-20">
+        <main id="song-list" className="flex-1 divide-y divide-[#EFE9DC] lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-3 lg:p-6 lg:content-start pb-20">
           {items.map(({ song, lyricHit }) => {
             const isFav = favorites.has(String(song.id));
             const inSetlist = setlists.some((sl) => hasSong(sl, song.id));
@@ -168,7 +169,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-bold text-[13px] text-stone-900 truncate leading-snug">{displaySongTitle(song)}</span>
                     <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[10px] font-extrabold shrink-0">{formatChordDisplay(song.key || 'C', prefs.notation)}</span>
-                    {(song.tags || []).slice(0, 2).map((tg) => <span key={tg} className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 text-[9px] font-bold shrink-0">#{tg}</span>)}
+                    {(song.tags || []).slice(0, 2).map((tg) => <span key={tg} data-tone={tagTone(tg)} className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 text-[9px] font-bold shrink-0">#{tg}</span>)}
                     {verCount > 1 && <span className="text-[10px] font-semibold text-stone-400 shrink-0">{verCount} vers.</span>}
                     {query && lyricHit && <span className="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200 text-[9px] font-bold shrink-0" title={tx('La búsqueda aparece en la letra')}><i className="fa-solid fa-quote-left mr-0.5" aria-hidden="true"></i>{tx('En la letra')}</span>}
                     {isSongUnreviewed(song) && <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9px] font-bold shrink-0" title={tx('Aún nadie la ha votado')}>{tx('Sin revisar')}</span>}

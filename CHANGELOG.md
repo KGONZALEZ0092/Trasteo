@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Fase 1 · mejoras pedidas] · 21/12/2026 · Velocidad en el Modo Bolo, modo oscuro renovado, acordes audibles en Ritmos y «Cómo tocarla»
+- Modo Bolo y pantalla completa: la barra flotante tiene «−» y «+» de velocidad del auto-scroll, con la velocidad a la vista (antes solo se podía cambiar desde la cabecera, que en pantalla completa está oculta; la app actual tiene el mismo fallo).
+- Modo oscuro renovado (cambio visual autorizado): capas de grafito cálido en lugar de un único negro, borde de color en cada canción, etiquetas de colores, «¿Qué puedo tocar?» en ámbar y «Peticiones» en rosa, y ningún texto oscuro sobre fondo claro (las tarjetas de canción en escritorio salían blancas con el título blanco). Archivo nuevo `app/src/ui/styles/dark-theme.css`; el modo claro no cambia.
+- Ritmos: los acordes suenan con una cuerda pulsada sintetizada (Karplus-Strong, sin samples) en lugar de la onda triangular, que en el altavoz de un móvil quedaba por debajo de la percusión. Mismo volumen total y mismo pico.
+- Canción: tarjeta «Cómo tocarla» con un ritmo y un arpegio según la etiqueta de estilo (#rumba, #bolero, #balada, #rock…), que suenan con los acordes de la canción y llevan a su ficha en Aprende › Ritmos y en el diccionario. Sin etiqueta de estilo, sugerencia general. Plegada por defecto en el móvil.
+- Pruebas: `tools/qa/v3-feedback.js` 38/38; unitarias nuevas `tests/pluck.test.ts` y `tests/suggest.test.ts`; `tools/qa/v3-rhythms.js` mide el tono real de la cuerda nueva.
+
 ## [Fase 1 · bloque 8, segunda parte] · 20/12/2026 · Ritmos, Cambios en un minuto y recordatorio diario en la v3
 - Pestaña «Ritmos»: 42 ritmos en 6 estilos con rejilla de acentos, mano animada y demostración con percusión; «Practicar (Salto)» y «Tocar (Mástil)» abren esos juegos en la app actual con el ritmo elegido.
 - Pestaña «Cambios en un minuto»: modos micrófono y toque, 16 parejas, cuenta atrás, récords, historial y gráfica.
