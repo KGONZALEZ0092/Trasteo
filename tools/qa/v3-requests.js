@@ -108,7 +108,9 @@ const listRows = (page) => page.locator('#requests-list > div.flex').evaluateAll
     check(`${label}: «La subo yo» abre el editor con la canción pedida`, (await page.inputValue('#new-song-title')) === 'Pedida Dos' && (await page.inputValue('#new-song-artist')) === 'Banda B' && /se marcará sola/.test(await toastText(page)));
     await page.fill('#new-song-content', '[Am]Primera línea larga\n[G]Segunda línea larga\n[F]Tercera línea larga\n[E]Cuarta línea larga');
     await resetToasts(page);
-    await page.click('#save-new-song-btn'); await page.waitForTimeout(2300);
+    await page.click('#save-new-song-btn');
+    // El aviso del premio sale 1,8 s después de publicar; se espera hasta 6 s por si el móvil va más lento.
+    await page.waitForFunction(() => (window.__toastLog || []).some((t) => /conseguida/.test(t)), null, { timeout: 6000 }).catch(() => {});
     const seen = await toastsSeen(page);
     check(`${label}: al publicarla avisa del premio de la petición`, /Petición «Pedida Dos» conseguida: \+30 puntos/.test(seen), seen);
 

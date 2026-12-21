@@ -6,7 +6,7 @@ import { localDayKey, type LocalStore } from '../../data/localStore';
 
 export interface WeeklyTask { k: string; label: string }
 export interface WeeklyChallengeDef { title: string; icon: string; tasks: WeeklyTask[] }
-interface WeeklyState { week: string; done: Record<string, string>; routineDays: string[]; synced: Record<string, boolean> }
+export interface WeeklyState { week: string; done: Record<string, string>; routineDays: string[]; synced: Record<string, boolean> }
 
 export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
     { title: 'Semana de rumba', icon: 'fa-fire', tasks: [
@@ -74,7 +74,7 @@ export function currentWeeklyChallenge(now = new Date()): WeeklyChallengeDef & {
   return { week: wk, ...WEEKLY_CHALLENGES[(y * 53 + w) % WEEKLY_CHALLENGES.length]! };
 }
 
-function weeklyState(scores: Record<string, unknown>, now: Date): WeeklyState {
+export function weeklyState(scores: Record<string, unknown>, now: Date): WeeklyState {
   const wk = isoWeekKey(now);
   const cur = scores.weekly as Partial<WeeklyState> | undefined;
   const s: WeeklyState = cur && cur.week === wk
@@ -112,4 +112,28 @@ export async function syncWeeklyTasks(sb: SupabaseClient, store: LocalStore, now
       }
     } catch { break; }
   }
+}
+
+/** weeklyDaysLeft: días que quedan incluido hoy (el reto cambia el lunes). */
+export function weeklyDaysLeft(now = new Date()): number {
+  return 8 - (now.getDay() || 7);
+}
+
+/** weeklyRoutineDay: cuenta el día de hoy como día de rutina completa; al tercero marca «routine3». */
+export function weeklyRoutineDay(store: LocalStore, now = new Date()): string | null {
+  const scores = store.readScores();
+  const s = weeklyState(scores, now);
+  const day = localDayKey(now);
+  if (s.routineDays.includes(day)) return null;
+  s.routineDays.push(day);
+  store.writeScores({ ...scores, weekly: s });
+  return s.routineDays.length >= 3 ? weeklyEvent(store, 'routine3', now) : null;
+}
+
+/** loadWeeklyParticipants: cuántos músicos participan esta semana (solo lectura). */
+export async function loadWeeklyParticipants(sb: SupabaseClient, now = new Date()): Promise<number | null> {
+  try {
+    const { count, error } = await sb.from('weekly_challenge_ranking').select('user_id', { count: 'exact', head: true }).eq('week', isoWeekKey(now));
+    return !error && typeof count === 'number' ? count : null;
+  } catch { return null; }
 }

@@ -78,6 +78,14 @@ del navegador simulado, el modo micrófono con un micrófono simulado que altern
 (cd app && npm run build) && node tools/qa/v3-rhythms.js
 ```
 
+## v3-panels.js · «Tu rutina de hoy» y «Reto semanal»
+Escritorio e iPhone 13 con el reloj fijado (`page.clock`) en semanas con retos distintos. Compara el texto de los dos
+paneles con la app actual, lo que guarda la v3, el tercer día de rutina, los enlaces a la app actual y el ocultado al buscar.
+
+```
+(cd app && npm run build) && node tools/qa/v3-panels.js
+```
+
 ## v3-playable.js · «¿Qué puedo tocar?» y «Mi tono»
 Escritorio e iPhone 13, en https://app.local con micrófono simulado (WAV). Compara con la app actual el texto de
 «¿Qué puedo tocar?» paso a paso, la recomendación de «Mi tono» y su «Aplicar», y la medición de la tesitura.
