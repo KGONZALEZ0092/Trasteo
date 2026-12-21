@@ -74,7 +74,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
 
   const play = () => {
     if (playing) { stopBand(); setPlaying(false); setTick(null); return; }
-    const list = readChords();
+    const list = given ?? readChords();
     if (!list.length) { toast(tx('Esta canción no tiene acordes para la Banda')); return; }
     setCounting(true); setPlaying(true);
     startBand(list, { style, bpm, speed, stems }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
