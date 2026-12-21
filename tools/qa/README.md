@@ -78,6 +78,14 @@ del navegador simulado, el modo micrófono con un micrófono simulado que altern
 (cd app && npm run build) && node tools/qa/v3-rhythms.js
 ```
 
+## v3-pro-test.js · PRO de pruebas desde Ajustes
+Escritorio e iPhone 13. Sin marca, el interruptor de la app actual abre el pago y la v3 no muestra el interruptor; con
+`?modo-pruebas=1` las dos apps activan y desactivan el PRO y lo comparten; `?modo-pruebas=0` quita la marca.
+
+```
+(cd app && npm run build) && node tools/qa/v3-pro-test.js
+```
+
 ## v3-feedback.js · Velocidad en el Modo Bolo, modo oscuro, cuerdas de Ritmos y «Cómo tocarla»
 Escritorio e iPhone 13 con Supabase simulado. Comprueba la fila de velocidad de la barra flotante del Modo Bolo
 (y mide que el auto-scroll va más rápido o más despacio), la tarjeta «Cómo tocarla» (sugerencia general sin
