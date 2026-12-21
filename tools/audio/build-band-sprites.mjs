@@ -7,7 +7,9 @@
 //  · bass      — bajo eléctrico «Black and Blue Basses» (darkblack), Karoryfer Samples
 //                (https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)
 //  · ukulele   — ukelele tenor, FreePats (https://github.com/freepats/ukulele1)
-// Uso: node tools/audio/build-band-sprites.mjs <carpeta Meta-open-sound> <carpeta VCSL> [<carpeta con bbb/ y ukulele1/>] [ids…]   (necesita ffmpeg)
+//  · electric  — guitarra eléctrica Gretsch (limpia), «Black And Green Guitars», Karoryfer Samples
+//                (https://github.com/sfzinstruments/karoryfer.black-and-green-guitars)
+// Uso: node tools/audio/build-band-sprites.mjs <carpeta Meta-open-sound> <carpeta VCSL> [<carpeta con bbb/, bgg/ y ukulele1/>] [ids…]   (necesita ffmpeg)
 // La nota de cada muestra se mide (autocorrelación) y se corrige la octava del nombre si no coincide, porque
 // las colecciones no numeran las octavas igual. Se queda una muestra cada ~3 semitonos.
 import { execFileSync } from 'node:child_process';
@@ -39,6 +41,7 @@ const INST = [
   { id: 'sax', slot: 2.0, fade: 0.5, dir: join(VCSL, 'Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato'), re: /^BrettTenor_NV_Main_([A-G]#?\d)_vl2_rr1\.wav$/, lo: 40, hi: 80, src: 'Tenor Saxophone (non-vibrato) — VCSL, CC0 1.0' },
   { id: 'bass', slot: 1.8, fade: 0.5, dir: join(EXT, 'bbb/Samples/darkblack/reg'), re: /^darkblack_([a-g]b?\d)_mf_rr1\.wav$/, lo: 28, hi: 60, src: 'Black and Blue Basses (darkblack) — Karoryfer Samples, CC0 1.0' },
   { id: 'ukulele', slot: 2.0, fade: 0.6, dir: join(EXT, 'ukulele1/samples'), re: /^([A-G]#?\d)\.flac$/, lo: 60, hi: 86, src: 'Ukulele (tenor) — FreePats, CC0 1.0' },
+  { id: 'electric', slot: 2.4, fade: 0.6, dir: join(EXT, 'bgg/Samples/green/ord'), re: /^twang_([a-g]b?\d)_mf_rr1\.wav$/, lo: 40, hi: 80, src: 'Black And Green Guitars (green, Gretsch) — Karoryfer Samples, CC0 1.0' },
 ];
 for (const inst of INST) {
   if (ONLY.length && !ONLY.includes(inst.id)) continue;
