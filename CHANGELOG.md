@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Piano, ukelele y bajo reales en el diccionario] · 21/12/2026 · Diccionario y Banda
+
+- El diccionario de acordes y la ventana de acorde suenan con el instrumento del diagrama: piano grabado (Meta Piano), ukelele tenor (FreePats) y bajo eléctrico (Karoryfer «Black and Blue Basses»), todos CC0 1.0. Las notas son las mismas que dibuja cada diagrama. Antes sonaba siempre la guitarra o la síntesis.
+- La Banda usa ese bajo eléctrico real en lugar de la guitarra española grave.
+- Prueba básica en navegador (escritorio e iPhone 13): suenan los tres instrumentos y la Banda; sin errores.
+
 ## [Banda en la v3 con 12 instrumentos reales] · 21/12/2026 · Banda
 
 - La Banda de la canción ya funciona dentro de la v3 (antes abría Trasteo clásico), con los 12 estilos, estrofa/estribillo, redobles, velocidad, tempo, «Improvisar» y el acorde resaltado en la letra.
