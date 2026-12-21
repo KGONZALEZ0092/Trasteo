@@ -14,7 +14,7 @@ import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 const TONE_KEY = 'trasteo_rhythm_guitar_v3';
-const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Española' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
+const TONES: { id: GuitarTone; label: string }[] = [{ id: 'nylon', label: 'Española' }, { id: 'flamenco', label: 'Flamenca' }, { id: 'steel', label: 'Acústica' }, { id: 'electric', label: 'Eléctrica' }, { id: 'ukulele', label: 'Ukelele' }];
 let lastCat: RhythmCatId = 'flamenco';
 let lastSlow = false;
 const SLOW_TEMPO = 0.7;
