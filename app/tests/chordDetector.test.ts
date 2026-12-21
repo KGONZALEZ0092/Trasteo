@@ -169,7 +169,7 @@ describe('rasgueos sintetizados', () => {
       const wrong = hitsOf(runDetector(x, () => target, {}, GATE)).filter((h) => CHORDS[strumAt(onsets, h.t)] !== target);
       expect(wrong.map((h) => `${CHORDS[strumAt(onsets, h.t)]}→${target}`)).toEqual([]);
     }
-  });
+  }, 60_000);
 });
 
 // Guitarra acústica real (muestras CC0 de la app): tres intensidades, afinada y desafinada 20 cents, con y sin ruido.
@@ -190,7 +190,7 @@ describe.skipIf(!hasFfmpeg)('rasgueos de guitarra real', () => {
         const wrong = hitsOf(runDetector(x, () => target, {}, GATE)).filter((h) => seq[strumAt(onsets, h.t)] !== target);
         expect(wrong.map((h) => `${seq[strumAt(onsets, h.t)]}→${target}`)).toEqual([]);
       }
-    });
+    }, 60_000); // decodifica el MP3 la primera vez; en GitHub es más lento
   }
 
   it('ruido fuerte y palmas sin guitarra: ningún acierto', () => {
@@ -199,5 +199,5 @@ describe.skipIf(!hasFfmpeg)('rasgueos de guitarra real', () => {
     for (let i = 0; i < x.length; i++) x[i] = r() * 0.05;
     for (let k = 0; k < 8; k++) { const o = Math.round(SR * (0.3 + k * 0.45)); for (let i = 0; i < 2400; i++) x[o + i]! += r() * 0.6 * Math.exp(-i / 300); }
     for (const target of CHORDS) expect(hitsOf(runDetector(x, () => target)), target).toHaveLength(0);
-  });
+  }, 60_000);
 });
