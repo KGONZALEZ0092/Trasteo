@@ -295,6 +295,12 @@ Se hace en partes, como el bloque 6: **1) afinador**; 2) escalas, círculo de qu
 - Desde la v3, «Practicar (Salto)» y «Tocar (Mástil)» abren el juego en la app actual y su dirección muestra `?vista=salto` o `?vista=mastil`.
 - La rutina del día («Tu rutina de hoy») se marca igual que en la actual, pero su panel llega con el bloque 9.
 
+## Detector de acordes por micrófono para un juego tipo Guitar Hero (21/12/2026) ✅ (módulo; sin pantalla todavía)
+Adelanto de la Fase 3 (reconocimiento musical) pedido por el usuario: `app/src/audio/ChordDetector.ts` y su ejemplo de integración. Resultados reales (ver CHANGELOG):
+- Grabaciones originales de guitarra (Meta Steel Guitar, CC0, 3 intensidades, afinada y +20 cents, con y sin ruido): 16/16 rasgueos detectados en las 12 combinaciones, sin duplicados, momento del rasgueo con 17-33 ms de error, confirmación 133-250 ms después; 0 falsos positivos en 336 combinaciones «toco X, el juego espera Y»; 0 aciertos con ruido fuerte y palmas. Acorde correcto ≥ 0,85, margen sobre el rival ≥ 0,11.
+- Chromium (AnalyserNode real, micrófono simulado): 64/64.
+- No probado: micrófono y guitarra reales, móviles e iOS (latencia de entrada, desbloqueo). Hay que calibrar `latencyOffsetMs` en cada dispositivo.
+
 ## v3 en la raíz: sustitución de la app actual (21/12/2026) ✅
 Pedido por el usuario. La v3 pasa a `https://kgonzalez0092.github.io/Trasteo/`; la app anterior queda entera en `/Trasteo/clasica/` y la v3 la abre para lo que todavía no tiene (ver CHANGELOG). Se monta con `tools/deploy/build-site.mjs`; el flujo de Pages compila la v3 con `TRASTEO_BASE=/Trasteo/` y `VITE_CLASSIC_PATH=/Trasteo/clasica/`. Las pruebas de regresión siguen usando la disposición anterior (v3 en `/Trasteo/v3/`, app anterior en `/Trasteo/`).
 - `tools/qa/site-switch.js` 36/36: raíz = v3 con manifiesto y service worker; `?vista=afinador` se queda en la v3 y `salto`, `mastil`, `cancion`, `ajustes`, `setlists` y `?pro=` van a la clásica; `/v3/` redirige; los 4 puentes nuevos; la clásica usa el manifiesto y el service worker de la raíz; «Volver a Trasteo»; favoritas compartidas; sin conexión funcionan las dos; un usuario con el service worker antiguo pasa a la v3 y se borra la copia antigua; sin errores de JavaScript.
