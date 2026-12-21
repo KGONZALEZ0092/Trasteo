@@ -1,6 +1,6 @@
 // Ventana de acorde: traslado de #chord-modal (openChordModal, renderChordVoicingsInModal, selectChordVoicing).
 import { useEffect, useState } from 'react';
-import { playChord, setModalChord } from '../../audio/chordSound';
+import { playChord, playChordAudio, setModalChord } from '../../audio/chordSound';
 import type { Instrument } from '../../data/localStore';
 import { getChordNotes } from '../../music/chords';
 import { formatChordDisplay } from '../../music/notes';
@@ -15,13 +15,13 @@ export function ChordModal({ chord, instrument, onClose }: { chord: string | nul
   const [vi, setVi] = useState(0);
   const voicings = chord ? getChordVoicings(chord) : [];
   const shape = instrument === 'guitar' ? (voicings[vi] ?? voicings[0])?.shape ?? null : null;
-  const sound = (arpeggio: boolean) => chord && playChord(chord, shape, arpeggio);
+  const sound = (arpeggio: boolean) => chord && (instrument === 'guitar' ? playChord(chord, shape, arpeggio) : playChordAudio(chord, instrument, arpeggio));
 
   // Al abrir suena el acorde, como en la app actual.
   useEffect(() => {
     setVi(0);
     if (chord) setModalChord(chord, 0);
-    if (chord) playChord(chord, instrument === 'guitar' ? getChordVoicings(chord)[0]?.shape ?? null : null, false);
+    if (chord) { if (instrument === 'guitar') playChord(chord, getChordVoicings(chord)[0]?.shape ?? null, false); else playChordAudio(chord, instrument, false); }
   }, [chord, instrument]);
 
   const show = (c: string) => formatChordDisplay(c, prefs.notation);

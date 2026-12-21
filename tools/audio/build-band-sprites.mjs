@@ -4,18 +4,22 @@
 //  · vibes     — vibráfono (baquetas blandas), VCSL
 //  · harmonica — armónica Hohner Special 20 en Do, VCSL
 //  · sax       — saxo tenor sin vibrato, VCSL
-// Uso: node tools/audio/build-band-sprites.mjs <carpeta Meta-open-sound> <carpeta VCSL>   (necesita ffmpeg)
+//  · bass      — bajo eléctrico «Black and Blue Basses» (darkblack), Karoryfer Samples
+//                (https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)
+//  · ukulele   — ukelele tenor, FreePats (https://github.com/freepats/ukulele1)
+// Uso: node tools/audio/build-band-sprites.mjs <carpeta Meta-open-sound> <carpeta VCSL> [<carpeta con bbb/ y ukulele1/>] [ids…]   (necesita ffmpeg)
 // La nota de cada muestra se mide (autocorrelación) y se corrige la octava del nombre si no coincide, porque
 // las colecciones no numeran las octavas igual. Se queda una muestra cada ~3 semitonos.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const META = resolve(process.argv[2] || ''), VCSL = resolve(process.argv[3] || '');
+const META = resolve(process.argv[2] || ''), VCSL = resolve(process.argv[3] || ''), EXT = resolve(process.argv[4] || '.');
+const ONLY = process.argv.slice(5);
 const OUT = resolve(new URL('../../app/public/audio/', import.meta.url).pathname);
 const RATE = 32000, PRE = 0.003;
 const PCS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const parseNote = (s) => { const m = /^([A-G])(s|#|b)?(-?\d)$/.exec(s); if (!m) return null; return 12 * (+m[3] + 1) + PCS[m[1]] + (m[2] === 's' || m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+const parseNote = (s) => { const m = /^([A-G])(s|#|b)?(-?\d)$/.exec(s.charAt(0).toUpperCase() + s.slice(1)); if (!m) return null; return 12 * (+m[3] + 1) + PCS[m[1]] + (m[2] === 's' || m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
 const decode = (file) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
 function measureMidi(x, on) {
   const N = 4096, a = x.subarray(on + Math.round(0.08 * RATE), on + Math.round(0.08 * RATE) + N);
@@ -33,8 +37,11 @@ const INST = [
   { id: 'vibes', slot: 2.4, fade: 0.7, dir: join(VCSL, 'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets'), re: /^Vibes_soft_([A-G]#?\d)_v2_rr1_Main\.wav$/, lo: 48, hi: 90, src: 'Vibraphone (soft mallets) — VCSL, CC0 1.0' },
   { id: 'harmonica', slot: 2.0, fade: 0.5, dir: join(VCSL, 'Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal'), re: /^Hohner-Special20_Normal_([A-G]#?\d)\.wav$/, lo: 55, hi: 90, src: 'Harmonica Hohner Special 20 (C) — VCSL, CC0 1.0' },
   { id: 'sax', slot: 2.0, fade: 0.5, dir: join(VCSL, 'Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato'), re: /^BrettTenor_NV_Main_([A-G]#?\d)_vl2_rr1\.wav$/, lo: 40, hi: 80, src: 'Tenor Saxophone (non-vibrato) — VCSL, CC0 1.0' },
+  { id: 'bass', slot: 1.8, fade: 0.5, dir: join(EXT, 'bbb/Samples/darkblack/reg'), re: /^darkblack_([a-g]b?\d)_mf_rr1\.wav$/, lo: 28, hi: 60, src: 'Black and Blue Basses (darkblack) — Karoryfer Samples, CC0 1.0' },
+  { id: 'ukulele', slot: 2.0, fade: 0.6, dir: join(EXT, 'ukulele1/samples'), re: /^([A-G]#?\d)\.flac$/, lo: 60, hi: 86, src: 'Ukulele (tenor) — FreePats, CC0 1.0' },
 ];
 for (const inst of INST) {
+  if (ONLY.length && !ONLY.includes(inst.id)) continue;
   if (!existsSync(inst.dir)) { console.log('falta', inst.dir); continue; }
   const cands = [];
   for (const f of readdirSync(inst.dir)) {

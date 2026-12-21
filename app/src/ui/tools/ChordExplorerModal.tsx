@@ -62,10 +62,10 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
     window.setTimeout(() => document.querySelector(`[data-arp="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
   }, [open]);
   const accentKey = `${prefs.accentTheme}|${dark}`;
-  const sound = (c: string, arp = false) => playChordAudio(c, prefs.instrument, arp);
-
   // Cabecera: en «Arpegios» el diagrama es siempre de guitarra. Las formas solo se ofrecen con guitarra.
   const headInst: DiagramInstrument = tab === 'arpeggios' ? 'guitar' : instrument;
+  // Suena el instrumento del diagrama (piano, ukelele y bajo con sus sonidos grabados).
+  const sound = (c: string, arp = false) => playChordAudio(c, headInst, arp);
   const voicings = useMemo(() => (headInst === 'guitar' ? getChordVoicings(chord) : []), [headInst, chord]);
   const vIdx = voicing >= voicings.length ? 0 : voicing;
   const headShape = voicings[vIdx]?.shape ?? null;
