@@ -1,16 +1,23 @@
 // Pestaña «Ritmos» de Aprende (renderRhythmsTab de la app actual): biblioteca de ritmos por estilo, con su
-// rejilla de acentos, la mano animada y la demostración sonora. «Practicar (Salto)» y «Tocar (Mástil)» abren
-// esos juegos en la app actual, que llegan a la v3 en el bloque 9.
+// rejilla de acentos, la mano animada y la demostración sonora. El estilo se elige en un desplegable; bajo
+// «Escuchar» está «Normal / Lento» (lento = 70 % del tempo) y cada ritmo propone progresiones de acordes que
+// suenan a ese estilo: al pulsar una, el ritmo suena con esos acordes. Pulsar otro «Escuchar» para el anterior.
+// «Practicar (Salto)» abre el Salto en la app clásica; «Tocar (Mástil)» abre el Mástil de la v3.
 import { useEffect, useRef, useState } from 'react';
 import { playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
+import { SpeedToggle } from './SpeedToggle';
 import { openInLegacy, openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'flamenco';
+let lastSlow = false;
+const SLOW_TEMPO = 0.7;
+// Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
+const chosenProg: Record<string, number> = {};
 // Ritmo que hay que mostrar al abrir la pestaña (las sugerencias de la canción llevan a él).
 let pendingFocus: string | null = null;
 export function focusRhythm(id: string): void {
@@ -23,6 +30,9 @@ export function RhythmsTab() {
   const { prefs, tr } = usePrefs();
   const { tx } = tr;
   const [cat, setCat] = useState<RhythmCatId>(lastCat);
+  const [slow, setSlowState] = useState(lastSlow);
+  const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
+  const [playing, setPlaying] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
 
   // stopRhythmDemo: cancela lo pendiente y apaga la casilla iluminada.
@@ -32,6 +42,7 @@ export function RhythmsTab() {
     token.current++; stopGuitar();
     timers.current.forEach(clearTimeout); timers.current = [];
     document.querySelectorAll('.rhy-step-live').forEach((e) => e.classList.remove('rhy-step-live'));
+    setPlaying(null);
   };
   // Al cambiar de pestaña o cerrar Aprende se para la demostración (setLearnTab / closeLessons).
   useEffect(() => stop, []);
@@ -46,11 +57,15 @@ export function RhythmsTab() {
     return () => clearTimeout(t);
   }, []);
 
-  const play = (id: string) => {
+  const play = (id: string, o: { slow?: boolean; prog?: number | null } = {}) => {
     stop();
     const r = RHYTHM_LIBRARY.find((x) => x.id === id);
     if (!r) return;
-    const demo = rhythmDemo(r, 2, true);
+    const isSlow = o.slow ?? slow;
+    const pi = o.prog === undefined ? progs[id] : o.prog;
+    const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
+    const demo = rhythmDemo(r, 2, true, { tempo: isSlow ? SLOW_TEMPO : 1, bars });
+    setPlaying(id);
     const my = token.current;
     // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
     void playStrumEvents(demo.events).then(() => { if (my === token.current) schedule(); });
@@ -61,28 +76,59 @@ export function RhythmsTab() {
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
+  const setSlow = (v: boolean, id: string) => { lastSlow = v; setSlowState(v); if (playing === id) play(id, { slow: v }); };
+  const pickProg = (id: string, k: number) => {
+    const next = progs[id] === k ? null : k;
+    if (next == null) delete chosenProg[id]; else chosenProg[id] = next;
+    setProgs({ ...chosenProg });
+    play(id, { prog: next });
+  };
+  const show = (c: string) => formatChordDisplay(c, prefs.notation);
   const practice = (id: string, game: 'salto' | 'mastil') => { stop(); if (game === 'mastil') openView(`ritmo-mastil-${id}`); else openInLegacy(`ritmo-salto-${id}`); };
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
   return (
     <>
       <p className="text-xs text-stone-600 mb-2">{tx('Aprende cada ritmo: escúchalo, mira dónde caen los acentos y practícalo en el Salto (con palmas si quieres) o con tu guitarra en el Mástil.')}</p>
-      <div className="flex gap-1 overflow-x-auto no-scrollbar pb-1 mb-2">{RHYTHM_CATS.map((c) => (
-        <button key={c.id} type="button" onClick={() => { lastCat = c.id; setCat(c.id); stop(); }} className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${c.id === cat ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className={`fa-solid ${c.icon} mr-1`} aria-hidden="true"></i>{tx(c.name)}</button>
-      ))}</div>
+      <label className="flex items-center gap-2 mb-2">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Estilo')}</span>
+        <span className="relative flex-1">
+          <i className={`fa-solid ${RHYTHM_CATS.find((c) => c.id === cat)?.icon ?? 'fa-guitar'} absolute left-3 top-1/2 -translate-y-1/2 text-amber-600 text-xs pointer-events-none`} aria-hidden="true"></i>
+          <select id="rhy-cat-select" value={cat} onChange={(e) => { const v = e.target.value as RhythmCatId; lastCat = v; setCat(v); stop(); }}
+            className="w-full appearance-none pl-8 pr-8 py-2 rounded-xl border border-[#DED5C1] bg-white text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            {RHYTHM_CATS.map((c) => <option key={c.id} value={c.id}>{tx(c.name)} ({RHYTHM_LIBRARY.filter((r) => r.cat === c.id).length})</option>)}
+          </select>
+          <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[10px] pointer-events-none" aria-hidden="true"></i>
+        </span>
+      </label>
       <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
         <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
-              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {r.bpm} BPM · {(r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map((c) => formatChordDisplay(c, prefs.notation)).join(' ')}</div>
+              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {r.bpm} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
             </div>
-            <button type="button" onClick={() => play(r.id)} className="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Escuchar')}</button>
+            <div className="shrink-0 w-[92px]">
+              <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
+              <SpeedToggle slow={slow} onChange={(v) => setSlow(v, r.id)} tx={tx} />
+            </div>
           </div>
           <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
           {/* Rejilla y mano: mismo HTML que la app actual; solo datos de la biblioteca, nunca texto del usuario. */}
           <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(r) }} />
           <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s)) }} />
+          {r.progs && r.progs.length > 0 && (
+            <div className="mt-2" data-progs="">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">{tx('Progresiones que suenan a este ritmo')}</div>
+              <div className="flex flex-wrap gap-1.5">{r.progs.map(([name, chords], k) => (
+                <button key={k} type="button" aria-pressed={progs[r.id] === k} onClick={() => pickProg(r.id, k)}
+                  className={`px-2 py-1 rounded-lg border text-left transition ${progs[r.id] === k ? 'bg-amber-600 border-amber-600 text-white' : 'bg-[#F7F4EE] border-[#E6DEC8] text-stone-800 hover:bg-amber-50'}`}>
+                  <span className="block text-[10px] font-bold leading-tight">{tx(name)}</span>
+                  <span className={`block font-mono text-[11px] font-extrabold leading-tight ${progs[r.id] === k ? 'text-white' : 'text-amber-800'}`}>{chords.map(show).join(' – ')}</span>
+                </button>
+              ))}</div>
+            </div>
+          )}
           <p className="text-[11px] text-stone-500 mt-1.5"><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
           <div className="flex gap-1.5 mt-2">
             {r.salto && <button type="button" onClick={() => practice(r.id, 'salto')} className="flex-1 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold"><i className="fa-solid fa-hands-clapping mr-1" aria-hidden="true"></i>{tx('Practicar (Salto)')}</button>}

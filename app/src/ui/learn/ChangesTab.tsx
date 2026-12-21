@@ -2,12 +2,14 @@
 // acordes en 60 s, escuchando por el micrófono o con el botón «¡Cambio!», y guarda récord e historial.
 import { micSource } from '../../audio/micInput';
 import { useEffect, useRef, useState } from 'react';
-import { ensureAudio, playChordAudio, playClick } from '../../audio/synth';
+import { ensureAudio, playClick } from '../../audio/synth';
+import { playChordAudio } from '../../audio/chordSound';
 import { CHANGE_PAIRS, changesSparkline, chgData, chgLevel, saveChangesResult, type ChangesResult } from '../../features/learn/rhythms';
 import { chordTemplateScore, micChroma } from '../../features/learn/micDetect';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { ChordDiagram } from '../chords/ChordDiagram';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 
 type Mode = 'mic' | 'tap';
 // Como el objeto chg de la app actual: pareja, modo y último resultado se mantienen al cambiar de pestaña.
@@ -201,6 +203,7 @@ export function ChangesTab() {
       })}</div>
       <div className="flex gap-2 mb-2">{dia(a, 0)}{dia(b, 1)}</div>
       {main}
+      <MicLevelMeter tx={tx} className="mt-2" />
       <div className="mt-3 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] p-2.5">
         <div className="flex justify-between text-[11px] font-bold text-stone-700"><span>{tx(`Récord ${fmt(a)} ↔ ${fmt(b)}`)}</span><span>{tx(`${d.best || 0} escuchando · ${d.bestTap || 0} con toque`)}</span></div>
         {changesSparkline(d.hist)

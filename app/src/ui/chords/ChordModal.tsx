@@ -1,6 +1,6 @@
 // Ventana de acorde: traslado de #chord-modal (openChordModal, renderChordVoicingsInModal, selectChordVoicing).
 import { useEffect, useState } from 'react';
-import { playChord, setModalChord } from '../../audio/synth';
+import { playChord, setModalChord } from '../../audio/chordSound';
 import type { Instrument } from '../../data/localStore';
 import { getChordNotes } from '../../music/chords';
 import { formatChordDisplay } from '../../music/notes';

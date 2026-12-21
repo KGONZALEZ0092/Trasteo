@@ -4,7 +4,7 @@
 import { openSongInLegacy, openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { playChordAudio } from '../../audio/synth';
+import { playChordAudio } from '../../audio/chordSound';
 import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
