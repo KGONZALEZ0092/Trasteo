@@ -1,4 +1,4 @@
-// «Destreza en el Mástil»: el juego tipo Guitar Hero. Traslado fiel de la app clásica (index.html: GH_STYLE_CONFIGS,
+// «Héroe del Mástil»: el juego tipo Guitar Hero. Traslado fiel de la app clásica (index.html: GH_STYLE_CONFIGS,
 // RC_DIFFICULTY, ghChordForStep, ghStepPlayable, ghLaneForChord, ghEnsureNotes, ghHitAt, ghScheduleBacking,
 // ghPlayStrum, rebuildGamePool…), separado de la pantalla para poder compararlo con el original.
 // El tiempo del juego (segundos) empieza en 0 en el primer tiempo del primer compás; antes hay un compás de cuenta atrás.
@@ -96,8 +96,24 @@ const BASE_GROUPS: Record<string, string> = { pop: 'Pop, rock y balada', rock: '
 export const GAME_STYLES: Record<string, GameStyle> = Object.fromEntries(
   Object.entries({ ...BASE_STYLES, ...EXTRA_STYLES }).map(([k, v]) => [k, { ...v, group: v.group || BASE_GROUPS[k] || 'Pop, rock y balada' }]));
 
-const GROUP_ORDER = ['Para empezar', 'Pop, rock y balada', 'Flamenco', 'Latino y Sudamérica', 'Funk, reggae y groove', 'Jazz y bossa', 'Técnicas de mano'];
+const GROUP_ORDER = ['Para empezar', 'Pop, rock y balada', 'Flamenco', 'Latino y Sudamérica', 'Funk, reggae y groove', 'Jazz y bossa', 'Técnicas de mano', 'Ritmos de Aprende'];
 /** Estilos agrupados como en el selector de la clásica (buildGroupedOptions). */
+/** Ritmo de Aprende para practicarlo en el Mástil: su rasgueo, acentos y tempo, y una batería sencilla
+ *  (bombo en el 1, caja en los acentos, charles en el resto). Los acordes los pone la «canción» del ritmo. */
+export interface RhythmPractice { id: string; name: string; beats: number; sub: number; bpm: number; strum: string; accents: number[]; chords: string[] }
+let pendingPractice: RhythmPractice | null = null;
+export const setRhythmPractice = (p: RhythmPractice | null): void => { pendingPractice = p; };
+export function takeRhythmPractice(): RhythmPractice | null { const p = pendingPractice; pendingPractice = null; return p; }
+export function registerRhythmStyle(p: RhythmPractice): string {
+  const n = p.beats * p.sub;
+  const strum = p.strum.replace(/A/g, 'R').replace(/[ap]/g, 'D').replace(/u/g, 'U');
+  const drums = Array.from({ length: n }, (_, i) => (i === 0 ? 'kh' : p.accents.includes(i) ? 'sh' : i % p.sub === 0 ? 'h' : ''));
+  const key = 'ritmo-' + p.id;
+  GAME_STYLES[key] = { name: `Ritmo: ${p.name}`, group: 'Ritmos de Aprende', beats: p.beats, sub: p.sub, bpm: p.bpm, feel: 'short',
+    strum, accents: p.accents, drums, prog: [{ iv: 0, suf: '' }] };
+  return key;
+}
+
 export function groupedStyles(): [string, [string, GameStyle][]][] {
   const groups: Record<string, [string, GameStyle][]> = {};
   Object.entries(GAME_STYLES).forEach(([k, v]) => { (groups[v.group || 'Otros'] ??= []).push([k, v]); });
