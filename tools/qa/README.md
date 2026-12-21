@@ -148,3 +148,13 @@ Genera WAV con rasgueos de la guitarra real de la app (`chord-wav.ts`, necesita 
 ```bash
 node tools/qa/chord-detector.js
 ```
+
+## legacy-mastil-mic.js · Mástil (app clásica) con el detector de acordes
+
+Micrófono simulado con 14 rasgueos de guitarra real (`chord-wav.ts --seq`, necesita ffmpeg). Acordes del juego G D Em C Am; también suenan A, E y Dm. Cada acorde del juego debe marcar su carril una vez, los de fuera nunca otro carril, y el fallo por nota pasada espera a la decisión del micrófono. Imprime la comparación con el método anterior (sin `window.TrasteoChord`) sobre el mismo audio.
+
+```bash
+node tools/qa/legacy-mastil-mic.js
+```
+
+`chord-detector.js` (raíz) es generado: tras cambiar `app/src/audio/ChordDetector.ts`, ejecuta `node tools/legacy/build-chord-detector.mjs`.

@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## [Fase 3 · Mástil con el detector] · 21/12/2026 · «Destreza en el Mástil» reconoce los acordes con el detector nuevo
+- Pedido por el usuario: «Usa esta funcionalidad que has desarrollado para que el juego interprete bien los acordes». El Mástil (el juego tipo Guitar Hero, aún en la app clásica) usa en modo acordes el mismo detector que la v3.
+- `chord-detector.js` (raíz) se **genera** desde `app/src/audio/ChordDetector.ts` con `node tools/legacy/build-chord-detector.mjs` (sucrase, ya instalado con Tailwind) y expone `window.TrasteoChord`. `tests/legacyChordDetector.test.ts` falla si no está al día. `build-site.mjs` lo copia a `clasica/`.
+- Tras cada rasgueo se analizan los fotogramas siguientes (sin los primeros 50 ms) y se decide cuando el mismo acorde gana 3 fotogramas seguidos (≥ 60 ms), con umbral 0,72 y ventaja sobre el acorde rival (los 24 mayores y menores, además de los del juego). Un acorde que no está en el juego cuenta como fallo; si en 400 ms no hay un acorde claro, el rasgueo no cuenta.
+- Ya no se favorece al acorde esperado: antes, tocar La con Lam en el juego daba Lam por bueno.
+- Corregido: con el micrófono, una nota se daba por fallada antes de que llegara la decisión del micrófono (130 ms), y un rasgueo a tiempo podía contar como fallo. Ahora el fallo espera a la decisión (`ghMicGrace`).
+- El modo notas, los golpes apagados y el resto de funciones con micrófono no cambian. Sin `chord-detector.js` se usa el método anterior.
+- Pruebas: `tools/qa/legacy-mastil-mic.js` 9/9 con guitarra real CC0 por micrófono simulado. 14 rasgueos: los 10 del juego, en su carril; los 4 de fuera, fallo; 0 carriles equivocados. El método anterior, sobre el mismo audio: 5 carriles equivocados (La→Lam, Mi→Mim, Rem→Re) y un rasgueo contado dos veces. Quitando la comparación con el rival, la prueba falla. Regresión: smoke-v2 sin errores, legacy-mic 13/13, site-switch 36/36, 283 unitarias.
+
 ## [Fase 3 · detector de acordes] · 21/12/2026 · Detección de acordes por micrófono para el juego tipo Guitar Hero
 - Pedido por el usuario. Módulo `app/src/audio/ChordDetector.ts`, sin dependencias, por verificación de hipótesis: el juego dice qué acorde espera y el detector devuelve `{ chord, score, isHit, justHit, quality, rms, rmsDb, chroma, timestamp, rivalChord, rivalScore, state }`.
 - Micrófono sin cancelación de eco, supresión de ruido ni ganancia automática; reloj único `AudioContext.currentTime`; desbloqueo de iOS (resume + buffer mudo en el gesto, reanudación al tocar si se suspende).
