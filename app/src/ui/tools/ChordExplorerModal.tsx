@@ -3,7 +3,8 @@
 // renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
 import { useEffect, useMemo, useState } from 'react';
-import { playChordAudio } from '../../audio/synth';
+import { playChordAudio } from '../../audio/chordSound';
+import { SpeedToggle } from '../learn/SpeedToggle';
 import { playGuitarNotes } from '../../audio/guitar';
 import {
   ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
@@ -178,10 +179,6 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                 <button key={k} type="button" aria-pressed={k === cat} onClick={() => setCat(k)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${k === cat ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx(n)}</button>
               ))}
-              <button type="button" aria-pressed={slow} onClick={() => setSlow((s) => !s)}
-                className={`ml-auto px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border ${slow ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
-                <i className="fa-solid fa-gauge-simple mr-1" aria-hidden="true"></i>{tx(slow ? 'Lento' : 'Normal')}
-              </button>
             </div>
             <div className="text-[10px] text-stone-500">{tx(`p pulgar · i índice · m medio · a anular · (i+m) a la vez. ${RHYTHM_ARPEGGIOS.length} arpegios en total.`)}</div>
             {cards.map((arp) => (
@@ -194,9 +191,12 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                     </div>
                     <div className="text-[11px] text-stone-500 mt-0.5">{tx(arp.desc)}</div>
                   </div>
-                  <button type="button" onClick={() => listenArpeggio(arp.id)} className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shrink-0 flex items-center gap-1 transition">
-                    <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
-                  </button>
+                  <div className="shrink-0 w-[92px]">
+                    <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                      <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
+                    </button>
+                    <SpeedToggle slow={slow} onChange={(v) => { setSlow(v); if (activeArp === arp.id) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === arp.id); if (a) void playGuitarNotes(arpeggioScheduleStrings(a, chord, v)); } }} tx={tx} />
+                  </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">
                   <span className="font-semibold text-stone-600">{tx('Mano derecha:')}</span>

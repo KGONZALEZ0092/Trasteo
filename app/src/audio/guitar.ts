@@ -74,6 +74,26 @@ export function strumStrings(notes: { freq: number; delay: number; string?: numb
     }
     i = j;
   }
+  // Notas a la vez (intervalos, acordes de dos notas) que caerían en la misma cuerda: la más grave baja a la
+  // cuerda siguiente que la alcanza, para que no se corten entre sí.
+  for (let a = 0; a < notes.length;) {
+    let b = a + 1;
+    while (b < notes.length && notes[b]!.delay - notes[a]!.delay <= STRUM_GAP) b++;
+    if (b - a > 1) {
+      const idx = Array.from({ length: b - a }, (_, k) => a + k).sort((x, y) => notes[y]!.freq - notes[x]!.freq);
+      const used = new Set<number>();
+      for (const k of idx) {
+        let st = out[k]!;
+        if (used.has(st) && notes[k]!.string === undefined) {
+          const m = Math.round(freqToMidi(notes[k]!.freq));
+          for (let c = st - 1; c >= 0; c--) if (!used.has(c) && OPEN_STRINGS[c]! <= m) { st = c; break; }
+          out[k] = st;
+        }
+        used.add(st);
+      }
+    }
+    a = b;
+  }
   return out;
 }
 
@@ -157,7 +177,7 @@ export const guitarUsesSamples = () => !!decoded;
 
 // ---------- Mezcla ----------
 const GUITAR_GAIN = 0.9; // misma referencia que la cuerda pulsada (PLUCK_GAIN)
-let session: { ctx: BaseAudioContext; out: GainNode } | null = null;
+let session: { ctx: BaseAudioContext; out: GainNode; nodes: AudioScheduledSourceNode[] } | null = null;
 const rooms = new WeakMap<BaseAudioContext, { body: AudioNode; dry: GainNode }>();
 
 function roomChain(c: BaseAudioContext, dest: AudioNode) {
@@ -180,18 +200,26 @@ function newSession(c: BaseAudioContext, dest?: AudioNode) {
   stopGuitar();
   const out = c.createGain(); out.gain.value = 1;
   out.connect(dest ?? studioInput(c as AudioContext));
-  session = { ctx: c, out };
+  session = { ctx: c, out, nodes: [] };
   const room = roomChain(c, out);
   rooms.set(c, room);
-  return { out, room };
+  return { out, room, nodes: session.nodes };
 }
+
+// Cada petición de sonido lleva un número; al pararse o pedir otro, las que esperaban las muestras se descartan.
+let playSeq = 0;
 
 /** Para lo que esté sonando (también lo que estaba programado) con un final suave. */
 export function stopGuitar(): void {
+  playSeq++;
   if (!session) return;
-  const { ctx: c, out } = session; session = null;
+  const { ctx: c, out, nodes } = session; session = null;
   const now = c.currentTime;
   out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(out.gain.value, now); out.gain.setTargetAtTime(0, now, 0.03);
+  // Además del final suave, cada nota y golpe se para de verdad (también los que aún no habían empezado): en
+  // Safari para iPhone el fundido solo no siempre basta y el ritmo anterior se oía debajo del nuevo.
+  const end = now + 0.15;
+  for (const n of nodes) { try { n.stop(end); } catch { /* ya parado */ } }
   setTimeout(() => { try { out.disconnect(); } catch { /* ya desconectado */ } }, 400);
 }
 
@@ -199,7 +227,7 @@ export function stopGuitar(): void {
 type LogEntry = { f: number; t: number; end: number; at: number; string: number; mode: 'muestra' | 'sintesis'; sampleMidi?: number; rate?: number; offset?: number };
 const testLog = (e: LogEntry) => { const w = window as unknown as { __trasteoGuitar?: LogEntry[] }; if (Array.isArray(w.__trasteoGuitar)) w.__trasteoGuitar.push(e); };
 
-function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }) {
+function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { body: AudioNode; dry: GainNode }, nodes: AudioScheduledSourceNode[]) {
   const start = t0 + v.t, end = t0 + v.end;
   const log: LogEntry = { f: v.freq, t: v.t, end: v.end, at: start, string: v.string, mode: 'sintesis' };
   const g = c.createGain();
@@ -217,6 +245,7 @@ function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { bo
     const len = Math.min(manifest.slot - 0.2, (end - start + 0.2) * pick.rate);
     src.connect(g); g.connect(room.dry);
     src.start(start, off, len);
+    nodes.push(src);
     Object.assign(log, { mode: 'muestra', sampleMidi: pick.sample.midi, rate: pick.rate, offset: off });
   } else {
     // Síntesis: cuerda pulsada (más brillante si es fuerte) + ruido de púa, por la caja de resonancia.
@@ -225,10 +254,11 @@ function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { bo
     g.gain.setValueAtTime(level, start);
     src.connect(g); g.connect(room.body);
     src.start(start);
+    nodes.push(src);
     const n = c.createBufferSource(); n.buffer = noiseBuffer(c);
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
     const ng = c.createGain(); ng.gain.setValueAtTime(v.velocity * 0.5, start); ng.gain.exponentialRampToValueAtTime(0.0001, start + 0.012);
-    n.connect(hp); hp.connect(ng); ng.connect(room.dry); n.start(start); n.stop(start + 0.02);
+    n.connect(hp); hp.connect(ng); ng.connect(room.dry); n.start(start); n.stop(start + 0.02); nodes.push(n);
   }
   // Suena hasta que se vuelve a tocar la cuerda o se apaga; luego cae rápido como al apoyar los dedos.
   g.gain.setValueAtTime(level, end);
@@ -240,10 +270,10 @@ function renderVoice(c: BaseAudioContext, v: GuitarVoice, t0: number, room: { bo
 function renderPlan(plan: GuitarPlan, dest?: AudioNode, c0?: BaseAudioContext) {
   const c = c0 ?? ensureAudio();
   if (!c) return;
-  const { out, room } = newSession(c, dest);
+  const { out, room, nodes } = newSession(c, dest);
   const t0 = c.currentTime;
-  for (const v of plan.voices) renderVoice(c, v, t0, room);
-  for (const d of plan.drums) playGameDrum(d.drum, d.delay, d.velocity, out);
+  for (const v of plan.voices) renderVoice(c, v, t0, room, nodes);
+  for (const d of plan.drums) nodes.push(...playGameDrum(d.drum, d.delay, d.velocity, out));
 }
 
 const humanize = () => Math.random() * 2 - 1;
@@ -252,7 +282,9 @@ const humanize = () => Math.random() * 2 - 1;
 export async function playStrumEvents(events: RhythmEvent[], opts: { dest?: AudioNode } = {}): Promise<void> {
   const c = ensureAudio();
   if (!c) return;
+  stopGuitar(); const my = ++playSeq;
   await guitarReady(c);
+  if (my !== playSeq) return; // mientras cargaban las muestras se pidió otro sonido o se paró
   renderPlan(planGuitar(events, { humanize }), opts.dest, c);
 }
 
@@ -260,6 +292,8 @@ export async function playStrumEvents(events: RhythmEvent[], opts: { dest?: Audi
 export async function playGuitarNotes(notes: GuitarNote[], opts: { dest?: AudioNode } = {}): Promise<void> {
   const c = ensureAudio();
   if (!c) return;
+  stopGuitar(); const my = ++playSeq;
   await guitarReady(c);
+  if (my !== playSeq) return;
   renderPlan(planGuitar(notes, { humanize, ring: 1.2 }), opts.dest, c);
 }

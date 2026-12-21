@@ -34,7 +34,7 @@ function chordWav(freqs, name) {
 
 // Registra cada nota que suena: frecuencia inicial y momento (relativo al primer sonido del grupo).
 const AUDIO_SPY = () => {
-  window.__osc = [];
+  window.__osc = []; window.__trasteoGuitar = [];
   const orig = BaseAudioContext.prototype.createOscillator;
   BaseAudioContext.prototype.createOscillator = function () {
     const o = orig.call(this); const ctx = this; let logged = false;
@@ -43,7 +43,13 @@ const AUDIO_SPY = () => {
     return o;
   };
 };
-const takeOsc = (page) => page.evaluate(() => { const o = window.__osc.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`); window.__osc = []; return o; });
+// Las notas y acordes de la v3 suenan con la guitarra acústica (guitar.ts), que las apunta en __trasteoGuitar:
+// cuentan como las del oscilador de la app clásica (mismo tono y momento).
+const takeOsc = (page) => page.evaluate(() => {
+  const g = (window.__trasteoGuitar || []).map((x) => ({ f: Math.round(x.f * 100) / 100, t: x.t, type: 'triangle' }));
+  const all = [...window.__osc, ...g].sort((a, b) => a.t - b.t);
+  window.__osc = []; window.__trasteoGuitar = []; return all.map((x) => `${x.type}:${x.f}@${x.t.toFixed(2)}`);
+});
 
 const legacyBoot = async (page, q = '?vista=escalas') => {
   await page.goto(`${ORIGIN}/Trasteo/${q}`, { waitUntil: 'load' }); await page.waitForTimeout(2300);
@@ -84,7 +90,9 @@ const clickKey = (page, key) => page.evaluate((k) => {
 // Pasos que se repiten en las dos apps; tras cada uno se guarda el estado y lo que ha sonado.
 async function script(page) {
   const out = [];
-  const step = async (name, fn) => { await fn(); await page.waitForTimeout(120); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
+  // La guitarra de la v3 espera a sus muestras la primera vez: en los pasos que suenan se espera a que lo programado deje de crecer.
+  const settle = async () => { let n = -1; for (let t = 0; t < 4000; t += 200) { const k = await page.evaluate(() => window.__osc.length + (window.__trasteoGuitar || []).length); if (k > 0 && k === n) return; n = k; await page.waitForTimeout(200); } };
+  const step = async (name, fn) => { await fn(); await page.waitForTimeout(120); if (/tocar|nota/.test(name)) await settle(); out.push({ name, s: await snap(page), osc: await takeOsc(page) }); };
   await takeOsc(page);
   await step('inicio', async () => {});
   for (const [root, type, inst] of [['C', 'major', 'guitar'], ['F#', 'blues', 'guitar'], ['D#', 'minor', 'piano'], ['G', 'pent_major', 'ukulele'], ['A#', 'pent_minor', 'bass'], ['B', 'major', 'piano']]) {
@@ -154,7 +162,7 @@ async function script(page) {
       const playing = await page.evaluate(() => [...document.querySelectorAll('#prog-slots-row button')].findIndex((b) => b.className.includes('bg-amber-500')));
       const btn = await page.locator('#prog-loop-btn').getAttribute('class');
       await page.click('#prog-loop-btn'); await page.waitForTimeout(1600);
-      const osc = (await takeOsc(page)).map((x) => x.replace(/@.*/, ''));
+      const osc = (await takeOsc(page)).map((x) => x.replace(/@.*/, '')).sort(); // mismas notas (dos acordes se solapan: el orden exacto no importa)
       await page.click('#prog-clear-btn'); await page.waitForTimeout(150);
       const cleared = await page.evaluate(() => [...document.querySelectorAll('#prog-slots-row button')].map((b) => b.textContent.trim()).join(','));
       const undo = page.locator(app === 'legacy' ? '#undo-toast button' : '[role=status] button');
