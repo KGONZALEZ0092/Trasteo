@@ -23,6 +23,8 @@ export const LEGACY_KEYS = {
 } as const;
 
 /** localDayKey de la app actual: AAAA-MM-DD en hora local. */
+export const SCORES_EVENT = 'trasteo-scores';
+
 export function localDayKey(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -192,7 +194,10 @@ export class LocalStore {
   }
 
   writeScores(scores: Record<string, unknown>): boolean {
-    return this.writeJson(LEGACY_KEYS.SCORES, scores);
+    const ok = this.writeJson(LEGACY_KEYS.SCORES, scores);
+    // Aviso para los paneles que lo muestran (rutina de hoy, reto semanal) cuando otra pantalla lo cambia.
+    try { if (typeof window !== 'undefined') window.dispatchEvent(new Event(SCORES_EVENT)); } catch { /* sin ventana */ }
+    return ok;
   }
 
   readEasyMode(): boolean {

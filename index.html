@@ -13526,6 +13526,9 @@ Final:
                         // Pasos del camino que son juegos (Salto y Mástil), abiertos desde Trasteo 3.0
                         else if (/^camino-\d+$/.test(v)) { history.replaceState(null, '', navBaseUrl()); startPathNode(Number(v.slice(7))); }
                         else if (/^ritmo-(salto|mastil)-[a-z0-9]+$/.test(v)) { history.replaceState(null, '', navBaseUrl()); const rid = v.slice(v.indexOf('-', 6) + 1); if (v.startsWith('ritmo-salto-')) practiceRhythmInSalto(rid); else practiceRhythmInMastil(rid); }
+                        // Pruebas del reto semanal y su ranking, abiertos desde Trasteo 3.0
+                        else if (/^reto-(salto|mastil)-[a-z0-9]+$/.test(v)) { history.replaceState(null, '', navBaseUrl()); startWeeklyTask(v.slice(5).replace('-', ':')); }
+                        else if (v === 'ranking-semana') { history.replaceState(null, '', navBaseUrl()); openWeeklyRanking(); }
                     } catch (e) {}
                 }, 400);
                 const gb = window.goBackToList;
