@@ -98,17 +98,21 @@ export function flamencoStrumAt(chord: string, dir0: string, when: number, accen
 
 /** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
 /** opts (v3): tempo = factor de velocidad (0,7 = lento); bars = otra progresión, un acorde por compás. */
-export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean; strums?: string[] } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
   const stepSec = 60 / (r.bpm * (opts.tempo ?? 1)) / r.sub;
   const cycle = r.beats * r.sub;
   const bars = opts.bars?.length ? opts.bars : r.bars;
-  const nCycles = bars ? Math.max(cycles, Math.min(4, bars.length)) : cycles;
+  // strums: variaciones mezcladas, una por compás (se repite la lista).
+  const mixN = opts.strums?.length ?? 0;
+  let nCycles = bars ? Math.max(cycles, Math.min(4, bars.length)) : cycles;
+  if (mixN > 1) nCycles = Math.max(nCycles, mixN);
   const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
   const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
   for (let c = 0; c < nCycles; c++) for (let i = 0; i < cycle; i++) {
     const when = (c * cycle + i) * stepSec + 0.05;
     const acc = r.accents.includes(i);
-    const ch = r.strum[i % r.strum.length]!;
+    const strum = mixN ? opts.strums![c % mixN]! : r.strum;
+    const ch = strum[i % strum.length]!;
     if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
     if (ch && ch !== '-') {
