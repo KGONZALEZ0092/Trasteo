@@ -7,17 +7,30 @@ import type { LocalStore } from '../../data/localStore';
 import { recordGameScore } from './scores';
 
 // ---------- Sonidos ----------
-export type PercSound = 'low' | 'high' | 'click' | 'accent';
-const SAMPLE: Record<PercSound, number> = { low: 0, high: 2, click: 5, accent: 4 }; // bombo, caja, charles, aro
-export function prefetchPerc(): void { drumKit.prefetch(); }
+export type PercSound = 'low' | 'high' | 'click' | 'accent' | 'boom' | 'crack';
+const SAMPLE: Record<PercSound, number> = { low: 0, high: 2, click: 5, accent: 4, boom: 27, crack: 28 }; // bombo, caja, charles, aro, bombo de concierto ff, caja ff
+// Efecto potente (Dos manos): cada golpe se apila con otra grabación y pasa por un compresor con más volumen.
+const LAYER: Partial<Record<PercSound, [number, number]>> = { boom: [0, 0.9], crack: [29, 0.55] };
+let punch: { c: BaseAudioContext; node: AudioNode } | null = null;
+function punchBus(c: AudioContext): AudioNode {
+  if (punch?.c === c) return punch.node;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 6; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.12;
+  const g = c.createGain(); g.gain.value = 1.8; comp.connect(g); g.connect(c.destination);
+  punch = { c, node: comp }; return comp;
+}
+export function prefetchPerc(c?: AudioContext): void { drumKit.prefetch(); if (c) void drumKit.ready(c, 15000); }
 /** Suena en el instante `when` del reloj de audio. */
 export function playPerc(c: AudioContext, when: number, s: PercSound, vel = 1): void {
   if (drumKit.isReady(c)) {
-    const g = c.createGain(); g.connect(c.destination);
-    const v = { low: 0.9, high: 0.7, click: 0.35, accent: 0.5 }[s] * vel;
-    if (drumKit.note(c, when, SAMPLE[s], v, s === 'click' ? 0.08 : 0.3, g, 0.05)) return;
+    const strong = s === 'boom' || s === 'crack';
+    const g = c.createGain(); g.connect(strong ? punchBus(c) : c.destination);
+    const v = { low: 0.9, high: 0.7, click: 0.35, accent: 0.5, boom: 1, crack: 0.9 }[s] * vel;
+    const dur = s === 'click' ? 0.08 : s === 'boom' ? 0.9 : s === 'crack' ? 0.45 : 0.3;
+    const ok = drumKit.note(c, when, SAMPLE[s], v, dur, g, 0.08);
+    const l = LAYER[s]; if (ok && l) drumKit.note(c, when, l[0], v * l[1], 0.3, g, 0.05);
+    if (ok) return;
   }
-  const kind = s === 'low' ? 'chuck' : s === 'high' ? 'snare' : 'hihat';
+  const kind = s === 'low' || s === 'boom' ? 'chuck' : s === 'high' || s === 'crack' ? 'snare' : 'hihat';
   playGameDrum(kind, Math.max(0, when - c.currentTime), s === 'click' ? 0.05 * vel : 0.12 * vel);
 }
 
@@ -55,7 +68,7 @@ export function tapTime(c: AudioContext, ev?: { timeStamp: number }): number {
 export function audio(): AudioContext | null {
   const c = ensureAudio(); if (!c) return null;
   if (c.state === 'suspended') void c.resume();
-  prefetchPerc();
+  prefetchPerc(c);
   return c;
 }
 
