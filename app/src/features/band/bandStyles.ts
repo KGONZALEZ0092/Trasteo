@@ -98,3 +98,37 @@ export const BAND_STYLES: Record<string, BandStyle> = {
         chorusDrums: { k: 'x------x--x--x--', s: '----x-------x---', h: 'x-xxx-x-x-xxx-x-', clap: '----x-------x---' },
         bass: 'R------8--5---A-', gtr: { mode: 'arp', pat: '--3---5---3---8-' }, keys: { mode: 'rhodes' } }
 };
+
+// ---- Patrones de guitarra tomados de Aprende › Ritmos ----
+import { RHYTHM_LIBRARY, RHYTHM_VARIATIONS } from '../learn/rhythmData';
+
+/** Ritmo de Aprende que usa la guitarra de cada estilo de la Banda. */
+export const BAND_RHYTHM: Record<string, string> = {
+  pop: 'universal', rock: 'rock', ballad: 'baladalenta', rumba: 'rumba', reggae: 'reggae', funk: 'funk',
+  blues: 'shuffle', bossa: 'bossa', country: 'country', cumbia: 'cumbia', waltz: 'vals', rnb: 'soul',
+};
+
+/** Nombres de las variaciones (0 = Básico) del ritmo de un estilo, como en Ritmos. */
+export function bandRhythmVariations(style: string): string[] {
+  const id = BAND_RHYTHM[style]; if (!id) return [];
+  return ['Básico', ...(RHYTHM_VARIATIONS[id] ?? []).map((v) => v[0])];
+}
+
+const cache = new Map<string, { pat: string; acc: Set<number>; mode: BandStyle['gtr']['mode'] } | null>();
+/** El rasgueo del ritmo de Ritmos llevado a la rejilla de la Banda (mismo compás; cada paso del ritmo cae en
+ *  su paso de la Banda y el resto queda en silencio). null si el estilo no tiene ritmo o no encaja. */
+export function bandRhythmPattern(style: string, variation = 0): { pat: string; acc: Set<number>; mode: BandStyle['gtr']['mode'] } | null {
+  const key = style + ':' + variation;
+  if (cache.has(key)) return cache.get(key)!;
+  const S = BAND_STYLES[style]; const r = RHYTHM_LIBRARY.find((x) => x.id === BAND_RHYTHM[style]);
+  let out: { pat: string; acc: Set<number>; mode: BandStyle['gtr']['mode'] } | null = null;
+  if (S && r && r.beats === S.beats && S.sub % r.sub === 0) {
+    const strum = (variation ? RHYTHM_VARIATIONS[r.id]?.[variation - 1]?.[1] : undefined) ?? r.strum;
+    const f = S.sub / r.sub;
+    const pat = Array.from({ length: S.beats * S.sub }, (_, i) => (i % f === 0 ? strum[i / f] ?? '-' : '-')).join('');
+    // Rock con su sonido de quintas, funk con su rasgueo apagado y reggae/cumbia con su golpe corto; el resto, rasgueo.
+    const mode = S.gtr.mode === 'power' || S.gtr.mode === 'funk' || S.gtr.mode === 'skank' ? S.gtr.mode : 'strum';
+    out = { pat, acc: new Set(r.accents.map((a) => a * f)), mode };
+  }
+  cache.set(key, out); return out;
+}
