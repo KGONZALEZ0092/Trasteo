@@ -12,7 +12,14 @@ const PREF_NAME: Record<string, string> = { 'A#': 'Bb', 'D#': 'Eb', 'G#': 'Ab' }
 export const prefRoot = (root: string): string => { const r = normalizeRoot(root); return PREF_NAME[r] ?? r; };
 
 /** Los 24 acordes del diccionario: las 12 raíces en mayor y menor. */
-export const explorerChordList = (): string[] => SHARP_NOTES.flatMap((r) => [prefRoot(r), prefRoot(r) + 'm']);
+export const explorerChordList = (quality?: string): string[] =>
+  quality === undefined || quality === 'Mm' ? SHARP_NOTES.flatMap((r) => [prefRoot(r), prefRoot(r) + 'm']) : SHARP_NOTES.map((r) => prefRoot(r) + quality);
+/** Tipos de acorde del diccionario (el motor de digitaciones los calcula todos). */
+export const EXPLORER_QUALITIES: [string, string][] = [
+  ['Mm', 'Mayores y menores'], ['', 'Mayores'], ['m', 'Menores'], ['7', '7'], ['m7', 'm7'], ['maj7', 'maj7'], ['6', '6'], ['m6', 'm6'],
+  ['9', '9'], ['m9', 'm9'], ['maj9', 'maj9'], ['add9', 'add9'], ['sus2', 'sus2'], ['sus4', 'sus4'], ['7sus4', '7sus4'],
+  ['11', '11'], ['13', '13'], ['5', '5 (quinta)'], ['dim', 'dim'], ['dim7', 'dim7'], ['m7b5', 'm7b5'], ['aug', 'aug'],
+];
 
 /** Acordes de la barra «Acorde base» de los arpegios. */
 export const ARPEGGIO_QUICK_CHORDS = ['C', 'G', 'Am', 'F', 'Dm', 'Em', 'D', 'A', 'E7'];
