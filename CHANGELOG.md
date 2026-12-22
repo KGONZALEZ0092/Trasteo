@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Afinador con historial] · 22/12/2026
+- Afinador: nota grande con su octava, Hz a la izquierda y cents a la derecha.
+- Nuevo gráfico de historial: la línea baja mostrando los cents de cada instante (zona verde ±5 ¢, el lado desafinado se tiñe con el color de acento). Sustituye a la aguja.
+- Se mantienen la barra, el mensaje de estado, las cuerdas, las afinaciones y la referencia.
+
 ## [Juegos en una pantalla, ritmos en el Mástil y Jam] · 22/12/2026
 - Héroe del Mástil, Eco rítmico y Dos dedos caben en la pantalla del móvil sin desplazarse (el área de juego se adapta al alto).
 - Héroe del Mástil abierto desde Juegos ofrece los mismos ritmos que Aprende › Ritmos, por categorías, con sus acordes, tempo y patrón (igual que «Entrenar» desde Ritmos).
