@@ -42,6 +42,9 @@ const HITS = [
   [I + 'Cowbells/Cowbell1_Normal_v2_rr1_Mid.wav', 0],          // 24 cencerro
   [I + 'Claps/Clap_rr1.wav', 0],                               // 25 palmas
   [process.env.UKE_DIR ? join(process.env.UKE_DIR, 'samples/body-tap.flac') : '', 0], // 26 golpe en la tapa (FreePats ukulele1, CC0)
+  [M + 'Bass Drum 2/bassdrum_hit_ff.wav', 0.4],                // 27 bombo de concierto fortísimo (Dos manos)
+  [M + 'Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav', 0], // 28 caja a tope (Dos manos)
+  [I + 'Slapstick/slapstick_rr1.wav', 0],                      // 29 látigo (chasquido de madera, Dos manos)
 ];
 const decode = (file) => {
   const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });

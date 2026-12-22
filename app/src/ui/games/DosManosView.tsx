@@ -21,6 +21,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const [bpm, setBpm] = useState(80);
   const [ghost, setGhost] = useState(false);
   const [guide, setGuide] = useState(true);
+  const [power, setPower] = useState(() => localStorage.getItem('trasteo_dm_power') !== '0');
+  const LOW = power ? 'boom' : 'low', HIGH = power ? 'crack' : 'high';
   const [state, setState] = useState<'idle' | 'run' | 'paused' | 'done'>('idle');
   const [last, setLast] = useState<{ g: Grade; lane: number; d: number | null } | null>(null);
   const [flash, setFlash] = useState<[string | null, string | null]>([null, null]);
@@ -45,8 +47,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     for (let k = fromCycle; k < cycles; k++) {
       const base = start + (k - fromCycle) * cyc;
       for (let i = 0; i < p.beats; i++) ev.push({ t: base + i * b, sound: 'click', vel: 0.6 });
-      for (const a of p.a) { notes.push({ lane: 0, t: base + a * b, cycle: k, done: null }); if (guide) ev.push({ t: base + a * b, sound: 'low', vel: 0.45 }); }
-      for (const x of p.b) { notes.push({ lane: 1, t: base + x * b, cycle: k, done: null }); if (guide && !(ghost && k > 0)) ev.push({ t: base + x * b, sound: 'high', vel: 0.4 }); }
+      for (const a of p.a) { notes.push({ lane: 0, t: base + a * b, cycle: k, done: null }); if (guide) ev.push({ t: base + a * b, sound: LOW, vel: 0.45 }); }
+      for (const x of p.b) { notes.push({ lane: 1, t: base + x * b, cycle: k, done: null }); if (guide && !(ghost && k > 0)) ev.push({ t: base + x * b, sound: HIGH, vel: 0.4 }); }
     }
     notes.sort((a, z) => a.t - z.t);
     Object.assign(R.current, { notes, start, end: start + (cycles - fromCycle) * cyc + 0.4, beatSec: b, fromCycle, cycleSec: cyc });
@@ -85,7 +87,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
 
   const hit = (lane: 0 | 1, ev: { timeStamp: number }) => {
     const c = audio(); if (!c) return;
-    playPerc(c, c.currentTime, lane === 0 ? 'low' : 'high', 0.9);
+    playPerc(c, c.currentTime, lane === 0 ? LOW : HIGH, 0.9);
     setFlash((f) => (lane === 0 ? [COLORS[0], f[1]] : [f[0], COLORS[1]])); window.setTimeout(() => setFlash([null, null]), 90);
     if (state !== 'run') return;
     const t = tapTime(c, ev);
@@ -116,6 +118,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Modo')}>
               {([[false, 'Guiado'], [true, 'Fantasma']] as const).map(([g, n]) => <button key={n} type="button" disabled={running} aria-pressed={ghost === g} onClick={() => setGhost(g)} className={`px-2 py-1 rounded-md ${ghost === g ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`}>{tx(n)}</button>)}
             </div>
+            <button type="button" id="dm-power" aria-pressed={power} onClick={() => { const v = !power; setPower(v); localStorage.setItem('trasteo_dm_power', v ? '1' : '0'); const c = audio(); if (c) { playPerc(c, c.currentTime + 0.02, v ? 'boom' : 'low'); playPerc(c, c.currentTime + 0.32, v ? 'crack' : 'high'); } }}
+              className={`px-2 py-1 rounded-md border ${power ? 'bg-rose-600 border-rose-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}`}><i className="fa-solid fa-bolt mr-1" aria-hidden="true"></i>{tx('Sonido potente')}</button>
             <label className="flex items-center gap-1 text-zinc-300"><input type="checkbox" checked={guide} disabled={running} onChange={(e) => setGuide(e.target.checked)} />{tx('Guía de sonido')}</label>
           </div>
           <Calibrate tx={tx} />
