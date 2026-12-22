@@ -1,13 +1,11 @@
 // Ajustes: traslado del modal #settings-modal de index.html, con el mismo marcado y las mismas clases.
-// Solo incluye lo que ya funciona en la v3 (el plan PRO, de momento solo el interruptor de pruebas en
-// los dispositivos marcados con ?modo-pruebas=1). Lo demás (instalar app, pago del PRO, copia de
-// seguridad, contacto y café) se añadirá en el bloque donde se traslade esa función: ver la matriz de paridad.
+// «Más opciones» (instalar la app, plan PRO y pagos, copia de seguridad y contacto) está en MoreOptions.tsx.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import { normalizeReminderTime, readReminder, saveReminder, toggleReminder } from '../../features/progress/reminder';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
+import { ContactModal, MoreOptions } from './MoreOptions';
 import { useOptionalAuth } from '../../state/auth';
 import { MIC_GAINS, readMicGain, writeMicGain } from '../../audio/micInput';
 import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
@@ -44,6 +42,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
   const { t, tx } = tr;
   const auth = useOptionalAuth();
   const [micGain, setMicGain] = useState(() => readMicGain());
+  const [contactOpen, setContactOpen] = useState(false);
   const taps = useRef<number[]>([]);
   const [lastKey, setLastKey] = useState<string | null>(null);
   const [reminder, setReminder] = useState(() => readReminder(store));
@@ -77,6 +76,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
   };
 
   return (
+    <>
     <Modal open={open} onClose={onClose} labelledBy="settings-title"
       panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl max-h-[88vh] overflow-y-auto">
       <div className="flex items-center justify-between">
@@ -204,13 +204,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
           </div>
         )}
 
-        <button type="button" id="settings-classic-btn" onClick={() => openInLegacy('ajustes')} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
-          <span className="min-w-0">
-            <span className="block text-xs font-bold text-stone-900">{tx('Más opciones')}</span>
-            <span className="block text-[11px] text-stone-500">{tx('Instalar la app, plan PRO y pagos, copia de seguridad, contacto e «Invítame a un café» (en Trasteo clásico)')}</span>
-          </span>
-          <i className="fa-solid fa-arrow-up-right-from-square text-stone-500 text-xs shrink-0" aria-hidden="true"></i>
-        </button>
+        <MoreOptions store={store} tr={tr} toast={toast} onOpenContact={() => setContactOpen(true)} />
 
         <div className={`${BOX} space-y-2`}>
           <div>
@@ -230,5 +224,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
         </div>
       </div>
     </Modal>
+    {contactOpen && <ContactModal onClose={() => setContactOpen(false)} tr={tr} toast={toast} />}
+    </>
   );
 }

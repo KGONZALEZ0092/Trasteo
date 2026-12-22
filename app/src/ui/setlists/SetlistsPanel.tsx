@@ -1,6 +1,7 @@
 // Panel de setlists de la lista: traslado de #setlists-panel y renderSetlistsPanel() de index.html.
 // Setlists de grupo (traslado de shareActiveSetlistWithGroup / joinSharedSetlistByCode): se comparten con un código,
 // los cambios llegan a todo el grupo y al borrar una se sale del grupo.
+import { openProModal } from '../settings/MoreOptions';
 import { useState } from 'react';
 import type { Song } from '../../data/types';
 import { changeTranspose, moveSong, newSetlist, playableIds, removeSong, songTranspose } from '../../features/library/setlists';
@@ -47,7 +48,7 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
   const shareGroup = async () => {
     if (!current) { toast(tx('Crea o elige un setlist primero')); return; }
     if (current.shared) { copyCode(current.shared.code); return; }
-    if (!auth?.isPro) { toast(tx('Los setlists de grupo con el bolo sincronizado son PRO.')); return; }
+    if (!auth?.isPro) { openProModal('Los setlists de grupo con el bolo sincronizado son PRO.'); return; }
     setBusy(true);
     const r = await shareWithGroup(current.id);
     setBusy(false);

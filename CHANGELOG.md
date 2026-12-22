@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## «Más opciones» de Ajustes en Trasteo v3 · 22/12/2026
+- Ajustes ya no manda a la app clásica: instalar la app (en iPhone explica cómo añadirla a la pantalla de inicio), Trasteo PRO, copia de seguridad (exportar e importar, en el mismo formato que la clásica) y contacto.
+- Ventana de Trasteo PRO con los planes mensual y anual, pago con Stripe por las mismas funciones del servidor (create-checkout y billing-portal) y «Gestionar o cancelar suscripción».
+- La vuelta del pago (?pro=) y la app de Play Store se atienden en la v3. Los estilos PRO de la Banda, los setlists de grupo y crear clases abren la ventana PRO en vez de solo avisar.
+- El enlace «Invítame a un café» de la clásica estaba oculto y sin dirección, así que no se ha trasladado.
+
 ## Clases en Trasteo v3 · 22/12/2026
 - La pestaña «Clases» del perfil ya no abre la app clásica: crear clase (PRO) con código, unirse con el código del profesor (gratis para alumnos) y salir.
 - Tareas: el profesor envía canciones (con tono), ritmos o estilos del Héroe del Mástil con indicaciones y fecha; ve cuántos alumnos las han hecho y el progreso de cada uno.

@@ -15,8 +15,8 @@ describe('classicForwardUrl', () => {
       expect(classicForwardUrl(`?vista=${v}&a=1`, '', C), v).toBe(`${C}?vista=${v}&a=1`);
     expect(classicForwardUrl('?trasteo_share=abc', '', C)).toBe(`${C}?trasteo_share=abc`);
     expect(classicForwardUrl('?cancion=paseo', '', C)).toBe(`${C}?cancion=paseo`);
-    expect(classicForwardUrl('?pro=success', '', C)).toBe(`${C}?pro=success`);
-    expect(classicForwardUrl('?source=play', '', C)).toBe(`${C}?source=play`);
+    expect(classicForwardUrl('?pro=success', '', C)).toBeNull();
+    expect(classicForwardUrl('?source=play', '', C)).toBeNull();
     expect(classicForwardUrl('', '#access_token=a&type=recovery', C)).toBe(`${C}#access_token=a&type=recovery`);
   });
   it('dirección de la clásica: la de compilación o, en la vista previa, la raíz', () => {
