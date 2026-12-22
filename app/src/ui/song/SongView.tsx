@@ -38,7 +38,7 @@ const INSTRUMENTS: { value: Instrument; es: string }[] = [
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 transition text-[11px]';
 const SMALL = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-stone-800 border border-[#DED5C1] hover:bg-stone-100';
 
-export interface GigInfo { name: string; pos: number; total: number; step(delta: number): void; exit(): void }
+export interface GigInfo { name: string; pos: number; total: number; step(delta: number): void; exit(): void; group?: { follow: boolean; toggle(): void } }
 
 const scrollDelay = (mult: number) => Math.max(15, Math.round(45 / mult));
 
@@ -281,7 +281,10 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
           </button>
           <div className="text-center min-w-0 flex-1">
             <div className="text-[10px] font-extrabold uppercase tracking-wider truncate">{`${tx('Modo Bolo')} · ${gig.name}`}</div>
-            <div className="font-mono text-[11px] font-extrabold">{gig.pos + 1} / {gig.total}</div>
+            <div className="font-mono text-[11px] font-extrabold">{gig.pos + 1} / {gig.total}
+              {gig.group && <button type="button" id="gig-follow-btn" onClick={gig.group.toggle} className="ml-1.5 px-1.5 rounded bg-zinc-950/80 text-amber-300 text-[9px] font-extrabold align-middle" title={tx(gig.group.follow ? 'Sigues al grupo: cambiarás de canción con ellos' : 'Vas por libre en este bolo')}>
+                <i className={`fa-solid ${gig.group.follow ? 'fa-link' : 'fa-link-slash'} mr-0.5`} aria-hidden="true"></i>{tx(gig.group.follow ? 'Sigo al grupo' : 'Por libre')}</button>}
+            </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button type="button" onClick={() => gig.step(1)} disabled={gig.pos >= gig.total - 1} className="px-2 py-0.5 rounded-lg bg-zinc-950 text-amber-300 disabled:opacity-40 text-[11px] font-extrabold flex items-center gap-1 transition">

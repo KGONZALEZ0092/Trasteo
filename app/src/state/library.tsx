@@ -12,6 +12,8 @@ import { cloudPreferences, fetchProfile, saveProfilePrefs } from '../data/accoun
 import { deleteSetlist, fetchNotes, fetchSetlistRows, mergeCloudSetlists, saveNote, saveSetlist, setFavorite, syncFavorites } from '../data/userData';
 import { parsePrefs, type Prefs } from '../data/localStore';
 import type { Result } from '../data/result';
+import { applyRow, cleanCode, genCode, groupSongsToAdd, SHARED_COLS, songsPayload, type SharedRow } from '../features/library/sharedSetlists';
+import { sharedName } from '../features/games/scores';
 
 /** Preferencias que la app actual aplica al bajar el perfil (syncAllUserDataFromCloud); no incluye la velocidad del scroll. */
 const PULLED_PREFS = ['instrument', 'notation', 'leftHanded', 'fontSizePx', 'uiScale', 'fontFamilyKey', 'uiLanguage', 'darkMode', 'accentTheme', 'handsFreeEnabled', 'followSystemDark'] as const;
@@ -54,6 +56,10 @@ interface LibraryApi {
   addSong(song: Song): void;
   /** Añade a una canción una versión recién publicada. */
   addVersion(songId: string | number, version: SongVersion): void;
+  /** Comparte una setlist con el grupo (shared_setlists): devuelve el código o un mensaje de error. */
+  shareWithGroup(id: string): Promise<{ code?: string; error?: string }>;
+  /** Se une a un setlist de grupo con su código (RPC join_shared_setlist). */
+  joinGroup(code: string): Promise<{ id?: string; name?: string; error?: string }>;
 }
 
 type BaseMeta = Record<string, Record<string, unknown>>;
@@ -66,6 +72,7 @@ function withBaseMeta(songs: Song[], meta: BaseMeta): Song[] {
 }
 
 const Ctx = createContext<LibraryApi | null>(null);
+const GROUP_SONGS_KEY = 'trasteo_v3_group_songs';
 
 type CatalogLoader = () => ReturnType<typeof loadCatalog>;
 const defaultLoader: CatalogLoader = () => loadCatalog(getSupabase());
@@ -79,7 +86,12 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
   const [rawSongs, setSongs] = useState<Song[]>(() => [buildDemoSong()]);
   const [baseMeta, setBaseMeta] = useState<BaseMeta>(() => store.readBaseMeta());
   const [notes, setNotes] = useState<Record<string, string>>(() => store.readNotes());
-  const songs = useMemo(() => withBaseMeta(rawSongs, baseMeta), [rawSongs, baseMeta]);
+  // Canciones de los setlists de grupo que no están en el catálogo (sharedEnsureSongs): se guardan en el dispositivo.
+  const [groupSongs, setGroupSongs] = useState<Song[]>(() => { try { const v = JSON.parse(localStorage.getItem(GROUP_SONGS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } });
+  const songs = useMemo(() => {
+    const ids = new Set(rawSongs.map((s) => String(s.id)));
+    return withBaseMeta([...rawSongs, ...groupSongs.filter((g) => !ids.has(String(g.id)))], baseMeta);
+  }, [rawSongs, groupSongs, baseMeta]);
   const [status, setStatus] = useState<CatalogStatus>({ kind: 'loading' });
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(store.readFavorites(userKey)));
   const [stats, setStats] = useState<Record<string, SongStats>>(() => store.readStats());
@@ -236,7 +248,122 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
       const ids = new Set(next.map((s) => s.id));
       for (const sl of prev) if (!sl.shared && !ids.has(sl.id)) deleteSetlist(sb, user.id, sl.id).then((r) => cloudFailed('setlists', r));
     }
+    // Setlists de grupo: los cambios se envían a todos (pushSharedSetlist) y al quitar una se sale del grupo.
+    const before = new Map(prev.map((s) => [s.id, JSON.stringify({ n: s.name, i: s.songIds, m: s.songMeta || {} })]));
+    for (const sl of next) if (sl.shared && before.has(sl.id) && before.get(sl.id) !== JSON.stringify({ n: sl.name, i: sl.songIds, m: sl.songMeta || {} })) pushShared.current(sl.id);
+    const ids = new Set(next.map((s) => s.id));
+    for (const sl of prev) if (sl.shared && !ids.has(sl.id)) leaveShared.current(sl.shared.remoteId);
   }, [store, user, sb, cloudFailed]);
+
+  // ---------- Setlists de grupo (traslado de la clásica: shared_setlists + Realtime, o sondeo cada 15 s) ----------
+  const songsRef = useRef(songs); songsRef.current = songs;
+  const myName = user ? sharedName(user.name) : 'Un miembro';
+  const addGroupSongs = useCallback((items: SharedRow['songs']) => {
+    setGroupSongs((cur) => {
+      const have = new Set([...songsRef.current, ...cur].map((s) => String(s.id)));
+      const add = groupSongsToAdd(items || [], (id) => have.has(id));
+      if (!add.length) return cur;
+      const next = [...cur, ...add];
+      try { localStorage.setItem(GROUP_SONGS_KEY, JSON.stringify(next)); } catch { /* lleno */ }
+      return next;
+    });
+  }, []);
+  const applyRemote = useCallback((row: SharedRow, notify: boolean, force = false): string | null => {
+    const cur = store.readSetlists();
+    let idx = cur.findIndex((s) => s.shared?.remoteId === row.id);
+    let base: Setlist = idx >= 0 ? cur[idx]! : { id: 'gsl-' + row.id, name: row.name, songIds: [], songMeta: {} };
+    if (force && base.shared) base = { ...base, shared: { ...base.shared, version: 0 } };
+    const upd = applyRow(base, row);
+    if (!upd) return idx >= 0 ? cur[idx]!.id : null;
+    addGroupSongs(row.songs);
+    const next = [...cur];
+    if (idx >= 0) next[idx] = upd; else { next.unshift(upd); idx = 0; }
+    store.writeSetlists(next); setSetlists(next);
+    if (notify && row.updated_by && row.updated_by !== myName) toast(tr.tx(`${row.updated_by} actualizó «${upd.name}»`));
+    return upd.id;
+  }, [store, addGroupSongs, myName, toast, tr]);
+
+  const pushTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const pushShared = useRef<(id: string) => void>(() => {});
+  pushShared.current = (id: string) => {
+    clearTimeout(pushTimers.current.get(id));
+    pushTimers.current.set(id, setTimeout(async () => {
+      const sl = store.readSetlists().find((s) => s.id === id);
+      if (!sl?.shared) return;
+      if (!user || !sb) { toast(tr.tx('Sin conexión: el cambio del grupo se enviará cuando inicies sesión')); return; }
+      const version = (sl.shared.version || 0) + 1;
+      const { error } = await sb.from('shared_setlists').update({ name: sl.name, songs: songsPayload(sl, songsRef.current), version, updated_by: myName, updated_at: new Date().toISOString() }).eq('id', sl.shared.remoteId);
+      if (error) { toast(tr.tx('No se pudo enviar el cambio al grupo')); return; }
+      const cur = store.readSetlists().map((s) => (s.id === id && s.shared ? { ...s, shared: { ...s.shared, version } } : s));
+      store.writeSetlists(cur); setSetlists(cur);
+    }, 400));
+  };
+  const leaveShared = useRef<(rid: string) => void>(() => {});
+  leaveShared.current = (rid: string) => {
+    if (user && sb) void sb.from('shared_setlist_members').delete().eq('setlist_id', rid).eq('user_id', user.id);
+  };
+
+  // Al iniciar sesión: mis setlists de grupo (loadMySharedSetlists); luego Realtime y sondeo.
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+  useEffect(() => {
+    setGroupIds(setlists.filter((s) => s.shared?.remoteId).map((s) => s.shared!.remoteId).sort());
+  }, [setlists]);
+  const groupKey = groupIds.join(',');
+  useEffect(() => {
+    if (!user || !sb) return;
+    let alive = true;
+    void (async () => {
+      const { data: mem } = await sb.from('shared_setlist_members').select('setlist_id').eq('user_id', user.id);
+      const ids = (mem || []).map((m) => m.setlist_id as string);
+      if (!alive || !ids.length) return;
+      const { data } = await sb.from('shared_setlists').select(SHARED_COLS).in('id', ids);
+      if (alive) ((data || []) as SharedRow[]).forEach((row) => applyRemote(row, false, true));
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, [user, sb]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!user || !sb || !groupKey) return;
+    const ids = groupKey.split(',');
+    const chans = ids.map((rid) => sb.channel('shared-setlist-' + rid)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shared_setlists', filter: `id=eq.${rid}` }, (payload) => { if (payload?.new) applyRemote(payload.new as SharedRow, true); })
+      .subscribe());
+    const poll = setInterval(async () => {
+      if (document.hidden) return;
+      const { data } = await sb.from('shared_setlists').select(SHARED_COLS).in('id', ids);
+      ((data || []) as SharedRow[]).forEach((row) => applyRemote(row, true));
+    }, 15000);
+    return () => { clearInterval(poll); chans.forEach((c) => { void sb.removeChannel(c); }); };
+  }, [user, sb, groupKey, applyRemote]);
+
+  const shareWithGroup = useCallback(async (id: string): Promise<{ code?: string; error?: string }> => {
+    const sl = store.readSetlists().find((s) => s.id === id);
+    if (!sl) return { error: 'Crea o elige un setlist primero' };
+    if (sl.shared) return { code: sl.shared.code };
+    if (!user || !sb) return { error: 'Inicia sesión para compartir el setlist con tu grupo' };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { data, error } = await sb.from('shared_setlists').insert({ code: genCode(), name: sl.name, songs: songsPayload(sl, songsRef.current), owner_id: user.id, version: 1, updated_by: myName }).select(SHARED_COLS).single();
+      if (error) { if (/duplicate|unique/i.test(error.message || '')) continue; return { error: 'No se pudo compartir: revisa que existan las tablas de grupo en Supabase' }; }
+      const row = data as SharedRow;
+      await sb.from('shared_setlist_members').insert({ setlist_id: row.id, user_id: user.id });
+      void deleteSetlist(sb, user.id, sl.id);   // ya no es personal: vive en el grupo
+      const cur = store.readSetlists().map((s) => (s.id === id ? { ...s, shared: { remoteId: row.id, code: row.code, version: row.version } } : s));
+      store.writeSetlists(cur); setSetlists(cur);
+      return { code: row.code };
+    }
+    return { error: 'No se pudo generar un código, inténtalo de nuevo' };
+  }, [store, user, sb, myName]);
+
+  const joinGroup = useCallback(async (raw: string): Promise<{ id?: string; name?: string; error?: string }> => {
+    const code = cleanCode(raw);
+    if (code.length < 6) return { error: 'Escribe el código de 6 caracteres que te pasó tu grupo' };
+    if (!user || !sb) return { error: 'Inicia sesión para unirte a un setlist de grupo' };
+    const { data, error } = await sb.rpc('join_shared_setlist', { p_code: code });
+    if (error) return { error: 'No se pudo unir: revisa el código y las tablas de grupo en Supabase' };
+    const row = (Array.isArray(data) ? data[0] : data) as SharedRow | null;
+    if (!row) return { error: 'No existe ningún setlist con ese código' };
+    const id = applyRemote(row, false, true);
+    return { id: id ?? undefined, name: row.name };
+  }, [user, sb, applyRemote]);
 
   const setSongTags = useCallback((id: string | number, tags: string[]) => {
     const meta = store.readBaseMeta();
@@ -279,8 +406,8 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion }),
-    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion]);
+  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup }),
+    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 
