@@ -85,7 +85,13 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
               <div className="text-[11px] font-extrabold uppercase text-emerald-800">{tx('Para')} «{songTitle}»</div>
               <div className="text-sm text-stone-800 mt-1">{tx('Te queda mejor en')} <b>{show(best.key)}</b> ({best.t === 0 ? tx('el tono original') : `${best.t > 0 ? '+' : ''}${best.t} ${tx('semitonos')}`}).</div>
               <div className="text-sm text-stone-800">{capo ? <>{tx('Pon la cejilla en el traste')} <b>{capo}</b> {tx('para tocarla con acordes fáciles.')}</> : tx('Puedes tocarla sin cejilla con acordes abiertos.')}</div>
-              <button type="button" onClick={() => { stop(); onApply(best.t, capo); }} className="mt-2 w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">{tx('Aplicar a la canción')}</button>
+              {capo ? (
+                <div className="mt-2 grid gap-1.5">
+                  <button type="button" id="voice-apply-capo" onClick={() => { stop(); onApply(best.t, capo); }} className="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">{tx('Aplicar con cejilla en el')} {capo}</button>
+                  <button type="button" id="voice-apply-nocapo" onClick={() => { stop(); onApply(best.t, 0); }} className="w-full py-2 rounded-xl bg-white border border-emerald-400 text-emerald-800 text-xs font-bold">{tx('Aplicar sin cejilla')} ({tx('acordes en')} {show(best.key)})</button>
+                  <p className="text-[10px] text-stone-500">{tx('Con cejilla verás los mismos acordes de siempre: la cejilla es la que sube el tono.')}</p>
+                </div>
+              ) : <button type="button" id="voice-apply-capo" onClick={() => { stop(); onApply(best.t, 0); }} className="mt-2 w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">{tx('Aplicar a la canción')}</button>}
               <p className="text-[10px] text-stone-500 mt-1">{tx('Es una estimación: no conocemos la melodía exacta de cada canción. Si te sigue costando, prueba un semitono arriba o abajo.')}</p>
             </div>
           )}
