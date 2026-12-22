@@ -28,6 +28,8 @@ import { useUsageMinutes } from './features/progress/usageMinutes';
 import { useDailyReminder } from './features/progress/reminder';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { ProfileModal, type ProfileTarget } from './ui/profile/ProfileModal';
+import type { ClassTask } from './ui/profile/ClassesTab';
+import type { Difficulty as MastilDifficulty } from './features/games/mastil';
 import { ComposerModal } from './ui/compose/ComposerModal';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
@@ -315,6 +317,28 @@ function Shell() {
     exit: () => { setFullscreen(false); setTab('setlists'); setActiveSetlistId(ctxSetlist.id); back(); },
   } : null;
 
+  // «Practicar» una tarea de clase (startClassTask de la clásica). El Salto ya no existe: los ritmos se practican en el Mástil.
+  const { addSong } = useLibrary();
+  const [classShift, setClassShift] = useState<{ id: string; shift: number } | null>(null);
+  const practiceClassTask = useCallback((a: ClassTask) => {
+    const p = (a.payload || {}) as Record<string, unknown>;
+    const diff = (['easy', 'normal', 'hard', 'master'] as const).includes(p.difficulty as MastilDifficulty) ? p.difficulty as MastilDifficulty : undefined;
+    const bpm = Number(p.bpm) || undefined;
+    if (a.kind === 'song') {
+      const id = p.id as string | number | undefined;
+      if (id == null) return;
+      if (!songs.some((s) => String(s.id) === String(id)) && p.content) addSong({ id, slug: '', url: '', title: String(p.title || 'Canción'), artist: String(p.artist || ''), submittedBy: '', submittedById: null, key: String(p.key || 'C'), content: String(p.content), tags: ['clase'], versions: [{ id: 'v-1', label: 'De la clase', key: String(p.key || 'C'), content: String(p.content), votes: {} }] });
+      else if (!songs.some((s) => String(s.id) === String(id))) { toast(tr.tx('No encuentro esa canción')); return; }
+      openSong(id);
+      setClassShift(p.transpose ? { id: String(id), shift: Number(p.transpose) } : null);
+    } else if (a.kind === 'rhythm') {
+      const r = rhythmForSaltoRef(String(p.pattern || ''));
+      if (r) { const pr = practiceFromRhythm(r, tr.tx(r.name)); const seq = pr.chords.length ? pr.chords : ['C']; openMastil({ style: registerRhythmStyle(pr), chords: true, difficulty: diff, bpm: bpm ?? pr.bpm, song: { title: pr.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq } }); }
+      else openMastil({ difficulty: diff, bpm });
+    } else openMastil({ style: String(p.style || 'pop'), difficulty: diff, bpm });
+    if (a.note) setTimeout(() => toast(String(a.note)), 600);
+  }, [songs, addSong, openSong, openMastil, toast, tr]);
+
   const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget, favoritesOnly, setFavoritesOnly };
 
   // Barra inferior (bnGo): «Canciones» quita el filtro de favoritas y vuelve a la lista; «Favoritos» lo alterna.
@@ -336,7 +360,7 @@ function Shell() {
         <DosManosView onBack={closeTool} />
       ) : song ? (
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
-          initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : 0}
+          initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
@@ -352,7 +376,7 @@ function Shell() {
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
       {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
-      {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} />}
+      {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} onPractice={practiceClassTask} onSignIn={() => setAccountOpen(true)} />}
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
       <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
         onOpenArpeggios={() => {
