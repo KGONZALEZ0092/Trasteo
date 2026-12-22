@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "完成今日练习（本周 {n}/{n} 天）",
  "Setlist «{n}» borrado": "已删除歌单“{n}”",
  "Tónica: {n}": "主音：{n}",
- "Estilo": "风格"
+ "Estilo": "风格",
+ "🔥 Racha de {n} día": "🔥 连续 {n} 天",
+ "🔥 Racha de {n} días": "🔥 连续 {n} 天",
+ "+{n} puntos": "+{n} 积分",
+ "¡bonus semana!": "周奖励！",
+ "¡bonus mes!": "月奖励！"
 }

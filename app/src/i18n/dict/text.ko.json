@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "오늘의 루틴 완료 (이번 주 {n}/{n}일)",
  "Setlist «{n}» borrado": "셋리스트 '{n}' 삭제됨",
  "Tónica: {n}": "으뜸음: {n}",
- "Estilo": "스타일"
+ "Estilo": "스타일",
+ "🔥 Racha de {n} día": "🔥 {n}일 연속",
+ "🔥 Racha de {n} días": "🔥 {n}일 연속",
+ "+{n} puntos": "+{n}점",
+ "¡bonus semana!": "주간 보너스!",
+ "¡bonus mes!": "월간 보너스!"
 }

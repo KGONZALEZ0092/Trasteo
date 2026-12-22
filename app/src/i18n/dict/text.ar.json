@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "أكمل روتين اليوم ({n}/{n} أيام هذا الأسبوع)",
  "Setlist «{n}» borrado": "تم حذف قائمة العرض «{n}»",
  "Tónica: {n}": "الأساس: {n}",
- "Estilo": "الأسلوب"
+ "Estilo": "الأسلوب",
+ "🔥 Racha de {n} día": "🔥 سلسلة {n} يوم",
+ "🔥 Racha de {n} días": "🔥 سلسلة {n} أيام",
+ "+{n} puntos": "‎+{n} نقطة",
+ "¡bonus semana!": "مكافأة الأسبوع!",
+ "¡bonus mes!": "مكافأة الشهر!"
 }

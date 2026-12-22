@@ -6,7 +6,7 @@ import { getChordNotes } from '../../music/chords';
 import { formatChordDisplay, normalizeRoot, SHARP_NOTES, type NotationSystem } from '../../music/notes';
 import { getChordVoicings, GTR_OPEN_MIDI, voicingFreqs } from '../../music/voicings';
 import { localDayKey, type LocalStore } from '../../data/localStore';
-import { EAR_CHORDS, EAR_INTERVALS, EAR_LEVELS, LEARN_PATH, LESSONS, LESSONS_EN, type EarMode, type Lesson, type LessonBoard, type PathNodeDef } from './learnData';
+import { EAR_CHORDS, EAR_INTERVALS, EAR_LEVELS, LEARN_PATH, LESSONS, LESSONS_EN, type EarMode, type Lesson, type LessonEn, type LessonBoard, type PathNodeDef } from './learnData';
 
 export * from './learnData';
 
@@ -15,10 +15,18 @@ type Scores = Record<string, unknown>;
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {});
 
 // ---------- Idioma de las lecciones (applyLessonLanguage): en español el original; en otro idioma, el inglés ----------
-export function lessonsFor(lang: string): Lesson[] {
+// Textos de las lecciones en fr, de, it, pt, ja, ko, zh y ar: un JSON por idioma que se descarga
+// solo al abrir Teoría en ese idioma. Mientras llega (o si falta una lección), se usa el inglés.
+const LESSON_FILES = import.meta.glob<{ default: Record<string, LessonEn> }>('./lessons/*.json');
+export async function loadLessonTexts(lang: string): Promise<Record<string, LessonEn> | null> {
+  const f = LESSON_FILES[`./lessons/${lang}.json`];
+  return f ? (await f()).default : null;
+}
+
+export function lessonsFor(lang: string, texts?: Record<string, LessonEn> | null): Lesson[] {
   const useEn = !!lang && lang !== 'es';
   return LESSONS.map((es) => {
-    const en = useEn ? LESSONS_EN[es.id] : undefined;
+    const en = useEn ? (texts && texts[es.id]) || LESSONS_EN[es.id] : undefined;
     const L: Lesson = { ...es, title: en ? en.title : es.title, body: en ? en.body.slice() : es.body.slice(),
       quiz: { ...es.quiz, q: en ? en.quiz.q : es.quiz.q, options: en ? en.quiz.options.slice() : es.quiz.options.slice(), explain: en ? en.quiz.explain : es.quiz.explain },
       mic: { ...es.mic, label: en ? en.mic : es.mic.label } };
