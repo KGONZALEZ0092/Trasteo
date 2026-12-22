@@ -15,7 +15,6 @@ export function AddToSetlistModal({ song, onClose }: { song: Song | null; onClos
   const toggle = (id: string) => {
     if (!song) return;
     const sl = setlists.find((s) => s.id === id);
-    if (sl?.shared) { toast(tx('Las setlists de grupo se editan, por ahora, en la app actual')); return; }
     const adding = !!sl && !hasSong(sl, song.id);
     updateSetlists((cur) => toggleSong(cur, id, song.id));
     if (adding && sl) { toast(tx(`Añadida a «${sl.name}»`)); setTimeout(onClose, 350); }

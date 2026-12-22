@@ -1,7 +1,10 @@
 import { setPercStart } from './features/games/percussion';
 import { EcoView } from './ui/games/EcoView';
 import { DosManosView } from './ui/games/DosManosView';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getSupabase } from './data/supabase';
+import { sharedName } from './features/games/scores';
+import { useOptionalAuth } from './state/auth';
 import type { Song } from './data/types';
 import { playableIds, songTranspose } from './features/library/setlists';
 import type { ListTab } from './features/library/filterSongs';
@@ -102,6 +105,7 @@ function bootLearnFromUrl(): LearnTab | null {
 
 function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
+  const auth = useOptionalAuth();
   const { tr, toast, store } = usePrefs();
   const [tab, setTab] = useState<ListTab>('all');
   const [activeSetlistId, setActiveSetlistId] = useState<string | null>(null);
@@ -271,6 +275,30 @@ function Shell() {
   // Al volver a la lista se pierde el contexto de setlist (como en la app actual).
   useEffect(() => { setSetlistTarget(null); if (!songId) { setCtx(null); setFullscreen(false); } }, [songId]);
 
+  // Modo Bolo sincronizado (setlists de grupo): al pasar de canción se avisa al grupo por Realtime (broadcast) y,
+  // si sigues al grupo, cambias de canción con ellos (gigSyncChannelFor / gigSyncBroadcast de la clásica).
+  const [followGroup, setFollowGroup] = useState(true);
+  const gigRid = ctx?.gig ? ctxSetlist?.shared?.remoteId ?? null : null;
+  const gigChan = useRef<ReturnType<ReturnType<typeof getSupabase>['channel']> | null>(null);
+  const followRef = useRef(followGroup); followRef.current = followGroup;
+  const songsRefApp = useRef(songs); songsRefApp.current = songs;
+  useEffect(() => {
+    if (!gigRid || !auth?.user) return;
+    const sb = getSupabase();
+    const ch = sb.channel('gig-' + gigRid, { config: { broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'song' }, ({ payload }) => {
+      const p = payload as { songId?: string | number; by?: string } | undefined;
+      if (!p?.songId || !followRef.current) return;
+      const song = songsRefApp.current.find((s) => String(s.id) === String(p.songId));
+      if (!song) return;
+      window.history.replaceState({ trasteo: 'song', id: p.songId }, '');
+      setSongId(String(p.songId)); window.scrollTo(0, 0);
+      if (p.by) toast(`${p.by} → ${song.title}`);
+    }).subscribe();
+    gigChan.current = ch;
+    return () => { gigChan.current = null; void sb.removeChannel(ch); };
+  }, [gigRid, auth?.user, toast]);
+
   const gigIds = ctx?.gig ? playableIds(ctxSetlist, catalogIds) : [];
   const gigPos = songId ? gigIds.findIndex((id) => String(id) === songId) : -1;
   const gig = ctx?.gig && ctxSetlist && gigPos >= 0 ? {
@@ -281,7 +309,9 @@ function Shell() {
       recordOpened(next);
       window.history.replaceState({ trasteo: 'song', id: next }, '');
       setSongId(String(next));
+      try { void gigChan.current?.send({ type: 'broadcast', event: 'song', payload: { songId: next, by: auth?.user ? sharedName(auth.user.name) : 'Un miembro' } }); } catch { /* sin conexión */ }
     },
+    group: gigRid ? { follow: followGroup, toggle: () => { const v = !followGroup; setFollowGroup(v); toast(tr.tx(v ? 'Sigues al grupo: cambiarás de canción con ellos' : 'Vas por libre en este bolo')); } } : undefined,
     exit: () => { setFullscreen(false); setTab('setlists'); setActiveSetlistId(ctxSetlist.id); back(); },
   } : null;
 
