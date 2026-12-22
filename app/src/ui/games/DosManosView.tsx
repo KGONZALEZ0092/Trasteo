@@ -1,10 +1,14 @@
-// Dos manos / dos carriles: carril A (grave, mano izquierda) con el pulso u ostinato y carril B (agudo, mano
+// Dos dedos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { getSupabase } from '../../data/supabase';
+import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
+import { syncWeeklyTasks } from '../../features/progress/weekly';
+import { useOptionalAuth } from '../../state/auth';
 import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
 import {
-  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_ALL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, playPerc, saveRecord,
+  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_ALL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, percProgress, playPerc, saveRecord, takePercStart, twoLaneFor,
   tapTime, type Grade, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
@@ -17,8 +21,12 @@ const COLORS = ['#38bdf8', '#f59e0b'] as const;
 export function DosManosView({ onBack }: { onBack(): void }) {
   const { tr, store, toast } = usePrefs();
   const { tx } = tr;
-  const [pid, setPid] = useState(TWO_LANE_PRESETS[0]!.id);
-  const [bpm, setBpm] = useState(80);
+  const start0 = useRef(takePercStart('dosmanos'));
+  const startPat = start0.current ? twoLaneFor(start0.current.ref) : undefined;
+  const goal = start0.current?.goal;
+  const auth = useOptionalAuth();
+  const [pid, setPid] = useState(startPat?.id ?? TWO_LANE_PRESETS[0]!.id);
+  const [bpm, setBpm] = useState(startPat?.bpm ? Math.max(50, Math.min(200, Math.round(startPat.bpm / 5) * 5)) : 80);
   const [ghost, setGhost] = useState(false);
   const [guide, setGuide] = useState(true);
   const [power, setPower] = useState(() => localStorage.getItem('trasteo_dm_power') !== '0');
@@ -73,7 +81,13 @@ export function DosManosView({ onBack }: { onBack(): void }) {
 
   const finish = () => {
     stopRun(); setState('done');
-    if (saveRecord(store, 'manos', stats.current, pid)) toast(tx('¡Nuevo récord en Dos manos!'));
+    if (saveRecord(store, 'manos', stats.current, pid)) toast(tx('¡Nuevo récord en Dos dedos!'));
+    // Camino («dosmanos:<patrón>») y reto semanal («dosdedos:<ritmo>», por su id o por su antiguo patrón del Salto).
+    const r = pid.startsWith('r-') ? RHYTHM_LIBRARY.find((x) => x.id === pid.slice(2)) : undefined;
+    const wk = r ? ['dosdedos:' + r.id, ...(r.salto ? ['dosdedos:' + r.salto] : [])] : ['dosdedos:' + pid];
+    const msgs = percProgress(store, stats.current, ['dosmanos:' + pid], wk);
+    msgs.forEach((m, i) => setTimeout(() => toast(tx(m)), 1200 + i * 700));
+    if (msgs.length && auth?.user) void syncWeeklyTasks(getSupabase(), store);
   };
   const begin = () => { stats.current = newStats(); setLast(null); run(0); };
   const pause = () => {
@@ -103,8 +117,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const running = state === 'run';
   return (
     <div id="view-dosmanos" className="flex-1 flex flex-col bg-zinc-950 text-white">
-      <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
+      <PercHeader title="Dos dedos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col">
+        {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <select id="dm-pattern" value={pid} disabled={running} onChange={(e) => { const np = TWO_LANE_ALL.find((x) => x.id === e.target.value); setPid(e.target.value); if (np?.bpm) setBpm(Math.max(50, Math.min(200, Math.round(np.bpm / 5) * 5))); setState('idle'); }} aria-label={tx('Patrón')}

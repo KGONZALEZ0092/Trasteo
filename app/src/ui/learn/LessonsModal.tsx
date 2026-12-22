@@ -35,8 +35,8 @@ const LISTEN_BTN = 'px-2.5 py-1.5 rounded-lg bg-stone-900 text-white text-[11px]
 const OPT_BASE = 'lesson-opt w-full text-left px-2.5 py-1.5 rounded-lg bg-white border border-[#E6DEC8] text-xs font-semibold';
 const OPT_OK = 'lesson-opt w-full text-left px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white border border-emerald-600 text-xs font-semibold';
 const OPT_BAD = 'lesson-opt w-full text-left px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold';
-const NODE_ICON = { lesson: 'fa-book-open', salto: 'fa-cube', mastil: 'fa-guitar', ear: 'fa-ear-listen' } as const;
-const NODE_KIND = { lesson: 'Lección', salto: 'Ritmo · Salto', mastil: 'Acordes · Mástil', ear: 'Oído' } as const;
+const NODE_ICON = { lesson: 'fa-book-open', salto: 'fa-drum', mastil: 'fa-guitar', ear: 'fa-ear-listen', eco: 'fa-repeat', dosmanos: 'fa-hands' } as const;
+const NODE_KIND = { lesson: 'Lección', salto: 'Ritmo · Mástil', mastil: 'Acordes · Mástil', ear: 'Oído', eco: 'Ritmo · Eco rítmico', dosmanos: 'Ritmo · Dos dedos' } as const;
 const EAR_MODES: [EarMode, string][] = [['intervals', 'Intervalos'], ['chords', 'Tipos de acorde'], ['degrees', 'Notas en la tonalidad']];
 
 // Mismas notas y tiempos que la app actual, con la guitarra acústica de Ritmos y arpegios.

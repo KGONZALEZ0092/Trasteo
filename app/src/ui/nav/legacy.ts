@@ -7,7 +7,7 @@ import { legacyAppUrl } from '../../features/song/share';
 export type LegacyView =
   | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'eco' | 'dosmanos' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
   | 'aprende-ear' | 'aprende-arpeggios' | `camino-${number}` | `ritmo-${'salto' | 'mastil'}-${string}`
-  | `reto-${'salto' | 'mastil'}-${string}` | 'ranking-semana'
+  | `reto-${'salto' | 'mastil' | 'dosdedos'}-${string}` | 'reto-eco' | 'ranking-semana'
   | 'perfil' | 'cuenta' | 'tocar' | 'peticiones' | 'componer' | 'diccionario' | 'ajustes' | 'setlists';
 
 /** Dirección de Trasteo clásico. */

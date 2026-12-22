@@ -10,51 +10,51 @@ export interface WeeklyState { week: string; done: Record<string, string>; routi
 
 export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
     { title: 'Semana de rumba', icon: 'fa-fire', tasks: [
-        { k: 'salto:rumba', label: 'Salto: rumba con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:rumba', label: 'Mástil: rumba flamenca' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana pop', icon: 'fa-star', tasks: [
-        { k: 'salto:pop44', label: 'Salto: pop/rock con un 70%' },
+        { k: 'dosdedos:pop44', label: 'Dos dedos: pop/rock con un 70%' },
         { k: 'mastil:pop', label: 'Mástil: pop' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana bossa', icon: 'fa-umbrella-beach', tasks: [
-        { k: 'salto:bossa', label: 'Salto: bossa nova con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:bossa', label: 'Mástil: bossa nova' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana del blues', icon: 'fa-guitar', tasks: [
-        { k: 'salto:blues', label: 'Salto: blues shuffle con un 70%' },
+        { k: 'dosdedos:blues', label: 'Dos dedos: blues shuffle con un 70%' },
         { k: 'mastil:blues', label: 'Mástil: blues de 12 compases' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana del reggae', icon: 'fa-sun', tasks: [
-        { k: 'salto:reggae', label: 'Salto: reggae con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:reggae', label: 'Mástil: reggae' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana de baladas', icon: 'fa-heart', tasks: [
-        { k: 'salto:balada68', label: 'Salto: balada 6/8 con un 70%' },
+        { k: 'dosdedos:balada68', label: 'Dos dedos: balada 6/8 con un 70%' },
         { k: 'mastil:ballad', label: 'Mástil: balada' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana funk', icon: 'fa-bolt', tasks: [
-        { k: 'salto:funk', label: 'Salto: funk con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:funky', label: 'Mástil: funk en semicorcheas' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana del vals', icon: 'fa-compact-disc', tasks: [
-        { k: 'salto:vals34', label: 'Salto: vals 3/4 con un 70%' },
+        { k: 'dosdedos:vals34', label: 'Dos dedos: vals 3/4 con un 70%' },
         { k: 'mastil:waltz', label: 'Mástil: vals' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana latina', icon: 'fa-drum', tasks: [
-        { k: 'salto:samba', label: 'Salto: samba con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:cumbia', label: 'Mástil: cumbia' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana del rock', icon: 'fa-hand-fist', tasks: [
-        { k: 'salto:eighths', label: 'Salto: corcheas con un 70%' },
+        { k: 'dosdedos:eighths', label: 'Dos dedos: corcheas con un 70%' },
         { k: 'mastil:rock', label: 'Mástil: rock' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana folk', icon: 'fa-tree', tasks: [
-        { k: 'salto:sync', label: 'Salto: síncopa con un 70%' },
+        { k: 'eco', label: 'Eco rítmico: termina una partida con un 70%' },
         { k: 'mastil:folk', label: 'Mástil: country / folk' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana del tango', icon: 'fa-masks-theater', tasks: [
-        { k: 'salto:habanera', label: 'Salto: habanera con un 70%' },
+        { k: 'dosdedos:habanera', label: 'Dos dedos: habanera con un 70%' },
         { k: 'mastil:balada68', label: 'Mástil: balada 6/8' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] }
 ];

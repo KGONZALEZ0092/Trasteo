@@ -1,7 +1,8 @@
 // Paneles de la lista: «Tu rutina de hoy» y «Reto semanal». Traslado de renderDailyRoutine() y
 // renderWeeklyChallenge() de index.html, con el mismo marcado, las mismas clases y el mismo estado guardado
 // (trasteo_scores_v1 → routine, routineCollapsed, weekly, weeklyCollapsed), compartido con la app actual.
-// Los juegos (Salto y Mástil) y el ranking aún no están en la v3: esas tareas se abren en la app actual.
+// Las tareas de ritmo (antes en el Salto) se practican en Héroe del Mástil; el ranking se abre en la app clásica.
+import { setPercStart } from '../../features/games/percussion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDayKey, SCORES_EVENT } from '../../data/localStore';
 import { getSupabase } from '../../data/supabase';
@@ -35,6 +36,13 @@ export function routineWarmup(now = new Date()) {
   return r && r.salto ? r : RHYTHM_LIBRARY[0]!;
 }
 
+/** Calentamiento del día: rota entre el ritmo en el Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos dedos. */
+const warmKind = (now = new Date()) => (['mastil', 'eco', 'dosmanos'] as const)[now.getDate() % 3]!;
+function warmLabel(now: Date): string {
+  const k = warmKind(now), r = routineWarmup(now);
+  return k === 'eco' ? 'Calienta: Eco rítmico, reto del día' : k === 'dosmanos' ? `Calienta: Dos dedos, ${r.name}` : `Calienta: ${r.name}`;
+}
+
 /** Las tres tareas de la rutina y cuántas están hechas (renderDailyRoutine). */
 export function routineItems(scores: Scores, now = new Date()) {
   const day = localDayKey(now);
@@ -47,7 +55,7 @@ export function routineItems(scores: Scores, now = new Date()) {
       || (node.type === 'lesson' && String(obj(obj(scores.lessons)[node.ref]).at ?? '').slice(0, 10) === now.toISOString().slice(0, 10))
     : true;
   const items = [
-    { k: 'warm', done: !!r.warm, icon: 'fa-hands-clapping', label: `Calienta: ${routineWarmup(now).name}`, mins: 3 },
+    { k: 'warm', done: !!r.warm, icon: 'fa-hands-clapping', label: warmLabel(now), mins: 3 },
     { k: 'path', done: !scores.pathLevelAsked ? false : nodeDone, icon: 'fa-route', label: scores.pathLevelAsked ? (node ? `Tu camino: ${node.label}` : 'Camino completado: repasa lo que quieras') : 'Haz el test de nivel y empieza tu camino', mins: 4 },
     { k: 'song', done: !!r.song, icon: 'fa-music', label: 'Toca una de tus canciones', mins: 3 },
   ] as const;
@@ -75,7 +83,13 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
 
   const mark = (k: 'warm' | 'song') => { const msg = routineMark(store, k); refresh(); if (msg) toast(tx(msg)); };
   const act = (k: string) => {
-    if (k === 'warm') { mark('warm'); openInLegacy(`ritmo-salto-${routineWarmup().id}`); }
+    if (k === 'warm') {
+      mark('warm');
+      const w = warmKind();
+      if (w === 'eco') { setPercStart({ game: 'eco', ref: 'facil' }); openView('eco'); }
+      else if (w === 'dosmanos') { setPercStart({ game: 'dosmanos', ref: routineWarmup().id }); openView('dosmanos'); }
+      else openView(`ritmo-salto-${routineWarmup().id}`);
+    }
     else if (k === 'path') openView('aprende-path');
     else {
       const fav = songs.filter((s) => favorites.has(String(s.id)));
@@ -137,7 +151,9 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
 
   const start = (k: string) => {
     if (s.done[k]) { toast(tx('Esta prueba ya está superada')); return; }
-    if (k.startsWith('salto:')) openInLegacy(`reto-salto-${k.slice(6)}`);
+    if (k.startsWith('salto:')) openView(`reto-salto-${k.slice(6)}`);
+    else if (k === 'eco') openView('reto-eco');
+    else if (k.startsWith('dosdedos:')) openView(`reto-dosdedos-${k.slice(9)}`);
     else if (k.startsWith('mastil:')) openView(`reto-mastil-${k.slice(7)}`);
     else if (k === 'ear') { openView('aprende-ear'); toast(tx('Consigue 5 aciertos seguidos en cualquier modo')); }
     else if (k === 'upload') { onCreateSong(); toast(tx('Sube una canción nueva o tu versión de una que ya exista')); }
