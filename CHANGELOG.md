@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Juegos en una pantalla, ritmos en el Mástil y Jam] · 22/12/2026
+- Héroe del Mástil, Eco rítmico y Dos dedos caben en la pantalla del móvil sin desplazarse (el área de juego se adapta al alto).
+- Héroe del Mástil abierto desde Juegos ofrece los mismos ritmos que Aprende › Ritmos, por categorías, con sus acordes, tempo y patrón (igual que «Entrenar» desde Ritmos).
+- Banda: «Improvisar» pasa a llamarse «Jam» y va en la primera fila; quitado «como en Ritmos».
+
 ## [Banda: guitarra eléctrica] · 22/12/2026
 - Nuevo instrumento «Guitarra eléctrica» en la Banda (Gretsch limpia grabada, CC0), con su volumen. En rock suena saturada en los acordes de quinta.
 - Rock, funk y blues la llevan encendida de serie en lugar de la acústica.
