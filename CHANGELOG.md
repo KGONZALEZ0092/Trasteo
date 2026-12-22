@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Ritmos de jazz y tipos de acorde visibles] · 22/12/2026
+- Ritmos › Jazz y bossa: 6 ritmos nuevos con sus progresiones típicas y variaciones: Swing en negras (I-vi-ii-V, II-V-I, rhythm changes), Blues de jazz de 12 compases (en Fa, en Si bemol y menor), Vals de jazz, Jazz manouche (la pompe, con acordes de sexta), Balada de jazz (con novenas) y Samba jazz.
+- Sonido de comping de jazz: acordes cortos en las cuerdas centrales, que se sueltan después de cada golpe (la bossa y la balada siguen dejando sonar los acordes).
+- Diccionario: los tipos de acorde pasan a varias líneas para que se vean todos.
+- Textos nuevos traducidos a los 10 idiomas.
+
 ## [Diccionario: todos los tipos de acorde] · 22/12/2026
 - Diccionario de acordes: fila nueva de tipos (Mayores y menores, Mayores, Menores, 7, m7, maj7, 6, m6, 9, m9, maj9, add9, sus2, sus4, 7sus4, 11, 13, 5, dim, dim7, m7b5 y aug) con las 12 tónicas de cada uno, en guitarra, bajo, piano y ukelele. Por ejemplo, Am9.
 - Guitarra · Bajo · Piano · Ukelele del diccionario en una sola fila.
