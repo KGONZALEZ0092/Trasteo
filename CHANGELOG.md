@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Lecciones de Teoría en los 10 idiomas] · 22/12/2026
+- Las 12 lecciones de Teoría (incluida la nueva de la cejilla con el dedo) traducidas al francés, alemán, italiano, portugués, japonés, coreano, chino y árabe. Antes salían en inglés.
+- Cada idioma se descarga solo al abrir Teoría en ese idioma (unos 5 kB comprimidos).
+- Aviso de racha diaria («🔥 Racha de N días · +N puntos») traducido.
+
 ## [Traducción completa a los 10 idiomas y lección de la cejilla] · 22/12/2026
 - Interfaz de la v3 traducida al inglés, francés, alemán, italiano, portugués, japonés, coreano, chino y árabe: unos 1.000 textos más por idioma (ritmos, arpegios, Banda, juegos, retos, afinador, cuenta, avisos y errores).
 - El traductor rellena nombres y números dentro de las frases (setlists, acordes, títulos, niveles) con una plantilla genérica.

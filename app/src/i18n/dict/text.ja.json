@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "今日のルーティンを完了（今週{n}/{n}日）",
  "Setlist «{n}» borrado": "セットリスト「{n}」を削除しました",
  "Tónica: {n}": "主音：{n}",
- "Estilo": "スタイル"
+ "Estilo": "スタイル",
+ "🔥 Racha de {n} día": "🔥 {n}日連続",
+ "🔥 Racha de {n} días": "🔥 {n}日連続",
+ "+{n} puntos": "+{n}ポイント",
+ "¡bonus semana!": "週間ボーナス！",
+ "¡bonus mes!": "月間ボーナス！"
 }
