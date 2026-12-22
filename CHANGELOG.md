@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Entrenar ritmo en Héroe del Mástil] · 22/12/2026
+- El juego recibe los mismos acordes que suenan en Ritmos (sin progresión elegida, Do como en «Escuchar»; antes ponía La menor).
+- Patrón del ritmo dibujado igual que en Ritmos, en un panel flotante sobre la pista que se oculta con «Ocultar patrón» o la ✕ (se recuerda).
+
 ## [Juegos de ritmo en retos y Camino; sin Salto; sesión] · 22/12/2026
 - Eco rítmico: siempre es el reto del día (sin casilla) y entre «Escucha» y «Tu turno» hay una cuenta atrás visible de 3 s, con cuenta de entrada.
 - «Dos manos» pasa a llamarse «Dos dedos».

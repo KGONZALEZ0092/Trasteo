@@ -100,7 +100,8 @@ export function RhythmsTab() {
     const r0 = RHYTHM_LIBRARY.find((x) => x.id === id); if (!r0) return;
     const r = rhythmVariant(r0, vars[id]);
     const pi = progs[id];
-    const chords = (pi != null ? r.progs?.[pi]?.[1] : undefined) || r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['Am']);
+    // Los mismos acordes que suenan en «Escuchar»: la progresión elegida, o los del ritmo, o Do (rhythmChordAt).
+    const chords = (pi != null ? r.progs?.[pi]?.[1] : undefined) || r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']);
     setRhythmPractice({ id, name: tx(r.name), beats: r.beats, sub: r.sub, bpm: r.bpm * TEMPO[speed], strum: r.strum, accents: r.accents, chords });
     openView(`ritmo-mastil-${id}`);
   };

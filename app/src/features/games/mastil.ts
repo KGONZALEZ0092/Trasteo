@@ -108,9 +108,17 @@ export function takeRhythmPractice(): RhythmPractice | null { const p = pendingP
 /** El ritmo de Aprende para un paso que antes era del Salto (por su id o por su patrón de Salto). */
 export function rhythmForSaltoRef(ref: string): Rhythm | undefined { return RHYTHM_LIBRARY.find((r) => r.salto === ref) ?? RHYTHM_LIBRARY.find((r) => r.id === ref); }
 export function practiceFromRhythm(r: Rhythm, name = r.name): RhythmPractice {
-  return { id: r.id, name, beats: r.beats, sub: r.sub, bpm: r.bpm, strum: r.strum, accents: r.accents, chords: r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['Am']) };
+  return { id: r.id, name, beats: r.beats, sub: r.sub, bpm: r.bpm, strum: r.strum, accents: r.accents, chords: r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']) };
+}
+/** Ritmo que se está practicando en cada estilo «ritmo-…» (para dibujar su patrón igual que en Ritmos). */
+const PRACTICES: Record<string, RhythmPractice> = {};
+export function practiceRhythm(style: string): Rhythm | null {
+  const p = PRACTICES[style]; const r = p ? RHYTHM_LIBRARY.find((x) => x.id === p.id) : null;
+  if (!p || !r) return null;
+  return { ...r, strum: p.strum, accents: p.accents, fingers: p.strum === r.strum ? r.fingers : undefined };
 }
 export function registerRhythmStyle(p: RhythmPractice): string {
+  PRACTICES['ritmo-' + p.id] = p;
   const n = p.beats * p.sub;
   const strum = p.strum.replace(/A/g, 'R').replace(/[ap]/g, 'D').replace(/u/g, 'U');
   const drums = Array.from({ length: n }, (_, i) => (i === 0 ? 'kh' : p.accents.includes(i) ? 'sh' : i % p.sub === 0 ? 'h' : ''));
