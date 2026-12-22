@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Dos manos con 5 instrumentos y Banda siempre abierta en Escalas] · 22/12/2026
+- El juego vuelve a llamarse «Dos manos» (en los 10 idiomas).
+- Dos manos: selector de instrumento con Batería, Cajón, Congas, Bongós y Trueno (potente), que sustituye al botón «Potente». Grabaciones CC0; la app recuerda la elección.
+- Escalas y Quintas: la Banda está siempre abierta bajo el constructor en bucle.
+
 ## [Más técnicas de mano en Ritmos] · 22/12/2026
 - Ritmos › Técnicas de mano: 6 técnicas nuevas con variaciones: Rasgueo de pulgar, Trémolo de índice, Rasgueo de tres (a-m-i), Apagado con la palma, Rasgueo con golpe y Alzapúa larga. Traducidas a los 10 idiomas.
 
