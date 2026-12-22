@@ -1,6 +1,7 @@
 // Banda de la canción (traslado de #song-backing-banner de la app clásica): estilo, Tocar/Parar, acorde que
 // suena con su sección, instrumentos (12, con sonidos grabados CC0), velocidad, tempo, improvisación sobre la
 // pentatónica y acorde resaltado en la letra. El metrónomo sigue en Trasteo clásico.
+import { openProModal } from '../settings/MoreOptions';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bandSequence, isBandPlaying, setBandConfig, startBand, stopBand, type BandTick } from '../../audio/band';
 import { BAND_STYLE_ORDER, bandRhythmVariations, BAND_STYLES, FREE_BAND_STYLES, STEMS, stemsFor, type Stem } from '../../features/band/bandStyles';
@@ -87,7 +88,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
     startBand(list, { style, bpm, speed, stems, gtrVar, vols }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
   };
   const chooseStyle = (id: string) => {
-    if (!FREE_BAND_STYLES.includes(id) && !isPro) { toast(tx('Este estilo es PRO. Con el plan gratis tienes Pop, Rock y Balada.')); return; }
+    if (!FREE_BAND_STYLES.includes(id) && !isPro) { openProModal('Este estilo es PRO. Con el plan gratis tienes Pop, Rock y Balada.'); return; }
     setStyle(id); localStorage.setItem(STYLE_KEY, id);
     setBpm(saved.current.bpm?.[id] ?? BAND_STYLES[id]!.bpm);
     setStems({ ...stemsFor(id), ...(saved.current.stems?.[id] ?? {}) });

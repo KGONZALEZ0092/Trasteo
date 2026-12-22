@@ -3,7 +3,8 @@
 // Además se guarda el usuario en trasteo_user_v1, como la actual, porque es la clave de las favoritas.
 import { createContext, useRef, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
-import { createProfile, deleteAccount, fetchProStatus } from '../data/account';
+import { createProfile, deleteAccount, fetchSubscription, isProSubscription, type ProSubscription } from '../data/account';
+import { takeProReturn } from '../features/pro/checkout';
 import { getSupabase } from '../data/supabase';
 import { usePrefs } from './prefs';
 import { initTestDevice, readTestPro, writeTestPro } from '../features/pro/testPro';
@@ -36,6 +37,10 @@ interface AuthApi {
   user: AuthUser | null | undefined;
   /** PRO por suscripción o, en un dispositivo de pruebas, por el interruptor de Ajustes. */
   isPro: boolean;
+  /** Suscripción del servidor (plan, fin del periodo), para «Gestionar suscripción». */
+  subscription: ProSubscription | null;
+  /** Vuelve a leer la suscripción; devuelve si es PRO. */
+  refreshPro(): Promise<boolean>;
   /** Este dispositivo es de pruebas (?modo-pruebas=1): Ajustes muestra el interruptor del PRO. */
   testDevice: boolean;
   /** PRO de pruebas activado en este dispositivo. */
@@ -117,12 +122,27 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [sb, apply]);
 
+  const [subscription, setSubscription] = useState<ProSubscription | null>(null);
+  const userId = user?.id;
+  const refreshPro = useCallback(async () => {
+    if (!userId) { setIsPro(false); setSubscription(null); return false; }
+    const r = await fetchSubscription(sb, userId);
+    if (!r.ok) return false;
+    setSubscription(r.value); const pro = isProSubscription(r.value); setIsPro(pro); return pro;
+  }, [sb, userId]);
+  useEffect(() => { void refreshPro(); }, [refreshPro]);
+  // Vuelta desde Stripe (handleProReturn): el aviso del pago puede tardar unos segundos en llegar.
+  const proReturn = useRef<'success' | 'cancel' | null>(typeof location === 'undefined' ? null : takeProReturn());
   useEffect(() => {
-    if (!user) { setIsPro(false); return; }
-    let alive = true;
-    fetchProStatus(sb, user.id).then((r) => { if (alive && r.ok) setIsPro(r.value); });
-    return () => { alive = false; };
-  }, [sb, user]);
+    const st = proReturn.current; if (!st || !userId) return;
+    proReturn.current = null;
+    if (st === 'cancel') { toast(tx('Pago cancelado. Puedes hacerte PRO cuando quieras.')); return; }
+    toast(tx('¡Gracias! Activando tu PRO…'));
+    void (async () => {
+      for (let i = 0; i < 8; i++) { if (await refreshPro()) { toast(t('proActiveToast')); return; } await new Promise((r) => setTimeout(r, 2500)); }
+      toast(tx('El pago está hecho; tu PRO se activará en unos minutos.'));
+    })();
+  }, [userId, refreshPro, toast, tx, t]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     const { data, error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
@@ -188,8 +208,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 
   const clearWelcome = useCallback(() => setWelcome(null), [setWelcome]);
 
-  const api = useMemo<AuthApi>(() => ({ user, isPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
-    [user, isPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
+  const api = useMemo<AuthApi>(() => ({ user, isPro, subscription, refreshPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
+    [user, isPro, subscription, refreshPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

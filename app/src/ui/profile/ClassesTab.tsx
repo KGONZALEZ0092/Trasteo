@@ -1,6 +1,7 @@
 // Pestaña «Clases» del perfil (traslado de renderClassesTab / renderClassDetail / createClass / joinClassByCode /
 // createClassTask / toggleClassTaskDone / leaveClass de Trasteo clásico). Mismas tablas, columnas y RPC (classes,
 // class_members, class_assignments, class_assignment_done, join_class); los permisos los pone Supabase (RLS).
+import { openProModal } from '../settings/MoreOptions';
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
 import type { Song } from '../../data/types';
@@ -51,7 +52,7 @@ export function ClassesTab({ me, isPro, songs, tx, toast, onSignIn, onPractice, 
   const create = async () => {
     const name = newName.trim();
     if (!name) { toast(tx('Ponle un nombre a la clase')); return; }
-    if (!isPro) { toast(tx('Crear clases para tus alumnos es parte de Trasteo PRO.')); return; }
+    if (!isPro) { openProModal('Crear clases para tus alumnos es parte de Trasteo PRO.'); return; }
     const sb = getSupabase();
     for (let i = 0; i < 4; i++) {
       const { data, error } = await sb.from('classes').insert({ code: genCode(), name, teacher_id: me.id, teacher_name: myName }).select('id, code').single();
