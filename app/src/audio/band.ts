@@ -12,9 +12,9 @@ import { BAND_STYLES, type BandStyle, type Stem } from '../features/band/bandSty
 import { ensureAudio, noiseBuffer, studioInput } from './synth';
 import { guitarNoteAt, guitarReady } from './guitar';
 import { bassGtr, drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
-import { stemsFor } from '../features/band/bandStyles';
+import { bandRhythmPattern, stemsFor } from '../features/band/bandStyles';
 
-export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean> }
+export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean>; gtrVar?: number }
 export interface BandTick { idx: number; chord: string; section: 'verse' | 'chorus' }
 
 interface Mix { ctx: AudioContext; master: GainNode; drums: GainNode; perc: GainNode; bass: AudioNode; gtr: GainNode; gtrDist: AudioNode; nylon: GainNode; keys: GainNode; lead: GainNode }
@@ -353,9 +353,19 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
 
   // Guitarras: acústica y española con el mismo patrón del estilo.
   const gtrPart = () => {
-    const G = S.gtr;
-    const ch = G.pat[s % G.pat.length];
-    const v = (section === 'chorus' ? 0.32 : 0.26) * (s % S.sub === 0 ? 1 : 0.85);
+    // El patrón de la guitarra es el del ritmo de Aprende › Ritmos (con su variación y sus acentos), si lo hay.
+    const R = bandRhythmPattern(cfg.style, cfg.gtrVar ?? 0);
+    const G = R ? { mode: R.mode, pat: R.pat } : S.gtr;
+    const raw = G.pat[s % G.pat.length];
+    const v = (section === 'chorus' ? 0.32 : 0.26) * (R ? (R.acc.has(s % G.pat.length) ? 1.25 : 0.85) : (s % S.sub === 0 ? 1 : 0.85));
+    if (raw === 'R' || raw === 'A') {
+      // Rasgueo (≋): cuatro barridos seguidos en crescendo. Abanico (⟲): dedos ↓, pulgar ↓, pulgar ↑.
+      const strokes = raw === 'R' ? ['D', 'D', 'D', 'D'] : ['D', 'D', 'U'];
+      const gap = stepDur / (strokes.length + 0.5);
+      strokes.forEach((d, i) => strum(ctx, t + i * gap, chord, d, v * (0.7 + 0.1 * i), 0.9, { spread: 0.004 }));
+      return;
+    }
+    const ch = raw === 'a' || raw === 'p' ? 'D' : raw === 'u' ? 'U' : raw;
     if (ch && ch !== '-') {
       const voic = bandGuitarVoicing(chord);
       const first = 6 - voic.length;
