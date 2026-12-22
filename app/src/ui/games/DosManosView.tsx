@@ -118,24 +118,24 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   return (
     <div id="view-dosmanos" className="flex-1 flex flex-col bg-zinc-950 text-white">
       <PercHeader title="Dos dedos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
-      <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col">
+      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0">
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
-        <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1.5">
+          <div className="flex items-center gap-2">
             <select id="dm-pattern" value={pid} disabled={running} onChange={(e) => { const np = TWO_LANE_ALL.find((x) => x.id === e.target.value); setPid(e.target.value); if (np?.bpm) setBpm(Math.max(50, Math.min(200, Math.round(np.bpm / 5) * 5))); setState('idle'); }} aria-label={tx('Patrón')}
-              className="flex-1 min-w-[160px] bg-zinc-950 border border-zinc-800 text-white rounded-lg px-2 py-1.5 text-[11px] font-bold">
+              className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-white rounded-lg px-2 py-1.5 text-[11px] font-bold">
               {[...new Set(TWO_LANE_ALL.map((x) => x.group!))].map((g) => <optgroup key={g} label={tx(g)}>{TWO_LANE_ALL.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{tx(x.name)}</option>)}</optgroup>)}
             </select>
             <BpmControl bpm={bpm} setBpm={setBpm} disabled={running} tx={tx} />
           </div>
-          <p className="text-[11px] text-zinc-400">{tx(p.desc)}</p>
-          <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
+          <p className="text-[10px] leading-tight text-zinc-400 truncate" title={tx(p.desc)}>{tx(p.desc)}</p>
+          <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Modo')}>
               {([[false, 'Guiado'], [true, 'Fantasma']] as const).map(([g, n]) => <button key={n} type="button" disabled={running} aria-pressed={ghost === g} onClick={() => setGhost(g)} className={`px-2 py-1 rounded-md ${ghost === g ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`}>{tx(n)}</button>)}
             </div>
             <button type="button" id="dm-power" aria-pressed={power} onClick={() => { const v = !power; setPower(v); localStorage.setItem('trasteo_dm_power', v ? '1' : '0'); const c = audio(); if (c) { playPerc(c, c.currentTime + 0.02, v ? 'boom' : 'low'); playPerc(c, c.currentTime + 0.32, v ? 'crack' : 'high'); } }}
-              className={`px-2 py-1 rounded-md border ${power ? 'bg-rose-600 border-rose-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}`}><i className="fa-solid fa-bolt mr-1" aria-hidden="true"></i>{tx('Sonido potente')}</button>
-            <label className="flex items-center gap-1 text-zinc-300"><input type="checkbox" checked={guide} disabled={running} onChange={(e) => setGuide(e.target.checked)} />{tx('Guía de sonido')}</label>
+              className={`px-2 py-1 rounded-md border ${power ? 'bg-rose-600 border-rose-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}`}><i className="fa-solid fa-bolt mr-1" aria-hidden="true"></i>{tx('Potente')}</button>
+            <label className="flex items-center gap-1 text-zinc-300"><input type="checkbox" checked={guide} disabled={running} onChange={(e) => setGuide(e.target.checked)} />{tx('Guía')}</label>
           </div>
           <Calibrate tx={tx} />
           <div className="flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-center text-[11px]">
@@ -146,7 +146,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
           </div>
         </div>
 
-        <div ref={field} id="dm-field" className="relative flex-1 min-h-[240px] bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden grid grid-cols-2">
+        <div ref={field} id="dm-field" className="relative flex-1 min-h-[110px] bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden grid grid-cols-2">
           {[0, 1].map((l) => (
             <div key={l} className={`relative ${l === 0 ? 'border-r border-zinc-800' : ''}`}>
               <div className="absolute top-1 inset-x-0 text-center text-[10px] font-bold" style={{ color: COLORS[l] }}>{tx(l === 0 ? 'A · Grave (izq.)' : 'B · Agudo (der.)')}</div>
