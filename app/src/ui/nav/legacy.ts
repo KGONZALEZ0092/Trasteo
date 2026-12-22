@@ -41,13 +41,13 @@ export const NATIVE_VIEWS: readonly string[] = ['afinador', 'escalas', 'eco', 'd
 
 /** Si la dirección pide algo que solo hace Trasteo clásico, a dónde hay que llevarla (con todos sus parámetros):
  *  pantallas que la v3 aún no tiene (?vista=salto…), enlaces compartidos (?trasteo_share=…), canciones por
- *  dirección (?cancion=…), la vuelta del pago (?pro=…), la app de Play Store (?source=play) y el enlace para
+ *  dirección (?cancion=…) y el enlace para
  *  cambiar la contraseña (#…type=recovery). Devuelve null si la v3 se encarga. */
 export function classicForwardUrl(search: string, hash: string, classicUrl: string): string | null {
   const q = new URLSearchParams(search);
   const vista = q.get('vista');
   const needs = (vista !== null && vista !== '' && !NATIVE_VIEWS.includes(vista))
-    || q.has('trasteo_share') || q.has('cancion') || q.has('pro') || q.get('source') === 'play'
+    || q.has('trasteo_share') || q.has('cancion')
     || /(^|[#&])type=recovery(&|$)/.test(hash);
   return needs ? `${classicUrl}${search}${hash}` : null;
 }

@@ -15,6 +15,7 @@ import { LibraryProvider, useLibrary } from './state/library';
 import { PrefsProvider } from './state/prefs';
 import { ListView } from './ui/list/ListView';
 import { SettingsModal } from './ui/settings/SettingsModal';
+import { OPEN_PRO_EVENT, ProModal } from './ui/settings/MoreOptions';
 import { SongView } from './ui/song/SongView';
 import { Toast } from './ui/Toast';
 import { BottomNav } from './ui/nav/BottomNav';
@@ -118,6 +119,11 @@ function Shell() {
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [proReason, setProReason] = useState<string | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => setProReason(String((e as CustomEvent).detail || ''));
+    window.addEventListener(OPEN_PRO_EVENT, on); return () => window.removeEventListener(OPEN_PRO_EVENT, on);
+  }, []);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPrefill, setCreatePrefill] = useState<SongDraft>(EMPTY_DRAFT);
   // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
@@ -368,6 +374,7 @@ function Shell() {
       <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {proReason !== null && <ProModal reason={proReason} onClose={() => setProReason(null)} onSignIn={() => { setSettingsOpen(false); setAccountOpen(true); }} tr={tr} toast={toast} />}
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}

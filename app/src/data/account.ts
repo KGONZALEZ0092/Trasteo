@@ -44,6 +44,15 @@ export function isProSubscription(s: { status?: string | null; current_period_en
   return ['active', 'trialing', 'past_due'].includes(String(s.status)) && graceOk;
 }
 
+export interface ProSubscription { status: string | null; plan_interval: string | null; current_period_end: string | null; cancel_at_period_end: boolean | null }
+export async function fetchSubscription(sb: SupabaseClient, userId: string): Promise<Result<ProSubscription | null>> {
+  try {
+    const { data, error } = await sb.from('user_subscriptions').select('status, plan_interval, current_period_end, cancel_at_period_end').eq('user_id', userId).maybeSingle();
+    if (error) return fail(error);
+    return ok((data as ProSubscription | null) ?? null);
+  } catch (e) { return fail(e); }
+}
+
 export async function fetchProStatus(sb: SupabaseClient, userId: string): Promise<Result<boolean>> {
   try {
     const { data, error } = await sb.from('user_subscriptions').select('status, plan_interval, current_period_end, cancel_at_period_end').eq('user_id', userId).maybeSingle();
