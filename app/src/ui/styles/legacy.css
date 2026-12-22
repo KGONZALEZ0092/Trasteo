@@ -941,3 +941,10 @@
   transition: background-color 0.2s ease;
 }
 body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
+
+/* Juegos: en el móvil caben en la pantalla sin desplazarse (el área de juego se adapta al alto que queda). */
+@media (max-width: 1023px) {
+  body:not(.bn-hide) #view-game, body:not(.bn-hide) #view-eco, body:not(.bn-hide) #view-dosmanos { flex: none; height: calc(100dvh - 70px - var(--sab)); padding-bottom: 0; overflow: hidden; }
+  body.bn-hide #view-game, body.bn-hide #view-eco, body.bn-hide #view-dosmanos { flex: none; height: 100dvh; overflow: hidden; }
+  #app-shell:has(#view-game, #view-eco, #view-dosmanos) { min-height: 0; }
+}
