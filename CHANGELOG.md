@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Dos manos: todos los ritmos de Aprende] · 22/12/2026
+- El selector de patrones incluye los 50 ritmos de Aprende › Ritmos, agrupados por estilo, con su tempo. Carril grave = acentos del ritmo; carril agudo = el resto del rasgueo.
+
 ## [Dos manos: sonido potente] · 22/12/2026
 - Botón «Sonido potente» (activo por defecto): bombo de concierto fortísimo + bombo, y caja a tope + látigo, grabados (VCSL, CC0), con compresor.
 - Arreglo: los juegos de percusión no descodificaban los sonidos grabados y sonaba la síntesis; ahora usan las grabaciones.
