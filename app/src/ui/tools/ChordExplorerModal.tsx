@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { playChordAudio } from '../../audio/chordSound';
 import { SpeedToggle, type Speed } from '../learn/SpeedToggle';
-import { TONES, saveTone, savedTone } from '../learn/guitarTones';
+import { ToneSelect, saveTone, savedTone } from '../learn/guitarTones';
 import { playGuitarNotes, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import {
   ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
@@ -171,13 +171,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
 
         {tab === 'arpeggios' && (
           <div id="explorer-arpeggios-panel" className="flex-1 overflow-y-auto pr-0.5 space-y-2.5">
-            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label={tx('Instrumento')}>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Instrumento')}</span>
-              {TONES.map((o) => (
-                <button key={o.id} type="button" data-tone={o.id} aria-pressed={gtr === o.id} onClick={() => { setGtr(o.id); saveTone(o.id); stopGuitar(); }}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition ${gtr === o.id ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(o.label)}</button>
-              ))}
-            </div>
+            <ToneSelect value={gtr} onChange={(t) => { setGtr(t); saveTone(t); stopGuitar(); }} tx={tx} />
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1 shrink-0">{tx('Acorde base:')}</span>
               {ARPEGGIO_QUICK_CHORDS.map((ch) => (
