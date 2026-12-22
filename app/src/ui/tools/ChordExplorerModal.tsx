@@ -151,7 +151,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                 <button key={i} type="button" aria-pressed={i === vIdx} onClick={() => { setVoicing(i); sound(chord); }}
                   className={`rounded-xl border-2 ${i === vIdx ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white hover:border-amber-300'} p-1.5 flex flex-col items-center transition`}>
                   <ChordDiagram key={accentKey} chord={chord} inst="guitar" compact shape={v.shape} leftHanded={prefs.leftHanded} accentKey={accentKey} />
-                  <span className="text-[10px] font-bold text-stone-700 leading-tight mt-1 text-center">{v.name}</span>
+                  <span className="text-[10px] font-bold text-stone-700 leading-tight mt-1 text-center">{tx(v.name)}</span>
                 </button>
               ))}
             </div>
