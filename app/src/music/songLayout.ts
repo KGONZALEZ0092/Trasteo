@@ -35,6 +35,8 @@ export interface SongLayout {
   lines: SongLine[];
   /** Acordes distintos en orden de aparición (para la tira de diagramas y el entrenador). */
   uniqueChords: string[];
+  /** Todos los acordes en el orden en que suenan (sin repetir el mismo dos veces seguidas), para «Cómo tocarla». */
+  chordSequence: string[];
 }
 
 /** Tonalidad mostrada en la cabecera y si los acordes deben escribirse con bemoles. */
@@ -85,7 +87,9 @@ export function layoutSong(content: string, opts: LayoutOptions): SongLayout {
     lyric += rawLine.slice(lastPos);
     return { kind: 'chords', index, segments, lyric, chords };
   });
-  return { lines: out, uniqueChords };
+  const chordSequence: string[] = [];
+  for (const l of out) if (l.kind === 'chords') for (const c of l.chords) if (c && c !== chordSequence[chordSequence.length - 1]) chordSequence.push(c);
+  return { lines: out, uniqueChords, chordSequence };
 }
 
 /**

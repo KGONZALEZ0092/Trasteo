@@ -35,10 +35,10 @@ describe('sugerencias por etiqueta', () => {
     expect([s.rhythm.id, s.arpeggio.id, s.tag]).toEqual(['universal', 'pima', null]);
     expect(suggestForTags([]).tag).toBeNull();
   });
-  it('el ritmo suena con los acordes de la canción (sin repetir, hasta 4)', () => {
+  it('el ritmo suena con todos los acordes de la canción en orden', () => {
     const r = RHYTHM_LIBRARY.find((x) => x.id === 'solea')!; // usa armonía por pasos (harm)
-    const withSong = rhythmWithSongChords(r, ['Am', 'G', 'Am', 'F', 'E', 'Dm']);
-    expect(withSong.bars).toEqual(['Am', 'G', 'F', 'E']);
+    const withSong = rhythmWithSongChords(r, ['Am', 'G', 'G', 'Am', 'F', 'E', 'Dm']);
+    expect(withSong.bars).toEqual(['Am', 'G', 'Am', 'F', 'E', 'Dm']);
     expect(withSong.harm).toBeUndefined();
     const freqs = new Set(rhythmDemo(withSong, 4).events.filter((e) => e.kind === 'string').map((e) => (e as { freq: number }).freq));
     expect(freqs.size).toBeGreaterThan(5);
