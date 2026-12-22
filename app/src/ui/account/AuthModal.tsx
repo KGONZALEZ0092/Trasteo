@@ -45,7 +45,9 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
         <h3 id="auth-modal-title" className="text-sm font-bold">{t('accountTitle')}</h3>
         <button type="button" onClick={onClose} className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title={tx('Cerrar')} aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
-      {user ? (
+      {user === undefined ? (
+        <div className="py-6 text-center text-xs text-stone-500" aria-live="polite"><i className="fa-solid fa-circle-notch fa-spin mr-1.5" aria-hidden="true"></i>{tx('Comprobando tu sesión…')}</div>
+      ) : user ? (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">

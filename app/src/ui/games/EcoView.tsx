@@ -1,14 +1,17 @@
 // Eco rítmico (llamada y respuesta): cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases (Escucha) y tú lo
 // repites en los compases siguientes (Respuesta). Al final de cada ronda se comparan tus golpes con los del patrón.
+import { getSupabase } from '../../data/supabase';
+import { syncWeeklyTasks } from '../../features/progress/weekly';
+import { useOptionalAuth } from '../../state/auth';
 import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
 import {
   AudioScheduler, ECO_PRESETS, GRADE_COLOR, GRADE_LABEL, accuracy, addResult, audio, ecoPattern, matchTaps, meanDev, newStats, playPerc,
-  rng, saveRecord, seedFrom, tapTime, todaySeed, type EcoLevel, type EcoPattern, type Grade, type ScheduledEvent, type Stats,
+  percProgress, rng, saveRecord, seedFrom, takePercStart, tapTime, todaySeed, type EcoLevel, type EcoPattern, type Grade, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
 
-type Phase = 'idle' | 'count' | 'listen' | 'answer' | 'result' | 'done';
+type Phase = 'idle' | 'count' | 'listen' | 'prep' | 'answer' | 'result' | 'done';
 const ROUNDS = 6;
 const LEVELS: [EcoLevel, string][] = [['facil', 'Fácil'], ['medio', 'Medio'], ['dificil', 'Difícil']];
 type Row = ReturnType<typeof matchTaps>[number];
@@ -16,8 +19,10 @@ type Row = ReturnType<typeof matchTaps>[number];
 export function EcoView({ onBack }: { onBack(): void }) {
   const { tr, store, toast } = usePrefs();
   const { tx } = tr;
-  const [level, setLevel] = useState<EcoLevel>('facil');
-  const [daily, setDaily] = useState(false);
+  const start0 = useRef(takePercStart('eco'));
+  const [level, setLevel] = useState<EcoLevel>(() => (['facil', 'medio', 'dificil'].includes(start0.current?.ref ?? '') ? start0.current!.ref as EcoLevel : 'facil'));
+  const goal = start0.current?.goal;
+  const auth = useOptionalAuth();
   const [bpm, setBpm] = useState(80);
   const [phase, setPhase] = useState<Phase>('idle');
   const [beat, setBeat] = useState(-1);
@@ -26,9 +31,10 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [extra, setExtra] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [left, setLeft] = useState(3);
   const [, setTick] = useState(0);
   const stats = useRef<Stats>(newStats());
-  const R = useRef({ sch: null as AudioScheduler | null, raf: 0, rand: Math.random as () => number, t0: 0, listen: 0, answer: 0, end: 0, beatSec: 0.75, taps: [] as number[], pattern: null as EcoPattern | null });
+  const R = useRef({ sch: null as AudioScheduler | null, raf: 0, rand: Math.random as () => number, t0: 0, listen: 0, prep: 0, answer: 0, end: 0, beatSec: 0.75, taps: [] as number[], pattern: null as EcoPattern | null });
 
   const stopRun = () => { R.current.sch?.stop(); R.current.sch = null; cancelAnimationFrame(R.current.raf); };
   useEffect(() => () => stopRun(), []);
@@ -37,19 +43,23 @@ export function EcoView({ onBack }: { onBack(): void }) {
     const c = audio(); if (!c) return;
     stopRun();
     const b = 60 / bpm, bars = p.bars, len = bars * 4 * b;
-    const t0 = c.currentTime + 0.35, listen = t0 + 4 * b, answer = listen + len, end = answer + len + 0.25;
+    // Entre «Escucha» y «Tu turno», unos 3 segundos de preparación (en tiempos enteros, para no perder el pulso);
+    // los cuatro últimos tiempos suenan como cuenta de entrada.
+    const prepBeats = Math.max(4, Math.ceil(3 / b));
+    const t0 = c.currentTime + 0.35, listen = t0 + 4 * b, prep = listen + len, answer = prep + prepBeats * b, end = answer + len + 0.25;
     const ev: ScheduledEvent[] = [];
     for (let i = 0; i < 4; i++) ev.push({ t: t0 + i * b, sound: i === 0 ? 'accent' : 'click', vel: 1.5 });
     for (let i = 0; i < bars * 4; i++) { ev.push({ t: listen + i * b, sound: 'click', vel: 0.7 }); ev.push({ t: answer + i * b, sound: 'click', vel: 0.9 }); }
+    for (let i = prepBeats - 4; i < prepBeats; i++) ev.push({ t: prep + i * b, sound: i === prepBeats - 4 ? 'accent' : 'click', vel: 1.4 });
     for (const h of p.hits) ev.push({ t: listen + h * b, sound: 'high' });
-    Object.assign(R.current, { t0, listen, answer, end, beatSec: b, taps: [], pattern: p });
+    Object.assign(R.current, { t0, listen, prep, answer, end, beatSec: b, taps: [], pattern: p });
     R.current.sch = new AudioScheduler(c, ev); R.current.sch.start();
     setPattern(p); setRows([]); setExtra(0); setPhase('count');
     const frame = () => {
       const now = c.currentTime, X = R.current;
-      const ph: Phase = now < X.listen ? 'count' : now < X.answer ? 'listen' : 'answer';
-      const from = ph === 'count' ? X.t0 : ph === 'listen' ? X.listen : X.answer;
-      setPhase(ph); setBeat(Math.max(0, Math.floor((now - from) / X.beatSec)));
+      const ph: Phase = now < X.listen ? 'count' : now < X.prep ? 'listen' : now < X.answer ? 'prep' : 'answer';
+      const from = ph === 'count' ? X.t0 : ph === 'listen' ? X.listen : ph === 'prep' ? X.prep : X.answer;
+      setPhase(ph); setBeat(Math.max(0, Math.floor((now - from) / X.beatSec))); setLeft(Math.max(1, Math.ceil(X.answer - now)));
       if (now >= X.end) { finish(); return; }
       X.raf = requestAnimationFrame(frame);
     };
@@ -71,13 +81,16 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const newPattern = () => ecoPattern(level, R.current.rand);
   const startSession = () => {
     stats.current = newStats();
-    R.current.rand = daily ? rng(seedFrom(`eco-${level}-${todaySeed()}`)) : Math.random;
+    R.current.rand = rng(seedFrom(`eco-${level}-${todaySeed()}`)); // siempre el reto del día: los mismos patrones para todos hoy
     setRound(1); runRound(newPattern());
   };
   const next = () => {
     if (round >= ROUNDS) {
       const rec = saveRecord(store, 'eco', stats.current, level);
       if (rec) toast(tx('¡Nuevo récord en Eco rítmico!'));
+      const msgs = percProgress(store, stats.current, ['eco:' + level], ['eco']);
+      msgs.forEach((m, i) => setTimeout(() => toast(tx(m)), 1200 + i * 700));
+      if (msgs.length && auth?.user) void syncWeeklyTasks(getSupabase(), store);
       setPhase('done'); return;
     }
     setRound(round + 1); runRound(newPattern());
@@ -89,16 +102,16 @@ export function EcoView({ onBack }: { onBack(): void }) {
     const c = audio(); if (!c) return;
     playPerc(c, c.currentTime, 'high', 0.8);
     const X = R.current;
-    if (phase !== 'answer' && !(phase === 'listen' && c.currentTime > X.answer - 0.2)) return;
+    if (phase !== 'answer' && !(phase === 'prep' && c.currentTime > X.answer - 0.2)) return;
     X.taps.push(tapTime(c, ev));
     setFlash('#f59e0b'); window.setTimeout(() => setFlash(null), 90);
   };
   usePercKeys((_l, ev) => hit(ev), true);
 
   const s = stats.current;
-  const running = phase === 'count' || phase === 'listen' || phase === 'answer';
+  const running = phase === 'count' || phase === 'listen' || phase === 'prep' || phase === 'answer';
   const totalBeats = (pattern?.bars ?? 1) * 4;
-  const PH: Record<Phase, string> = { idle: 'Listo', count: 'Cuenta…', listen: 'Escucha', answer: '¡Tu turno!', result: 'Resultado', done: 'Fin' };
+  const PH: Record<Phase, string> = { idle: 'Listo', count: 'Cuenta…', listen: 'Escucha', prep: 'Prepárate…', answer: '¡Tu turno!', result: 'Resultado', done: 'Fin' };
   const pill = (on: boolean) => `px-2 py-1 rounded-md text-[11px] font-bold ${on ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300 hover:bg-zinc-800'}`;
   const dots = phase === 'count' ? 4 : totalBeats;
 
@@ -107,6 +120,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
       <PercHeader title="Eco rítmico" sub="Escucha el patrón y repítelo" onBack={() => { stopRun(); onBack(); }} tx={tx}
         right={<span className="text-[10px] font-mono text-zinc-400">{tx('Ronda')} {Math.max(1, round)}/{ROUNDS}</span>} />
       <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col">
+        {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Dificultad')}>
@@ -115,9 +129,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
             <BpmControl bpm={bpm} setBpm={setBpm} disabled={running} tx={tx} />
           </div>
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="flex items-center gap-1.5 text-[11px] text-zinc-300 font-bold">
-              <input type="checkbox" checked={daily} disabled={running} onChange={(e) => setDaily(e.target.checked)} />{tx('Reto del día')} <span className="font-mono text-zinc-500">({todaySeed()})</span>
-            </label>
+            <span className="text-[11px] text-zinc-300 font-bold"><i className="fa-solid fa-calendar-day text-amber-400 mr-1" aria-hidden="true"></i>{tx('Reto del día')} <span className="font-mono text-zinc-500">({todaySeed()})</span></span>
             <Calibrate tx={tx} />
           </div>
           <div className="flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-center text-[11px]">
@@ -130,7 +142,8 @@ export function EcoView({ onBack }: { onBack(): void }) {
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-center space-y-2" aria-live="polite">
           <div className={`text-lg font-extrabold ${phase === 'answer' ? 'text-amber-400' : phase === 'listen' ? 'text-sky-300' : 'text-zinc-200'}`}>{tx(PH[phase])}{phase === 'count' && beat >= 0 ? ` ${Math.min(4, beat + 1)}` : ''}</div>
           {pattern && <div className="text-[11px] text-zinc-400">{tx(pattern.name)} · {pattern.bars} {tx(pattern.bars === 1 ? 'compás' : 'compases')}</div>}
-          {running && (
+          {phase === 'prep' && <div id="eco-prep" className="text-5xl font-extrabold text-amber-400 font-mono leading-none">{left}</div>}
+          {running && phase !== 'prep' && (
             <div className="flex justify-center gap-1.5 flex-wrap">
               {Array.from({ length: dots }, (_, i) => <span key={i} className={`w-4 h-4 rounded-full ${i === beat ? (phase === 'answer' ? 'bg-amber-400' : phase === 'listen' ? 'bg-sky-400' : 'bg-zinc-200') : i % 4 === 0 ? 'bg-zinc-600' : 'bg-zinc-700'}`}></span>)}
             </div>

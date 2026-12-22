@@ -18,8 +18,10 @@ describe('Aprende · datos y lecciones', () => {
   it('lecciones, inglés, camino, niveles, oído y logros son los de la app actual', () => {
     expect(LESSONS.filter((l) => !l.v3)).toEqual(run('LESSONS_ES_COPY'));
     expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => k !== 'cifrado' && k !== 'tecnicas'))).toEqual(run('LESSONS_EN'));
-    expect(LEARN_PATH).toEqual(run('LEARN_PATH'));
-    expect(PATH_NODES).toEqual(run('PATH_NODES'));
+    // La v3 añade pasos de Eco rítmico y Dos dedos (v3: true); el resto es idéntico a la app clásica.
+    const classic = (u: typeof LEARN_PATH) => u.map((x) => ({ ...x, nodes: x.nodes.filter((n) => !n.v3) }));
+    expect(classic(LEARN_PATH)).toEqual(run('LEARN_PATH'));
+    expect(PATH_NODES.filter((n) => !n.v3).map(({ unit: _u, ...n }) => n)).toEqual((run('PATH_NODES') as { unit: number }[]).map(({ unit: _u, ...n }) => n));
     expect(LEVEL_OPTIONS).toEqual(run('LEVEL_OPTIONS'));
     expect([EAR_INTERVALS, EAR_CHORDS, EAR_LEVELS]).toEqual(run('[EAR_INTERVALS, EAR_CHORDS, EAR_LEVELS]'));
     expect(ACHIEVEMENTS.map(({ test: _t, ...a }) => a)).toEqual(run('ACHIEVEMENTS.map(({ test, ...a }) => a)'));
@@ -76,14 +78,20 @@ describe('Aprende · camino', () => {
       { pathStart: 1, lessons: { acordes: {} }, pathDone: { 'salto:universal': 'x', 'mastil:pop': 'x' } },
       { lessons: Object.fromEntries(LESSONS.map((l) => [l.id, {}])), pathDone: Object.fromEntries(PATH_NODES.filter((n) => n.type !== 'lesson').map((n) => [`${n.type}:${n.ref}`, 'x'])) },
     ];
-    for (const sc of states) {
-      run(`myScores = ${JSON.stringify(sc)}`);
-      expect(pathStartIndex(sc)).toBe(run('pathStartIndex()'));
+    // Los pasos nuevos de la v3 (Eco rítmico, Dos dedos) se dan por hechos: así el resto se compara con la app clásica.
+    const v3Done = Object.fromEntries(PATH_NODES.filter((n) => n.v3).map((n) => [`${n.type}:${n.ref}`, 'x']));
+    const classicIdx = PATH_NODES.map((n, i) => (n.v3 ? -1 : PATH_NODES.slice(0, i).filter((m) => !m.v3).length));
+    for (const sc0 of states) {
+      const sc = { ...sc0, pathDone: { ...((sc0.pathDone as object) ?? {}), ...v3Done } };
+      run(`myScores = ${JSON.stringify(sc0)}`);
+      expect(classicIdx[pathStartIndex(sc)]).toBe(run('pathStartIndex()'));
       PATH_NODES.forEach((n, i) => {
-        expect(pathIsDone(sc, n)).toBe(run(`pathIsDone(PATH_NODES[${i}])`));
-        expect(pathNodeUnlocked(sc, i)).toBe(run(`pathNodeUnlocked(${i})`));
+        if (n.v3) return;
+        const j = classicIdx[i];
+        expect(pathIsDone(sc, n)).toBe(run(`pathIsDone(PATH_NODES[${j}])`));
+        expect(pathNodeUnlocked(sc, i)).toBe(run(`pathNodeUnlocked(${j})`));
       });
-      for (const k of [1, 2, 3]) expect(pathNextNodes(sc, k)).toEqual(run(`pathNextNodes(${k})`));
+      for (const k of [1, 2, 3]) expect(pathNextNodes(sc, k).map((i) => classicIdx[i])).toEqual(run(`pathNextNodes(${k})`));
     }
   });
   it('superar un paso y elegir nivel se guardan como en la actual', () => {

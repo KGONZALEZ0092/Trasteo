@@ -51,7 +51,9 @@ describe('reto semanal (igual que la app actual)', () => {
       expect(isoWeekKey(d)).toBe(L.isoWeekKey(d));
     }
     // currentWeeklyChallenge de la app actual usa la fecha de hoy.
-    expect(plain(currentWeeklyChallenge())).toEqual(plain(L.currentWeeklyChallenge()));
+    // Mismo reto y mismas tareas, salvo la del Salto, que en la v3 pasa a Eco rítmico o Dos dedos.
+    const noSalto = (c: unknown) => { const x = plain(c) as { tasks: { k: string }[] }; return { ...x, tasks: x.tasks.filter((t) => !/^(salto|eco|dosdedos)/.test(t.k)) }; };
+    expect(noSalto(currentWeeklyChallenge())).toEqual(noSalto(L.currentWeeklyChallenge()));
     expect(WEEKLY_CHALLENGES).toHaveLength(12);
   });
   it('weeklyEvent marca la subida una vez y conserva el resto de trasteo_scores_v1', () => {
