@@ -10,3 +10,4 @@ Instrumentos de la Banda (todos CC0 1.0 Universal: dominio público, uso comerci
 - electric.mp3 (guitarra eléctrica Gretsch, limpia): «Black And Green Guitars», Karoryfer Samples,
   https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
 Generados con tools/audio/build-piano-sprite.mjs, build-drums-sprite.mjs y build-band-sprites.mjs.
+- drums.mp3, golpes 27-29 (Dos manos): VCSL (Versilian Community Sample Library, CC0): Bass Drum 2 «bassdrum_hit_ff», Snare Drum Modern 1 «Snare2_HitSN_v9», Slapstick «slapstick_rr1».
