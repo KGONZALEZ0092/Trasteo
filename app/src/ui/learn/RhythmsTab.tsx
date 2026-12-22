@@ -16,6 +16,7 @@ import { openView } from '../nav/legacy';
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
 let lastCat: RhythmCatId = 'pop';
 let lastTempo = 1;
+const chosenMix: Record<string, boolean> = {};
 const chosenVar: Record<string, number> = {};
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
 // Velocidad: deslizador continuo de muy lento (×0,4) a muy rápido (×2), con «Normal» en ×1.
@@ -43,6 +44,9 @@ export function RhythmsTab() {
   const restart = useRef(0);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
   const [vars, setVars] = useState<Record<string, number>>({ ...chosenVar });
+  // «Mezclar»: suenan todas las variaciones del ritmo, una por compás; la rejilla enseña la que está sonando.
+  const [mixed, setMixed] = useState<Record<string, boolean>>({ ...chosenMix });
+  const [liveVar, setLiveVar] = useState<Record<string, number>>({});
   const [playing, setPlaying] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
 
@@ -50,7 +54,7 @@ export function RhythmsTab() {
   const token = useRef(0);
   useEffect(() => { prefetchGuitar(); }, []);
   const stop = () => {
-    token.current++; stopGuitar();
+    token.current++; stopGuitar(); setLiveVar({});
     timers.current.forEach(clearTimeout); timers.current = [];
     document.querySelectorAll('.rhy-step-live').forEach((e) => e.classList.remove('rhy-step-live'));
     setPlaying(null);
@@ -68,7 +72,7 @@ export function RhythmsTab() {
     return () => clearTimeout(t);
   }, []);
 
-  const play = (id: string, o: { speed?: number; prog?: number | null; v?: number } = {}) => {
+  const play = (id: string, o: { speed?: number; prog?: number | null; v?: number; mix?: boolean } = {}) => {
     stop();
     const r0 = RHYTHM_LIBRARY.find((x) => x.id === id);
     if (!r0) return;
@@ -76,15 +80,19 @@ export function RhythmsTab() {
     const sp = o.speed ?? speed;
     const pi = o.prog === undefined ? progs[id] : o.prog;
     const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
-    const demo = rhythmDemo(r, 2, true, { tempo: sp, bars, flamenco: usesFlamencoStrum(r) });
+    const mix = (o.mix ?? mixed[id]) && !!RHYTHM_VARIATIONS[id]?.length;
+    const strums = mix ? [r0.strum, ...RHYTHM_VARIATIONS[id]!.map((v) => v[1])] : undefined;
+    const demo = rhythmDemo(r, 2, true, { tempo: sp, bars, flamenco: usesFlamencoStrum(r), strums });
+    const cycleLen = r.beats * r.sub;
     setPlaying(id);
     const my = token.current;
     // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
     void playStrumEvents(demo.events).then(() => { if (my === token.current) schedule(); });
-    const schedule = () => { for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
+    const schedule = () => { demo.steps.forEach((s, k) => timers.current.push(window.setTimeout(() => {
+      if (strums && k % cycleLen === 0) setLiveVar((o) => ({ ...o, [id]: Math.floor(k / cycleLen) % strums.length }));
       document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
       if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger);
-    }, s.at));
+    }, s.at)));
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
@@ -100,7 +108,8 @@ export function RhythmsTab() {
     setProgs({ ...chosenProg });
     play(id, { prog: next });
   };
-  const pickVar = (id: string, k: number) => { if (k) chosenVar[id] = k; else delete chosenVar[id]; setVars({ ...chosenVar }); play(id, { v: k }); };
+  const toggleMix = (id: string) => { const on = !mixed[id]; if (on) chosenMix[id] = true; else delete chosenMix[id]; setMixed({ ...chosenMix }); play(id, { mix: on }); };
+  const pickVar = (id: string, k: number) => { if (mixed[id]) { delete chosenMix[id]; setMixed({ ...chosenMix }); } if (k) chosenVar[id] = k; else delete chosenVar[id]; setVars({ ...chosenVar }); play(id, { v: k, mix: false }); };
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
   // Entrenar el ritmo en el Mástil: el mismo rasgueo (con la variación elegida), sus acordes y la velocidad.
   const practice = (id: string) => {
@@ -157,11 +166,13 @@ export function RhythmsTab() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-0.5">{tx('Variación')}</span>
               {[tx('Básico'), ...RHYTHM_VARIATIONS[r.id]!.map(([n]) => tx(n))].map((n, k) => (
                 <button key={k} type="button" data-var={k} aria-pressed={(vars[r.id] ?? 0) === k} onClick={() => pickVar(r.id, k)}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${(vars[r.id] ?? 0) === k ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{n}</button>
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${(mixed[r.id] ? liveVar[r.id] === k : (vars[r.id] ?? 0) === k) ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{n}</button>
               ))}
+              <button type="button" data-var-mix="" aria-pressed={!!mixed[r.id]} onClick={() => toggleMix(r.id)} title={tx('Suenan todas las variaciones, una por compás')}
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${mixed[r.id] ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700 hover:bg-amber-50'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>
             </div>
           )}
-          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, vars[r.id])) }} />
+          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id])) }} />
           <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s)) }} />
           {r.progs && r.progs.length > 0 && (
             <div className="mt-2" data-progs="">
