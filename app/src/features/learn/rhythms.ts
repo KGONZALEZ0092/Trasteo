@@ -34,6 +34,21 @@ export const usesFunkStrum = (r: Rhythm) => r.cat === 'groove' && r.id.startsWit
  *  mano izquierda (no un rasgueo abierto que se queda sonando). */
 export const SKANK_IDS = ['reggae', 'ska', 'onedrop', 'doubleskank', 'rocksteady'];
 export const usesSkankStrum = (r: Rhythm) => SKANK_IDS.includes(r.id);
+/** Comping de jazz (swing, blues de jazz, vals, pompe, samba): acordes cortos en las cuerdas centrales, que se
+ *  sueltan justo después del golpe. La bossa y la balada dejan sonar los acordes. */
+export const usesJazzComp = (r: Rhythm) => r.cat === 'jazz' && !['bossa', 'jazzballad'].includes(r.id);
+function jazzStrumAt(chord: string, dir: string, when: number, accent: boolean): RhythmEvent[] {
+  const v = getChordVoicings(chord)[0];
+  if (!v || dir === 'P') return rhythmStrumAt(chord, dir, when, accent, true);
+  const freqs = voicingFreqs(v.shape);
+  const strs = v.shape.map((f, i) => (f < 0 ? -1 : i)).filter((i) => i >= 0);
+  const notes = strs.map((st, k) => ({ st, f: freqs[k]! }));
+  // Sin la prima aguda: el sonido de jazz está en las cuerdas 2 a 5.
+  const mid = (notes.length > 4 ? notes.slice(-5, -1) : notes).slice(-4);
+  const order = dir === 'U' ? [...mid].reverse() : mid;
+  const dur = accent ? 0.3 : 0.2, vel = (accent ? 0.12 : 0.09) * (dir === 'U' ? 0.8 : 1);
+  return order.map((n, k) => ({ kind: 'string', freq: n.f, string: n.st, duration: dur, delay: when + k * 0.006, velocity: vel, staccato: true }));
+}
 function funkStrumAt(chord: string, dir: string, when: number, accent: boolean, skank = false): RhythmEvent[] {
   const v = getChordVoicings(chord)[0];
   if (!v) return rhythmStrumAt(chord, dir, when, accent, true);
@@ -151,7 +166,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     if (ch && ch !== '-') {
       const chord = rhythmChordAt(r, c, i, opts.bars);
       events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)
-        : withStrings && (usesFunkStrum(r) || usesSkankStrum(r)) ? funkStrumAt(chord, ch, when, acc, usesSkankStrum(r)) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
+        : withStrings && (usesFunkStrum(r) || usesSkankStrum(r)) ? funkStrumAt(chord, ch, when, acc, usesSkankStrum(r)) : withStrings && usesJazzComp(r) ? jazzStrumAt(chord, ch, when, acc) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
     }
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }
