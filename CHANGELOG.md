@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## [Dos manos y Eco rítmico: ritmos revisados y aspecto neón] · 22/12/2026
+- Dos manos: los ritmos se reparten como con dos manos en un cajón: grave = golpes hacia abajo y de bajo; agudo = golpes (✕) y golpes hacia arriba. Si un ritmo solo tiene un tipo de golpe (sevillanas…), el grave marca los acentos y el agudo el resto. Los ritmos de semicorcheas se simplifican a corcheas en el carril agudo.
+- Dos manos: el tempo de cada ritmo se pone al elegirlo y también al abrir el juego.
+- Cajón con grave y agudo mucho más diferenciados (más cuerpo en el grave, más chasquido en el agudo).
+- Dos manos y Eco rítmico con el aspecto del Héroe del Mástil: fichas neón con brillo, línea de golpe iluminada y pads con resplandor.
+
 ## [Dos manos con 5 instrumentos y Banda siempre abierta en Escalas] · 22/12/2026
 - El juego vuelve a llamarse «Dos manos» (en los 10 idiomas).
 - Dos manos: selector de instrumento con Batería, Cajón, Congas, Bongós y Trueno (potente), que sustituye al botón «Potente». Grabaciones CC0; la app recuerda la elección.
