@@ -71,6 +71,7 @@ function build(rid: string, aid: string, tag: string | null): Suggestion {
 
 /** El ritmo con los acordes de la canción (hasta 4, en orden de aparición) en lugar de los de su ejemplo. */
 export function rhythmWithSongChords(r: Rhythm, songChords: readonly string[]): Rhythm {
-  const bars = songChords.filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 4);
+  // Todos los acordes de la canción en su orden (sin repetir el mismo acorde dos compases seguidos).
+  const bars = songChords.filter((c, i, a) => c && c !== a[i - 1]);
   return bars.length ? { ...r, harm: undefined, bars } : r;
 }
