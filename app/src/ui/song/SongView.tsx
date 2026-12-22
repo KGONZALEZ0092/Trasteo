@@ -456,7 +456,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               </div>
             )}
           </div>
-          {!fullscreen && <SongSuggestions tags={song.tags} chords={layout.uniqueChords} />}
+          {!fullscreen && <SongSuggestions tags={song.tags} chords={layout.chordSequence} />}
         </div>
 
         <main id="song-content" ref={contentRef} className="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto">
