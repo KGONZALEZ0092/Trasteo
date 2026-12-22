@@ -30,14 +30,22 @@ export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number, bars?: str
 /** Funk: golpes cortos y secos sobre las 4 cuerdas agudas, y el ✕ como «chick» de cuerdas apagadas por la
  *  mano izquierda (no un golpe de percusión). Solo con la guitarra de la v3 (withStrings). */
 export const usesFunkStrum = (r: Rhythm) => r.cat === 'groove' && r.id.startsWith('funk');
-function funkStrumAt(chord: string, dir: string, when: number, accent: boolean): RhythmEvent[] {
+/** Reggae, ska y rocksteady: el «skank» es un golpe muy corto en las 3 cuerdas agudas, cortado en seco por la
+ *  mano izquierda (no un rasgueo abierto que se queda sonando). */
+export const SKANK_IDS = ['reggae', 'ska', 'onedrop', 'doubleskank', 'rocksteady'];
+export const usesSkankStrum = (r: Rhythm) => SKANK_IDS.includes(r.id);
+function funkStrumAt(chord: string, dir: string, when: number, accent: boolean, skank = false): RhythmEvent[] {
   const v = getChordVoicings(chord)[0];
   if (!v) return rhythmStrumAt(chord, dir, when, accent, true);
   const freqs = voicingFreqs(v.shape);
   const strs = v.shape.map((f, i) => (f < 0 ? -1 : i)).filter((i) => i >= 0);
-  const top = strs.map((st, k) => ({ st, f: freqs[k]! })).slice(-4);
+  const top = strs.map((st, k) => ({ st, f: freqs[k]! })).slice(skank ? -3 : -4);
   const out: RhythmEvent[] = [];
   const order = dir === 'U' ? [...top].reverse().slice(0, 3) : top;
+  if (skank && dir !== 'X' && dir !== 'P') {
+    order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: accent ? 0.12 : 0.09, delay: when + k * 0.003, velocity: accent ? 0.12 : 0.09 }));
+    return out;
+  }
   if (dir === 'X') {
     // Cuerdas apagadas: sonido muy corto, casi sin altura, con un pequeño barrido.
     top.slice(-3).forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: 0.03, delay: when + k * 0.003, velocity: accent ? 0.09 : 0.06 }));
@@ -135,12 +143,15 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     const acc = r.accents.includes(i);
     const strum = mixN ? opts.strums![c % mixN]! : r.strum;
     const ch = strum[i % strum.length]!;
-    if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
+    if (withStrings && usesSkankStrum(r)) {
+      // Reggae: nada en el 1; golpe de aro en el 3 («one drop»). Ska: caja en el 2 y el 4.
+      if (i % r.sub === 0) { const b = i / r.sub; const hit = r.id === 'ska' ? b % 2 === 1 : b === 2; drum(hit ? 'snare' : 'hihat', when, hit ? 0.07 : 0.03); }
+    } else if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
     if (ch && ch !== '-') {
       const chord = rhythmChordAt(r, c, i, opts.bars);
       events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)
-        : withStrings && usesFunkStrum(r) ? funkStrumAt(chord, ch, when, acc) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
+        : withStrings && (usesFunkStrum(r) || usesSkankStrum(r)) ? funkStrumAt(chord, ch, when, acc, usesSkankStrum(r)) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
     }
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Reggae más real] · 22/12/2026
+- Reggae, one drop, doble skank, ska y rocksteady: el skank es un golpe muy corto en las 3 cuerdas agudas, cortado en seco (antes era un rasgueo abierto que se quedaba sonando).
+- Percusión de la demostración: el reggae ya no marca el 1; golpe de aro en el 3 («one drop»). El ska lleva caja en el 2 y el 4.
+- Reggae, variación «Doble»: tres golpes arriba seguidos (imposibles de tocar) pasan a arriba-abajo-arriba.
+
 ## [Funk más real] · 22/12/2026
 - Ritmos de funk: golpes cortos y secos sobre las 4 cuerdas agudas (antes barrían las 6 cuerdas y sonaban 0,8 s, y se pisaban en las semicorcheas).
 - El ✕ del funk suena como cuerdas apagadas por la mano izquierda («chick»), en vez de un golpe de percusión.
