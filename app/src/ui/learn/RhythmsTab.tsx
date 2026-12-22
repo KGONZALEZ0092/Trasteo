@@ -9,7 +9,7 @@ import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, 
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
-import { TONES, saveTone, savedTone } from './guitarTones';
+import { ToneSelect, saveTone, savedTone } from './guitarTones';
 import { setRhythmPractice } from '../../features/games/mastil';
 import { openView } from '../nav/legacy';
 
@@ -128,13 +128,7 @@ export function RhythmsTab() {
           <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[10px] pointer-events-none" aria-hidden="true"></i>
         </span>
       </label>
-      <div className="flex items-center gap-1.5 mb-2 flex-wrap" role="group" aria-label={tx("Instrumento")}>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Instrumento')}</span>
-        {TONES.map((o) => (
-          <button key={o.id} type="button" data-tone={o.id} aria-pressed={gtr === o.id} onClick={() => chooseGtr(o.id)}
-            className={`px-2 py-1 rounded-lg text-[11px] font-bold border transition ${gtr === o.id ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(o.label)}</button>
-        ))}
-      </div>
+      <ToneSelect value={gtr} onChange={chooseGtr} tx={tx} />
       <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · ⟲ abanico · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
         <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
