@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Funk más real] · 22/12/2026
+- Ritmos de funk: golpes cortos y secos sobre las 4 cuerdas agudas (antes barrían las 6 cuerdas y sonaban 0,8 s, y se pisaban en las semicorcheas).
+- El ✕ del funk suena como cuerdas apagadas por la mano izquierda («chick»), en vez de un golpe de percusión.
+
 ## [Mezclar variaciones] · 22/12/2026
 - Ritmos: botón «Mezclar» junto a las variaciones; suenan todas, una por compás, y la rejilla y el botón muestran la que está sonando.
 - Banda: opción «Mezclar» en «Rasgueo»; cada compás la guitarra toca la siguiente variación del ritmo.

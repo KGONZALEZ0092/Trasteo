@@ -27,6 +27,28 @@ export function rhythmChordAt(r: Rhythm, cycleIdx: number, i: number, bars?: str
 
 /** withStrings: añade a cada nota la cuerda real del acorde (0 = Mi grave) para la guitarra de la v3; sin él,
  *  las notas son exactamente las de la app actual. */
+/** Funk: golpes cortos y secos sobre las 4 cuerdas agudas, y el ✕ como «chick» de cuerdas apagadas por la
+ *  mano izquierda (no un golpe de percusión). Solo con la guitarra de la v3 (withStrings). */
+export const usesFunkStrum = (r: Rhythm) => r.cat === 'groove' && r.id.startsWith('funk');
+function funkStrumAt(chord: string, dir: string, when: number, accent: boolean): RhythmEvent[] {
+  const v = getChordVoicings(chord)[0];
+  if (!v) return rhythmStrumAt(chord, dir, when, accent, true);
+  const freqs = voicingFreqs(v.shape);
+  const strs = v.shape.map((f, i) => (f < 0 ? -1 : i)).filter((i) => i >= 0);
+  const top = strs.map((st, k) => ({ st, f: freqs[k]! })).slice(-4);
+  const out: RhythmEvent[] = [];
+  const order = dir === 'U' ? [...top].reverse().slice(0, 3) : top;
+  if (dir === 'X') {
+    // Cuerdas apagadas: sonido muy corto, casi sin altura, con un pequeño barrido.
+    top.slice(-3).forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: 0.03, delay: when + k * 0.003, velocity: accent ? 0.09 : 0.06 }));
+    return out;
+  }
+  if (dir === 'P') { out.push({ kind: 'string', freq: freqs[0]!, string: strs[0], duration: 0.25, delay: when, velocity: 0.12 }); return out; }
+  const dur = accent ? 0.2 : 0.11, vel = (accent ? 0.13 : 0.09) * (dir === 'U' ? 0.85 : 1);
+  order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: dur, delay: when + k * 0.004, velocity: vel }));
+  return out;
+}
+
 export function rhythmStrumAt(chord: string, dir0: string, when: number, accent: boolean, withStrings = false): RhythmEvent[] {
   const dir = ({ a: 'D', p: 'D', u: 'U' } as Record<string, string>)[dir0] || dir0;
   const v = getChordVoicings(chord)[0];
@@ -117,7 +139,8 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
     if (ch && ch !== '-') {
       const chord = rhythmChordAt(r, c, i, opts.bars);
-      events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
+      events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)
+        : withStrings && usesFunkStrum(r) ? funkStrumAt(chord, ch, when, acc) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
     }
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });
   }
