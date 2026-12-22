@@ -184,7 +184,7 @@ function Shell() {
       }
       // El Salto ya no existe: sus pasos (Camino, rutina, reto semanal) se practican en el Mástil con ese mismo ritmo.
       const playRhythm = (p: RhythmPractice, goal: string, difficulty?: Difficulty) => {
-        const seq = p.chords.length ? p.chords : ['Am'];
+        const seq = p.chords.length ? p.chords : ['C'];
         openMastil({ style: registerRhythmStyle(p), chords: true, bpm: p.bpm, difficulty, song: { title: p.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq }, goal });
       };
       const dd = /^reto-dosdedos-([a-z0-9]+)$/.exec(v);
@@ -204,7 +204,7 @@ function Shell() {
         const r = RHYTHM_LIBRARY.find((x) => x.id === ritmo[1]); if (!r) return true;
         const p = takeRhythmPractice();
         if (p && p.id === r.id) {
-          const seq = p.chords.length ? p.chords : ['Am'];
+          const seq = p.chords.length ? p.chords : ['C'];
           openMastil({ style: registerRhythmStyle(p), chords: true, bpm: p.bpm, song: { title: p.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq }, goal: 'Toca el ritmo con tu guitarra siguiendo las flechas de cada nota' });
         } else if (r.mastil) openMastil({ style: r.mastil, chords: true });
         return true;
