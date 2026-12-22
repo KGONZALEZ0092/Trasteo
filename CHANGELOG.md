@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Más técnicas de mano en Ritmos] · 22/12/2026
+- Ritmos › Técnicas de mano: 6 técnicas nuevas con variaciones: Rasgueo de pulgar, Trémolo de índice, Rasgueo de tres (a-m-i), Apagado con la palma, Rasgueo con golpe y Alzapúa larga. Traducidas a los 10 idiomas.
+
 ## [«Cómo tocarla» con todos los acordes de la canción] · 22/12/2026
 - El ritmo y el arpegio de «Cómo tocarla» recorren todos los acordes de la canción en el orden en que aparecen (antes, solo los 4 primeros distintos). Un acorde que se repite seguido suena un solo compás.
 - Ritmos: las progresiones de más de 4 compases (como el blues de 12) se tocan enteras.
