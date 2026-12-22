@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## [Juegos de ritmo en retos y Camino; sin Salto; sesión] · 22/12/2026
+- Eco rítmico: siempre es el reto del día (sin casilla) y entre «Escucha» y «Tu turno» hay una cuenta atrás visible de 3 s, con cuenta de entrada.
+- «Dos manos» pasa a llamarse «Dos dedos».
+- Salto quitado de la app: fuera del menú de Juegos y de Héroe del Mástil. Sus pasos del Camino, el calentamiento y las pruebas del reto se practican en Héroe del Mástil con el mismo ritmo y cuentan igual.
+- Reto semanal: la tarea de ritmo de cada semana es de Eco rítmico o de Dos dedos.
+- Rutina de hoy: el calentamiento rota entre Héroe del Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos dedos.
+- Camino: 7 pasos nuevos de Eco rítmico y Dos dedos (meta: 70 % de precisión).
+- Sesión: al abrir la app con mala conexión ya no aparece la pantalla de iniciar sesión; se usa la sesión guardada mientras Supabase la confirma.
+
 ## [Dos manos: todos los ritmos de Aprende] · 22/12/2026
 - El selector de patrones incluye los 50 ritmos de Aprende › Ritmos, agrupados por estilo, con su tempo. Carril grave = acentos del ritmo; carril agudo = el resto del rasgueo.
 
