@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Ritmos: pop primero y velocidad continua] · 22/12/2026
+- «Pop, rock y balada» es el estilo por defecto y el primero del desplegable.
+- La velocidad se ajusta con un deslizador de muy lento (×0,4) a muy rápido (×2, antes el máximo era ×1,45); tocar el valor vuelve a ×1. Si está sonando, se reinicia con la nueva velocidad.
+
 ## [Entrenar ritmo en Héroe del Mástil] · 22/12/2026
 - El juego recibe los mismos acordes que suenan en Ritmos (sin progresión elegida, Do como en «Escuchar»; antes ponía La menor).
 - Patrón del ritmo dibujado igual que en Ritmos, en un panel flotante sobre la pista que se oculta con «Ocultar patrón» o la ✕ (se recuerda).
