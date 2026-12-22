@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Metrónomo en la v3] · 22/12/2026
+- El metrónomo de la canción pasa a la v3 (barra de controles de la canción y Banda de Escalas y Quintas): punto que late, BPM ±5, compás 4/4 ↔ 3/4 y «Tap» que ahora sí fija el tempo con tus toques (en la clásica solo mostraba un aviso). Recuerda el tempo y el compás. La Banda ya no lleva a Trasteo clásico para el metrónomo.
+
 ## [Dos manos y Eco rítmico: ritmos revisados y aspecto neón] · 22/12/2026
 - Dos manos: los ritmos se reparten como con dos manos en un cajón: grave = golpes hacia abajo y de bajo; agudo = golpes (✕) y golpes hacia arriba. Si un ritmo solo tiene un tipo de golpe (sevillanas…), el grave marca los acentos y el agudo el resto. Los ritmos de semicorcheas se simplifican a corcheas en el carril agudo.
 - Dos manos: el tempo de cada ritmo se pone al elegirlo y también al abrir el juego.

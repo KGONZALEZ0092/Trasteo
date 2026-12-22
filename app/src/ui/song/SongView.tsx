@@ -1,6 +1,7 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
+import { Metronome } from './Metronome';
 import { openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -355,7 +356,8 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               <button type="button" onClick={() => setChordsOnly((v) => !v)} aria-pressed={chordsOnly} title={tx('Solo acordes')}
                 className={`px-1.5 py-0.5 rounded-md border font-semibold text-[10px] shrink-0 ${chordsOnly ? 'bg-amber-500 text-zinc-950 border-amber-500' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx('Acordes')}</button>
             </div>
-            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-end gap-1 text-[10px]">
+            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-between gap-1 text-[10px]">
+              <Metronome tx={tx} />
               <div className="flex items-center gap-1 shrink-0">
                 <button type="button" onClick={() => setMetaOpen((v) => !v)} aria-expanded={metaOpen} title={tx('Versiones y etiquetas')}
                   className={metaOpen ? 'px-1.5 py-0.5 rounded-md bg-amber-600 border border-amber-700 text-white font-bold flex items-center gap-1 transition' : 'px-1.5 py-0.5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-bold flex items-center gap-1 hover:bg-amber-50 transition'}>
