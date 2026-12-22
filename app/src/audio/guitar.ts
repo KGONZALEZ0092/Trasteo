@@ -13,7 +13,7 @@ import { drumKit, electricGtr, nylonGtr, ukulele, type SpriteSampler } from './s
 
 export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64]; // Mi grave … Mi agudo (MIDI)
 
-export interface GuitarNote { freq: number; duration: number; delay: number; velocity: number; string?: number }
+export interface GuitarNote { freq: number; duration: number; delay: number; velocity: number; string?: number; staccato?: boolean }
 export interface SampleInfo { string: number; midi: number; layer: 'mid' | 'hard'; at: number; peak: number }
 export interface SampleManifest { rate: number; slot: number; lead: number; pre: number; samples: SampleInfo[] }
 
@@ -139,7 +139,10 @@ export function planGuitar(events: AnyEvent[], opts: { ring?: number; humanize?:
     const t = Math.max(0, e.delay + hum() * 0.002);
     const prev = last[string];
     if (prev && prev.end > t) { prev.end = Math.max(prev.t + 0.01, t); prev.cut = 0.015; }
-    const v: GuitarVoice = { t, string, midi, freq: e.freq, velocity: e.velocity * (1 + hum() * 0.08), end: t + Math.max(ring, e.duration) };
+    // staccato (funk, skank): la mano izquierda apaga la cuerda justo al acabar la nota; si no, la cuerda sigue sonando.
+    const stac = 'staccato' in e && !!e.staccato;
+    const v: GuitarVoice = { t, string, midi, freq: e.freq, velocity: e.velocity * (1 + hum() * 0.08), end: t + (stac ? e.duration : Math.max(ring, e.duration)) };
+    if (stac) v.cut = 0.012;
     voices.push(v); last[string] = v;
   }
   return { voices, mutes, drums };

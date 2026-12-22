@@ -12,7 +12,7 @@ export * from './rhythmData';
 
 export type DrumKind = 'snare' | 'hihat' | 'chuck';
 export type RhythmEvent =
-  | { kind: 'string'; freq: number; duration: number; delay: number; velocity: number; string?: number }
+  | { kind: 'string'; freq: number; duration: number; delay: number; velocity: number; string?: number; staccato?: boolean }
   | { kind: 'drum'; drum: DrumKind; delay: number; velocity: number };
 /** Paso visible de la demostración: casilla iluminada y movimiento de la mano. */
 export interface RhythmStep { at: number; i: number; ch: string; finger: string | null }
@@ -43,17 +43,17 @@ function funkStrumAt(chord: string, dir: string, when: number, accent: boolean, 
   const out: RhythmEvent[] = [];
   const order = dir === 'U' ? [...top].reverse().slice(0, 3) : top;
   if (skank && dir !== 'X' && dir !== 'P') {
-    order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: accent ? 0.12 : 0.09, delay: when + k * 0.003, velocity: accent ? 0.12 : 0.09 }));
+    order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: accent ? 0.12 : 0.09, delay: when + k * 0.003, velocity: accent ? 0.12 : 0.09, staccato: true }));
     return out;
   }
   if (dir === 'X') {
     // Cuerdas apagadas: sonido muy corto, casi sin altura, con un pequeño barrido.
-    top.slice(-3).forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: 0.03, delay: when + k * 0.003, velocity: accent ? 0.09 : 0.06 }));
+    top.slice(-3).forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: 0.03, delay: when + k * 0.003, velocity: accent ? 0.09 : 0.06, staccato: true }));
     return out;
   }
   if (dir === 'P') { out.push({ kind: 'string', freq: freqs[0]!, string: strs[0], duration: 0.25, delay: when, velocity: 0.12 }); return out; }
   const dur = accent ? 0.2 : 0.11, vel = (accent ? 0.13 : 0.09) * (dir === 'U' ? 0.85 : 1);
-  order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: dur, delay: when + k * 0.004, velocity: vel }));
+  order.forEach((n, k) => out.push({ kind: 'string', freq: n.f, string: n.st, duration: dur, delay: when + k * 0.004, velocity: vel, staccato: true }));
   return out;
 }
 

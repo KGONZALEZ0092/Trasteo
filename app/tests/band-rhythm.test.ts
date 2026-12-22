@@ -14,3 +14,15 @@ describe('Banda: rasgueo de Ritmos', () => {
     expect([...bandRhythmPattern('rumba', 0)!.acc]).toEqual([4, 12]);
   });
 });
+
+import { planGuitar } from '../src/audio/guitar';
+import { RHYTHM_LIBRARY, rhythmDemo } from '../src/features/learn/rhythms';
+describe('Funk y reggae: golpes cortados', () => {
+  it('las notas del skank y del funk se apagan enseguida (no suenan 1,5 s)', () => {
+    for (const id of ['reggae', 'onedrop', 'ska', 'funk', 'funkscratch']) {
+      const plan = planGuitar(rhythmDemo(RHYTHM_LIBRARY.find((r) => r.id === id)!, 2, true).events);
+      const longest = Math.max(...plan.voices.map((v) => v.end - v.t));
+      expect(longest, id).toBeLessThan(0.25);
+    }
+  });
+});
