@@ -14,10 +14,10 @@ import { guitarNoteAt, guitarReady } from './guitar';
 import { bassGtr, drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
 import { bandRhythmPattern, stemsFor } from '../features/band/bandStyles';
 
-export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean>; gtrVar?: number }
+export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean>; gtrVar?: number; vols?: Partial<Record<Stem, number>> }
 export interface BandTick { idx: number; chord: string; section: 'verse' | 'chorus' }
 
-interface Mix { ctx: AudioContext; master: GainNode; drums: GainNode; perc: GainNode; bass: AudioNode; gtr: GainNode; gtrDist: AudioNode; nylon: GainNode; keys: GainNode; lead: GainNode }
+interface Mix { ctx: AudioContext; master: GainNode; vol: Record<Stem | 'guitarDist', GainNode>; drums: GainNode; perc: GainNode; bass: AudioNode; gtr: GainNode; gtrDist: AudioNode; nylon: GainNode; keys: GainNode; lead: GainNode }
 
 let mix: Mix | null = null;
 let timer: number | null = null;
@@ -66,8 +66,27 @@ function getMix(ctx: AudioContext): Mix {
   // Bajo eléctrico grabado (sin el siseo de las cuerdas).
   const bassBus = mk(1.1, 0, 0);
   const bassLp = ctx.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 2400; bassLp.connect(bassBus);
-  mix = { ctx, master, drums: mk(0.95, 0.12, 0), perc: mk(0.75, 0.2, 0.25), bass: bassLp, gtr, gtrDist: pre, nylon: mk(1, 0.3, 0.22), keys: mk(0.85, 0.35, 0.18), lead: mk(0.7, 0.4, -0.1) };
+  const buses = { drums: mk(0.95, 0.12, 0), perc: mk(0.75, 0.2, 0.25), nylon: mk(1, 0.3, 0.22), keys: mk(0.85, 0.35, 0.18), lead: mk(0.7, 0.4, -0.1) };
+  // Volumen propio de cada instrumento, delante de su bus.
+  const vg = (to: AudioNode) => { const g = ctx.createGain(); g.connect(to); return g; };
+  const vol = {
+    drums: vg(buses.drums), cajon: vg(buses.perc), congas: vg(buses.perc), perc: vg(buses.perc), bass: vg(bassLp),
+    guitar: vg(gtr), guitarDist: vg(pre), nylon: vg(buses.nylon), piano: vg(buses.keys), epiano: vg(buses.keys),
+    vibes: vg(buses.keys), harmonica: vg(buses.lead), sax: vg(buses.lead),
+  } as Record<Stem | 'guitarDist', GainNode>;
+  mix = { ctx, master, vol, drums: vol.drums, perc: vol.perc, bass: vol.bass, gtr: vol.guitar, gtrDist: vol.guitarDist, nylon: vol.nylon, keys: buses.keys, lead: buses.lead };
+  applyVols();
   return mix;
+}
+
+/** Volumen de cada instrumento (1 = normal, 0 a 1,5), también mientras suena. */
+function applyVols() {
+  if (!mix) return;
+  const t = mix.ctx.currentTime;
+  for (const k of Object.keys(mix.vol) as (Stem | 'guitarDist')[]) {
+    const v = cfg.vols?.[k === 'guitarDist' ? 'guitar' : k] ?? 1;
+    mix.vol[k].gain.setTargetAtTime(Math.max(0, Math.min(1.5, v)), t, 0.03);
+  }
 }
 
 function env(ctx: AudioContext, node: AudioNode, when: number, a: number, peak: number, dec: number, sustain = 0.0001, release = 0): GainNode {
@@ -288,7 +307,7 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
   const percOn = st.perc;
   if (fillBar && (drumsOn || cajonOn)) {
     const k = s - (barSteps - S.sub * 2);
-    if (cajonOn) cajon(ctx, t + hum(), 0.6 + 0.04 * k, m.perc, k % 2 === 1);
+    if (cajonOn) cajon(ctx, t + hum(), 0.6 + 0.04 * k, m.vol.cajon, k % 2 === 1);
     if (drumsOn) {
       if (s % 2 === 0 || S.sub === 3) tom(ctx, t + hum(), 0.7, m.drums, [220, 180, 150, 120, 100, 90][Math.max(0, Math.floor(k / 2)) % 6]!);
       else snare(ctx, t + hum(), 0.5, m.drums);
@@ -307,11 +326,11 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
     // Cajón: su patrón en la rumba; en los demás estilos sigue al bombo y la caja (versión acústica).
     if (cajonOn) {
       if (S.percussion === 'cajon') {
-        if (on(D.cajB)) cajon(ctx, t + hum(), 0.95, m.perc, false);
-        if (on(D.cajS)) cajon(ctx, t + hum(), 0.85, m.perc, true);
+        if (on(D.cajB)) cajon(ctx, t + hum(), 0.95, m.vol.cajon, false);
+        if (on(D.cajS)) cajon(ctx, t + hum(), 0.85, m.vol.cajon, true);
       } else {
-        if (on(D.k)) cajon(ctx, t + hum(), 0.9, m.perc, false);
-        if (on(D.s) || on(D.rim)) cajon(ctx, t + hum(), 0.8, m.perc, true);
+        if (on(D.k)) cajon(ctx, t + hum(), 0.9, m.vol.cajon, false);
+        if (on(D.s) || on(D.rim)) cajon(ctx, t + hum(), 0.8, m.vol.cajon, true);
       }
     }
     // Percusión menor: shaker, güiro y palmas del estilo; si no tiene, pandereta en los tiempos 2 y 4.
@@ -329,12 +348,12 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
     if (st.congas) {
       const c = TUMBAO[Math.floor((s / barSteps) * 16) % 16];
       if (s % Math.max(1, barSteps / 16) === 0 || barSteps < 16) {
-        if (c === 'h') hit(ctx, t + hum(), HIT.congaMute, 0.35, m.perc);
-        else if (c === 's') hit(ctx, t + hum(), HIT.congaMute, 0.9, m.perc);
-        else if (c === 'o') hit(ctx, t + hum(), HIT.conga, 0.8, m.perc);
-        else if (c === 'O') hit(ctx, t + hum(), HIT.tumba, 0.85, m.perc);
+        if (c === 'h') hit(ctx, t + hum(), HIT.congaMute, 0.35, m.vol.congas);
+        else if (c === 's') hit(ctx, t + hum(), HIT.congaMute, 0.9, m.vol.congas);
+        else if (c === 'o') hit(ctx, t + hum(), HIT.conga, 0.8, m.vol.congas);
+        else if (c === 'O') hit(ctx, t + hum(), HIT.tumba, 0.85, m.vol.congas);
       }
-      if (section === 'chorus' && s % (S.sub / 2 || 1) === 0 && S.sub % 2 === 0) hit(ctx, t + hum(), (s / (S.sub / 2)) % 2 ? HIT.bongoLo : HIT.bongoHi, 0.35 * accent, m.perc);
+      if (section === 'chorus' && s % (S.sub / 2 || 1) === 0 && S.sub % 2 === 0) hit(ctx, t + hum(), (s / (S.sub / 2)) % 2 ? HIT.bongoLo : HIT.bongoHi, 0.35 * accent, m.vol.congas);
     }
     if (st.drums && S.percussion && on(D.k)) kick(ctx, t, 0.6, m.drums);
     if (st.drums && S.percussion && on(D.s)) snare(ctx, t, 0.6, m.drums);
@@ -381,7 +400,7 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
       } else if (G.mode === 'power') {
         [voic[0]!, voic[0]! * 1.4983, voic[0]! * 2].forEach((f, i) => pluck(ctx, t + i * 0.004, f, Math.min(5, first + i), v * 0.9, 0.5, { mute: section === 'chorus' ? 0 : 0.16, dist: true }));
       } else if (G.mode === 'skank') {
-        if (ch === 'X' && cfg.style === 'cumbia') noise(ctx, t, 0.04, 'bandpass', 1900, 1, 0.2, m.gtr, 0.04);
+        if (ch === 'X' && cfg.style === 'cumbia') noise(ctx, t, 0.04, 'bandpass', 1900, 1, 0.2, gtrNow === 'nylon' ? m.vol.nylon : m.vol.guitar, 0.04);
         voic.slice(-3).forEach((f, i) => pluck(ctx, t + i * 0.004, f, 3 + i, v, 0.5, { mute: 0.11 }));
       } else if (G.mode === 'funk') {
         if (ch === 'X') strum(ctx, t, chord, 'D', v * 0.5, 0.3, { mute: 0.03, spread: 0.003 });
@@ -395,7 +414,7 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
         else voic.slice(-4).forEach((f, i) => pluck(ctx, t + i * 0.002, f, 2 + i, v * 0.7, 0.6, { mute: 0.3 }));
       } else {
         if (ch === 'P') pluck(ctx, t, voic[0]!, first, v * 1.1, 0.8);
-        else if (ch === 'X') { strum(ctx, t, chord, 'D', v * 0.45, 0.2, { mute: 0.035, spread: 0.004 }); noise(ctx, t, 0.05, 'bandpass', 1800, 1, 0.18, m.gtr, 0.05); }
+        else if (ch === 'X') { strum(ctx, t, chord, 'D', v * 0.45, 0.2, { mute: 0.035, spread: 0.004 }); noise(ctx, t, 0.05, 'bandpass', 1800, 1, 0.18, gtrNow === 'nylon' ? m.vol.nylon : m.vol.guitar, 0.05); }
         else strum(ctx, t + hum(), chord, ch, v, cfg.style === 'rumba' ? 0.9 : 1.6);
       }
     }
@@ -412,30 +431,30 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
     let K = S.keys.mode;
     if (K === 'none') K = 'pad';
     if (K === 'organ' && inst === piano) K = 'pad';
-    if (K === 'pad' && s === 0) keysChord(ctx, t, chord, barDur * (perBar === 2 ? 0.5 : 1), section === 'chorus' ? 1 : 0.7, m.keys, 'pad', inst);
-    else if (K === 'pad' && perBar === 2 && s === barSteps / 2) keysChord(ctx, t, chord, barDur * 0.5, section === 'chorus' ? 1 : 0.7, m.keys, 'pad', inst);
-    else if (K === 'organ' && (section === 'chorus' ? s === 0 : s === 0 && songBar % 2 === 0)) keysChord(ctx, t, chord, barDur * (section === 'chorus' ? 0.95 : 1.9), 0.8, m.keys, 'organ', inst);
-    else if (K === 'rhodes' && (s === 0 || s === 6 || (s === 10 && section === 'chorus'))) keysChord(ctx, t + hum(), chord, stepDur * 3, 0.9, m.keys, 'rhodes', inst);
-    else if (K === 'stab' && section === 'chorus' && (s === 6 || s === 14)) keysChord(ctx, t, chord, 0.15, 0.9, m.keys, 'stab', inst);
-    else if (K === 'bubble' && (s % 8 === 6 || s % 8 === 7)) keysChord(ctx, t, chord, stepDur * 0.7, 0.6, m.keys, 'stab', inst);
+    if (K === 'pad' && s === 0) keysChord(ctx, t, chord, barDur * (perBar === 2 ? 0.5 : 1), section === 'chorus' ? 1 : 0.7, inst === piano ? m.vol.piano : m.vol.epiano, 'pad', inst);
+    else if (K === 'pad' && perBar === 2 && s === barSteps / 2) keysChord(ctx, t, chord, barDur * 0.5, section === 'chorus' ? 1 : 0.7, inst === piano ? m.vol.piano : m.vol.epiano, 'pad', inst);
+    else if (K === 'organ' && (section === 'chorus' ? s === 0 : s === 0 && songBar % 2 === 0)) keysChord(ctx, t, chord, barDur * (section === 'chorus' ? 0.95 : 1.9), 0.8, inst === piano ? m.vol.piano : m.vol.epiano, 'organ', inst);
+    else if (K === 'rhodes' && (s === 0 || s === 6 || (s === 10 && section === 'chorus'))) keysChord(ctx, t + hum(), chord, stepDur * 3, 0.9, inst === piano ? m.vol.piano : m.vol.epiano, 'rhodes', inst);
+    else if (K === 'stab' && section === 'chorus' && (s === 6 || s === 14)) keysChord(ctx, t, chord, 0.15, 0.9, inst === piano ? m.vol.piano : m.vol.epiano, 'stab', inst);
+    else if (K === 'bubble' && (s % 8 === 6 || s % 8 === 7)) keysChord(ctx, t, chord, stepDur * 0.7, 0.6, inst === piano ? m.vol.piano : m.vol.epiano, 'stab', inst);
   }
   const notes = getChordNotes(chord);
   const near = (n: string, oct: number) => fToMidi(noteToFreq(n, oct));
   // Vibráfono: notas del acorde en los tiempos fuertes, suaves.
   if (st.vibes && (s === 0 || (S.beats === 4 && s === barSteps / 2))) {
-    [notes[1] || notes[0]!, notes[2] || notes[0]!, notes[0]!].forEach((n, i) => sampled(ctx, vibes, t + i * stepDur, near(n, i === 2 ? 5 : 4), 0.12, 1.2, m.keys, 0.5));
+    [notes[1] || notes[0]!, notes[2] || notes[0]!, notes[0]!].forEach((n, i) => sampled(ctx, vibes, t + i * stepDur, near(n, i === 2 ? 5 : 4), 0.12, 1.2, m.vol.vibes, 0.5));
   }
   // Armónica: el acorde mantenido en el estribillo; tercera y raíz largas cada dos compases en la estrofa.
   if (st.harmonica && s === 0) {
     const dur = Math.min(1.8, barDur * 0.9);
-    if (section === 'chorus') notes.slice(0, 3).forEach((n) => sampled(ctx, harmonica, t, near(n, 4) < 60 ? near(n, 5) : near(n, 4), 0.09, dur, m.lead, 0.2));
-    else if (songBar % 2 === 0) [notes[0]!, notes[1] || notes[0]!].forEach((n) => sampled(ctx, harmonica, t, near(n, 4) < 60 ? near(n, 5) : near(n, 4), 0.08, Math.min(1.8, barDur * 1.8), m.lead, 0.3));
+    if (section === 'chorus') notes.slice(0, 3).forEach((n) => sampled(ctx, harmonica, t, near(n, 4) < 60 ? near(n, 5) : near(n, 4), 0.09, dur, m.vol.harmonica, 0.2));
+    else if (songBar % 2 === 0) [notes[0]!, notes[1] || notes[0]!].forEach((n) => sampled(ctx, harmonica, t, near(n, 4) < 60 ? near(n, 5) : near(n, 4), 0.08, Math.min(1.8, barDur * 1.8), m.vol.harmonica, 0.3));
   }
   // Saxo: nota larga (la tercera) cada dos compases en la estrofa; respuestas cortas en el estribillo.
   if (st.sax) {
     const third = notes[1] || notes[0]!;
-    if (section === 'verse' && s === 0 && songBar % 2 === 0) sampled(ctx, tenorSax, t, near(third, 3) < 52 ? near(third, 4) : near(third, 3), 0.16, Math.min(1.8, barDur * 1.8), m.lead, 0.25);
-    if (section === 'chorus' && S.beats === 4 && (s === 6 || s === 10)) sampled(ctx, tenorSax, t + hum(), near(s === 6 ? notes[2] || notes[0]! : notes[0]!, 4), 0.17, stepDur * 1.6, m.lead, 0.08);
+    if (section === 'verse' && s === 0 && songBar % 2 === 0) sampled(ctx, tenorSax, t, near(third, 3) < 52 ? near(third, 4) : near(third, 3), 0.16, Math.min(1.8, barDur * 1.8), m.vol.sax, 0.25);
+    if (section === 'chorus' && S.beats === 4 && (s === 6 || s === 10)) sampled(ctx, tenorSax, t + hum(), near(s === 6 ? notes[2] || notes[0]! : notes[0]!, 4), 0.17, stepDur * 1.6, m.vol.sax, 0.08);
   }
 }
 
@@ -470,7 +489,7 @@ export const isBandPlaying = () => timer != null;
 /** Empieza a descargar los instrumentos al abrir la Banda. */
 export function prefetchBand(): void { SAMPLERS.forEach((x) => x.prefetch()); }
 /** Cambia estilo, tempo, velocidad o instrumentos (también mientras suena). */
-export function setBandConfig(c: Partial<BandConfig>): void { cfg = { ...cfg, ...c, stems: { ...cfg.stems, ...(c.stems ?? {}) } }; }
+export function setBandConfig(c: Partial<BandConfig>): void { cfg = { ...cfg, ...c, stems: { ...cfg.stems, ...(c.stems ?? {}) } }; applyVols(); }
 
 export function startBand(chords: string[], c: BandConfig, cb: (t: BandTick | null) => void): void {
   stopBand();
