@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Instrumento: desplegable y una sola clásica] · 22/12/2026
+- Ritmos y Arpegios: el instrumento se elige en un desplegable (Clásica, Acústica, Eléctrica, Ukelele).
+- Quitada la antigua «Clásica» (nailon sin más); la «Española» pasa a llamarse «Clásica». Quien tenía la antigua elegida pasa a la nueva.
+
 ## [Volumen por instrumento y audio al volver a la app] · 22/12/2026
 - Banda: «Volumen de cada instrumento» con un deslizador por instrumento encendido (0–150 %), también mientras suena; se recuerda.
 - Audio: al volver a Trasteo desde otra app (iPhone) el sonido se reanuda en el primer toque; si el sistema no lo deja, se crea un audio nuevo. Antes se quedaba mudo porque el estado «interrupted» no se reanudaba.
