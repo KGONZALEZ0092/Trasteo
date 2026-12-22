@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { rhythmGridHtml } from '../../features/learn/rhythms';
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { micSource } from '../../audio/micInput';
@@ -8,7 +9,7 @@ import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick }
 import { getSupabase } from '../../data/supabase';
 import {
   DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
-  readGameSettings, readMicLatency, strumPreview, type Difficulty, type GameAudio, type ItemMode, type SongChords,
+  practiceRhythm, readGameSettings, readMicLatency, strumPreview, type Difficulty, type GameAudio, type ItemMode, type SongChords,
 } from '../../features/games/mastil';
 import { MastilMic } from '../../features/games/mastilMic';
 import { pushUserScores, recordGameScore } from '../../features/games/scores';
@@ -285,6 +286,10 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   }, [hitLane, toggleLoop]);
 
   const cfg = game.cfg();
+  // Practicando un ritmo de Aprende: su patrón, dibujado igual que en Ritmos, en un panel flotante que se oculta.
+  const practiced = practiceRhythm(game.style);
+  const [showPattern, setShowPattern] = useState(() => localStorage.getItem('trasteo_gh_pattern') !== '0');
+  const togglePattern = () => setShowPattern((v) => { localStorage.setItem('trasteo_gh_pattern', v ? '0' : '1'); return !v; });
   const diag = (label: string) => ({ __html: chordDiagramSvg(label, 'guitar', { compact: true, darkBoard: true, leftHanded: prefs.leftHanded, accent: (s) => accentHex(s) }) });
   const isSong = game.scale === 'song';
   const MODE_ON = 'py-1.5 rounded-lg bg-amber-500 text-zinc-950 font-extrabold text-[11px] transition';
@@ -360,7 +365,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="hidden sm:inline text-[8px] font-mono text-zinc-400 whitespace-nowrap">↓Baja ↑Sube ✕Golpe ♩Bajo</span>
-              <div id="gh-rhythm-preview" className="font-mono text-[10px] font-extrabold tracking-wider text-emerald-300">{strumPreview(cfg)}</div>
+              {!practiced && <div id="gh-rhythm-preview" className="font-mono text-[10px] font-extrabold tracking-wider text-emerald-300">{strumPreview(cfg)}</div>}
+              {practiced && <button type="button" id="gh-pattern-toggle" onClick={() => togglePattern()} aria-pressed={showPattern} className="px-2 py-0.5 rounded-md bg-amber-500 text-zinc-950 font-extrabold text-[10px]"><i className="fa-solid fa-table-cells mr-1" aria-hidden="true"></i>{tx(showPattern ? 'Ocultar patrón' : 'Ver patrón')}</button>}
             </div>
           </div>
         </div>
@@ -392,6 +398,15 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
           <div id="gh-fx-layer" ref={fxLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
           <div id="gh-notes-layer" ref={notesLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
+          {practiced && showPattern && (
+            <div id="gh-pattern-float" role="region" aria-label={tx('Patrón rítmico')} className="absolute z-30 top-1.5 left-1.5 right-1.5 bg-[#FFFDF9]/95 text-stone-900 border-2 border-amber-400 rounded-xl shadow-2xl p-2">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-xs font-extrabold truncate"><i className="fa-solid fa-drum text-amber-600 mr-1" aria-hidden="true"></i>{tx(practiced.name)} · {practiced.compas}</span>
+                <button type="button" onClick={togglePattern} aria-label={tx('Ocultar patrón')} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs shrink-0"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
+              <div className="max-h-[30vh] overflow-auto" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(practiced) }} />
+            </div>
+          )}
         </div>
 
         {micOn && (
