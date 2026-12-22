@@ -14,7 +14,7 @@ import { openSongInLegacy } from '../nav/legacy';
 
 const STYLE_KEY = 'trasteo_band_style_v1'; // la misma clave que la clásica
 const STATE_KEY = 'trasteo_band_v3';
-interface Saved { bpm?: Record<string, number>; stems?: Record<string, Record<Stem, boolean>>; speed?: number }
+interface Saved { bpm?: Record<string, number>; stems?: Record<string, Record<Stem, boolean>>; speed?: number; vols?: Partial<Record<Stem, number>> }
 const readSaved = (): Saved => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}') as Saved; } catch { return {}; } };
 const writeSaved = (s: Saved) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* sin espacio */ } };
 
@@ -35,6 +35,9 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
   // La velocidad se controla con el tempo (BPM): siempre ×1.
   const speed = 1;
   const [gtrVar, setGtrVar] = useState(0);
+  // Volumen de cada instrumento (se recuerda para todos los estilos).
+  const [vols, setVols] = useState<Partial<Record<Stem, number>>>(() => saved.current.vols ?? {});
+  const [showVols, setShowVols] = useState(false);
   const variations = bandRhythmVariations(style);
   useEffect(() => { setGtrVar(0); }, [style]);
   const [playing, setPlaying] = useState(false);
@@ -49,12 +52,12 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
   const seqInfo = useMemo(() => bandSequence(chords), [chords]);
 
   useEffect(() => () => { stopBand(); }, []);
-  useEffect(() => { if (isBandPlaying()) setBandConfig({ bpm, speed, stems, style, gtrVar }); }, [bpm, speed, stems, style, gtrVar]);
+  useEffect(() => { if (isBandPlaying()) setBandConfig({ bpm, speed, stems, style, gtrVar, vols }); }, [bpm, speed, stems, style, gtrVar, vols]);
   useEffect(() => {
     const s = saved.current;
-    s.bpm = { ...(s.bpm ?? {}), [style]: bpm }; s.stems = { ...(s.stems ?? {}), [style]: stems };
+    s.bpm = { ...(s.bpm ?? {}), [style]: bpm }; s.stems = { ...(s.stems ?? {}), [style]: stems }; s.vols = vols;
     writeSaved(s);
-  }, [bpm, stems, speed, style]);
+  }, [bpm, stems, speed, style, vols]);
 
   // Acorde que suena resaltado en la letra (y la letra le sigue si no has movido tú la pantalla).
   useEffect(() => {
@@ -81,7 +84,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
     const list = given ?? readChords();
     if (!list.length) { toast(tx('Esta canción no tiene acordes para la Banda')); return; }
     setCounting(true); setPlaying(true);
-    startBand(list, { style, bpm, speed, stems, gtrVar }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
+    startBand(list, { style, bpm, speed, stems, gtrVar, vols }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
   };
   const chooseStyle = (id: string) => {
     if (!FREE_BAND_STYLES.includes(id) && !isPro) { toast(tx('Este estilo es PRO. Con el plan gratis tienes Pop, Rock y Balada.')); return; }
@@ -137,6 +140,27 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
             <i className={`fa-solid ${st.icon} mr-1`} aria-hidden="true"></i>{tx(st.label)}
           </button>
         ))}
+      </div>
+      <div>
+        <button type="button" id="band-vols-toggle" onClick={() => setShowVols((v) => !v)} aria-expanded={showVols} className="text-[10px] font-bold text-emerald-800 hover:underline">
+          <i className="fa-solid fa-sliders mr-1" aria-hidden="true"></i>{tx(showVols ? 'Ocultar volúmenes' : 'Volumen de cada instrumento')}
+        </button>
+        {showVols && (
+          <div id="band-vols" className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5">
+            {STEMS.filter((st) => stems[st.id]).map((st) => {
+              const v = vols[st.id] ?? 1;
+              return (
+                <label key={st.id} className="flex items-center gap-1.5 text-[10px] text-stone-700">
+                  <span className="w-28 truncate font-semibold"><i className={`fa-solid ${st.icon} mr-1`} aria-hidden="true"></i>{tx(st.label)}</span>
+                  <input type="range" min={0} max={1.5} step={0.05} value={v} data-vol={st.id} aria-label={`${tx('Volumen')} ${tx(st.label)}`}
+                    onChange={(e) => { const n = Number(e.target.value); setVols((o) => ({ ...o, [st.id]: n })); }} className="flex-1 accent-emerald-600 h-5" />
+                  <span className="w-8 text-right font-mono">{Math.round(v * 100)}%</span>
+                </label>
+              );
+            })}
+            {!STEMS.some((st) => stems[st.id]) && <span className="text-[10px] text-stone-500">{tx('Enciende algún instrumento')}</span>}
+          </div>
+        )}
       </div>
       {variations.length > 1 && (
         <div className="flex items-center gap-1 flex-wrap" data-band-var="">
