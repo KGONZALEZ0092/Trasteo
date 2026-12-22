@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { OPEN_STRINGS, freqToMidi, pickSample, planGuitar, strumStrings, type SampleManifest } from '../src/audio/guitar';
 import { PLUCK_GAIN, karplusStrong } from '../src/audio/synth';
-import { RHYTHM_LIBRARY, rhythmDemo, rhythmStrumAt, usesFunkStrum } from '../src/features/learn/rhythms';
+import { RHYTHM_LIBRARY, rhythmDemo, rhythmStrumAt, usesFunkStrum, usesSkankStrum } from '../src/features/learn/rhythms';
 import { RHYTHM_ARPEGGIOS, arpeggioSchedule, arpeggioScheduleStrings } from '../src/music/arpeggios';
 import { CHORD_SHAPES_GUITAR, getChordVoicings } from '../src/music/voicings';
 
@@ -67,7 +67,7 @@ describe('muestras', () => {
   it('el reparto: volver a tocar una cuerda corta la anterior, ✕ apaga todas y no hay dos notas a la vez en una cuerda', () => {
     for (const r of RHYTHM_LIBRARY) {
       // El funk se toca distinto en la v3 (golpes cortos en las agudas y ✕ con cuerdas apagadas): se compara consigo mismo.
-      const d = usesFunkStrum(r) ? rhythmDemo(r, 2, true) : rhythmDemo(r, 2);
+      const d = usesFunkStrum(r) || usesSkankStrum(r) ? rhythmDemo(r, 2, true) : rhythmDemo(r, 2);
       const plan = planGuitar(rhythmDemo(r, 2, true).events);
       expect(plan.voices.filter((v) => !v.dead).length).toBe(d.events.filter((e) => e.kind === 'string').length);
       // ✕: tras apagar, la púa raspa las cuerdas muertas (notas cortísimas)
