@@ -12,7 +12,7 @@ import { BAND_STYLES, type BandStyle, type Stem } from '../features/band/bandSty
 import { ensureAudio, noiseBuffer, studioInput } from './synth';
 import { guitarNoteAt, guitarReady } from './guitar';
 import { bassGtr, drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
-import { bandRhythmPattern, stemsFor } from '../features/band/bandStyles';
+import { bandRhythmPattern, bandRhythmVariations, stemsFor } from '../features/band/bandStyles';
 
 export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean>; gtrVar?: number; vols?: Partial<Record<Stem, number>> }
 export interface BandTick { idx: number; chord: string; section: 'verse' | 'chorus' }
@@ -373,7 +373,9 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
   // Guitarras: acústica y española con el mismo patrón del estilo.
   const gtrPart = () => {
     // El patrón de la guitarra es el del ritmo de Aprende › Ritmos (con su variación y sus acentos), si lo hay.
-    const R = bandRhythmPattern(cfg.style, cfg.gtrVar ?? 0);
+    // gtrVar −1 = «Mezclar»: cada compás, la siguiente variación del ritmo.
+    const nVar = bandRhythmVariations(cfg.style).length || 1;
+    const R = bandRhythmPattern(cfg.style, cfg.gtrVar === -1 ? Math.max(0, songBar) % nVar : cfg.gtrVar ?? 0);
     const G = R ? { mode: R.mode, pat: R.pat } : S.gtr;
     const raw = G.pat[s % G.pat.length];
     const v = (section === 'chorus' ? 0.32 : 0.26) * (R ? (R.acc.has(s % G.pat.length) ? 1.25 : 0.85) : (s % S.sub === 0 ? 1 : 0.85));

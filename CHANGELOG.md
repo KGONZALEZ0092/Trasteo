@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Mezclar variaciones] · 22/12/2026
+- Ritmos: botón «Mezclar» junto a las variaciones; suenan todas, una por compás, y la rejilla y el botón muestran la que está sonando.
+- Banda: opción «Mezclar» en «Rasgueo»; cada compás la guitarra toca la siguiente variación del ritmo.
+
 ## [Instrumento: desplegable y una sola clásica] · 22/12/2026
 - Ritmos y Arpegios: el instrumento se elige en un desplegable (Clásica, Acústica, Eléctrica, Ukelele).
 - Quitada la antigua «Clásica» (nailon sin más); la «Española» pasa a llamarse «Clásica». Quien tenía la antigua elegida pasa a la nueva.

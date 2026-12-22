@@ -169,6 +169,8 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
             <button key={k} type="button" onClick={() => setGtrVar(k)} aria-pressed={gtrVar === k}
               className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${gtrVar === k ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300 text-stone-700'}`}>{tx(n)}</button>
           ))}
+          <button type="button" onClick={() => setGtrVar(-1)} aria-pressed={gtrVar === -1} title={tx('Una variación distinta en cada compás')}
+            className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${gtrVar === -1 ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>
           <span className="text-[10px] text-stone-500">{tx('como en Ritmos')}</span>
         </div>
       )}
