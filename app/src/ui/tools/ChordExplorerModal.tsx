@@ -2,9 +2,9 @@
 // setExplorerInstrument, setExplorerGridDensity, selectExplorerChord, playExplorerChord, renderChordExplorerHeader,
 // renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { playChordAudio } from '../../audio/chordSound';
-import { SpeedToggle, type Speed } from '../learn/SpeedToggle';
+import { SpeedSlider } from '../learn/SpeedToggle';
 import { ToneSelect, saveTone, savedTone } from '../learn/guitarTones';
 import { playGuitarNotes, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import {
@@ -22,7 +22,7 @@ export type Tab = 'chords' | 'arpeggios';
 type Density = 'mini' | 'compact' | 'detailed';
 const saved = {
   tab: 'chords' as Tab, instrument: 'guitar' as DiagramInstrument, chord: 'C', voicing: 0, density: 'compact' as Density,
-  cat: 'basicos' as ArpeggioCat, speed: 'normal' as Speed, activeArp: null as string | null,
+  cat: 'basicos' as ArpeggioCat, speed: 1, activeArp: null as string | null,
 };
 
 // Arpegio que hay que mostrar al abrir el diccionario (las sugerencias de la canción llevan a él).
@@ -49,10 +49,11 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [voicing, setVoicing] = useState(saved.voicing);
   const [density, setDensity] = useState<Density>(saved.density);
   const [cat, setCat] = useState<ArpeggioCat>(saved.cat);
-  const [speed, setSpeed] = useState<Speed>(saved.speed);
+  const [speed, setSpeed] = useState<number>(typeof saved.speed === 'number' ? saved.speed : 1);
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
-  const ARP_TEMPO: Record<Speed, number> = { slow: 1.6, normal: 1, fast: 0.8, superfast: 0.65 };
-  const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: Speed, t: GuitarTone) => arpeggioScheduleStrings(a, chord, ARP_TEMPO[sp], t === 'ukulele');
+  // El arpegio se programa por duración: más velocidad, notas más juntas.
+  const restartArp = useRef(0);
+  const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: number, t: GuitarTone) => arpeggioScheduleStrings(a, chord, 1 / sp, t === 'ukulele');
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
   Object.assign(saved, { tab, instrument, chord, voicing, density, cat, speed, activeArp });
   useEffect(() => { if (open && openTab) setTab(openTab); }, [open, openTab]);
@@ -200,7 +201,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                     <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                       <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
                     </button>
-                    <SpeedToggle speed={speed} fast onChange={(sp) => { setSpeed(sp); if (activeArp) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === activeArp); if (a) void playGuitarNotes(arpNotes(a, sp, gtr), { tone: gtr }); } }} tx={tx} />
+                    <SpeedSlider speed={speed} tx={tx} onChange={(sp) => { setSpeed(sp); clearTimeout(restartArp.current); if (activeArp) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === activeArp); if (a) restartArp.current = window.setTimeout(() => void playGuitarNotes(arpNotes(a, sp, gtr), { tone: gtr }), 250); } }} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">

@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Arpegios: deslizador de velocidad] · 22/12/2026
+- Arpegios: la velocidad se ajusta con el mismo deslizador que Ritmos (de ×0,4 a ×2; tocar el valor vuelve a ×1). Si está sonando, se reinicia con la nueva velocidad.
+
 ## [Cortes reales en funk y reggae] · 22/12/2026
 - La guitarra obligaba a cada nota a sonar al menos 1,5 s, así que los golpes cortos del skank y del funk seguían sonando largos. Ahora esas notas se apagan en seco al acabar (staccato), como cuando la mano izquierda para las cuerdas.
 
