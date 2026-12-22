@@ -9,17 +9,19 @@ import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, 
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
-import { SpeedToggle, type Speed } from './SpeedToggle';
 import { TONES, saveTone, savedTone } from './guitarTones';
 import { setRhythmPractice } from '../../features/games/mastil';
 import { openView } from '../nav/legacy';
 
 // Como rhythmCatFilter en la app actual, el estilo elegido se mantiene al cambiar de pestaña o cerrar Aprende.
-let lastCat: RhythmCatId = 'flamenco';
-let lastSpeed: Speed = 'normal';
+let lastCat: RhythmCatId = 'pop';
+let lastTempo = 1;
 const chosenVar: Record<string, number> = {};
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
-const TEMPO: Record<Speed, number> = { slow: 0.7, normal: 1, fast: 1.2, superfast: 1.45 };
+// Velocidad: deslizador continuo de muy lento (×0,4) a muy rápido (×2), con «Normal» en ×1.
+const TEMPO_MIN = 0.4, TEMPO_MAX = 2;
+// Pop, rock y balada primero en el desplegable (el resto en su orden de siempre).
+const CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 // Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
 const chosenProg: Record<string, number> = {};
 // Ritmo que hay que mostrar al abrir la pestaña (las sugerencias de la canción llevan a él).
@@ -37,7 +39,8 @@ export function RhythmsTab() {
   // Guitarra con la que suenan los ritmos (se recuerda en este dispositivo).
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
   const chooseGtr = (t: GuitarTone) => { setGtr(t); saveTone(t); stop(); };
-  const [speed, setSpeedState] = useState<Speed>(lastSpeed);
+  const [speed, setSpeedState] = useState<number>(lastTempo);
+  const restart = useRef(0);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
   const [vars, setVars] = useState<Record<string, number>>({ ...chosenVar });
   const [playing, setPlaying] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export function RhythmsTab() {
     return () => clearTimeout(t);
   }, []);
 
-  const play = (id: string, o: { speed?: Speed; prog?: number | null; v?: number } = {}) => {
+  const play = (id: string, o: { speed?: number; prog?: number | null; v?: number } = {}) => {
     stop();
     const r0 = RHYTHM_LIBRARY.find((x) => x.id === id);
     if (!r0) return;
@@ -73,7 +76,7 @@ export function RhythmsTab() {
     const sp = o.speed ?? speed;
     const pi = o.prog === undefined ? progs[id] : o.prog;
     const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
-    const demo = rhythmDemo(r, 2, true, { tempo: TEMPO[sp], bars, flamenco: usesFlamencoStrum(r) });
+    const demo = rhythmDemo(r, 2, true, { tempo: sp, bars, flamenco: usesFlamencoStrum(r) });
     setPlaying(id);
     const my = token.current;
     // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
@@ -85,7 +88,12 @@ export function RhythmsTab() {
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
 
-  const setSpeed = (v: Speed, id: string) => { lastSpeed = v; setSpeedState(v); if (playing === id) play(id, { speed: v }); };
+  // Al mover el deslizador sonando, se reinicia con la nueva velocidad cuando dejas de moverlo un instante.
+  const setSpeed = (v: number, id: string) => {
+    lastTempo = v; setSpeedState(v);
+    clearTimeout(restart.current);
+    if (playing === id) restart.current = window.setTimeout(() => play(id, { speed: v }), 250);
+  };
   const pickProg = (id: string, k: number) => {
     const next = progs[id] === k ? null : k;
     if (next == null) delete chosenProg[id]; else chosenProg[id] = next;
@@ -102,7 +110,7 @@ export function RhythmsTab() {
     const pi = progs[id];
     // Los mismos acordes que suenan en «Escuchar»: la progresión elegida, o los del ritmo, o Do (rhythmChordAt).
     const chords = (pi != null ? r.progs?.[pi]?.[1] : undefined) || r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']);
-    setRhythmPractice({ id, name: tx(r.name), beats: r.beats, sub: r.sub, bpm: r.bpm * TEMPO[speed], strum: r.strum, accents: r.accents, chords });
+    setRhythmPractice({ id, name: tx(r.name), beats: r.beats, sub: r.sub, bpm: r.bpm * speed, strum: r.strum, accents: r.accents, chords });
     openView(`ritmo-mastil-${id}`);
   };
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
@@ -115,7 +123,7 @@ export function RhythmsTab() {
           <i className={`fa-solid ${RHYTHM_CATS.find((c) => c.id === cat)?.icon ?? 'fa-guitar'} absolute left-3 top-1/2 -translate-y-1/2 text-amber-600 text-xs pointer-events-none`} aria-hidden="true"></i>
           <select id="rhy-cat-select" value={cat} onChange={(e) => { const v = e.target.value as RhythmCatId; lastCat = v; setCat(v); stop(); }}
             className="w-full appearance-none pl-8 pr-8 py-2 rounded-xl border border-[#DED5C1] bg-white text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-            {RHYTHM_CATS.map((c) => <option key={c.id} value={c.id}>{tx(c.name)} ({RHYTHM_LIBRARY.filter((r) => r.cat === c.id).length})</option>)}
+            {CAT_ORDER.map((c) => <option key={c.id} value={c.id}>{tx(c.name)} ({RHYTHM_LIBRARY.filter((r) => r.cat === c.id).length})</option>)}
           </select>
           <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[10px] pointer-events-none" aria-hidden="true"></i>
         </span>
@@ -133,11 +141,19 @@ export function RhythmsTab() {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
-              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {Math.round(r.bpm * TEMPO[speed])} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
+              <div className="text-[10px] font-mono font-bold text-amber-800">{r.compas} · {Math.round(r.bpm * speed)} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
             </div>
             <div className="shrink-0 w-[132px]">
               <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
-              <SpeedToggle speed={speed} fast onChange={(v) => setSpeed(v, r.id)} tx={tx} />
+              <div className="mt-1.5" data-speed-slider="">
+                <input type="range" min={TEMPO_MIN} max={TEMPO_MAX} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value), r.id)}
+                  aria-label={tx('Velocidad')} aria-valuetext={`${Math.round(r.bpm * speed)} BPM`} className="w-full accent-emerald-600 h-6 cursor-pointer" />
+                <div className="flex items-center justify-between text-[9px] font-bold text-stone-500 -mt-0.5">
+                  <span>{tx('Muy lento')}</span>
+                  <button type="button" onClick={() => setSpeed(1, r.id)} className={`px-1 rounded ${Math.abs(speed - 1) < 0.01 ? 'text-emerald-700' : 'text-stone-700 underline'}`} title={tx('Volver a la velocidad normal')}>×{speed.toFixed(2).replace(/0$/, '').replace('.', ',')}</button>
+                  <span>{tx('Muy rápido')}</span>
+                </div>
+              </div>
             </div>
           </div>
           <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
