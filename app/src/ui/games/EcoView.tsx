@@ -139,18 +139,20 @@ export function EcoView({ onBack }: { onBack(): void }) {
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-center space-y-2" aria-live="polite">
+        <div className="gh-stage-shell border border-zinc-800/90 rounded-2xl p-3 text-center space-y-2" aria-live="polite">
           <div className={`text-lg font-extrabold ${phase === 'answer' ? 'text-amber-400' : phase === 'listen' ? 'text-sky-300' : 'text-zinc-200'}`}>{tx(PH[phase])}{phase === 'count' && beat >= 0 ? ` ${Math.min(4, beat + 1)}` : ''}</div>
           {pattern && <div className="text-[11px] text-zinc-400">{tx(pattern.name)} · {pattern.bars} {tx(pattern.bars === 1 ? 'compás' : 'compases')}</div>}
           {phase === 'prep' && <div id="eco-prep" className="text-5xl font-extrabold text-amber-400 font-mono leading-none">{left}</div>}
           {running && phase !== 'prep' && (
             <div className="flex justify-center gap-1.5 flex-wrap">
-              {Array.from({ length: dots }, (_, i) => <span key={i} className={`w-4 h-4 rounded-full ${i === beat ? (phase === 'answer' ? 'bg-amber-400' : phase === 'listen' ? 'bg-sky-400' : 'bg-zinc-200') : i % 4 === 0 ? 'bg-zinc-600' : 'bg-zinc-700'}`}></span>)}
+              {Array.from({ length: dots }, (_, i) => { const on = i === beat; const col = phase === 'answer' ? '#f59e0b' : phase === 'listen' ? '#38bdf8' : '#e4e4e7';
+                return <span key={i} className={`w-5 h-5 rounded-lg border transition-transform ${on ? 'scale-125 border-white/70' : i % 4 === 0 ? 'bg-zinc-600 border-zinc-500' : 'bg-zinc-800 border-zinc-700'}`}
+                  style={on ? { background: `linear-gradient(180deg, ${col}, ${col}aa)`, boxShadow: `0 0 16px ${col}, inset 0 1px 0 rgba(255,255,255,0.55)` } : undefined}></span>; })}
             </div>
           )}
           {phase === 'listen' && pattern && (
             <div className="relative h-5 mx-2">
-              {pattern.hits.map((h, i) => <span key={i} className="absolute top-1 w-3 h-3 -ml-1.5 rounded-full bg-sky-400" style={{ left: `${(h / totalBeats) * 100}%` }}></span>)}
+              {pattern.hits.map((h, i) => <span key={i} className="gh-note-gem absolute top-0.5 w-4 h-4 -ml-2 rounded-md border border-white/60" style={{ left: `${(h / totalBeats) * 100}%`, background: 'linear-gradient(180deg, #38bdf8, #0284c7)', boxShadow: '0 0 12px #38bdf8, inset 0 1px 0 rgba(255,255,255,0.55)' }}></span>)}
             </div>
           )}
           {phase === 'result' && pattern && <EcoCompare rows={rows} extra={extra} totalBeats={totalBeats} answer={R.current.answer} beatSec={R.current.beatSec} taps={R.current.taps} tx={tx} />}

@@ -62,7 +62,15 @@ export function playKit(c: AudioContext, when: number, kit: PercKit, lane: 0 | 1
   if (kit === 'bateria') { playPerc(c, when, lane === 0 ? 'low' : 'high', vel); return; }
   const k = PERC_KITS.find((x) => x.id === kit)!;
   if (drumKit.isReady(c)) {
-    const g = c.createGain(); g.connect(c.destination);
+    const g = c.createGain(); let out: AudioNode = c.destination;
+    if (kit === 'cajon') {
+      // Grave: más cuerpo y sin brillo (centro del cajón). Agudo: sin graves y con el chasquido de la esquina.
+      const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+      if (lane === 0) { f1.type = 'lowshelf'; f1.frequency.value = 140; f1.gain.value = 9; f2.type = 'lowpass'; f2.frequency.value = 900; g.gain.value = 1.3; }
+      else { f1.type = 'highpass'; f1.frequency.value = 650; f2.type = 'peaking'; f2.frequency.value = 3200; f2.Q.value = 0.9; f2.gain.value = 8; g.gain.value = 1.1; }
+      f1.connect(f2); f2.connect(out); out = f1;
+    }
+    g.connect(out);
     if (drumKit.note(c, when, lane === 0 ? k.low : k.high, (lane === 0 ? 1 : 0.85) * vel, 0.5, g, 0.06)) return;
   }
   playPerc(c, when, lane === 0 ? 'low' : 'high', vel);
@@ -220,18 +228,29 @@ function fillB(a: number[], beats: number): number[] {
   const free = Array.from({ length: beats }, (_, k) => k).filter((k) => !a.includes(k));
   return free.length ? free : Array.from({ length: beats }, (_, k) => k + 0.5);
 }
-/** Cualquier ritmo de Aprende › Ritmos en dos carriles: A (grave) marca los acentos del compás (o el pulso si el
- *  ritmo no tiene acentos marcados) y B (agudo) toca el resto de golpes del rasgueo, cada uno en su sitio. */
+/** Cualquier ritmo de Aprende › Ritmos en dos carriles, como se tocaría con dos manos sobre un cajón:
+ *  A (grave) = los golpes hacia abajo y de bajo (D, p, P, R, abanico); B (agudo) = los golpes (✕) y los de arriba.
+ *  Si el ritmo solo tiene un tipo de golpe (sevillanas, rasgueos seguidos…), A marca los acentos y B el resto. */
 export function rhythmToTwoLane(r: Rhythm): TwoLanePattern {
-  const n = r.beats * r.sub, strokes: number[] = [];
-  for (let i = 0; i < n; i++) if (/[DUXpauRA]/.test(r.strum[i] ?? '-')) strokes.push(i);
-  let acc = r.accents.filter((i) => i < n);
-  if (acc.length < 2) acc = Array.from({ length: r.beats }, (_, k) => k * r.sub);
+  const n = r.beats * r.sub;
   const at = (i: number) => Math.round((i / r.sub) * 1000) / 1000;
-  const b = strokes.filter((i) => !acc.includes(i)).map(at);
+  const idx = (re: RegExp) => Array.from({ length: n }, (_, i) => i).filter((i) => re.test(r.strum[i] ?? '-'));
+  let a = idx(/[DPpRAa]/), b = idx(/[UuX]/);
+  let how = 'Grave: los golpes hacia abajo; agudo: los golpes (✕) y los de arriba';
+  if (!a.length || !b.length) {
+    const all = idx(/[DUXPpRAau]/);
+    let acc = r.accents.filter((i) => all.includes(i));
+    if (!acc.length) acc = all.filter((i) => i % (r.sub * r.beats) === 0).slice(0, 1);
+    if (!acc.length) acc = all.slice(0, 1);
+    a = acc; b = all.filter((i) => !acc.includes(i));
+    how = 'Grave: los acentos del ritmo; agudo: el resto de golpes';
+  }
+  // Ritmos en semicorcheas: el carril agudo se queda en la rejilla de corcheas (si no, es imposible de tocar).
+  if (r.sub >= 4 && b.length > 2 * r.beats) { const half = r.sub / 2; b = b.filter((i) => i % half === 0 || r.strum[i] === 'X'); }
+  const A = a.map(at);
   const cat = RHYTHM_CATS.find((c) => c.id === r.cat)?.name ?? 'Ritmos';
-  return { id: 'r-' + r.id, name: r.name, group: 'Ritmos · ' + cat, bpm: r.bpm, beats: r.beats, a: acc.map(at), b: b.length ? b : fillB(acc.map(at), r.beats),
-    desc: `${r.compas}. Grave: los acentos del ritmo; agudo: el resto del rasgueo (${r.strum.replace(/-/g, '·')}).` };
+  return { id: 'r-' + r.id, name: r.name, group: 'Ritmos · ' + cat, bpm: r.bpm, beats: r.beats, a: A, b: b.length ? b.map(at) : fillB(A, r.beats),
+    desc: `${r.compas}. ${how} (${r.strum.replace(/-/g, '·')}).` };
 }
 export const TWO_LANE_ALL: TwoLanePattern[] = [...TWO_LANE_PRESETS.map((p) => ({ ...p, group: 'Patrones de percusión' })), ...RHYTHM_LIBRARY.map(rhythmToTwoLane)];
 
