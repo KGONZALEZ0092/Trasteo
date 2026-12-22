@@ -25,6 +25,7 @@ import { useUsageMinutes } from './features/progress/usageMinutes';
 import { useDailyReminder } from './features/progress/reminder';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
 import { ProfileModal, type ProfileTarget } from './ui/profile/ProfileModal';
+import { ComposerModal } from './ui/compose/ComposerModal';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
 import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
@@ -162,6 +163,7 @@ function Shell() {
     const title = `${target.title}${target.artist ? ' — ' + target.artist : ''}`;
     return { song: songChordsForGame(ver.content || '', shift, transposeChord, title, ver.key || target.key || 'Am'), fromSong: !!ps };
   }, [songs]);
+  const [composerOpen, setComposerOpen] = useState(() => new URLSearchParams(window.location.search).get('vista') === 'componer');
   // ?vista=perfil / ?vista=ranking-semana: se abre el perfil encima de la lista (como la clásica).
   const [profile, setProfile] = useState<ProfileTarget | null>(() => {
     const v = new URLSearchParams(window.location.search).get('vista');
@@ -182,6 +184,7 @@ function Shell() {
       const lt = learnTabFromSlug(v);
       if (lt) { openLearn(lt); return true; }
       if (v === 'perfil') { setProfile({ tab: 'profile' }); return true; }
+      if (v === 'componer') { setComposerOpen(true); return true; }
       if (v === 'ranking-semana') { setProfile({ tab: 'ranking', kind: 'weekly' }); return true; }
       const GOAL = 'Meta: al menos 20 golpes con un 65% de precisión';
       if (v === 'mastil') { openMastil(); return true; }
@@ -318,6 +321,7 @@ function Shell() {
       <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
+      {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
       {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} />}
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
       <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}

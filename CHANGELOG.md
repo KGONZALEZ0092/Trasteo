@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Rincón de composición en Trasteo v3 · 22/12/2026
+- El compositor ya no abre la app clásica: letra y título, ambiente y tono, progresiones que encajan, la Banda para escucharlas, «Apunta lo que tocas» con el micrófono (con medidor de nivel) y «Pasarla a una canción».
+- El borrador se sigue guardando solo en el dispositivo y es el mismo que el de la clásica.
+- Textos traducidos a los 10 idiomas.
+
 ## Perfil y ranking en Trasteo v3 · 22/12/2026
 - El perfil ya no abre la app clásica: datos, estadísticas, logros, progreso de 14 días, canciones aportadas con sus votos, editar instrumento/mano/Instagram y la tarjeta para historias.
 - Ranking (puntos totales, reto de la semana, Héroe del Mástil y Salto Rítmico) dentro de la v3; tocar a alguien abre su perfil. Solo lee las mismas tablas públicas que la clásica.
