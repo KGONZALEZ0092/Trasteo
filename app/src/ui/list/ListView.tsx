@@ -7,7 +7,8 @@ import { displaySongTitle } from '../../music/text';
 import { FREE_FAVORITES_LIMIT, useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
-import { openView } from '../nav/legacy';
+import { openView, type LegacyView } from '../nav/legacy';
+import { BN_SHEETS } from '../nav/navItems';
 import { BrandMark } from '../BrandMark';
 import { SetlistsPanel } from '../setlists/SetlistsPanel';
 import { hasSong } from '../../features/library/setlists';
@@ -46,6 +47,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
     || (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition;
   const voiceRef = useRef<Rec | null>(null);
   const [listening, setListening] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
   const voiceSearch = () => {
     if (!SpeechRec) { toast(tx('Tu navegador no permite buscar por voz')); return; }
     if (voiceRef.current) { try { voiceRef.current.stop(); } catch { /* ya parado */ } return; }
@@ -104,9 +106,25 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
               <button type="button" id="tuner-header-btn" onClick={() => openView('afinador')} className="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title={tx('Afinador')} aria-label={tx('Afinador')}>
                 <i className="fa-solid fa-wave-square" aria-hidden="true"></i>
               </button>
-              <button type="button" id="game-header-btn" onClick={() => openView('mastil')} className={`${HDR_BTN} text-emerald-400`} title={tx('Reto de Destreza')} aria-label={tx('Reto de Destreza')}>
-                <i className="fa-solid fa-gamepad" aria-hidden="true"></i>
-              </button>
+              <span className="relative">
+                <button type="button" id="game-header-btn" onClick={() => setGamesOpen((v) => !v)} aria-expanded={gamesOpen} aria-haspopup="menu" className={`${HDR_BTN} text-emerald-400`} title={tx('Juegos')} aria-label={tx('Juegos')}>
+                  <i className="fa-solid fa-gamepad" aria-hidden="true"></i>
+                </button>
+                {gamesOpen && (
+                  <>
+                    <span className="fixed inset-0 z-40" onClick={() => setGamesOpen(false)} aria-hidden="true"></span>
+                    <span id="games-menu" role="menu" className="absolute right-0 lg:left-0 lg:right-auto top-full mt-2 z-50 w-72 bg-white text-stone-900 rounded-2xl shadow-2xl border border-[#E6DEC8] p-1.5 block">
+                      {BN_SHEETS.games.items.map((it) => (
+                        <button key={it.label} type="button" role="menuitem" onClick={() => { setGamesOpen(false); openView(it.target as LegacyView); }}
+                          className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-stone-100 text-left">
+                          <span className={`w-9 h-9 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] flex items-center justify-center ${it.color} shrink-0`}><i className={`fa-solid ${it.icon}`} aria-hidden="true"></i></span>
+                          <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900">{tx(it.label)}</span><span className="block text-[11px] text-stone-500 truncate">{tx(it.sub)}</span></span>
+                        </button>
+                      ))}
+                    </span>
+                  </>
+                )}
+              </span>
               <button type="button" id="composer-header-btn" onClick={() => openView('componer')} className={`hidden lg:flex ${HDR_BTN} text-pink-400`} title={tx('Componer')} aria-label={tx('Componer')}>
                 <i className="fa-solid fa-pen-nib" aria-hidden="true"></i>
               </button>
@@ -116,7 +134,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
             </div>
           </div>
 
-          <div className="relative w-full lg:flex-1 min-w-0 xl:min-w-[320px] lg:max-w-lg">
+          <div className="relative w-full lg:flex-1 min-w-0 lg:min-w-[160px] lg:max-w-lg">
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs" aria-hidden="true"></i>
             <input ref={searchRef} type="text" id="search-input" value={query} aria-label={t('searchPlaceholder')}
               onChange={(e) => { setQuery(e.target.value); if (e.target.value) countRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }}
