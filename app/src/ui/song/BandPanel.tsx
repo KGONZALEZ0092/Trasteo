@@ -10,7 +10,7 @@ import { accentHex } from '../../music/diagram';
 import { formatChordDisplay, SHARP_NOTES, transposeChord } from '../../music/notes';
 import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
-import { openSongInLegacy } from '../nav/legacy';
+import { Metronome } from './Metronome';
 
 const STYLE_KEY = 'trasteo_band_style_v1'; // la misma clave que la clásica
 const STATE_KEY = 'trasteo_band_v3';
@@ -179,9 +179,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
         <span id="band-bpm" className="font-bold w-14 text-center">{bpm} BPM</span>
         <button type="button" onClick={() => setBpm((b) => Math.min(220, b + 5))} className="w-5 h-5 rounded bg-white border border-stone-300 font-bold" aria-label={tx('Más rápido')}>+</button>
         <span className="text-stone-400">· {S.beats}/4</span>
-        <button type="button" onClick={() => openSongInLegacy(songId)} className="ml-auto underline text-emerald-800" title={tx('El metrónomo está en Trasteo clásico')}>
-          <i className="fa-solid fa-stopwatch mr-1" aria-hidden="true"></i>{tx('Metrónomo')}
-        </button>
+        {songId === 'escalas' && <span className="ml-auto"><Metronome tx={tx} compact /></span>}
       </div>
       {jam && (
         <div className="bg-pink-50 border border-pink-200 rounded-md p-1">
