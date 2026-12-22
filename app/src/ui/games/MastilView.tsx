@@ -1,7 +1,8 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
-import { rhythmGridHtml } from '../../features/learn/rhythms';
+import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
+const RHYTHM_CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { micSource } from '../../audio/micInput';
@@ -9,7 +10,7 @@ import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick }
 import { getSupabase } from '../../data/supabase';
 import {
   DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
-  practiceRhythm, readGameSettings, readMicLatency, strumPreview, type Difficulty, type GameAudio, type ItemMode, type SongChords,
+  practiceFromRhythm, practiceRhythm, readGameSettings, registerRhythmStyle, readMicLatency, strumPreview, type Difficulty, type GameAudio, type ItemMode, type SongChords,
 } from '../../features/games/mastil';
 import { MastilMic } from '../../features/games/mastilMic';
 import { pushUserScores, recordGameScore } from '../../features/games/scores';
@@ -243,7 +244,19 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
 
   // ---- Controles ----
   const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.bpm }));
-  const setStyle = (st: string) => { game.setStyle(st); saveSettings(); stopLoop(); game.rebuildPool(); resetScore(); redraw(); };
+  const setStyle = (st: string) => {
+    // Un ritmo de Aprende › Ritmos: se registra y se toca con sus acordes y su tempo, igual que con «Entrenar» desde Ritmos.
+    const rid = /^ritmo-(.+)$/.exec(st)?.[1];
+    const r = rid ? RHYTHM_LIBRARY.find((x) => x.id === rid) : undefined;
+    if (r && !practiceRhythm(st)) registerRhythmStyle(practiceFromRhythm(r, tx(r.name)));
+    game.setStyle(st);
+    if (r) {
+      const seq = r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']);
+      game.song = { title: tx(r.name), chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq };
+      game.scale = 'song'; game.itemMode = 'chords'; game.bpm = Math.max(45, Math.min(180, Math.round(r.bpm)));
+    }
+    saveSettings(); stopLoop(); game.rebuildPool(); resetScore(); redraw();
+  };
   const setDifficulty = (d: Difficulty) => { game.difficulty = d; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const changeBpm = (delta: number) => { game.bpm = Math.max(45, Math.min(180, game.bpm + Math.sign(delta) * 5)); saveSettings(); stopLoop(); resetScore(); redraw(); };
   const setMode = (m: ItemMode) => { game.itemMode = m; game.rebuildPool(); if (game.running) { stopLoop(); resetScore(); } redraw(); };
@@ -356,7 +369,13 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             <div className="flex items-center gap-1 min-w-0">
               <i className="fa-solid fa-guitar text-amber-400 text-[9px] shrink-0" aria-hidden="true"></i>
               <select id="gh-rhythm-style" value={game.style} onChange={(e) => setStyle(e.target.value)} aria-label={tx('Estilo')} className="bg-transparent text-amber-300 font-bold text-[10px] truncate focus:outline-none">
-                {groupedStyles().map(([g, items]) => (
+                {/* Los mismos ritmos que en Aprende › Ritmos, en el mismo orden; después, los estilos propios del juego. */}
+                {RHYTHM_CAT_ORDER.map((c) => (
+                  <optgroup key={c.id} label={`${tx('Ritmos')} · ${tx(c.name)}`}>
+                    {RHYTHM_LIBRARY.filter((r) => r.cat === c.id).map((r) => <option key={r.id} value={'ritmo-' + r.id} className="bg-zinc-950">{tx(r.name)}</option>)}
+                  </optgroup>
+                ))}
+                {groupedStyles().filter(([g]) => g !== 'Ritmos de Aprende').map(([g, items]) => (
                   <optgroup key={g} label={tx(g)}>
                     {items.map(([k, v]) => <option key={k} value={k} className="bg-zinc-950">{tx(v.name)}</option>)}
                   </optgroup>
@@ -388,7 +407,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
         )}
 
-        <div className="gh-stage-shell relative flex-1 min-h-[340px] lg:min-h-[430px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
+        <div className="gh-stage-shell relative flex-1 min-h-[150px] lg:min-h-[300px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
           <div id="gh-lanes-bg" ref={lanesBg} className="absolute inset-0 grid grid-cols-5 pointer-events-none">
             {game.pool.map((_, i) => <div key={i} className={`gh-lane-col border-r last:border-r-0 border-zinc-800/70 ${i % 2 === 0 ? 'bg-zinc-900/25' : ''}`}></div>)}
           </div>

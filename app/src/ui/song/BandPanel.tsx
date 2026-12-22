@@ -117,22 +117,22 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
 
   return (
     <div id="song-backing-banner" className="bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5 space-y-1.5 text-[11px]">
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="font-bold text-emerald-800"><i className="fa-solid fa-drum mr-1" aria-hidden="true"></i>{tx('Banda:')}</span>
+      <div className="flex items-center gap-1.5">
+        <span className="font-bold text-emerald-800 shrink-0"><i className="fa-solid fa-drum mr-1" aria-hidden="true"></i><span className="hidden sm:inline">{tx('Banda:')}</span></span>
         <select id="band-style-select" value={style} onChange={(e) => chooseStyle(e.target.value)} aria-label={tx('Estilo de la Banda')}
-          className="bg-white border border-emerald-300 rounded-md px-1 py-0.5 text-[11px] font-semibold text-stone-800">
+          className="flex-1 min-w-0 bg-white border border-emerald-300 rounded-md px-1 py-0.5 text-[11px] font-semibold text-stone-800">
           {BAND_STYLE_ORDER.map((id) => <option key={id} value={id}>{BAND_STYLES[id]!.name}{!FREE_BAND_STYLES.includes(id) && !isPro ? ' · PRO' : ''}</option>)}
         </select>
-        <button type="button" id="band-play-btn" onClick={play} className={`px-2 py-0.5 rounded-md font-bold text-white ${playing ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
+        <button type="button" id="band-play-btn" onClick={play} className={`shrink-0 px-2 py-0.5 rounded-md font-bold text-white ${playing ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
           <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing ? 'Parar' : 'Tocar')}
         </button>
-        <span id="song-backing-chord-now" className="font-bold text-emerald-900 min-w-[5rem]" aria-live="polite">{nowLabel}</span>
-        <button type="button" onClick={() => setJam((j) => !j)} aria-pressed={jam} title={tx('Improvisa: notas de la pentatónica, con las del acorde que suena resaltadas')}
-          className={`ml-auto px-1.5 py-0.5 rounded-md font-bold border ${jam ? 'bg-pink-600 border-pink-600 text-white' : 'bg-white border-pink-300 text-pink-700'}`}>
-          <i className="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>{tx('Improvisar')}
+        <button type="button" id="band-jam-btn" onClick={() => setJam((j) => !j)} aria-pressed={jam} title={tx('Improvisa: notas de la pentatónica, con las del acorde que suena resaltadas')}
+          className={`shrink-0 px-1.5 py-0.5 rounded-md font-bold border ${jam ? 'bg-pink-600 border-pink-600 text-white' : 'bg-white border-pink-300 text-pink-700'}`}>
+          <i className="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>{tx('Jam')}
         </button>
-        <button type="button" onClick={() => { stopBand(); onClose(); }} className="w-5 h-5 rounded hover:bg-emerald-100 text-emerald-800" aria-label={tx('Ocultar la Banda')}>✕</button>
+        <button type="button" onClick={() => { stopBand(); onClose(); }} className="shrink-0 w-5 h-5 rounded hover:bg-emerald-100 text-emerald-800" aria-label={tx('Ocultar la Banda')}>✕</button>
       </div>
+      {nowLabel && <div id="song-backing-chord-now" className="font-bold text-emerald-900" aria-live="polite">{nowLabel}</div>}
       <div className="flex items-center gap-1 flex-wrap" role="group" aria-label={tx('Instrumentos')}>
         {STEMS.map((st) => (
           <button key={st.id} type="button" data-stem={st.id} onClick={() => toggleStem(st.id)} aria-pressed={stems[st.id]}
@@ -171,7 +171,6 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
           ))}
           <button type="button" onClick={() => setGtrVar(-1)} aria-pressed={gtrVar === -1} title={tx('Una variación distinta en cada compás')}
             className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${gtrVar === -1 ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>
-          <span className="text-[10px] text-stone-500">{tx('como en Ritmos')}</span>
         </div>
       )}
       <div className="flex items-center gap-1 flex-wrap">

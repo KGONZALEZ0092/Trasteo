@@ -40,7 +40,7 @@ export function usePercKeys(onHit: (lane: 0 | 1, ev: KeyboardEvent) => void, ena
 export function Pad({ label, keys, color, onHit, flash, id }: { label: string; keys: string; color: string; onHit(ev: React.PointerEvent): void; flash?: string | null; id?: string }) {
   return (
     <button type="button" id={id} onPointerDown={(e) => { e.preventDefault(); onHit(e); }}
-      className="flex-1 min-h-[96px] rounded-2xl border-2 font-extrabold text-white select-none touch-none active:scale-[0.98] transition flex flex-col items-center justify-center gap-1"
+      className="flex-1 min-h-[64px] rounded-2xl border-2 font-extrabold text-white select-none touch-none active:scale-[0.98] transition flex flex-col items-center justify-center gap-1"
       style={{ borderColor: color, background: flash ? flash + '55' : '#18181b' }}>
       <span className="text-sm">{label}</span>
       <span className="text-[10px] font-mono text-zinc-400">{keys}</span>
