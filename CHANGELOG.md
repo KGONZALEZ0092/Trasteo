@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [«Cómo tocarla» con todos los acordes de la canción] · 22/12/2026
+- El ritmo y el arpegio de «Cómo tocarla» recorren todos los acordes de la canción en el orden en que aparecen (antes, solo los 4 primeros distintos). Un acorde que se repite seguido suena un solo compás.
+- Ritmos: las progresiones de más de 4 compases (como el blues de 12) se tocan enteras.
+
 ## [Ritmos de jazz y tipos de acorde visibles] · 22/12/2026
 - Ritmos › Jazz y bossa: 6 ritmos nuevos con sus progresiones típicas y variaciones: Swing en negras (I-vi-ii-V, II-V-I, rhythm changes), Blues de jazz de 12 compases (en Fa, en Si bemol y menor), Vals de jazz, Jazz manouche (la pompe, con acordes de sexta), Balada de jazz (con novenas) y Samba jazz.
 - Sonido de comping de jazz: acordes cortos en las cuerdas centrales, que se sueltan después de cada golpe (la bossa y la balada siguen dejando sonar los acordes).

@@ -149,7 +149,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
   const bars = opts.bars?.length ? opts.bars : r.bars;
   // strums: variaciones mezcladas, una por compás (se repite la lista).
   const mixN = opts.strums?.length ?? 0;
-  let nCycles = bars ? Math.max(cycles, Math.min(4, bars.length)) : cycles;
+  let nCycles = bars ? Math.max(cycles, bars.length) : cycles;
   if (mixN > 1) nCycles = Math.max(nCycles, mixN);
   const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
   const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
