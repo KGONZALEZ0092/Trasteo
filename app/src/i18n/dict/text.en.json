@@ -1496,5 +1496,10 @@
  "🎁 Petición «{n}» conseguida: +{n} puntos": "🎁 Request «{n}» fulfilled: +{n} points",
  "Estilo": "Style",
  "¡bonus semana!": "weekly bonus!",
- "¡bonus mes!": "monthly bonus!"
+ "¡bonus mes!": "monthly bonus!",
+ "Tipo de acorde": "Chord type",
+ "Mayores y menores": "Major and minor",
+ "Mayores": "Major",
+ "Menores": "Minor",
+ "5 (quinta)": "5 (power)"
 }

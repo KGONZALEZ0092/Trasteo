@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Diccionario: todos los tipos de acorde] · 22/12/2026
+- Diccionario de acordes: fila nueva de tipos (Mayores y menores, Mayores, Menores, 7, m7, maj7, 6, m6, 9, m9, maj9, add9, sus2, sus4, 7sus4, 11, 13, 5, dim, dim7, m7b5 y aug) con las 12 tónicas de cada uno, en guitarra, bajo, piano y ukelele. Por ejemplo, Am9.
+- Guitarra · Bajo · Piano · Ukelele del diccionario en una sola fila.
+
 ## [Cabecera de escritorio: menú de juegos y Setlists visible] · 22/12/2026
 - El botón de juegos de la cabecera (escritorio) abre un menú con todos los juegos: Héroe del Mástil, Eco rítmico, Dos dedos, Cambios en un minuto y Entrenador de oído (como en el móvil). Antes solo abría el Mástil.
 - El buscador se encoge antes, para que «Todas · Recientes · Setlists» no se salgan de la pantalla en pantallas de 1024–1300 px.

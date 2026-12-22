@@ -1065,5 +1065,10 @@
  "🔥 Racha de {n} días": "🔥 {n} Tage in Folge",
  "+{n} puntos": "+{n} Punkte",
  "¡bonus semana!": "Wochenbonus!",
- "¡bonus mes!": "Monatsbonus!"
+ "¡bonus mes!": "Monatsbonus!",
+ "Tipo de acorde": "Akkordtyp",
+ "Mayores y menores": "Dur und Moll",
+ "Mayores": "Dur",
+ "Menores": "Moll",
+ "5 (quinta)": "5 (Quinte)"
 }
