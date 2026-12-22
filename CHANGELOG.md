@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Clases en Trasteo v3 · 22/12/2026
+- La pestaña «Clases» del perfil ya no abre la app clásica: crear clase (PRO) con código, unirse con el código del profesor (gratis para alumnos) y salir.
+- Tareas: el profesor envía canciones (con tono), ritmos o estilos del Héroe del Mástil con indicaciones y fecha; ve cuántos alumnos las han hecho y el progreso de cada uno.
+- «Practicar» abre la canción (con su tono) o el Héroe del Mástil con el ritmo, estilo, dificultad y BPM de la tarea. Las tareas de ritmo del antiguo Salto se practican en el Mástil.
+- Mismas tablas, RPC y permisos de Supabase que la clásica.
+
 ## Setlists de grupo en Trasteo v3 · 22/12/2026
 - Los setlists de grupo ya no abren la app clásica: «Compartir con mi grupo» (PRO) crea el código y lo copia; con «Unirme» entras con el código de tu grupo.
 - Se pueden editar dentro de la v3 (orden, tono, añadir y quitar canciones) y los cambios llegan a todo el grupo al momento (Realtime) o en 15 s.

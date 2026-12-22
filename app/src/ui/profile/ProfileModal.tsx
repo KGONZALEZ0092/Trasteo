@@ -13,9 +13,9 @@ import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { showBadgeUnlock } from '../badgeUnlock';
-import { openInLegacy } from '../nav/legacy';
+import { ClassesTab, type ClassTask } from './ClassesTab';
 
-export type ProfileTab = 'profile' | 'ranking';
+export type ProfileTab = 'profile' | 'ranking' | 'classes';
 export type RankingKind = 'community' | 'weekly' | 'rc' | 'gh';
 export interface ProfileTarget { userId?: string | null; name?: string; tab?: ProfileTab; kind?: RankingKind }
 
@@ -53,12 +53,12 @@ function myData(s: Scores, name: string, prefInst: string, prefLeft: boolean): P
   };
 }
 
-export function ProfileModal({ target, onClose, onOpenSong }: { target: ProfileTarget; onClose(): void; onOpenSong(id: string): void }) {
+export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn }: { target: ProfileTarget; onClose(): void; onOpenSong(id: string): void; onPractice(t: ClassTask): void; onSignIn(): void }) {
   const { prefs, tr, store, toast } = usePrefs();
   const { tx } = tr;
   const auth = useOptionalAuth();
   const me = auth?.user ?? null;
-  const { setlists } = useLibrary();
+  const { setlists, songs } = useLibrary();
   const [view, setView] = useState<ProfileTarget>(target);
   useEffect(() => setView(target), [target]);
   const isMe = !view.userId || view.userId === me?.id;
@@ -149,7 +149,7 @@ export function ProfileModal({ target, onClose, onOpenSong }: { target: ProfileT
         </div>
         <div className="flex gap-1 bg-[#F2EEE4] rounded-xl p-1 mb-3">
           <button type="button" id="profile-tab-profile" onClick={() => setTab('profile')} className={TAB('profile')}>{tx('Perfil')}</button>
-          <button type="button" id="profile-tab-classes" onClick={() => openInLegacy('perfil')} className="flex-1 py-1 rounded-lg text-[11px] font-bold text-stone-600" title={tx('Las clases están en Trasteo clásico')}>{tx('Clases')} <i className="fa-solid fa-arrow-up-right-from-square text-[8px]" aria-hidden="true"></i></button>
+          <button type="button" id="profile-tab-classes" onClick={() => setTab('classes')} className={TAB('classes')}>{tx('Clases')}</button>
           <button type="button" id="profile-tab-ranking" onClick={() => setTab('ranking')} className={TAB('ranking')}>{tx('Ranking')}</button>
         </div>
 
@@ -217,6 +217,9 @@ export function ProfileModal({ target, onClose, onOpenSong }: { target: ProfileT
               </details>
             )}
           </div>
+        ) : tab === 'classes' ? (
+          <ClassesTab me={me ? { id: me.id, name: me.name } : null} isPro={!!auth?.isPro} songs={songs} tx={tx} toast={toast}
+            onSignIn={() => { onClose(); onSignIn(); }} onPractice={(t) => { onClose(); onPractice(t); }} onOpenProfile={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
         ) : (
           <Ranking initial={target.kind ?? 'community'} myId={me?.id ?? null} tx={tx} onPick={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
         )}

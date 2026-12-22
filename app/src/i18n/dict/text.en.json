@@ -1598,5 +1598,22 @@
  "Código del setlist de grupo": "Group setlist code",
  "Escribe el código de 6 caracteres que te pasó tu grupo": "Type the 6-character code your group gave you",
  "Sigo al grupo": "Following group",
- "Por libre": "Solo"
+ "Por libre": "Solo",
+ "Alumno": "Student",
+ "Alumnos": "Students",
+ "Aún no estás en ninguna clase.": "You're not in any class yet.",
+ "Cargando clases…": "Loading classes…",
+ "Crear clases para tus alumnos es parte de Trasteo PRO.": "Creating classes for your students is part of Trasteo PRO.",
+ "Escribe el código de 6 caracteres de tu profesor": "Type your teacher's 6-character code",
+ "Estilo en el Héroe del Mástil": "Style in Fret Hero",
+ "No se pudo cargar la clase: revisa el script de clases en Supabase.": "Couldn't load the class: check the classes script in Supabase.",
+ "No se pudo crear la clase: revisa el script de clases en Supabase": "Couldn't create the class: check the classes script in Supabase",
+ "Profesor": "Teacher",
+ "Ritmo (en el Héroe del Mástil)": "Rhythm (in Fret Hero)",
+ "Todavía no hay tareas.": "No tasks yet.",
+ "para el": "due",
+ "prof.": "teacher",
+ "tareas": "tasks",
+ "tono": "key",
+ "último día": "last day"
 }
