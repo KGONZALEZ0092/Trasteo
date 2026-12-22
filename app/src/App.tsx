@@ -1,3 +1,4 @@
+import { setPercStart } from './features/games/percussion';
 import { EcoView } from './ui/games/EcoView';
 import { DosManosView } from './ui/games/DosManosView';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -29,7 +30,7 @@ import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExp
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 import { PlayableModal } from './ui/discover/PlayableModal';
 import { MastilView, type MastilStart } from './ui/games/MastilView';
-import { DEMO_SONG, registerRhythmStyle, songChordsForGame, takeRhythmPractice, type SongChords } from './features/games/mastil';
+import { DEMO_SONG, practiceFromRhythm, registerRhythmStyle, rhythmForSaltoRef, songChordsForGame, takeRhythmPractice, type RhythmPractice, type SongChords } from './features/games/mastil';
 import { playingSong } from './features/games/songContext';
 import { bestVotedVersion } from './features/library/filterSongs';
 import { transposeChord } from './music/notes';
@@ -181,6 +182,22 @@ function Shell() {
         if (weeklyState(store.readScores(), new Date()).done['mastil:' + reto[1]]) { toast(tr.tx('Esta prueba ya está superada')); return true; }
         openMastil({ style: reto[1], chords: true, goal: GOAL }); return true;
       }
+      // El Salto ya no existe: sus pasos (Camino, rutina, reto semanal) se practican en el Mástil con ese mismo ritmo.
+      const playRhythm = (p: RhythmPractice, goal: string, difficulty?: Difficulty) => {
+        const seq = p.chords.length ? p.chords : ['Am'];
+        openMastil({ style: registerRhythmStyle(p), chords: true, bpm: p.bpm, difficulty, song: { title: p.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq }, goal });
+      };
+      const dd = /^reto-dosdedos-([a-z0-9]+)$/.exec(v);
+      if (dd || v === 'reto-eco') {
+        setPercStart({ game: dd ? 'dosmanos' : 'eco', ref: dd ? dd[1]! : '', goal: 'Reto semanal: termina la partida con un 70% de precisión' });
+        openTool(dd ? 'dosmanos' : 'eco'); return true;
+      }
+      const salto = /^(ritmo|reto)-salto-([a-z0-9]+)$/.exec(v);
+      if (salto) {
+        if (salto[1] === 'reto' && weeklyState(store.readScores(), new Date()).done['salto:' + salto[2]]) { toast(tr.tx('Esta prueba ya está superada')); return true; }
+        const r = rhythmForSaltoRef(salto[2]!); if (!r) return true;
+        playRhythm(practiceFromRhythm(r, tr.tx(r.name)), GOAL); return true;
+      }
       const ritmo = /^ritmo-mastil-([a-z0-9]+)$/.exec(v);
       if (ritmo) {
         // Desde Ritmos: el ritmo elegido (con su variación, progresión y velocidad) se entrena tal cual en el Mástil.
@@ -195,6 +212,8 @@ function Shell() {
       const camino = /^camino-(\d+)$/.exec(v);
       if (camino) {
         const n = PATH_NODES[Number(camino[1])];
+        if (n?.type === 'eco' || n?.type === 'dosmanos') { setPercStart({ game: n.type, ref: n.ref, goal: 'Meta: termina la partida con un 70% de precisión' }); openTool(n.type); return true; }
+        if (n?.type === 'salto') { const r = rhythmForSaltoRef(n.ref); if (r) playRhythm(practiceFromRhythm(r, tr.tx(r.name)), GOAL, (n.diff || 'normal') as Difficulty); return true; }
         if (n?.type !== 'mastil') return false;
         openMastil({ style: n.ref, chords: true, difficulty: (n.diff || 'normal') as Difficulty, goal: GOAL }); return true;
       }

@@ -2,6 +2,7 @@
 // RC_DIFFICULTY, ghChordForStep, ghStepPlayable, ghLaneForChord, ghEnsureNotes, ghHitAt, ghScheduleBacking,
 // ghPlayStrum, rebuildGamePool…), separado de la pantalla para poder compararlo con el original.
 // El tiempo del juego (segundos) empieza en 0 en el primer tiempo del primer compás; antes hay un compás de cuenta atrás.
+import { RHYTHM_LIBRARY, type Rhythm } from '../learn/rhythmData';
 import { SHARP_NOTES, keyUsesFlats, normalizeRoot, noteToFreq, parseChordSymbol, spellPc } from '../../music/notes';
 import { getChordNotes } from '../../music/chords';
 import { SCALE_INTERVALS, type ScaleType } from '../../music/scales';
@@ -104,6 +105,11 @@ export interface RhythmPractice { id: string; name: string; beats: number; sub: 
 let pendingPractice: RhythmPractice | null = null;
 export const setRhythmPractice = (p: RhythmPractice | null): void => { pendingPractice = p; };
 export function takeRhythmPractice(): RhythmPractice | null { const p = pendingPractice; pendingPractice = null; return p; }
+/** El ritmo de Aprende para un paso que antes era del Salto (por su id o por su patrón de Salto). */
+export function rhythmForSaltoRef(ref: string): Rhythm | undefined { return RHYTHM_LIBRARY.find((r) => r.salto === ref) ?? RHYTHM_LIBRARY.find((r) => r.id === ref); }
+export function practiceFromRhythm(r: Rhythm, name = r.name): RhythmPractice {
+  return { id: r.id, name, beats: r.beats, sub: r.sub, bpm: r.bpm, strum: r.strum, accents: r.accents, chords: r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['Am']) };
+}
 export function registerRhythmStyle(p: RhythmPractice): string {
   const n = p.beats * p.sub;
   const strum = p.strum.replace(/A/g, 'R').replace(/[ap]/g, 'D').replace(/u/g, 'U');

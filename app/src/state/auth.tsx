@@ -65,7 +65,9 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const { store, toast, tr } = usePrefs();
   const { tx, t } = tr;
   const sb = useMemo(() => client ?? getSupabase(), [client]);
-  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+  // De entrada, la sesión guardada en el dispositivo: confirmarla con Supabase puede tardar (o reintentarse mucho
+  // con mala cobertura), y mientras tanto no hay que pedir iniciar sesión a quien ya la tiene.
+  const [user, setUser] = useState<AuthUser | null | undefined>(() => { const u = storedSessionUser(); return u ? toAuthUser(u) : undefined; });
   const [serverPro, setIsPro] = useState(false);
   const [testDevice, setTestDevice] = useState(() => initTestDevice(typeof location === 'undefined' ? '' : location.search));
   const markTestDevice = useCallback(() => {
@@ -99,8 +101,12 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 
   useEffect(() => {
     let alive = true;
-    sb.auth.getSession().then(({ data }) => {
+    sb.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
+      // Sin red (o si renovar el token falla al abrir la app), getSession devuelve «sin sesión» aunque la haya:
+      // en ese caso se sigue mostrando la sesión guardada y se espera a que Supabase la renueve, en vez de
+      // presentar la pantalla de inicio de sesión a alguien que ya la tiene iniciada.
+      if (!data.session && error) { const cached = storedSessionUser(); if (cached) { apply({ user: cached } as Session); return; } }
       apply(data.session);
       // Vuelta de Google: se limpia el código de la dirección y se da la bienvenida.
       let cameFromOAuth = false;
@@ -188,6 +194,20 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 }
 
 /** Para piezas que también funcionan sin cuenta (p. ej. en las pruebas): null si no hay AuthProvider. */
+/** Usuario de la sesión que supabase-js guarda en localStorage (sb-<proyecto>-auth-token). */
+function storedSessionUser(): Session['user'] | null {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || '';
+      if (!/^sb-.*-auth-token$/.test(k)) continue;
+      const v = JSON.parse(localStorage.getItem(k) || 'null') as { user?: Session['user']; currentSession?: { user?: Session['user'] } } | null;
+      const u = v?.user ?? v?.currentSession?.user;
+      if (u?.id) return u;
+    }
+  } catch { /* sin almacenamiento */ }
+  return null;
+}
+
 export function useOptionalAuth(): AuthApi | null {
   return useContext(Ctx);
 }

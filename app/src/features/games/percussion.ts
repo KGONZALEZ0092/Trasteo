@@ -5,6 +5,8 @@ import { drumKit } from '../../audio/sampler';
 import { ensureAudio, playGameDrum } from '../../audio/synth';
 import type { LocalStore } from '../../data/localStore';
 import { recordGameScore } from './scores';
+import { pathRecord } from '../learn/learn';
+import { weeklyEvent } from '../progress/weekly';
 import { RHYTHM_CATS, RHYTHM_LIBRARY, type Rhythm } from '../learn/rhythmData';
 
 // ---------- Sonidos ----------
@@ -200,3 +202,26 @@ export function rhythmToTwoLane(r: Rhythm): TwoLanePattern {
     desc: `${r.compas}. Grave: los acentos del ritmo; agudo: el resto del rasgueo (${r.strum.replace(/-/g, '·')}).` };
 }
 export const TWO_LANE_ALL: TwoLanePattern[] = [...TWO_LANE_PRESETS.map((p) => ({ ...p, group: 'Patrones de percusión' })), ...RHYTHM_LIBRARY.map(rhythmToTwoLane)];
+
+// ---------- Abrir un juego con un objetivo (Camino, reto semanal, rutina) ----------
+export interface PercStart { game: 'eco' | 'dosmanos'; ref: string; goal?: string }
+let pendingStart: PercStart | null = null;
+export const setPercStart = (p: PercStart | null): void => { pendingStart = p; };
+export function takePercStart(game: PercStart['game']): PercStart | null { const p = pendingStart; if (p?.game !== game) return null; pendingStart = null; return p; }
+/** Patrón de Dos dedos para un ritmo (id de Aprende o patrón del antiguo Salto). */
+export function twoLaneFor(ref: string): TwoLanePattern | undefined {
+  const r = RHYTHM_LIBRARY.find((x) => x.salto === ref) ?? RHYTHM_LIBRARY.find((x) => x.id === ref);
+  return TWO_LANE_ALL.find((p) => p.id === ref) ?? (r ? TWO_LANE_ALL.find((p) => p.id === 'r-' + r.id) : undefined);
+}
+/** Ref con la que una partida de Dos dedos cuenta para el Camino y el reto semanal. */
+export const twoLaneKey = (pid: string): string => pid.replace(/^r-/, '');
+
+/** Partida terminada con al menos un 70 %: marca los pasos del Camino y la tarea del reto semanal que toquen.
+ *  Devuelve los avisos que hay que mostrar. */
+export function percProgress(store: LocalStore, s: Stats, pathKeys: string[], weeklyKeys: string[]): string[] {
+  if (accuracy(s) < 0.7 || Object.values(s.counts).reduce((a, b) => a + b, 0) < 6) return [];
+  const out: string[] = [];
+  for (const k of pathKeys) { const m = pathRecord(store, k); if (m) out.push(m); }
+  for (const k of weeklyKeys) { const m = weeklyEvent(store, k); if (m) out.push(m); }
+  return out;
+}

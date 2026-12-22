@@ -12,8 +12,8 @@ export interface Lesson {
   techniques?: { label: string; kind: 'hammer' | 'pull' | 'slide' | 'bend' | 'vibrato' }[];
 }
 export interface LessonEn { techniques?: string[]; title: string; body: string[]; quiz: { q: string; options: string[]; explain: string }; mic: string; listen?: string[]; listenChords?: string[] }
-export type PathNodeType = 'lesson' | 'salto' | 'mastil' | 'ear';
-export interface PathNodeDef { id: string; type: PathNodeType; ref: string; label: string; diff?: string }
+export type PathNodeType = 'lesson' | 'salto' | 'mastil' | 'ear' | 'eco' | 'dosmanos';
+export interface PathNodeDef { id: string; type: PathNodeType; ref: string; label: string; diff?: string; /** Paso nuevo de la v3. */ v3?: boolean }
 export interface PathUnit { title: string; icon: string; nodes: PathNodeDef[] }
 export type EarMode = 'intervals' | 'chords' | 'degrees';
 
@@ -302,17 +302,21 @@ export const LEARN_PATH: PathUnit[] = [
         { id: 'l-cuerdas', type: 'lesson', ref: 'cuerdas', label: 'Las cuerdas al aire' },
         { id: 'l-notas', type: 'lesson', ref: 'notas', label: 'Notas y trastes' },
         { id: 's-pulse', type: 'salto', ref: 'pulse', diff: 'easy', label: 'Llevar el pulso' },
+        { id: 'eco-facil', type: 'eco', ref: 'facil', label: 'Eco rítmico: repite ritmos sencillos', v3: true },
         { id: 'g-ballad', type: 'mastil', ref: 'ballad', diff: 'easy', label: 'Tus primeros acordes' },
         { id: 'e-int', type: 'ear', ref: 'intervals', label: 'Oído: primeros intervalos' } ] },
     { title: 'Acordes y rasgueo', icon: 'fa-guitar', nodes: [
         { id: 'l-acordes', type: 'lesson', ref: 'acordes', label: 'Cómo se forma un acorde' },
         { id: 's-universal', type: 'salto', ref: 'universal', diff: 'easy', label: 'El rasgueo universal' },
+        { id: 'dd-backbeat', type: 'dosmanos', ref: 'backbeat', label: 'Dos dedos: bombo y caja', v3: true },
         { id: 'g-pop', type: 'mastil', ref: 'pop', diff: 'easy', label: 'Cambios de acorde pop' },
         { id: 'l-cejilla', type: 'lesson', ref: 'cejilla', label: 'La cejilla' },
         { id: 's-baladalenta', type: 'salto', ref: 'baladalenta', diff: 'normal', label: 'Balada lenta a tempo' } ] },
     { title: 'Ritmo y soltura', icon: 'fa-drum', nodes: [
         { id: 'l-intervalos', type: 'lesson', ref: 'intervalos', label: 'Intervalos' },
         { id: 's-rumba', type: 'salto', ref: 'rumba', diff: 'normal', label: 'Rumba' },
+        { id: 'eco-medio', type: 'eco', ref: 'medio', label: 'Eco rítmico: corcheas y síncopas', v3: true },
+        { id: 'dd-contra', type: 'dosmanos', ref: 'contra', label: 'Dos dedos: pulso y contratiempo', v3: true },
         { id: 'g-rumba', type: 'mastil', ref: 'rumba', diff: 'normal', label: 'Rumba con la guitarra' },
         { id: 's-vals', type: 'salto', ref: 'vals34', diff: 'normal', label: 'Compás de 3' },
         { id: 'e-chords', type: 'ear', ref: 'chords', label: 'Oído: mayor o menor' } ] },
@@ -325,12 +329,15 @@ export const LEARN_PATH: PathUnit[] = [
         { id: 's-tangos', type: 'salto', ref: 'tangos', diff: 'normal', label: 'Tangos flamencos' },
         { id: 'g-bossa', type: 'mastil', ref: 'bossa', diff: 'normal', label: 'Bossa nova' },
         { id: 's-son', type: 'salto', ref: 'son', diff: 'normal', label: 'La clave del son' },
+        { id: 'dd-clave', type: 'dosmanos', ref: 'clave', label: 'Dos dedos: clave 3-2', v3: true },
         { id: 'g-funky', type: 'mastil', ref: 'funky', diff: 'normal', label: 'Funk en semicorcheas' },
         { id: 's-solea', type: 'salto', ref: 'solea', diff: 'normal', label: 'Compás de soleá' } ] },
     { title: 'Improvisar y crear', icon: 'fa-wand-magic-sparkles', nodes: [
         { id: 'l-pentatonica', type: 'lesson', ref: 'pentatonica', label: 'La pentatónica' },
         { id: 'l-octavas', type: 'lesson', ref: 'octavas', label: 'Todo el mástil' },
         { id: 's-buleria', type: 'salto', ref: 'buleria', diff: 'easy', label: 'Compás de bulería' },
+        { id: 'eco-dificil', type: 'eco', ref: 'dificil', label: 'Eco rítmico: tresillos y clave', v3: true },
+        { id: 'dd-3x2', type: 'dosmanos', ref: '3x2', label: 'Dos dedos: polirritmo 3 contra 2', v3: true },
         { id: 'g-solea', type: 'mastil', ref: 'solea', diff: 'normal', label: 'Soleá con la guitarra' } ] }
 ];
 export const LEVEL_OPTIONS: [string, number][] = [

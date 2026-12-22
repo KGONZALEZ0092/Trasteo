@@ -107,7 +107,7 @@ export function RhythmsTab() {
   const list = RHYTHM_LIBRARY.filter((r) => r.cat === cat);
   return (
     <>
-      <p className="text-xs text-stone-600 mb-2">{tx('Aprende cada ritmo: escúchalo, mira dónde caen los acentos y practícalo en el Salto (con palmas si quieres) o con tu guitarra en el Mástil.')}</p>
+      <p className="text-xs text-stone-600 mb-2">{tx('Aprende cada ritmo: escúchalo, mira dónde caen los acentos y entrénalo con tu guitarra en Héroe del Mástil.')}</p>
       <label className="flex items-center gap-2 mb-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Estilo')}</span>
         <span className="relative flex-1">

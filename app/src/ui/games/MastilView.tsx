@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { micSource } from '../../audio/micInput';
 import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick } from '../../audio/synth';
@@ -18,7 +19,6 @@ import { accentHex, chordDiagramSvg } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { useAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
 import { MicPermissionPopup } from '../tools/MicPermissionPopup';
 
 const AUDIO: GameAudio = {
@@ -175,6 +175,12 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           if (p) setTimeout(() => toast(tx(p)), 1200);
           const w = weeklyEvent(store, 'mastil:' + game.style);
           if (w) setTimeout(() => toast(tx(w)), 1800);
+          // Ritmo de Aprende: cuenta también como el paso de ritmo del Camino y del reto semanal (antes, en el Salto).
+          const ref = game.style.startsWith('ritmo-') ? RHYTHM_LIBRARY.find((r) => r.id === game.style.slice(6))?.salto : null;
+          if (ref) {
+            const p2 = pathRecord(store, 'salto:' + ref); if (p2) setTimeout(() => toast(tx(p2)), 1400);
+            const w2 = weeklyEvent(store, 'salto:' + ref); if (w2) setTimeout(() => toast(tx(w2)), 2000);
+          }
           if (user) void syncWeeklyTasks(getSupabase(), store);
         }
       } catch { /* sin almacenamiento */ }
@@ -242,8 +248,6 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const setMode = (m: ItemMode) => { game.itemMode = m; game.rebuildPool(); if (game.running) { stopLoop(); resetScore(); } redraw(); };
   const setRoot = (r: string) => { game.root = r; game.rebuildPool(); resetScore(); redraw(); };
   const setScale = (s: MastilGame['scale']) => { game.scale = s; game.rebuildPool(); resetScore(); redraw(); };
-  // El Salto aún está en Trasteo clásico (que pide el PRO si hace falta, como antes).
-  const toSalto = () => openInLegacy('salto');
 
   // ---- Al abrir ----
   useEffect(() => {
@@ -302,13 +306,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col overflow-hidden">
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1">
           <div className="flex items-center justify-between gap-1.5">
-            <div className="grid grid-cols-2 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5 shrink-0">
+            <div className="grid grid-cols-1 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5 shrink-0">
               <button type="button" className="px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-extrabold text-[10px] flex items-center justify-center gap-1">
                 <i className="fa-solid fa-guitar" aria-hidden="true"></i><span>{tx('Mástil')}</span>
-              </button>
-              <button type="button" id="gh-to-salto" onClick={toSalto} className="px-2 py-0.5 rounded-md hover:bg-zinc-800 text-zinc-200 font-bold text-[10px] flex items-center justify-center gap-1 transition">
-                <i className="fa-solid fa-cube text-amber-400" aria-hidden="true"></i><span>{tx('Salto')}</span>
-                <span className="px-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-mono text-[8px] font-extrabold">PRO</span>
               </button>
             </div>
             <div className="flex-1 flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-1.5 py-0.5 text-center">
