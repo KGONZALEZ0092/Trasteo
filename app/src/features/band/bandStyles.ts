@@ -12,7 +12,7 @@ export const FREE_BAND_STYLES = ['pop', 'rock', 'ballad'];
 /** Orden del desplegable de la clásica. */
 export const BAND_STYLE_ORDER = ['pop', 'rock', 'ballad', 'country', 'rnb', 'funk', 'blues', 'reggae', 'rumba', 'cumbia', 'bossa', 'waltz'];
 /** Los 12 instrumentos de la Banda, todos con sonidos grabados CC0 (public/audio/LICENSE-band.txt). */
-export type Stem = 'drums' | 'cajon' | 'congas' | 'perc' | 'bass' | 'guitar' | 'nylon' | 'piano' | 'epiano' | 'vibes' | 'harmonica' | 'sax';
+export type Stem = 'drums' | 'cajon' | 'congas' | 'perc' | 'bass' | 'guitar' | 'nylon' | 'electric' | 'piano' | 'epiano' | 'vibes' | 'harmonica' | 'sax';
 export const STEMS: { id: Stem; label: string; icon: string }[] = [
   { id: 'drums', label: 'Batería', icon: 'fa-drum' },
   { id: 'cajon', label: 'Cajón', icon: 'fa-box' },
@@ -21,6 +21,7 @@ export const STEMS: { id: Stem; label: string; icon: string }[] = [
   { id: 'bass', label: 'Bajo', icon: 'fa-wave-square' },
   { id: 'guitar', label: 'Guitarra acústica', icon: 'fa-guitar' },
   { id: 'nylon', label: 'Guitarra española', icon: 'fa-guitar' },
+  { id: 'electric', label: 'Guitarra eléctrica', icon: 'fa-bolt' },
   { id: 'piano', label: 'Piano', icon: 'fa-music' },
   { id: 'epiano', label: 'Piano eléctrico', icon: 'fa-keyboard' },
   { id: 'vibes', label: 'Vibráfono', icon: 'fa-bars-staggered' },
@@ -30,12 +31,12 @@ export const STEMS: { id: Stem; label: string; icon: string }[] = [
 /** Instrumentos que suenan al elegir cada estilo (el usuario puede encender o apagar cualquiera). */
 export const STYLE_STEMS: Record<string, Stem[]> = {
   pop: ['drums', 'perc', 'bass', 'guitar', 'piano'],
-  rock: ['drums', 'bass', 'guitar', 'epiano'],
+  rock: ['drums', 'bass', 'electric', 'epiano'],
   ballad: ['drums', 'bass', 'guitar', 'piano', 'vibes'],
   country: ['drums', 'perc', 'bass', 'guitar', 'harmonica'],
   rnb: ['drums', 'perc', 'bass', 'epiano', 'sax'],
-  funk: ['drums', 'perc', 'bass', 'guitar', 'epiano', 'sax'],
-  blues: ['drums', 'bass', 'guitar', 'piano', 'harmonica'],
+  funk: ['drums', 'perc', 'bass', 'electric', 'epiano', 'sax'],
+  blues: ['drums', 'bass', 'electric', 'piano', 'harmonica'],
   reggae: ['drums', 'perc', 'bass', 'guitar', 'epiano'],
   rumba: ['cajon', 'perc', 'bass', 'nylon'],
   cumbia: ['congas', 'perc', 'bass', 'guitar', 'piano'],
