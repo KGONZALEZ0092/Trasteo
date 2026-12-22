@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Volumen por instrumento y audio al volver a la app] · 22/12/2026
+- Banda: «Volumen de cada instrumento» con un deslizador por instrumento encendido (0–150 %), también mientras suena; se recuerda.
+- Audio: al volver a Trasteo desde otra app (iPhone) el sonido se reanuda en el primer toque; si el sistema no lo deja, se crea un audio nuevo. Antes se quedaba mudo porque el estado «interrupted» no se reanudaba.
+
 ## [Banda con los rasgueos de Ritmos] · 22/12/2026
 - La guitarra de cada estilo de la Banda toca el patrón de su ritmo de Aprende › Ritmos (rumba, pop/universal, rock, balada, reggae, funk, shuffle, bossa, country, cumbia, vals y soul), con sus acentos.
 - Nueva fila «Rasgueo» para elegir la variación, igual que en Ritmos (p. ej. rumba «Con abanico» o «Con rasgueo»).

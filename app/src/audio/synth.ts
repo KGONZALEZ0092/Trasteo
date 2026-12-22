@@ -6,12 +6,41 @@ let ctx: AudioContext | null = null;
 let bus: { ctx: AudioContext; input: GainNode } | null = null;
 
 export function ensureAudio(): AudioContext | null {
+  if (ctx && (ctx.state as string) === 'closed') ctx = null;
   if (!ctx) {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (Ctor) ctx = new Ctor();
+    if (Ctor) { ctx = new Ctor(); watchAudio(ctx); }
   }
-  if (ctx && ctx.state === 'suspended') void ctx.resume();
+  // En iPhone, al cambiar de app el audio queda «interrupted» (no «suspended»): hay que reanudarlo igual.
+  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
   return ctx;
+}
+
+/** Al volver a la app (o tras una llamada, Siri…), el audio puede quedarse parado. Se reanuda en el primer toque
+ *  y, si el sistema no lo deja volver a sonar, se crea uno nuevo: los sonidos se vuelven a preparar solos. */
+let needsRevive = false;
+let watching = false;
+function watchAudio(c: AudioContext) {
+  c.addEventListener('statechange', () => { if (c === ctx && c.state !== 'running') needsRevive = true; });
+  if (watching) return; watching = true;
+  const mark = () => { if (document.visibilityState === 'hidden') needsRevive = true; else revive(false); };
+  document.addEventListener('visibilitychange', mark);
+  window.addEventListener('pageshow', () => revive(false));
+  const onGesture = () => revive(true);
+  window.addEventListener('pointerdown', onGesture, true);
+  window.addEventListener('touchend', onGesture, true);
+  window.addEventListener('keydown', onGesture, true);
+}
+function revive(gesture: boolean) {
+  const c = ctx; if (!c || (!needsRevive && c.state === 'running')) return;
+  void c.resume().catch(() => {});
+  if (!gesture) return;
+  // Un sonido vacío dentro del toque desbloquea el audio en iOS.
+  try { const b = c.createBuffer(1, 1, c.sampleRate); const src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(); } catch { /* nada */ }
+  needsRevive = false;
+  window.setTimeout(() => {
+    if (ctx === c && c.state !== 'running') { void c.close().catch(() => {}); ctx = null; bus = null; }
+  }, 400);
 }
 
 function studioBus(c: AudioContext) {
