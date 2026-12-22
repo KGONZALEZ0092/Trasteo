@@ -36,11 +36,11 @@ export function routineWarmup(now = new Date()) {
   return r && r.salto ? r : RHYTHM_LIBRARY[0]!;
 }
 
-/** Calentamiento del día: rota entre el ritmo en el Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos dedos. */
+/** Calentamiento del día: rota entre el ritmo en el Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos manos. */
 const warmKind = (now = new Date()) => (['mastil', 'eco', 'dosmanos'] as const)[now.getDate() % 3]!;
 function warmLabel(now: Date): string {
   const k = warmKind(now), r = routineWarmup(now);
-  return k === 'eco' ? 'Calienta: Eco rítmico, reto del día' : k === 'dosmanos' ? `Calienta: Dos dedos, ${r.name}` : `Calienta: ${r.name}`;
+  return k === 'eco' ? 'Calienta: Eco rítmico, reto del día' : k === 'dosmanos' ? `Calienta: Dos manos, ${r.name}` : `Calienta: ${r.name}`;
 }
 
 /** Las tres tareas de la rutina y cuántas están hechas (renderDailyRoutine). */

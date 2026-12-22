@@ -19,7 +19,7 @@ const readSaved = (): Saved => { try { return JSON.parse(localStorage.getItem(ST
 const writeSaved = (s: Saved) => { try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* sin espacio */ } };
 
 export interface BandPanelProps {
-  songId: string | number; capo: number; contentRef: React.RefObject<HTMLElement | null>; onClose(): void;
+  songId: string | number; capo: number; contentRef: React.RefObject<HTMLElement | null>; onClose?: () => void;
   /** Fuera de una canción (Escalas y Quintas): los acordes a tocar, y qué posición suena (en vez de resaltar la letra). */
   chords?: string[]; onChord?(i: number | null): void;
 }
@@ -130,7 +130,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
           className={`shrink-0 px-1.5 py-0.5 rounded-md font-bold border ${jam ? 'bg-pink-600 border-pink-600 text-white' : 'bg-white border-pink-300 text-pink-700'}`}>
           <i className="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>{tx('Jam')}
         </button>
-        <button type="button" onClick={() => { stopBand(); onClose(); }} className="shrink-0 w-5 h-5 rounded hover:bg-emerald-100 text-emerald-800" aria-label={tx('Ocultar la Banda')}>✕</button>
+        {onClose && <button type="button" onClick={() => { stopBand(); onClose(); }} className="shrink-0 w-5 h-5 rounded hover:bg-emerald-100 text-emerald-800" aria-label={tx('Ocultar la Banda')}>✕</button>}
       </div>
       {nowLabel && <div id="song-backing-chord-now" className="font-bold text-emerald-900" aria-live="polite">{nowLabel}</div>}
       <div className="flex items-center gap-1 flex-wrap" role="group" aria-label={tx('Instrumentos')}>
