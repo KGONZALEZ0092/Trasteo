@@ -4,6 +4,33 @@
 //    (lo que falte sale en inglés, como en la app actual). Las reglas para números, «·», «—» y «:» son las mismas.
 export type Dict = Record<string, string>;
 
+// Plantillas con huecos «{n}» que no son números (nombres de setlist, acordes, títulos…).
+// Cada clave del diccionario con {n} y al menos 5 letras fijas se convierte una vez en una
+// expresión regular; los huecos se rellenan en orden y se traducen si el diccionario los tiene.
+const TPL_CACHE = new WeakMap<Dict, [RegExp, string][]>();
+function templatesOf(dict: Dict): [RegExp, string][] {
+  let list = TPL_CACHE.get(dict);
+  if (list) return list;
+  list = [];
+  for (const k of Object.keys(dict)) {
+    if (!k.includes('{n}') || k.replace(/\{n\}/g, '').replace(/[\s\d.,:·()+%/-]/g, '').length < 5) continue;
+    const re = k.split('{n}').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)');
+    list.push([new RegExp('^' + re + '$'), k]);
+  }
+  TPL_CACHE.set(dict, list);
+  return list;
+}
+function templateMatch(s: string, dict: Dict, withRules: boolean): string | null {
+  for (const [re, k] of templatesOf(dict)) {
+    const m = s.match(re);
+    if (!m) continue;
+    const vals = m.slice(1).map((v) => (/^[\d.,]+$/.test(v) ? v : uiTr(v, dict, withRules) || v));
+    let i = 0;
+    return dict[k]!.replace(/\{n\}/g, () => vals[i++] ?? '');
+  }
+  return null;
+}
+
 export function uiTr(text: unknown, dict: Dict, withRules: boolean): string | null {
   const s = String(text ?? '').trim();
   if (!s) return null;
@@ -16,6 +43,8 @@ export function uiTr(text: unknown, dict: Dict, withRules: boolean): string | nu
       return dict[k]!.replace(/\{n\}/g, () => nums[i++] ?? '');
     }
   }
+  const tpl = templateMatch(s, dict, withRules);
+  if (tpl) return tpl;
   const rules: [RegExp, (m: RegExpMatchArray) => string][] = [
     [/^Récord (.+)$/, (m) => (dict['Récord'] ? dict['Récord'] : 'Record') + ' ' + m[1]],
     [/^Empiezas en «(.+)»$/, (m) => `${dict['Empiezas en'] || 'You start at'} "${uiTr(m[1], dict, withRules) || m[1]}"`],
