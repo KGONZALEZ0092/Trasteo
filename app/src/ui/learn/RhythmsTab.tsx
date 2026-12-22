@@ -9,6 +9,7 @@ import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, 
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
+import { SpeedSlider } from './SpeedToggle';
 import { ToneSelect, saveTone, savedTone } from './guitarTones';
 import { setRhythmPractice } from '../../features/games/mastil';
 import { openView } from '../nav/legacy';
@@ -20,7 +21,6 @@ const chosenMix: Record<string, boolean> = {};
 const chosenVar: Record<string, number> = {};
 /** Lento ×0,7 · Normal · Rápido ×1,2 (por ejemplo, de 100 a 120 BPM). */
 // Velocidad: deslizador continuo de muy lento (×0,4) a muy rápido (×2), con «Normal» en ×1.
-const TEMPO_MIN = 0.4, TEMPO_MAX = 2;
 // Pop, rock y balada primero en el desplegable (el resto en su orden de siempre).
 const CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 // Progresión elegida en cada ritmo (se mantiene mientras la app está abierta).
@@ -148,15 +148,7 @@ export function RhythmsTab() {
             </div>
             <div className="shrink-0 w-[132px]">
               <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
-              <div className="mt-1.5" data-speed-slider="">
-                <input type="range" min={TEMPO_MIN} max={TEMPO_MAX} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value), r.id)}
-                  aria-label={tx('Velocidad')} aria-valuetext={`${Math.round(r.bpm * speed)} BPM`} className="w-full accent-emerald-600 h-6 cursor-pointer" />
-                <div className="flex items-center justify-between text-[9px] font-bold text-stone-500 -mt-0.5">
-                  <span>{tx('Muy lento')}</span>
-                  <button type="button" onClick={() => setSpeed(1, r.id)} className={`px-1 rounded ${Math.abs(speed - 1) < 0.01 ? 'text-emerald-700' : 'text-stone-700 underline'}`} title={tx('Volver a la velocidad normal')}>×{speed.toFixed(2).replace(/0$/, '').replace('.', ',')}</button>
-                  <span>{tx('Muy rápido')}</span>
-                </div>
-              </div>
+              <SpeedSlider speed={speed} onChange={(v) => setSpeed(v, r.id)} tx={tx} valueText={`${Math.round(r.bpm * speed)} BPM`} />
             </div>
           </div>
           <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
