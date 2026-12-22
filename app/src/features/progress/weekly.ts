@@ -14,7 +14,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:rumba', label: 'Mástil: rumba flamenca' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana pop', icon: 'fa-star', tasks: [
-        { k: 'dosdedos:pop44', label: 'Dos dedos: pop/rock con un 70%' },
+        { k: 'dosdedos:pop44', label: 'Dos manos: pop/rock con un 70%' },
         { k: 'mastil:pop', label: 'Mástil: pop' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana bossa', icon: 'fa-umbrella-beach', tasks: [
@@ -22,7 +22,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:bossa', label: 'Mástil: bossa nova' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana del blues', icon: 'fa-guitar', tasks: [
-        { k: 'dosdedos:blues', label: 'Dos dedos: blues shuffle con un 70%' },
+        { k: 'dosdedos:blues', label: 'Dos manos: blues shuffle con un 70%' },
         { k: 'mastil:blues', label: 'Mástil: blues de 12 compases' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana del reggae', icon: 'fa-sun', tasks: [
@@ -30,7 +30,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:reggae', label: 'Mástil: reggae' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana de baladas', icon: 'fa-heart', tasks: [
-        { k: 'dosdedos:balada68', label: 'Dos dedos: balada 6/8 con un 70%' },
+        { k: 'dosdedos:balada68', label: 'Dos manos: balada 6/8 con un 70%' },
         { k: 'mastil:ballad', label: 'Mástil: balada' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana funk', icon: 'fa-bolt', tasks: [
@@ -38,7 +38,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:funky', label: 'Mástil: funk en semicorcheas' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana del vals', icon: 'fa-compact-disc', tasks: [
-        { k: 'dosdedos:vals34', label: 'Dos dedos: vals 3/4 con un 70%' },
+        { k: 'dosdedos:vals34', label: 'Dos manos: vals 3/4 con un 70%' },
         { k: 'mastil:waltz', label: 'Mástil: vals' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana latina', icon: 'fa-drum', tasks: [
@@ -46,7 +46,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:cumbia', label: 'Mástil: cumbia' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] },
     { title: 'Semana del rock', icon: 'fa-hand-fist', tasks: [
-        { k: 'dosdedos:eighths', label: 'Dos dedos: corcheas con un 70%' },
+        { k: 'dosdedos:eighths', label: 'Dos manos: corcheas con un 70%' },
         { k: 'mastil:rock', label: 'Mástil: rock' },
         { k: 'upload', label: 'Sube una canción o versión' } ] },
     { title: 'Semana folk', icon: 'fa-tree', tasks: [
@@ -54,7 +54,7 @@ export const WEEKLY_CHALLENGES: readonly WeeklyChallengeDef[] = [
         { k: 'mastil:folk', label: 'Mástil: country / folk' },
         { k: 'routine3', label: 'Completa la rutina 3 días' } ] },
     { title: 'Semana del tango', icon: 'fa-masks-theater', tasks: [
-        { k: 'dosdedos:habanera', label: 'Dos dedos: habanera con un 70%' },
+        { k: 'dosdedos:habanera', label: 'Dos manos: habanera con un 70%' },
         { k: 'mastil:balada68', label: 'Mástil: balada 6/8' },
         { k: 'ear', label: 'Oído: 5 aciertos seguidos' } ] }
 ];
