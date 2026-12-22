@@ -10,7 +10,7 @@ import { playChordAudio } from '../../audio/chordSound';
 import { getSupabase } from '../../data/supabase';
 import {
   EAR_LEVELS, LEARN_PATH, LEVEL_OPTIONS, PATH_NODES, SUCCESS_NOTES, boardRoles, checkAchievements, earAnswer, earBest, earLabel, earNew, earNotes,
-  lessonChordNotes, lessonFretboardSvg, lessonIntervalNotes, lessonPosNotes, lessonScaleNotes, lessonsFor, lessonsProgress, markLessonDone,
+  lessonChordNotes, lessonFretboardSvg, lessonIntervalNotes, lessonPosNotes, lessonScaleNotes, lessonsFor, lessonsProgress, loadLessonTexts, markLessonDone,
   newEarState, noteNameFromPc, pathIsDone, pathNodeUnlocked, setPathLevel, type EarMode, type EarState, type Pluck,
 } from '../../features/learn/learn';
 import { lessonMicStep } from '../../features/learn/micDetect';
@@ -55,7 +55,14 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const [, setRev] = useState(0);
   const refresh = () => setRev((r) => r + 1);
   const scores = store.readScores();
-  const lessons = lessonsFor(prefs.uiLanguage);
+  const [lessonTexts, setLessonTexts] = useState<{ lang: string; texts: Awaited<ReturnType<typeof loadLessonTexts>> } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const lang = prefs.uiLanguage;
+    void loadLessonTexts(lang).then((texts) => { if (alive) setLessonTexts({ lang, texts }); }).catch(() => {});
+    return () => { alive = false; };
+  }, [prefs.uiLanguage]);
+  const lessons = lessonsFor(prefs.uiLanguage, lessonTexts && lessonTexts.lang === prefs.uiLanguage ? lessonTexts.texts : null);
   const [lessonIdx, setLessonIdx] = useState(-1);
   const [quiz, setQuiz] = useState<{ wrong: number[]; okShown: boolean; last: boolean | null }>({ wrong: [], okShown: false, last: null });
   const [askLevel, setAskLevel] = useState(false);

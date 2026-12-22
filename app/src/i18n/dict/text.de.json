@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "Schließe die heutige Routine ab ({n}/{n} Tage diese Woche)",
  "Setlist «{n}» borrado": "Setlist „{n}“ gelöscht",
  "Tónica: {n}": "Grundton: {n}",
- "Estilo": "Stil"
+ "Estilo": "Stil",
+ "🔥 Racha de {n} día": "🔥 {n} Tag in Folge",
+ "🔥 Racha de {n} días": "🔥 {n} Tage in Folge",
+ "+{n} puntos": "+{n} Punkte",
+ "¡bonus semana!": "Wochenbonus!",
+ "¡bonus mes!": "Monatsbonus!"
 }
