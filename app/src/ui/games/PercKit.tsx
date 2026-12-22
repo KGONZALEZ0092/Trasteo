@@ -41,8 +41,9 @@ export function Pad({ label, keys, color, onHit, flash, id }: { label: string; k
   return (
     <button type="button" id={id} onPointerDown={(e) => { e.preventDefault(); onHit(e); }}
       className="flex-1 min-h-[64px] rounded-2xl border-2 font-extrabold text-white select-none touch-none active:scale-[0.98] transition flex flex-col items-center justify-center gap-1"
-      style={{ borderColor: color, background: flash ? flash + '55' : '#18181b' }}>
-      <span className="text-sm">{label}</span>
+      style={{ borderColor: color, background: flash ? `radial-gradient(circle at 50% 40%, ${flash}99, ${flash}33 70%)` : `radial-gradient(circle at 50% 35%, ${color}22, #18181b 70%)`,
+        boxShadow: flash ? `0 0 28px ${flash}, inset 0 0 24px ${flash}66` : `0 0 14px ${color}55, inset 0 1px 0 rgba(255,255,255,0.08)` }}>
+      <span className="text-sm" style={{ textShadow: `0 0 10px ${color}` }}>{label}</span>
       <span className="text-[10px] font-mono text-zinc-400">{keys}</span>
     </button>
   );

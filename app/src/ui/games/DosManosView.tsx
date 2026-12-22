@@ -26,7 +26,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const goal = start0.current?.goal;
   const auth = useOptionalAuth();
   const [pid, setPid] = useState(startPat?.id ?? TWO_LANE_PRESETS[0]!.id);
-  const [bpm, setBpm] = useState(startPat?.bpm ? Math.max(50, Math.min(200, Math.round(startPat.bpm / 5) * 5)) : 80);
+  const [bpm, setBpm] = useState(() => { const b0 = (startPat ?? TWO_LANE_PRESETS[0])?.bpm; return b0 ? Math.max(50, Math.min(200, Math.round(b0 / 5) * 5)) : 80; });
   const [ghost, setGhost] = useState(false);
   const [guide, setGuide] = useState(true);
   const [kit, setKit] = useState<PercKit>(savedKit);
@@ -70,7 +70,14 @@ export function DosManosView({ onBack }: { onBack(): void }) {
         const vis = dt < LEAD && dt > -0.25 && !(n.done && n.done !== 'miss' && dt < -0.05);
         const hidden = ghost && n.lane === 1 && n.cycle > 0 && !n.done;
         n.el.style.display = vis ? 'block' : 'none';
-        if (vis) { n.el.style.transform = `translateY(${hitY - (dt / LEAD) * hitY - 10}px)`; n.el.style.opacity = hidden ? '0' : '1'; n.el.style.background = n.done ? GRADE_COLOR[n.done] : COLORS[n.lane]; }
+        if (vis) {
+          const col = n.done ? GRADE_COLOR[n.done] : COLORS[n.lane];
+          const zone = !n.done && Math.abs(dt) * 1000 <= WINDOWS.good;
+          n.el.style.transform = `translateY(${hitY - (dt / LEAD) * hitY - 12}px) scale(${zone ? 1.1 : 1})`;
+          n.el.style.opacity = hidden ? '0' : n.done === 'miss' ? '0.35' : '1';
+          n.el.style.background = `linear-gradient(180deg, ${col}, ${col}aa)`;
+          n.el.style.boxShadow = `0 0 ${zone ? 22 : 12}px ${col}, 0 4px 16px ${col}88, inset 0 1px 0 rgba(255,255,255,0.55)`;
+        }
       }
       if (now >= X.end) { finish(); return; }
       X.raf = requestAnimationFrame(frame);
@@ -147,16 +154,16 @@ export function DosManosView({ onBack }: { onBack(): void }) {
           </div>
         </div>
 
-        <div ref={field} id="dm-field" className="relative flex-1 min-h-[110px] bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden grid grid-cols-2">
+        <div ref={field} id="dm-field" className="gh-stage-shell relative flex-1 min-h-[110px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
           {[0, 1].map((l) => (
-            <div key={l} className={`relative ${l === 0 ? 'border-r border-zinc-800' : ''}`}>
-              <div className="absolute top-1 inset-x-0 text-center text-[10px] font-bold" style={{ color: COLORS[l] }}>{tx(l === 0 ? 'A · Grave (izq.)' : 'B · Agudo (der.)')}</div>
+            <div key={l} className={`gh-lane-col relative ${l === 0 ? 'border-r border-zinc-800/70' : ''}`}>
+              <div className="absolute top-1 inset-x-0 text-center text-[10px] font-extrabold tracking-wide" style={{ color: COLORS[l], textShadow: `0 0 8px ${COLORS[l]}` }}>{tx(l === 0 ? 'A · Grave (izq.)' : 'B · Agudo (der.)')}</div>
               {R.current.notes.filter((n) => n.lane === l).map((n, i) => (
-                <div key={`${n.t}-${i}`} ref={(el) => { n.el = el; }} className="absolute left-1/2 -ml-6 w-12 h-5 rounded-full shadow" style={{ display: 'none', top: 0 }}></div>
+                <div key={`${n.t}-${i}`} ref={(el) => { n.el = el; }} className="gh-note-gem absolute left-[14%] w-[72%] h-6 rounded-xl border border-white/50 text-center text-[11px] leading-[22px] font-black text-white" style={{ display: 'none', top: 0, textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>{n.lane === 0 ? 'A' : 'B'}</div>
               ))}
             </div>
           ))}
-          <div className="absolute inset-x-0 h-1 bg-emerald-400/70 pointer-events-none" style={{ bottom: 32 }}></div>
+          <div id="dm-hit-line" className="absolute inset-x-0 h-8 border-y-2 border-amber-400/95 bg-gradient-to-r from-sky-500/15 via-amber-400/25 to-amber-500/15 shadow-[0_0_20px_rgb(var(--ac-400)/0.35)] pointer-events-none z-10" style={{ bottom: 18 }}></div>
           {state === 'done' && (
             <div className="absolute inset-0 bg-zinc-950/90 flex flex-col items-center justify-center gap-1 text-center p-3">
               <div className="text-2xl font-extrabold text-emerald-400">{s.score} {tx('puntos')}</div>
