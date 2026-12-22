@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## [Banda con los rasgueos de Ritmos] · 22/12/2026
+- La guitarra de cada estilo de la Banda toca el patrón de su ritmo de Aprende › Ritmos (rumba, pop/universal, rock, balada, reggae, funk, shuffle, bossa, country, cumbia, vals y soul), con sus acentos.
+- Nueva fila «Rasgueo» para elegir la variación, igual que en Ritmos (p. ej. rumba «Con abanico» o «Con rasgueo»).
+- Quitado «Velocidad» de la Banda: se controla con el tempo (BPM).
+
 ## [Ritmos: pop primero y velocidad continua] · 22/12/2026
 - «Pop, rock y balada» es el estilo por defecto y el primero del desplegable.
 - La velocidad se ajusta con un deslizador de muy lento (×0,4) a muy rápido (×2, antes el máximo era ×1,45); tocar el valor vuelve a ×1. Si está sonando, se reinicia con la nueva velocidad.

@@ -3,7 +3,7 @@
 // pentatónica y acorde resaltado en la letra. El metrónomo sigue en Trasteo clásico.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { bandSequence, isBandPlaying, setBandConfig, startBand, stopBand, type BandTick } from '../../audio/band';
-import { BAND_SPEEDS, BAND_STYLE_ORDER, BAND_STYLES, FREE_BAND_STYLES, STEMS, stemsFor, type Stem } from '../../features/band/bandStyles';
+import { BAND_STYLE_ORDER, bandRhythmVariations, BAND_STYLES, FREE_BAND_STYLES, STEMS, stemsFor, type Stem } from '../../features/band/bandStyles';
 import { lessonFretboardSvg } from '../../features/learn/learn';
 import { getChordNotes } from '../../music/chords';
 import { accentHex } from '../../music/diagram';
@@ -32,7 +32,11 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
   const saved = useRef(readSaved());
   const [bpm, setBpm] = useState(() => saved.current.bpm?.[style] ?? BAND_STYLES[style]!.bpm);
   const [stems, setStems] = useState<Record<Stem, boolean>>(() => ({ ...stemsFor(style), ...(saved.current.stems?.[style] ?? {}) }));
-  const [speed, setSpeed] = useState(() => (BAND_SPEEDS.includes(saved.current.speed ?? 1) ? saved.current.speed ?? 1 : 1));
+  // La velocidad se controla con el tempo (BPM): siempre ×1.
+  const speed = 1;
+  const [gtrVar, setGtrVar] = useState(0);
+  const variations = bandRhythmVariations(style);
+  useEffect(() => { setGtrVar(0); }, [style]);
   const [playing, setPlaying] = useState(false);
   const [tick, setTick] = useState<BandTick | null>(null);
   const [counting, setCounting] = useState(false);
@@ -45,10 +49,10 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
   const seqInfo = useMemo(() => bandSequence(chords), [chords]);
 
   useEffect(() => () => { stopBand(); }, []);
-  useEffect(() => { if (isBandPlaying()) setBandConfig({ bpm, speed, stems, style }); }, [bpm, speed, stems, style]);
+  useEffect(() => { if (isBandPlaying()) setBandConfig({ bpm, speed, stems, style, gtrVar }); }, [bpm, speed, stems, style, gtrVar]);
   useEffect(() => {
     const s = saved.current;
-    s.bpm = { ...(s.bpm ?? {}), [style]: bpm }; s.stems = { ...(s.stems ?? {}), [style]: stems }; s.speed = speed;
+    s.bpm = { ...(s.bpm ?? {}), [style]: bpm }; s.stems = { ...(s.stems ?? {}), [style]: stems };
     writeSaved(s);
   }, [bpm, stems, speed, style]);
 
@@ -77,7 +81,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
     const list = given ?? readChords();
     if (!list.length) { toast(tx('Esta canción no tiene acordes para la Banda')); return; }
     setCounting(true); setPlaying(true);
-    startBand(list, { style, bpm, speed, stems }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
+    startBand(list, { style, bpm, speed, stems, gtrVar }, (t) => { setCounting(false); setTick(t); if (!t) setPlaying(false); });
   };
   const chooseStyle = (id: string) => {
     if (!FREE_BAND_STYLES.includes(id) && !isPro) { toast(tx('Este estilo es PRO. Con el plan gratis tienes Pop, Rock y Balada.')); return; }
@@ -134,13 +138,18 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
           </button>
         ))}
       </div>
+      {variations.length > 1 && (
+        <div className="flex items-center gap-1 flex-wrap" data-band-var="">
+          <span className="text-stone-600 font-semibold">{tx('Rasgueo')}</span>
+          {variations.map((n, k) => (
+            <button key={k} type="button" onClick={() => setGtrVar(k)} aria-pressed={gtrVar === k}
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${gtrVar === k ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300 text-stone-700'}`}>{tx(n)}</button>
+          ))}
+          <span className="text-[10px] text-stone-500">{tx('como en Ritmos')}</span>
+        </div>
+      )}
       <div className="flex items-center gap-1 flex-wrap">
-        <span className="text-stone-600 font-semibold">{tx('Velocidad')}</span>
-        {BAND_SPEEDS.map((v) => (
-          <button key={v} type="button" onClick={() => setSpeed(v)} aria-pressed={speed === v}
-            className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${speed === v ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-stone-300 text-stone-700'}`}>{v === 1 ? '1.0' : String(v)}x</button>
-        ))}
-        <span className="ml-2 text-stone-600 font-semibold">{tx('Tempo')}</span>
+        <span className="text-stone-600 font-semibold">{tx('Tempo')}</span>
         <button type="button" onClick={() => setBpm((b) => Math.max(40, b - 5))} className="w-5 h-5 rounded bg-white border border-stone-300 font-bold" aria-label={tx('Más lento')}>−</button>
         <span id="band-bpm" className="font-bold w-14 text-center">{bpm} BPM</span>
         <button type="button" onClick={() => setBpm((b) => Math.min(220, b + 5))} className="w-5 h-5 rounded bg-white border border-stone-300 font-bold" aria-label={tx('Más rápido')}>+</button>
