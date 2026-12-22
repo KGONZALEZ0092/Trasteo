@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Mi tono: aplicar con o sin cejilla] · 22/12/2026
+- «El tono para tu voz»: al aplicar con cejilla los acordes no cambian (la cejilla sube el tono), y parecía que no hacía nada. Ahora hay dos botones: «Aplicar con cejilla» y «Aplicar sin cejilla» (acordes ya cambiados), con una explicación.
+- La canción con cejilla muestra «Suena en X · Cejilla N (formas de Y)».
+
 ## [Afinador con historial] · 22/12/2026
 - Afinador: nota grande con su octava, Hz a la izquierda y cents a la derecha.
 - Nuevo gráfico de historial: la línea baja mostrando los cents de cada instante (zona verde ±5 ¢, el lado desafinado se tiñe con el color de acento). Sustituye a la aguja.
