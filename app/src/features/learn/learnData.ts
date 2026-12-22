@@ -134,6 +134,21 @@ export const LESSONS: Lesson[] = [
         mic: { type: 'chord', target: 'D', label: 'Sin cejilla, toca un Re mayor' }
     },
     {
+        id: 'barre', v3: true, title: 'La cejilla con el dedo: acordes con barra', icon: 'fa-hand-back-fist',
+        body: [
+            'Además de la cejilla de metal, el <b>dedo índice</b> puede hacer de cejilla: lo apoyas estirado sobre <b>todas las cuerdas</b> de un traste y el resto de dedos hace la forma del acorde. Son los <b>acordes con cejilla</b> (o con barra), como <b>F</b>, <b>Bm</b> o <b>F#m</b>.',
+            '<b>Cómo colocar el índice:</b> justo detrás del traste (no encima ni en medio), recto y algo girado hacia el lado del <b>hueso</b>, que es más duro que la yema. La parte del dedo que cae sobre los pliegues de las falanges es la que más cuesta: muévelo un poco arriba o abajo hasta que suenen todas.',
+            '<b>El pulgar</b>, detrás del mástil y a la altura del dedo medio, más o menos en el centro. Aprieta como una pinza entre pulgar e índice, pero la fuerza principal viene de <b>tirar del brazo hacia atrás</b>, no de estrujar la mano. Si la mano se cansa en un minuto, estás apretando de más.',
+            '<b>Formas que se mueven:</b> la cejilla con forma de <b>Mi</b> (la nota base está en la 6ª cuerda) y con forma de <b>La</b> (base en la 5ª). F es la forma de Mi en el traste 1; Bm es la forma de Lam en el traste 2. Moviendo la misma forma por el mástil tienes todos los acordes mayores y menores.',
+            '<b>Cómo practicarla:</b> pon la cejilla y toca <b>cuerda a cuerda</b>; si alguna suena apagada, ajusta el índice. Empieza en los trastes 5 al 7, donde cuesta menos, y baja poco a poco al traste 1. Descansa en cuanto notes dolor.',
+            '<b>Media cejilla:</b> si aún no te sale, pisa solo las cuerdas agudas con el índice (por ejemplo F con el índice en las cuerdas 1 y 2 del traste 1). Y recuerda que el botón <b>Fácil</b> de cada canción busca una versión sin cejilla.'
+        ],
+        board: { from: 0, to: 5, custom: [{ s: 0, f: 1, role: 'R' }, { s: 1, f: 3, role: '5' }, { s: 2, f: 3, role: 'R' }, { s: 3, f: 2, role: '3' }, { s: 4, f: 1, role: '5' }, { s: 5, f: 1, role: 'R' }] },
+        listenChords: [{ label: 'F (cejilla en el 1)', chord: 'F' }, { label: 'Bm (cejilla en el 2)', chord: 'Bm' }, { label: 'F#m (cejilla en el 2)', chord: 'F#m' }, { label: 'G (forma de Mi en el 3)', chord: 'G' }],
+        quiz: { q: 'Con la forma de Mi mayor con cejilla en el traste 3, ¿qué acorde suena?', options: ['F', 'G', 'A'], answer: 1, explain: 'La forma de Mi tiene la nota base en la 6ª cuerda: en el traste 3 de la 6ª está Sol (G).' },
+        mic: { type: 'chord', target: 'F', label: 'Toca un F con cejilla en el traste 1' }
+    },
+    {
         id: 'pentatonica', title: 'La pentatónica para improvisar', icon: 'fa-wand-magic-sparkles',
         body: [
             'La <b>pentatónica</b> es una escala de solo cinco notas que casi nunca suena mal: perfecta para tus primeros solos.',
@@ -280,6 +295,20 @@ export const LESSONS_EN: Record<string, LessonEn> = {
         ],
         quiz: { q: 'Which note is NOT in the A minor pentatonic?', options: ['D', 'F', 'G'], explain: 'The A minor pentatonic is A, C, D, E and G. F is left out.' },
         mic: 'Play a D inside the box (string 5, fret 5)'
+    },
+    barre: {
+        title: 'Barre chords: the finger as a capo',
+        body: [
+            'Besides a metal capo, your <b>index finger</b> can act as one: lay it flat across <b>all the strings</b> of one fret while the other fingers make the chord shape. These are <b>barre chords</b>, like <b>F</b>, <b>Bm</b> or <b>F#m</b>.',
+            '<b>Placing the index:</b> just behind the fret (not on top or in the middle), straight and rolled slightly onto its <b>bony side</b>, which is harder than the pad. The creases between the finger joints are the tricky part: move the finger a little up or down until every string rings.',
+            '<b>The thumb</b> goes behind the neck, roughly opposite the middle finger. Squeeze like a clamp between thumb and index, but most of the force comes from <b>pulling the arm back</b>, not from crushing with the hand. If your hand tires within a minute, you are pressing too hard.',
+            '<b>Movable shapes:</b> the <b>E-shape</b> barre (root on string 6) and the <b>A-shape</b> barre (root on string 5). F is the E shape at fret 1; Bm is the Am shape at fret 2. Sliding the same shape along the neck gives you every major and minor chord.',
+            '<b>How to practise:</b> set the barre and play <b>string by string</b>; if one sounds muted, adjust the index. Start around frets 5 to 7, where it is easier, and work down to fret 1. Rest as soon as it hurts.',
+            '<b>Half barre:</b> if it does not work yet, press only the high strings with the index (for example F with the index on strings 1 and 2 at fret 1). And remember the <b>Easy</b> button on every song looks for a version without barre chords.'
+        ],
+        quiz: { q: 'With the E-major shape barred at fret 3, which chord sounds?', options: ['F', 'G', 'A'], explain: 'The E shape has its root on string 6: fret 3 of string 6 is G.' },
+        mic: 'Play an F with a barre at fret 1',
+        listenChords: ['F (barre at fret 1)', 'Bm (barre at fret 2)', 'F#m (barre at fret 2)', 'G (E shape at fret 3)']
     },
     tecnicas: {
         title: 'Lead techniques: hammer-on, bending…',

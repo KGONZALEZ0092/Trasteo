@@ -121,7 +121,7 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
         <span className="font-bold text-emerald-800 shrink-0"><i className="fa-solid fa-drum mr-1" aria-hidden="true"></i><span className="hidden sm:inline">{tx('Banda:')}</span></span>
         <select id="band-style-select" value={style} onChange={(e) => chooseStyle(e.target.value)} aria-label={tx('Estilo de la Banda')}
           className="flex-1 min-w-0 bg-white border border-emerald-300 rounded-md px-1 py-0.5 text-[11px] font-semibold text-stone-800">
-          {BAND_STYLE_ORDER.map((id) => <option key={id} value={id}>{BAND_STYLES[id]!.name}{!FREE_BAND_STYLES.includes(id) && !isPro ? ' · PRO' : ''}</option>)}
+          {BAND_STYLE_ORDER.map((id) => <option key={id} value={id}>{tx(BAND_STYLES[id]!.name)}{!FREE_BAND_STYLES.includes(id) && !isPro ? ' · PRO' : ''}</option>)}
         </select>
         <button type="button" id="band-play-btn" onClick={play} className={`shrink-0 px-2 py-0.5 rounded-md font-bold text-white ${playing ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
           <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing ? 'Parar' : 'Tocar')}

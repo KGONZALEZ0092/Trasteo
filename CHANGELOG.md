@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [Traducción completa a los 10 idiomas y lección de la cejilla] · 22/12/2026
+- Interfaz de la v3 traducida al inglés, francés, alemán, italiano, portugués, japonés, coreano, chino y árabe: unos 1.000 textos más por idioma (ritmos, arpegios, Banda, juegos, retos, afinador, cuenta, avisos y errores).
+- El traductor rellena nombres y números dentro de las frases (setlists, acordes, títulos, niveles) con una plantilla genérica.
+- Textos que no pasaban por el traductor: variaciones de Ritmos, estilos de la Banda, arpegios del diccionario y «Tono».
+- Teoría: lección nueva «La cejilla con el dedo: acordes con barra» (en español e inglés), con mástil, sonidos, pregunta y ejercicio con micrófono.
+- Pendiente: las lecciones de Teoría siguen saliendo en inglés en los idiomas que no son español ni inglés.
+
 ## [Mi tono: aplicar con o sin cejilla] · 22/12/2026
 - «El tono para tu voz»: al aplicar con cejilla los acordes no cambian (la cejilla sube el tono), y parecía que no hacía nada. Ahora hay dos botones: «Aplicar con cejilla» y «Aplicar sin cejilla» (acordes ya cambiados), con una explicación.
 - La canción con cejilla muestra «Suena en X · Cejilla N (formas de Y)».
