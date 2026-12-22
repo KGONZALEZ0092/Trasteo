@@ -8,7 +8,7 @@ import { SpeedSlider } from '../learn/SpeedToggle';
 import { ToneSelect, saveTone, savedTone } from '../learn/guitarTones';
 import { playGuitarNotes, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import {
-  ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, explorerChordList, type ArpeggioCat,
+  ARPEGGIO_CATS, ARPEGGIO_QUICK_CHORDS, RHYTHM_ARPEGGIOS, arpeggioScheduleStrings, buildArpeggioTabHtml, EXPLORER_QUALITIES, explorerChordList, type ArpeggioCat,
 } from '../../music/arpeggios';
 import { getChordNotes } from '../../music/chords';
 import type { DiagramInstrument } from '../../music/diagram';
@@ -51,6 +51,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [cat, setCat] = useState<ArpeggioCat>(saved.cat);
   const [speed, setSpeed] = useState<number>(typeof saved.speed === 'number' ? saved.speed : 1);
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
+  const [quality, setQuality] = useState('Mm');
   // El arpegio se programa por duración: más velocidad, notas más juntas.
   const restartArp = useRef(0);
   const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: number, t: GuitarTone) => arpeggioScheduleStrings(a, chord, 1 / sp, t === 'ukulele');
@@ -111,7 +112,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
 
         {tab === 'chords' && (
           <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2">
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-4 gap-1">
               {INSTRUMENTS.map(([k, label]) => (
                 <button key={k} type="button" id={`exp-inst-${k}`} aria-pressed={instrument === k} onClick={() => setInstrument(k)} className={instrument === k ? INST_ON : INST_OFF}>{tx(label)}</button>
               ))}
@@ -159,8 +160,18 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         )}
 
         {tab === 'chords' && (
+          <div id="explorer-quality" className="flex gap-1 overflow-x-auto no-scrollbar pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
+            {EXPLORER_QUALITIES.map(([q, label]) => (
+              <button key={q} type="button" aria-pressed={quality === q} onClick={() => { setQuality(q); const l = explorerChordList(q); if (l[0] && q !== 'Mm') selectChord(l.find((c) => c.startsWith(chord.replace(/^([A-G][#b]?).*/, '$1'))) || l[0]); }}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${quality === q ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-700 border-[#DED5C1] hover:bg-stone-100'}`}>
+                {tx(label)}
+              </button>
+            ))}
+          </div>
+        )}
+        {tab === 'chords' && (
           <div id="explorer-chords-grid" className={`flex-1 overflow-y-auto pr-0.5 grid ${GRID[density]} content-start`}>
-            {explorerChordList().map((ch) => (
+            {explorerChordList(quality).map((ch) => (
               <button key={ch} type="button" aria-pressed={ch === chord} onClick={() => selectChord(ch)}
                 className={`p-2 rounded-xl border cursor-pointer flex flex-col items-center ${ch === chord ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}`}>
                 <span className="text-xs font-extrabold text-amber-800 mb-1">{show(ch)}</span>

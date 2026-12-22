@@ -1065,5 +1065,10 @@
  "🔥 Racha de {n} días": "🔥 连续 {n} 天",
  "+{n} puntos": "+{n} 积分",
  "¡bonus semana!": "周奖励！",
- "¡bonus mes!": "月奖励！"
+ "¡bonus mes!": "月奖励！",
+ "Tipo de acorde": "和弦类型",
+ "Mayores y menores": "大三和小三",
+ "Mayores": "大三",
+ "Menores": "小三",
+ "5 (quinta)": "5（强力）"
 }
