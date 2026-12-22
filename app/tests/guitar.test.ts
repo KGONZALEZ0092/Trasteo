@@ -109,7 +109,7 @@ describe('muestras', () => {
     expect(mean('hard')).toBeGreaterThan(mean('mid'));
   }, 60_000);
 
-  it.skipIf(!hasFfmpeg)('con las muestras, los 55 ritmos suenan con un volumen parecido a la cuerda sintetizada y sin saturar', () => {
+  it.skipIf(!hasFfmpeg)('con las muestras, los 61 ritmos suenan con un volumen parecido a la cuerda sintetizada y sin saturar', () => {
     const x = decode(), sr = MAN.rate;
     const peaks: Record<string, number> = {}; for (const l of ['mid', 'hard']) { const ls = MAN.samples.filter((s) => s.layer === l); peaks[l] = ls.reduce((a, s) => a + s.peak, 0) / ls.length; }
     let on = 0; const pk0 = Math.max(...x.subarray(Math.round(MAN.lead * sr), Math.round((MAN.lead + 0.2) * sr)).map(Math.abs)); while (Math.abs(x[on]!) < pk0 * 0.05) on++;
@@ -134,6 +134,6 @@ describe('muestras', () => {
       expect(ratio, r.id).toBeGreaterThan(0.35); expect(ratio, r.id).toBeLessThan(2.2);
       expect(smp.reduce((m, v) => Math.max(m, Math.abs(v)), 0), r.id).toBeLessThan(0.9);
     }
-    expect(n).toBe(55);
+    expect(n).toBe(61);
   }, 60_000);
 });
