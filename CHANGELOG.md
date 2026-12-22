@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Dos manos: sonido potente] · 22/12/2026
+- Botón «Sonido potente» (activo por defecto): bombo de concierto fortísimo + bombo, y caja a tope + látigo, grabados (VCSL, CC0), con compresor.
+- Arreglo: los juegos de percusión no descodificaban los sonidos grabados y sonaba la síntesis; ahora usan las grabaciones.
+
 ## [Arreglo: Banda de Escalas y Quintas] · 21/12/2026
 - «Tocar» usaba los acordes de la letra de una canción y avisaba «Esta canción no tiene acordes»; ahora toca los acordes del bucle (o I–V–vi–IV de la tonalidad).
 
