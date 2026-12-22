@@ -12,7 +12,7 @@ import { currentWeeklyChallenge, loadWeeklyParticipants, syncWeeklyTasks, weekly
 import { useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy, openView } from '../nav/legacy';
+import { openView } from '../nav/legacy';
 
 type Scores = Record<string, unknown>;
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
@@ -190,7 +190,7 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
           </div>
           <div className="flex items-center justify-between mt-2 text-[10px] text-stone-300">
             <span>{tx(n === 3 ? `¡Completado! ${pts} puntos esta semana` : `Completa las 3 y ganas 100 puntos extra · llevas ${pts}`)}{loggedIn ? '' : tx(' · inicia sesión para entrar en el ranking')}</span>
-            <button type="button" onClick={() => openInLegacy('ranking-semana')} className="font-extrabold text-amber-400 underline shrink-0 ml-2">{tx('Ranking de la semana')}</button>
+            <button type="button" onClick={() => openView('ranking-semana')} className="font-extrabold text-amber-400 underline shrink-0 ml-2">{tx('Ranking de la semana')}</button>
           </div>
         </>)}
       </div>
