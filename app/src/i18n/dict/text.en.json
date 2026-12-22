@@ -1591,5 +1591,12 @@
  "Flamenca / andaluza": "Flamenco / Andalusian",
  "Jazz suave / bossa": "Smooth jazz / bossa",
  "Latina": "Latin",
- "Mi idea": "My idea"
+ "Mi idea": "My idea",
+ "Los setlists de grupo con el bolo sincronizado son PRO.": "Group setlists with synced gig mode are PRO.",
+ "Código del grupo": "Group code",
+ "Compartir con mi grupo": "Share with my group",
+ "Código del setlist de grupo": "Group setlist code",
+ "Escribe el código de 6 caracteres que te pasó tu grupo": "Type the 6-character code your group gave you",
+ "Sigo al grupo": "Following group",
+ "Por libre": "Solo"
 }
