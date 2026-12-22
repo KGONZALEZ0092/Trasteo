@@ -1060,5 +1060,10 @@
  "Completa la rutina de hoy ({n}/{n} días esta semana)": "Complete a rotina de hoje ({n}/{n} dias nesta semana)",
  "Setlist «{n}» borrado": "Setlist «{n}» apagado",
  "Tónica: {n}": "Tônica: {n}",
- "Estilo": "Estilo"
+ "Estilo": "Estilo",
+ "🔥 Racha de {n} día": "🔥 Sequência de {n} dia",
+ "🔥 Racha de {n} días": "🔥 Sequência de {n} dias",
+ "+{n} puntos": "+{n} pontos",
+ "¡bonus semana!": "bônus da semana!",
+ "¡bonus mes!": "bônus do mês!"
 }
