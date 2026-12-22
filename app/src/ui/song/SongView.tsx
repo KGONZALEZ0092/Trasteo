@@ -299,7 +299,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 <i className="fa-solid fa-sliders text-amber-700" aria-hidden="true"></i><span>{tx('Controles')}</span>
                 <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'} text-[10px] text-stone-500`} aria-hidden="true"></i>
               </button>
-              <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{capo ? `${tx('Suena en')} ${show(targetKey(version.key || song.key || 'C', transpose).key)} · ${tx('Cejilla')} ${capo} (${tx('formas de')} ${show(tk.key)})` : `Tono ${show(tk.key)}`}</span>
+              <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{capo ? `${tx('Suena en')} ${show(targetKey(version.key || song.key || 'C', transpose).key)} · ${tx('Cejilla')} ${capo} (${tx('formas de')} ${show(tk.key)})` : `${tx('Tono')} ${show(tk.key)}`}</span>
             </div>
             <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
               <div id="instrument-tabs" className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" role="group" aria-label={t('defaultInstrument')}>

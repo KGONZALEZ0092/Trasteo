@@ -158,7 +158,7 @@ export function RhythmsTab() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-0.5">{tx('Variación')}</span>
               {[tx('Básico'), ...RHYTHM_VARIATIONS[r.id]!.map(([n]) => tx(n))].map((n, k) => (
                 <button key={k} type="button" data-var={k} aria-pressed={(vars[r.id] ?? 0) === k} onClick={() => pickVar(r.id, k)}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${(mixed[r.id] ? liveVar[r.id] === k : (vars[r.id] ?? 0) === k) ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{n}</button>
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${(mixed[r.id] ? liveVar[r.id] === k : (vars[r.id] ?? 0) === k) ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-stone-50'}`}>{tx(n)}</button>
               ))}
               <button type="button" data-var-mix="" aria-pressed={!!mixed[r.id]} onClick={() => toggleMix(r.id)} title={tx('Suenan todas las variaciones, una por compás')}
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${mixed[r.id] ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700 hover:bg-amber-50'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>

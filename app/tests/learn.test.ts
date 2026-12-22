@@ -17,7 +17,7 @@ const memStore = () => { const m = new Map<string, string>(); return new LocalSt
 describe('Aprende · datos y lecciones', () => {
   it('lecciones, inglés, camino, niveles, oído y logros son los de la app actual', () => {
     expect(LESSONS.filter((l) => !l.v3)).toEqual(run('LESSONS_ES_COPY'));
-    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => k !== 'cifrado' && k !== 'tecnicas'))).toEqual(run('LESSONS_EN'));
+    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => !['cifrado', 'tecnicas', 'barre'].includes(k)))).toEqual(run('LESSONS_EN'));
     // La v3 añade pasos de Eco rítmico y Dos dedos (v3: true); el resto es idéntico a la app clásica.
     const classic = (u: typeof LEARN_PATH) => u.map((x) => ({ ...x, nodes: x.nodes.filter((n) => !n.v3) }));
     expect(classic(LEARN_PATH)).toEqual(run('LEARN_PATH'));
@@ -62,7 +62,7 @@ describe('Aprende · datos y lecciones', () => {
   });
   it('lección completada: guarda y avisa solo la primera vez', () => {
     const st = memStore();
-    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/11)');
+    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/12)');
     expect(markLessonDone(st, 'notas', 'mic')).toBeNull();
     expect(st.readScores().lessons).toEqual({ notas: { at: '2026-12-20T10:00:00.000Z', how: 'quiz' } });
     LESSONS.filter((l) => l.id !== 'notas' && l.id !== 'pentatonica').forEach((l) => markLessonDone(st, l.id, 'mic'));
