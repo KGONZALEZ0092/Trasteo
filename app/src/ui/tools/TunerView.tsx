@@ -24,27 +24,6 @@ const TUNING_OPTIONS: [string, string][] = [
 
 interface Gauge { note: string; freq: number; cents: number; status: string; reference: boolean; inTune?: boolean }
 
-function dialSvg(): string {
-  const cx = 130, cy = 114;
-  let ticks = '';
-  for (let c = -50; c <= 50; c += 5) {
-    const a = ((-90 + (c / 50) * 65) * Math.PI) / 180;
-    const major = c % 10 === 0;
-    const r1 = 104, r2 = major ? 113 : 109;
-    ticks += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}" stroke="${c === 0 ? '#34D399' : '#52525B'}" stroke-width="${major ? 2 : 1.2}" stroke-linecap="round"/>`;
-  }
-  const lbl = (c: number, txt: string) => { const a = ((-90 + (c / 50) * 65) * Math.PI) / 180; return `<text x="${(cx + 122 * Math.cos(a)).toFixed(1)}" y="${(cy + 122 * Math.sin(a) + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" fill="#71717A" font-family="ui-monospace,monospace">${txt}</text>`; };
-  return `
-    <svg viewBox="0 0 260 132" class="w-full overflow-visible">
-      <path d="M 32 114 A 98 98 0 0 1 228 114" fill="none" stroke="#27272A" stroke-width="10" stroke-linecap="round"/>
-      <path id="tuner-zone" d="M 116.4 17 A 98 98 0 0 1 143.6 17" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-      ${ticks}${lbl(-50, '-50')}${lbl(-25, '-25')}${lbl(25, '+25')}${lbl(50, '+50')}
-      <g id="tuner-needle-g" transform="rotate(0 130 116)">
-        <line id="tuner-needle-line" x1="130" y1="116" x2="130" y2="30" stroke="${accentHex(400)}" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-      <circle id="tuner-needle-hub" cx="130" cy="116" r="6" fill="${accentHex(400)}"/>
-    </svg>`;
-}
 
 export function TunerView({ onBack }: { onBack(): void }) {
   const { prefs, store, tr, toast } = usePrefs();
@@ -67,9 +46,44 @@ export function TunerView({ onBack }: { onBack(): void }) {
   // ---- Aguja (setTunerNeedle) ----
   const dial = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const dialHtml = useMemo(() => ({ __html: dialSvg() }), []);
+  // ---- Historial (gráfico que baja: cada fila es un instante; arriba, lo más reciente) ----
+  const graph = useRef<HTMLCanvasElement>(null);
+  const hist = useRef<number[]>([]);
+  const cur = useRef<number>(NaN);
+  const drawGraph = useCallback(() => {
+    const cv = graph.current; if (!cv) return;
+    const dpr = window.devicePixelRatio || 1; const W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const x = (c: number) => W / 2 + (Math.max(-50, Math.min(50, c)) / 50) * (W / 2 - 6);
+    const last = hist.current.find((v) => !Number.isNaN(v));
+    const acc = getComputedStyle(cv).getPropertyValue('--ac-500').trim() || '245 158 11';
+    // Lado desafinado (el de la última lectura) teñido con el color de acento; la zona afinada (±5 ¢) en verde.
+    if (last !== undefined && Math.abs(last) > 5) { g.fillStyle = `rgb(${acc} / 0.55)`; if (last > 0) g.fillRect(x(5), 0, x(50) - x(5) + 6, H); else g.fillRect(0, 0, x(-5), H); }
+    g.fillStyle = 'rgba(16,185,129,0.85)'; g.fillRect(x(-5), 0, x(5) - x(-5), H);
+    g.fillStyle = 'rgba(255,255,255,0.10)'; [-50, -25, 25, 50].forEach((c) => g.fillRect(x(c) - 0.5, 0, 1, H));
+    g.fillStyle = 'rgba(209,250,229,0.9)'; g.fillRect(x(0) - 1, 0, 2, H);
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round';
+    const step = 2; let drawing = false; g.beginPath();
+    hist.current.forEach((v, i) => {
+      const y = i * step;
+      if (Number.isNaN(v)) { drawing = false; return; }
+      if (!drawing) { g.moveTo(x(v), y); drawing = true; } else g.lineTo(x(v), y);
+    });
+    g.stroke();
+  }, []);
+  const pushGraph = useCallback(() => {
+    const cv = graph.current; const max = Math.ceil((cv?.clientHeight || 300) / 2) + 2;
+    hist.current.unshift(cur.current); if (hist.current.length > max) hist.current.length = max;
+    drawGraph();
+  }, [drawGraph]);
+  useEffect(() => { drawGraph(); const ro = new ResizeObserver(drawGraph); if (graph.current) ro.observe(graph.current); return () => ro.disconnect(); }, [drawGraph]);
+
   const setNeedle = useCallback((cents: number, inTune: boolean, active = true) => {
     const c = Math.max(-50, Math.min(50, Number(cents) || 0));
+    cur.current = active ? c : NaN;
     const root = dial.current;
     const color = inTune ? '#34D399' : accentHex(400);
     const g = root?.querySelector<SVGGElement>('#tuner-needle-g');
@@ -134,8 +148,9 @@ export function TunerView({ onBack }: { onBack(): void }) {
         setLive(null);
       }
     }
+    pushGraph();
     m.raf = requestAnimationFrame(loop);
-  }, [setNeedle, showGauge]);
+  }, [setNeedle, showGauge, pushGraph]);
 
   const startMic = useCallback(async () => {
     if (micOnRef.current) return;
@@ -226,18 +241,26 @@ export function TunerView({ onBack }: { onBack(): void }) {
         </div>
 
         <div id="tuner-display-card" className={`tuner-neon-card rounded-3xl border border-zinc-800 p-4 text-white ${inTune ? 'in-tune' : ''}`}>
-          <div className="flex items-center justify-between text-[11px]">
-            <span id="tuner-mode-badge" className="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-amber-300 font-bold">{t(mode)}</span>
-            <span id="tuner-freq" className="font-mono text-zinc-400">{gauge.freq > 0 ? `${gauge.freq.toFixed(1)} Hz` : '0.0 Hz'}</span>
-            <span id="tuner-cents-badge" className={inTune ? 'font-mono font-extrabold text-emerald-300' : 'font-mono font-extrabold text-amber-200'}>
-              {gauge.freq > 0 && !gauge.reference ? `${r > 0 ? '+' : ''}${r}¢` : '—'}
-            </span>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div className="text-center">
+              <div id="tuner-freq" className="font-mono text-2xl font-bold text-white leading-none">{gauge.freq > 0 ? gauge.freq.toFixed(1) : '0.0'}</div>
+              <div className="text-[10px] font-bold tracking-widest text-zinc-400 mt-1">HZ</div>
+            </div>
+            <div id="tuner-note" aria-live="polite" className={`tuner-note-neon font-extrabold font-mono text-amber-300 leading-none tracking-tight text-6xl ${inTune ? 'in-tune' : ''}`}>
+              {(() => { const m = /^(.*?)(-?\d+)?$/.exec(gauge.note || '--')!; return <>{m[1]}{m[2] && <sub className="text-2xl align-baseline ml-0.5">{m[2]}</sub>}</>; })()}
+            </div>
+            <div className="text-center">
+              <div id="tuner-cents-badge" className={`font-mono text-2xl font-bold leading-none ${inTune ? 'text-emerald-300' : 'text-amber-200'}`}>
+                {gauge.freq > 0 && !gauge.reference ? `${r > 0 ? '+' : ''}${r}` : '—'}
+              </div>
+              <div className="text-[10px] font-bold tracking-widest text-zinc-400 mt-1">CENTS</div>
+            </div>
           </div>
-          <div id="tuner-dial-svg" ref={dial} className="w-full max-w-[260px] mx-auto mt-1" dangerouslySetInnerHTML={dialHtml}></div>
-          <div className="text-center -mt-3">
-            <div id="tuner-note" aria-live="polite" className={`tuner-note-neon text-4xl font-extrabold font-mono text-amber-300 tracking-tight ${inTune ? 'in-tune' : ''}`}>{gauge.note || '--'}</div>
+          <div className="mt-1 flex items-center justify-between text-[10px] font-mono text-zinc-500 px-1">
+            <span>−50</span><span id="tuner-mode-badge" className="px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-amber-300 font-bold font-sans">{t(mode)}</span><span>+50</span>
           </div>
-          <div className="mt-3 h-2 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden p-0.5">
+          <canvas id="tuner-graph" ref={graph} aria-hidden="true" className="mt-1 w-full h-[34vh] min-h-[180px] max-h-[360px] rounded-2xl bg-zinc-900 border border-zinc-800"></canvas>
+          <div className="mt-2 h-2 rounded-full bg-zinc-900 border border-zinc-800 overflow-hidden p-0.5">
             <div id="tuner-needle-bar" ref={bar} className="w-4 h-full rounded-full bg-amber-400" style={{ marginLeft: 'calc(50% - 8px)' }}></div>
           </div>
           <div id="tuner-status" className={inTune
