@@ -37,8 +37,40 @@ export function playPerc(c: AudioContext, when: number, s: PercSound, vel = 1): 
   playGameDrum(kind, Math.max(0, when - c.currentTime), s === 'click' ? 0.05 * vel : 0.12 * vel);
 }
 
+// ---------- Kits de Dos manos ----------
+/** Instrumentos de percusión para los dos carriles (grabaciones CC0 del sprite de percusión). */
+export type PercKit = 'bateria' | 'cajon' | 'congas' | 'bongos' | 'trueno';
+export const PERC_KITS: { id: PercKit; name: string; low: number; high: number }[] = [
+  { id: 'bateria', name: 'Batería', low: 0, high: 2 },
+  { id: 'cajon', name: 'Cajón', low: 9, high: 11 },
+  { id: 'congas', name: 'Congas', low: 18, high: 16 },
+  { id: 'bongos', name: 'Bongós', low: 20, high: 19 },
+  { id: 'trueno', name: 'Trueno (potente)', low: 27, high: 28 },
+];
+const KIT_KEY = 'trasteo_dm_kit';
+export function savedKit(): PercKit {
+  try {
+    const v = localStorage.getItem(KIT_KEY);
+    if (PERC_KITS.some((k) => k.id === v)) return v as PercKit;
+    return localStorage.getItem('trasteo_dm_power') === '0' ? 'bateria' : 'trueno'; // antiguo botón «Potente»
+  } catch { return 'trueno'; }
+}
+export function saveKit(k: PercKit): void { try { localStorage.setItem(KIT_KEY, k); } catch { /* sin almacenamiento */ } }
+/** Golpe del carril A (grave, lane 0) o B (agudo, lane 1) con el kit elegido. */
+export function playKit(c: AudioContext, when: number, kit: PercKit, lane: 0 | 1, vel = 1): void {
+  if (kit === 'trueno') { playPerc(c, when, lane === 0 ? 'boom' : 'crack', vel); return; }
+  if (kit === 'bateria') { playPerc(c, when, lane === 0 ? 'low' : 'high', vel); return; }
+  const k = PERC_KITS.find((x) => x.id === kit)!;
+  if (drumKit.isReady(c)) {
+    const g = c.createGain(); g.connect(c.destination);
+    if (drumKit.note(c, when, lane === 0 ? k.low : k.high, (lane === 0 ? 1 : 0.85) * vel, 0.5, g, 0.06)) return;
+  }
+  playPerc(c, when, lane === 0 ? 'low' : 'high', vel);
+}
+
 // ---------- Reloj ----------
-export interface ScheduledEvent { t: number; sound: PercSound; vel?: number }
+/** sound: sonido fijo; o bien lane + kit (Dos manos): golpe del carril con el instrumento elegido. */
+export interface ScheduledEvent { t: number; sound?: PercSound; lane?: 0 | 1; kit?: PercKit; vel?: number }
 /** Programa los sonidos con antelación sobre el reloj de audio: el temporizador solo despierta al planificador
  *  (patrón «lookahead»); el pulso lo marca siempre AudioContext.currentTime. */
 export class AudioScheduler {
@@ -50,7 +82,7 @@ export class AudioScheduler {
       const until = this.c.currentTime + this.ahead;
       while (this.i < this.events.length && this.events[this.i]!.t <= until) {
         const e = this.events[this.i++]!;
-        if (e.t >= this.c.currentTime - 0.01) playPerc(this.c, e.t, e.sound, e.vel);
+        if (e.t >= this.c.currentTime - 0.01) { if (e.lane !== undefined) playKit(this.c, e.t, e.kit ?? 'bateria', e.lane, e.vel); else playPerc(this.c, e.t, e.sound ?? 'click', e.vel); }
       }
     };
     tick(); this.timer = window.setInterval(tick, 25);
@@ -208,12 +240,12 @@ export interface PercStart { game: 'eco' | 'dosmanos'; ref: string; goal?: strin
 let pendingStart: PercStart | null = null;
 export const setPercStart = (p: PercStart | null): void => { pendingStart = p; };
 export function takePercStart(game: PercStart['game']): PercStart | null { const p = pendingStart; if (p?.game !== game) return null; pendingStart = null; return p; }
-/** Patrón de Dos dedos para un ritmo (id de Aprende o patrón del antiguo Salto). */
+/** Patrón de Dos manos para un ritmo (id de Aprende o patrón del antiguo Salto). */
 export function twoLaneFor(ref: string): TwoLanePattern | undefined {
   const r = RHYTHM_LIBRARY.find((x) => x.salto === ref) ?? RHYTHM_LIBRARY.find((x) => x.id === ref);
   return TWO_LANE_ALL.find((p) => p.id === ref) ?? (r ? TWO_LANE_ALL.find((p) => p.id === 'r-' + r.id) : undefined);
 }
-/** Ref con la que una partida de Dos dedos cuenta para el Camino y el reto semanal. */
+/** Ref con la que una partida de Dos manos cuenta para el Camino y el reto semanal. */
 export const twoLaneKey = (pid: string): string => pid.replace(/^r-/, '');
 
 /** Partida terminada con al menos un 70 %: marca los pasos del Camino y la tarea del reto semanal que toquen.

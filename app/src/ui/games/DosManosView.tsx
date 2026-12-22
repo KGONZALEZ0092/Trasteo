@@ -1,4 +1,4 @@
-// Dos dedos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
+// Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
 import { getSupabase } from '../../data/supabase';
@@ -8,8 +8,8 @@ import { useOptionalAuth } from '../../state/auth';
 import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
 import {
-  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_ALL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, percProgress, playPerc, saveRecord, takePercStart, twoLaneFor,
-  tapTime, type Grade, type ScheduledEvent, type Stats,
+  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_ALL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, percProgress, PERC_KITS, playKit, saveKit, savedKit, saveRecord, takePercStart, twoLaneFor,
+  tapTime, type Grade, type PercKit, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
 
@@ -29,8 +29,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const [bpm, setBpm] = useState(startPat?.bpm ? Math.max(50, Math.min(200, Math.round(startPat.bpm / 5) * 5)) : 80);
   const [ghost, setGhost] = useState(false);
   const [guide, setGuide] = useState(true);
-  const [power, setPower] = useState(() => localStorage.getItem('trasteo_dm_power') !== '0');
-  const LOW = power ? 'boom' : 'low', HIGH = power ? 'crack' : 'high';
+  const [kit, setKit] = useState<PercKit>(savedKit);
   const [state, setState] = useState<'idle' | 'run' | 'paused' | 'done'>('idle');
   const [last, setLast] = useState<{ g: Grade; lane: number; d: number | null } | null>(null);
   const [flash, setFlash] = useState<[string | null, string | null]>([null, null]);
@@ -55,8 +54,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     for (let k = fromCycle; k < cycles; k++) {
       const base = start + (k - fromCycle) * cyc;
       for (let i = 0; i < p.beats; i++) ev.push({ t: base + i * b, sound: 'click', vel: 0.6 });
-      for (const a of p.a) { notes.push({ lane: 0, t: base + a * b, cycle: k, done: null }); if (guide) ev.push({ t: base + a * b, sound: LOW, vel: 0.45 }); }
-      for (const x of p.b) { notes.push({ lane: 1, t: base + x * b, cycle: k, done: null }); if (guide && !(ghost && k > 0)) ev.push({ t: base + x * b, sound: HIGH, vel: 0.4 }); }
+      for (const a of p.a) { notes.push({ lane: 0, t: base + a * b, cycle: k, done: null }); if (guide) ev.push({ t: base + a * b, lane: 0, kit, vel: 0.45 }); }
+      for (const x of p.b) { notes.push({ lane: 1, t: base + x * b, cycle: k, done: null }); if (guide && !(ghost && k > 0)) ev.push({ t: base + x * b, lane: 1, kit, vel: 0.4 }); }
     }
     notes.sort((a, z) => a.t - z.t);
     Object.assign(R.current, { notes, start, end: start + (cycles - fromCycle) * cyc + 0.4, beatSec: b, fromCycle, cycleSec: cyc });
@@ -81,7 +80,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
 
   const finish = () => {
     stopRun(); setState('done');
-    if (saveRecord(store, 'manos', stats.current, pid)) toast(tx('¡Nuevo récord en Dos dedos!'));
+    if (saveRecord(store, 'manos', stats.current, pid)) toast(tx('¡Nuevo récord en Dos manos!'));
     // Camino («dosmanos:<patrón>») y reto semanal («dosdedos:<ritmo>», por su id o por su antiguo patrón del Salto).
     const r = pid.startsWith('r-') ? RHYTHM_LIBRARY.find((x) => x.id === pid.slice(2)) : undefined;
     const wk = r ? ['dosdedos:' + r.id, ...(r.salto ? ['dosdedos:' + r.salto] : [])] : ['dosdedos:' + pid];
@@ -101,7 +100,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
 
   const hit = (lane: 0 | 1, ev: { timeStamp: number }) => {
     const c = audio(); if (!c) return;
-    playPerc(c, c.currentTime, lane === 0 ? LOW : HIGH, 0.9);
+    playKit(c, c.currentTime, kit, lane as 0 | 1, 0.9);
     setFlash((f) => (lane === 0 ? [COLORS[0], f[1]] : [f[0], COLORS[1]])); window.setTimeout(() => setFlash([null, null]), 90);
     if (state !== 'run') return;
     const t = tapTime(c, ev);
@@ -117,7 +116,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const running = state === 'run';
   return (
     <div id="view-dosmanos" className="flex-1 flex flex-col bg-zinc-950 text-white">
-      <PercHeader title="Dos dedos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
+      <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0">
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1.5">
@@ -133,8 +132,10 @@ export function DosManosView({ onBack }: { onBack(): void }) {
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Modo')}>
               {([[false, 'Guiado'], [true, 'Fantasma']] as const).map(([g, n]) => <button key={n} type="button" disabled={running} aria-pressed={ghost === g} onClick={() => setGhost(g)} className={`px-2 py-1 rounded-md ${ghost === g ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`}>{tx(n)}</button>)}
             </div>
-            <button type="button" id="dm-power" aria-pressed={power} onClick={() => { const v = !power; setPower(v); localStorage.setItem('trasteo_dm_power', v ? '1' : '0'); const c = audio(); if (c) { playPerc(c, c.currentTime + 0.02, v ? 'boom' : 'low'); playPerc(c, c.currentTime + 0.32, v ? 'crack' : 'high'); } }}
-              className={`px-2 py-1 rounded-md border ${power ? 'bg-rose-600 border-rose-500 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}`}><i className="fa-solid fa-bolt mr-1" aria-hidden="true"></i>{tx('Potente')}</button>
+            <select id="dm-kit" value={kit} aria-label={tx('Instrumento')} onChange={(e) => { const v = e.target.value as PercKit; setKit(v); saveKit(v); const c = audio(); if (c) { playKit(c, c.currentTime + 0.02, v, 0); playKit(c, c.currentTime + 0.32, v, 1); } }}
+              className="px-2 py-1 rounded-md border bg-zinc-950 border-zinc-800 text-zinc-100 font-bold">
+              {PERC_KITS.map((k) => <option key={k.id} value={k.id}>{tx(k.name)}</option>)}
+            </select>
             <label className="flex items-center gap-1 text-zinc-300"><input type="checkbox" checked={guide} disabled={running} onChange={(e) => setGuide(e.target.checked)} />{tx('Guía')}</label>
           </div>
           <Calibrate tx={tx} />

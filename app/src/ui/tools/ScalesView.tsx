@@ -125,8 +125,6 @@ export function ScalesView({ onBack }: { onBack(): void }) {
     return four.length === 4 ? four : info.family.slice(0, 4).map((f) => f.chord);
   }, [prog, info]);
   // «Banda»: la misma banda de las canciones, con los acordes del bucle (o, si está vacío, I–V–vi–IV de la tonalidad del círculo).
-  const [bandOpen, setBandOpen] = useState(false);
-  const toggleLoop = () => setBandOpen((v) => { if (v) stopLoop(); return !v; });
   const clearProg = () => {
     stopLoop();
     const before = prog.slice();
@@ -238,10 +236,6 @@ export function ScalesView({ onBack }: { onBack(): void }) {
             <div className="flex items-center justify-between gap-2">
               <span id="prog-builder-title" className="text-xs font-extrabold text-stone-800">{t('loopBuilder')}</span>
               <div className="flex items-center gap-1">
-                <button type="button" id="prog-loop-btn" onClick={toggleLoop} aria-pressed={bandOpen}
-                  className={`px-2.5 py-1 rounded-lg ${bandOpen ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[11px] font-bold flex items-center gap-1`}>
-                  <i className="fa-solid fa-play" aria-hidden="true"></i><span id="prog-band-label">{t('band')}</span>
-                </button>
                 <button type="button" id="prog-clear-btn" onClick={clearProg} className="px-2 py-1 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold">{t('clear')}</button>
               </div>
             </div>
@@ -257,10 +251,10 @@ export function ScalesView({ onBack }: { onBack(): void }) {
                 );
               })}
             </div>
-            {bandOpen && (
+            {(
               <div className="pt-1">
                 {!prog.some(Boolean) && <div className="text-[10px] text-stone-500 mb-1">{tx(`Bucle vacío: suena ${bandChords.map(show).join(' – ')} (I–V–vi–IV de ${show(info.root)}). Añade acordes para cambiarlo.`)}</div>}
-                <BandPanel songId="escalas" capo={0} contentRef={bandRef} chords={bandChords} onChord={(i) => setLoopStep(i)} onClose={() => { setBandOpen(false); setLoopStep(null); }} />
+                <BandPanel songId="escalas" capo={0} contentRef={bandRef} chords={bandChords} onChord={(i) => setLoopStep(i)} />
               </div>
             )}
             {slot >= 0 && (
