@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Instrumento en «Cómo tocarla» y fila de instrumentos] · 22/12/2026
+- «Cómo tocarla», dentro de la canción: desplegable de instrumento (Clásica, Acústica, Eléctrica, Ukelele), compartido con Ritmos y Arpegios. Con ukelele el arpegio se adapta a sus 4 cuerdas.
+- Controles de la canción: Guitarra · Piano · Ukelele · Bajo siempre en una sola línea; si no cabe el grupo «Acordes / C D E / mano», baja a la línea siguiente.
+
 ## [Lecciones de Teoría en los 10 idiomas] · 22/12/2026
 - Las 12 lecciones de Teoría (incluida la nueva de la cejilla con el dedo) traducidas al francés, alemán, italiano, portugués, japonés, coreano, chino y árabe. Antes salían en inglés.
 - Cada idioma se descarga solo al abrir Teoría en ese idioma (unos 5 kB comprimidos).

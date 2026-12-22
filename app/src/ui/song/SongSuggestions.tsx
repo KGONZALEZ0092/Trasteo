@@ -1,7 +1,8 @@
 // «Cómo tocarla»: ritmo y arpegio sugeridos según las etiquetas de la canción (función nueva de Trasteo 3.0).
 // Se escuchan con los acordes de la propia canción y llevan a su ficha en Aprende › Ritmos o en el diccionario.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { playGuitarNotes, playStrumEvents, prefetchGuitar, stopGuitar } from '../../audio/guitar';
+import { playGuitarNotes, playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
+import { ToneSelect, saveTone, savedTone } from '../learn/guitarTones';
 import { rhythmDemo, rhythmGridHtml, usesFlamencoStrum } from '../../features/learn/rhythms';
 import { rhythmWithSongChords, suggestForTags } from '../../features/song/suggest';
 import { arpeggioScheduleStrings, buildArpeggioTabHtml } from '../../music/arpeggios';
@@ -24,6 +25,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [playing, setPlaying] = useState<'rhythm' | 'arp' | null>(null);
+  const [gtr, setGtr] = useState<GuitarTone>(savedTone);
   const timers = useRef<number[]>([]);
   const sug = useMemo(() => suggestForTags(tags), [tags]);
   const songChords = useMemo(() => chords.filter((c, i, a) => c && a.indexOf(c) === i).slice(0, 4), [chords]);
@@ -50,6 +52,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const playRhythm = () => {
     if (playing === 'rhythm') { stop(); return; }
     stop();
+    saveTone(gtr);
     const demo = rhythmDemo(rhythm, Math.max(2, songChords.length), true, { flamenco: usesFlamencoStrum(rhythm) });
     const my = token.current;
     setPlaying('rhythm');
@@ -68,10 +71,10 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     const arp = sug.arpeggio;
     const perChord = (2 * arp.steps.length * arp.stepMs) / 1000; // arpeggioSchedule toca el patrón dos veces
     const list = songChords.length ? songChords : ['C'];
-    const notes = list.flatMap((c, k) => arpeggioScheduleStrings(arp, c, false).map((p) => ({ ...p, delay: p.delay + k * perChord })));
+    const notes = list.flatMap((c, k) => arpeggioScheduleStrings(arp, c, false, gtr === 'ukulele').map((p) => ({ ...p, delay: p.delay + k * perChord })));
     const my = token.current;
     setPlaying('arp');
-    void playGuitarNotes(notes).then(() => { if (my === token.current) timers.current.push(window.setTimeout(stop, list.length * perChord * 1000 + 600)); });
+    void playGuitarNotes(notes, { tone: gtr }).then(() => { if (my === token.current) timers.current.push(window.setTimeout(stop, list.length * perChord * 1000 + 600)); });
   };
 
   const openRhythm = () => { stop(); focusRhythm(sug.rhythm.id); openView('aprende-rhythms'); };
@@ -92,7 +95,10 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
         </button>
       </div>
       {!collapsed && (
-        <div className="mt-2 grid gap-2 lg:grid-cols-1 sm:grid-cols-2">
+        <div className="mt-2"><ToneSelect value={gtr} onChange={(t) => { setGtr(t); saveTone(t); stop(); }} tx={tx} /></div>
+      )}
+      {!collapsed && (
+        <div className="grid gap-2 lg:grid-cols-1 sm:grid-cols-2">
           <div className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0">
             <div className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Ritmo')}</div>
             <div className="text-[12px] font-extrabold text-stone-900 leading-tight">{tx(sug.rhythm.name)}</div>

@@ -948,3 +948,13 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
   body.bn-hide #view-game, body.bn-hide #view-eco, body.bn-hide #view-dosmanos { flex: none; height: 100dvh; overflow: hidden; }
   #app-shell:has(#view-game, #view-eco, #view-dosmanos) { min-height: 0; }
 }
+
+        /* Fila de instrumentos de la canción: siempre en una sola línea (Guitarra · Piano · Ukelele · Bajo);
+           si no cabe con «Acordes / C D E / mano», ese grupo baja a la línea siguiente, alineado a la derecha. */
+        #instrument-tabs { flex-wrap: nowrap !important; flex: 1 1 auto; min-width: 0; }
+        #instrument-tabs .inst-btn { flex: 1 1 0; min-width: 0; padding-left: 8px !important; padding-right: 8px !important; white-space: nowrap; }
+        #instrument-tabs + div { margin-left: auto; }
+        @media (min-width: 1024px) {
+            #instrument-tabs { gap: 4px !important; }
+            #instrument-tabs .inst-btn, #instrument-tabs + div button { font-size: 12px !important; }
+        }
