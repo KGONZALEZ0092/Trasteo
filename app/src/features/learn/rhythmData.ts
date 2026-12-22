@@ -134,7 +134,26 @@ export const RHYTHM_LIBRARY: Rhythm[] = [
     { id: 'bossa', cat: 'jazz', name: 'Bossa nova', compas: '4/4', bpm: 110, beats: 4, sub: 2, strum: 'P-UP-UPU', accents: [0, 3, 6], bars: ['Dm7', 'G7', 'Cmaj7', 'A7'],
       desc: 'El pulgar marca el bajo de forma constante y los dedos pellizcan los acordes en síncopa.', tip: 'Pulgar y dedos son dos músicos distintos: practícalos por separado primero.', salto: 'bossa', mastil: 'bossa', progs: [['II-V-I', ['Dm7', 'G7', 'Cmaj7', 'A7']], ['Menor', ['Am7', 'D7', 'Gmaj7', 'Cmaj7']]] },
     { id: 'charleston', cat: 'jazz', name: 'Swing (charleston)', compas: '4/4 swing', bpm: 120, beats: 2, sub: 3, strum: 'D----D', accents: [0, 5], bars: ['Dm7', 'G7', 'Cmaj7', 'Cmaj7'],
-      desc: 'En jazz se acompaña con acordes cortos y con swing. El charleston pone uno en el 1 y otro justo antes del 2.', tip: 'Acordes cortos y secos; el swing está en el segundo golpe, que llega tarde.', salto: 'charleston', mastil: null, progs: [['II-V-I', ['Dm7', 'G7', 'Cmaj7', 'Cmaj7']], ['Turnaround', ['C', 'A7', 'Dm7', 'G7']]] }
+      desc: 'En jazz se acompaña con acordes cortos y con swing. El charleston pone uno en el 1 y otro justo antes del 2.', tip: 'Acordes cortos y secos; el swing está en el segundo golpe, que llega tarde.', salto: 'charleston', mastil: null, progs: [['II-V-I', ['Dm7', 'G7', 'Cmaj7', 'Cmaj7']], ['Turnaround', ['C', 'A7', 'Dm7', 'G7']]] },
+    { id: 'swingfour', cat: 'jazz', name: 'Swing en negras (cuatro al suelo)', compas: '4/4 swing', bpm: 130, beats: 4, sub: 3, strum: 'D--D--D--D--', accents: [3, 9], bars: ['Cmaj7', 'Am7', 'Dm7', 'G7'],
+      desc: 'La guitarra rítmica de las big bands: un acorde corto en cada tiempo, con el 2 y el 4 algo más marcados. Sostiene el pulso junto al contrabajo.', tip: 'Acordes de tres o cuatro cuerdas centrales y la mano izquierda suelta justo después de cada golpe: «chak, chak, chak, chak».', salto: null, mastil: null,
+      progs: [['I-vi-ii-V', ['Cmaj7', 'Am7', 'Dm7', 'G7']], ['II-V-I en Fa', ['Gm7', 'C7', 'Fmaj7', 'Fmaj7']], ['Turnaround III-VI-II-V', ['Em7', 'A7', 'Dm7', 'G7']], ['Rhythm changes (A)', ['Bbmaj7', 'Gm7', 'Cm7', 'F7']]], v3: true },
+    { id: 'jazzblues', cat: 'jazz', name: 'Blues de jazz (12 compases)', compas: '4/4 swing', bpm: 120, beats: 4, sub: 3, strum: 'D--D--D--D--', accents: [3, 9],
+      bars: ['F7', 'Bb7', 'F7', 'Cm7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7'],
+      desc: 'El blues de 12 compases con acordes de séptima y un II-V al final que te devuelve al principio. Es el primer tema que se toca en cualquier jam de jazz.', tip: 'Cuenta los compases con los dedos; en el 9 y el 10 (Gm7 – C7) está el II-V que prepara la vuelta.', salto: null, mastil: null,
+      progs: [['Blues en Fa', ['F7', 'Bb7', 'F7', 'Cm7', 'Bb7', 'Bb7', 'F7', 'D7', 'Gm7', 'C7', 'F7', 'C7']], ['Blues en Si bemol', ['Bb7', 'Eb7', 'Bb7', 'Fm7', 'Eb7', 'Eb7', 'Bb7', 'G7', 'Cm7', 'F7', 'Bb7', 'F7']], ['Blues menor', ['Cm7', 'Cm7', 'Cm7', 'Cm7', 'Fm7', 'Fm7', 'Cm7', 'Cm7', 'Ab7', 'G7', 'Cm7', 'G7']]], v3: true },
+    { id: 'jazzwaltz', cat: 'jazz', name: 'Vals de jazz', compas: '3/4 swing', bpm: 140, beats: 3, sub: 3, strum: 'D----D---', accents: [0, 5], bars: ['Dm7', 'G7', 'Cmaj7', 'A7'],
+      desc: 'Tres tiempos con swing: el acorde suena en el 1 y se anticipa en el «y» del 2, flotando sobre el compás.', tip: 'Cuenta «1 – 2 y – 3»; el segundo golpe llega tarde, justo antes del 3.', salto: null, mastil: null,
+      progs: [['II-V-I-VI', ['Dm7', 'G7', 'Cmaj7', 'A7']], ['Menor', ['Dm7b5', 'G7', 'Cm7', 'Cm7']]], v3: true },
+    { id: 'pompe', cat: 'jazz', name: 'Jazz manouche (la pompe)', compas: '4/4', bpm: 170, beats: 4, sub: 2, strum: 'D-UDD-UD', accents: [3, 7], bars: ['Am6', 'Am6', 'Dm6', 'E7'],
+      desc: 'El ritmo del jazz gitano: golpe abajo en el 1 y el 3, y en el 2 y el 4 un «pom-pe» rápido (arriba-abajo) más corto y marcado. Los acordes de sexta le dan su color.', tip: 'La mano derecha va casi en el aire; la izquierda afloja la presión justo después de cada golpe para que suene seco.', salto: null, mastil: null,
+      progs: [['Menor gitano', ['Am6', 'Am6', 'Dm6', 'E7']], ['Mayor con sexta', ['G6', 'E7', 'Am7', 'D7']], ['Turnaround menor', ['Dm6', 'Bb7', 'A7', 'Dm6']]], v3: true },
+    { id: 'jazzballad', cat: 'jazz', name: 'Balada de jazz', compas: '4/4', bpm: 66, beats: 4, sub: 2, strum: 'P-D-P-DU', accents: [0, 4], bars: ['Cmaj7', 'A7', 'Dm7', 'G7'],
+      desc: 'Lenta y abierta: el pulgar marca el bajo y los dedos dejan sonar acordes ricos de séptima y novena.', tip: 'Deja que cada acorde suene hasta el siguiente; aquí no se apaga nada.', salto: null, mastil: null,
+      progs: [['I-VI-II-V', ['Cmaj7', 'A7', 'Dm7', 'G7']], ['Con novenas', ['Cmaj9', 'Am9', 'Dm9', 'G13']], ['Menor', ['Am7', 'D7', 'Gmaj7', 'E7']]], v3: true },
+    { id: 'sambajazz', cat: 'jazz', name: 'Samba jazz', compas: '2/4', bpm: 100, beats: 2, sub: 4, strum: 'D-UDU-DU', accents: [0, 3, 6], bars: ['Dm7', 'G7', 'Cmaj7', 'Cmaj7'],
+      desc: 'Más rápida que la bossa y en dos tiempos: semicorcheas con acentos sincopados que empujan hacia delante.', tip: 'Siente el compás en dos, no en cuatro; los acentos dorados son los que dan el «balanço».', salto: null, mastil: null,
+      progs: [['II-V-I', ['Dm7', 'G7', 'Cmaj7', 'Cmaj7']], ['Menor', ['Am7', 'D7', 'Gm7', 'C7']]], v3: true }
 ];
 export const CHANGE_PAIRS: [string, string][] = [
     ['Am', 'E'], ['C', 'G'], ['G', 'D'], ['D', 'A'], ['Em', 'C'], ['Am', 'Dm'], ['C', 'Am'], ['G', 'Em'],
@@ -192,4 +211,10 @@ export const RHYTHM_VARIATIONS: Record<string, [string, string][]> = {
   soul: [['Más simple', 'D---X---D---X---']],
   bossa: [['Con síncopa', 'PU-UPU-U']],
   charleston: [['Doble', 'D--D-D']],
+  swingfour: [['Charleston', 'D-----D-----'], ['Con anticipación', 'D--D--D----D']],
+  jazzblues: [['Charleston', 'D----DD-----']],
+  jazzwaltz: [['En cada tiempo', 'D--D--D--']],
+  pompe: [['Solo abajo', 'D-D-D-D-']],
+  jazzballad: [['Arpegiada', 'P-U-P-U-']],
+  sambajazz: [['Partido alto', '-DU-D-DU']],
 };

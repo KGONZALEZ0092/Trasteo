@@ -160,10 +160,10 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         )}
 
         {tab === 'chords' && (
-          <div id="explorer-quality" className="flex gap-1 overflow-x-auto no-scrollbar pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
+          <div id="explorer-quality" className="flex flex-wrap gap-1 pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
             {EXPLORER_QUALITIES.map(([q, label]) => (
               <button key={q} type="button" aria-pressed={quality === q} onClick={() => { setQuality(q); const l = explorerChordList(q); if (l[0] && q !== 'Mm') selectChord(l.find((c) => c.startsWith(chord.replace(/^([A-G][#b]?).*/, '$1'))) || l[0]); }}
-                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${quality === q ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-700 border-[#DED5C1] hover:bg-stone-100'}`}>
+                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border ${quality === q ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-700 border-[#DED5C1] hover:bg-stone-100'}`}>
                 {tx(label)}
               </button>
             ))}
