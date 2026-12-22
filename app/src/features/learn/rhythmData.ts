@@ -180,7 +180,7 @@ export const RHYTHM_VARIATIONS: Record<string, [string, string][]> = {
   golpe: [['Golpe doble', 'DUXXDUXU'], ['Con abanico', 'AUXUAUXU']],
   rasgueo4: [['Con índice arriba', 'DDDUDDDU']],
   funk: [['Con acentos', 'DXUXDXUXDXUXDXUX'], ['Más aire', 'D-UX-XU-D-UX-XU-']],
-  reggae: [['Skank abajo', '-D-D-D-D'], ['Doble', '-UUU-UUU']],
+  reggae: [['Skank abajo', '-D-D-D-D'], ['Doble', '-UDU-UDU']],
   ska: [['Doble', '-UDU-UDU'], ['Abajo', '-D-D-D-D']],
   funkscratch: [['Con abajo', 'XXDXDXXXXXDXDXXU']],
   funkdisco: [['Con apagados', 'DXDXDXDXDXDXDXDX']],
