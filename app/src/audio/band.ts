@@ -11,13 +11,13 @@ import { SHARP_NOTES, noteToFreq } from '../music/notes';
 import { BAND_STYLES, type BandStyle, type Stem } from '../features/band/bandStyles';
 import { ensureAudio, noiseBuffer, studioInput } from './synth';
 import { guitarNoteAt, guitarReady } from './guitar';
-import { bassGtr, drumKit, ePiano, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
+import { bassGtr, drumKit, ePiano, electricGtr, harmonica, nylonGtr, piano, tenorSax, vibes, type SpriteSampler } from './sampler';
 import { bandRhythmPattern, bandRhythmVariations, stemsFor } from '../features/band/bandStyles';
 
 export interface BandConfig { style: string; bpm: number; speed: number; stems: Record<Stem, boolean>; gtrVar?: number; vols?: Partial<Record<Stem, number>> }
 export interface BandTick { idx: number; chord: string; section: 'verse' | 'chorus' }
 
-interface Mix { ctx: AudioContext; master: GainNode; vol: Record<Stem | 'guitarDist', GainNode>; drums: GainNode; perc: GainNode; bass: AudioNode; gtr: GainNode; gtrDist: AudioNode; nylon: GainNode; keys: GainNode; lead: GainNode }
+interface Mix { ctx: AudioContext; master: GainNode; vol: Record<Stem | 'guitarDist' | 'electricDist', GainNode>; drums: GainNode; perc: GainNode; bass: AudioNode; gtr: GainNode; gtrDist: AudioNode; nylon: GainNode; keys: GainNode; lead: GainNode }
 
 let mix: Mix | null = null;
 let timer: number | null = null;
@@ -28,8 +28,8 @@ let cfg: BandConfig = { style: 'pop', bpm: 96, speed: 1, stems: stemsFor('pop') 
 let onTick: ((t: BandTick | null) => void) | null = null;
 let uiTimers: number[] = [];
 const live = new Set<AudioScheduledSourceNode>();
-const lastString: Record<'steel' | 'nylon', ({ gain: GainNode; at: number } | null)[]> = { steel: [null, null, null, null, null, null], nylon: [null, null, null, null, null, null] };
-const SAMPLERS: SpriteSampler[] = [drumKit, bassGtr, nylonGtr, piano, ePiano, vibes, harmonica, tenorSax];
+const lastString: Record<'steel' | 'nylon' | 'electric', ({ gain: GainNode; at: number } | null)[]> = { steel: [null, null, null, null, null, null], nylon: [null, null, null, null, null, null], electric: [null, null, null, null, null, null] };
+const SAMPLERS: SpriteSampler[] = [drumKit, bassGtr, nylonGtr, electricGtr, piano, ePiano, vibes, harmonica, tenorSax];
 
 const track = <T extends AudioScheduledSourceNode>(n: T): T => { live.add(n); n.addEventListener('ended', () => live.delete(n)); return n; };
 const styleOf = (): BandStyle => BAND_STYLES[cfg.style] ?? BAND_STYLES.pop!;
@@ -66,14 +66,14 @@ function getMix(ctx: AudioContext): Mix {
   // Bajo eléctrico grabado (sin el siseo de las cuerdas).
   const bassBus = mk(1.1, 0, 0);
   const bassLp = ctx.createBiquadFilter(); bassLp.type = 'lowpass'; bassLp.frequency.value = 2400; bassLp.connect(bassBus);
-  const buses = { drums: mk(0.95, 0.12, 0), perc: mk(0.75, 0.2, 0.25), nylon: mk(1, 0.3, 0.22), keys: mk(0.85, 0.35, 0.18), lead: mk(0.7, 0.4, -0.1) };
+  const buses = { electric: mk(1, 0.25, -0.1), drums: mk(0.95, 0.12, 0), perc: mk(0.75, 0.2, 0.25), nylon: mk(1, 0.3, 0.22), keys: mk(0.85, 0.35, 0.18), lead: mk(0.7, 0.4, -0.1) };
   // Volumen propio de cada instrumento, delante de su bus.
   const vg = (to: AudioNode) => { const g = ctx.createGain(); g.connect(to); return g; };
   const vol = {
     drums: vg(buses.drums), cajon: vg(buses.perc), congas: vg(buses.perc), perc: vg(buses.perc), bass: vg(bassLp),
-    guitar: vg(gtr), guitarDist: vg(pre), nylon: vg(buses.nylon), piano: vg(buses.keys), epiano: vg(buses.keys),
+    guitar: vg(gtr), guitarDist: vg(pre), electric: vg(buses.electric), electricDist: vg(pre), nylon: vg(buses.nylon), piano: vg(buses.keys), epiano: vg(buses.keys),
     vibes: vg(buses.keys), harmonica: vg(buses.lead), sax: vg(buses.lead),
-  } as Record<Stem | 'guitarDist', GainNode>;
+  } as Record<Stem | 'guitarDist' | 'electricDist', GainNode>;
   mix = { ctx, master, vol, drums: vol.drums, perc: vol.perc, bass: vol.bass, gtr: vol.guitar, gtrDist: vol.guitarDist, nylon: vol.nylon, keys: buses.keys, lead: buses.lead };
   applyVols();
   return mix;
@@ -83,8 +83,8 @@ function getMix(ctx: AudioContext): Mix {
 function applyVols() {
   if (!mix) return;
   const t = mix.ctx.currentTime;
-  for (const k of Object.keys(mix.vol) as (Stem | 'guitarDist')[]) {
-    const v = cfg.vols?.[k === 'guitarDist' ? 'guitar' : k] ?? 1;
+  for (const k of Object.keys(mix.vol) as (Stem | 'guitarDist' | 'electricDist')[]) {
+    const v = cfg.vols?.[k === 'guitarDist' ? 'guitar' : k === 'electricDist' ? 'electric' : k] ?? 1;
     mix.vol[k].gain.setTargetAtTime(Math.max(0, Math.min(1.5, v)), t, 0.03);
   }
 }
@@ -190,7 +190,7 @@ export function bandGuitarVoicing(chord: string): number[] {
 }
 const GTR_VEL = 0.36; // de la escala de la clásica (≈0,3) a la de la guitarra grabada (≈0,11)
 /** Una cuerda: corta la anterior de esa cuerda y suena `ring` s (o se apaga en `mute` s). */
-type Gtr = 'steel' | 'nylon';
+type Gtr = 'steel' | 'nylon' | 'electric';
 let gtrNow: Gtr = 'steel';
 function pluck(ctx: AudioContext, when: number, freq: number, string: number, vel: number, ring: number, o: { mute?: number; dist?: boolean } = {}) {
   const m = getMix(ctx);
@@ -198,6 +198,12 @@ function pluck(ctx: AudioContext, when: number, freq: number, string: number, ve
   const prev = strs[string];
   if (prev && prev.at < when) { try { prev.gain.gain.cancelScheduledValues(when); prev.gain.gain.setTargetAtTime(0, when, 0.012); } catch { /* ya terminada */ } }
   const dur = o.mute ? o.mute : ring;
+  if (gtrNow === 'electric') {
+    // Eléctrica grabada (Gretsch limpia); en los acordes de quinta del rock, por la saturación.
+    const g = sampled(ctx, electricGtr, when, fToMidi(freq), vel * (o.dist ? 0.5 : 0.45), dur, o.dist ? m.vol.electricDist : m.vol.electric, o.mute ? 0.03 : 0.1);
+    if (g) strs[string] = { gain: g, at: when };
+    return;
+  }
   if (gtrNow === 'nylon') {
     const g = sampled(ctx, nylonGtr, when, fToMidi(freq), vel * 0.42, dur, m.nylon, o.mute ? 0.03 : 0.1);
     if (g) strs[string] = { gain: g, at: when };
@@ -402,7 +408,7 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
       } else if (G.mode === 'power') {
         [voic[0]!, voic[0]! * 1.4983, voic[0]! * 2].forEach((f, i) => pluck(ctx, t + i * 0.004, f, Math.min(5, first + i), v * 0.9, 0.5, { mute: section === 'chorus' ? 0 : 0.16, dist: true }));
       } else if (G.mode === 'skank') {
-        if (ch === 'X' && cfg.style === 'cumbia') noise(ctx, t, 0.04, 'bandpass', 1900, 1, 0.2, gtrNow === 'nylon' ? m.vol.nylon : m.vol.guitar, 0.04);
+        if (ch === 'X' && cfg.style === 'cumbia') noise(ctx, t, 0.04, 'bandpass', 1900, 1, 0.2, (gtrNow === 'nylon' ? m.vol.nylon : gtrNow === 'electric' ? m.vol.electric : m.vol.guitar), 0.04);
         voic.slice(-3).forEach((f, i) => pluck(ctx, t + i * 0.004, f, 3 + i, v, 0.5, { mute: 0.11 }));
       } else if (G.mode === 'funk') {
         if (ch === 'X') strum(ctx, t, chord, 'D', v * 0.5, 0.3, { mute: 0.03, spread: 0.003 });
@@ -416,13 +422,14 @@ function scheduleStep(ctx: AudioContext, when: number, stepDur: number) {
         else voic.slice(-4).forEach((f, i) => pluck(ctx, t + i * 0.002, f, 2 + i, v * 0.7, 0.6, { mute: 0.3 }));
       } else {
         if (ch === 'P') pluck(ctx, t, voic[0]!, first, v * 1.1, 0.8);
-        else if (ch === 'X') { strum(ctx, t, chord, 'D', v * 0.45, 0.2, { mute: 0.035, spread: 0.004 }); noise(ctx, t, 0.05, 'bandpass', 1800, 1, 0.18, gtrNow === 'nylon' ? m.vol.nylon : m.vol.guitar, 0.05); }
+        else if (ch === 'X') { strum(ctx, t, chord, 'D', v * 0.45, 0.2, { mute: 0.035, spread: 0.004 }); noise(ctx, t, 0.05, 'bandpass', 1800, 1, 0.18, (gtrNow === 'nylon' ? m.vol.nylon : gtrNow === 'electric' ? m.vol.electric : m.vol.guitar), 0.05); }
         else strum(ctx, t + hum(), chord, ch, v, cfg.style === 'rumba' ? 0.9 : 1.6);
       }
     }
   };
   if (st.guitar) { gtrNow = 'steel'; gtrPart(); }
   if (st.nylon) { gtrNow = 'nylon'; gtrPart(); }
+  if (st.electric) { gtrNow = 'electric'; gtrPart(); }
 
   // Teclados (más presentes en el estribillo): piano y piano eléctrico tocan la parte de teclado del estilo.
   const barDur = stepDur * barSteps;

@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## [Banda: guitarra eléctrica] · 22/12/2026
+- Nuevo instrumento «Guitarra eléctrica» en la Banda (Gretsch limpia grabada, CC0), con su volumen. En rock suena saturada en los acordes de quinta.
+- Rock, funk y blues la llevan encendida de serie en lugar de la acústica.
+
 ## [Arpegios: deslizador de velocidad] · 22/12/2026
 - Arpegios: la velocidad se ajusta con el mismo deslizador que Ritmos (de ×0,4 a ×2; tocar el valor vuelve a ×1). Si está sonando, se reinicia con la nueva velocidad.
 
