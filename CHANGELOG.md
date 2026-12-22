@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Setlists de grupo en Trasteo v3 · 22/12/2026
+- Los setlists de grupo ya no abren la app clásica: «Compartir con mi grupo» (PRO) crea el código y lo copia; con «Unirme» entras con el código de tu grupo.
+- Se pueden editar dentro de la v3 (orden, tono, añadir y quitar canciones) y los cambios llegan a todo el grupo al momento (Realtime) o en 15 s.
+- Las canciones del grupo que no estén en tu cancionero se guardan en el dispositivo. Borrar un setlist de grupo te saca del grupo (con confirmación).
+- Modo Bolo sincronizado: al pasar de canción se avisa al grupo; botón «Sigo al grupo / Por libre».
+- Mismas tablas y permisos de Supabase que la clásica (shared_setlists, shared_setlist_members y join_shared_setlist).
+
 ## Rincón de composición en Trasteo v3 · 22/12/2026
 - El compositor ya no abre la app clásica: letra y título, ambiente y tono, progresiones que encajan, la Banda para escucharlas, «Apunta lo que tocas» con el micrófono (con medidor de nivel) y «Pasarla a una canción».
 - El borrador se sigue guardando solo en el dispositivo y es el mismo que el de la clásica.

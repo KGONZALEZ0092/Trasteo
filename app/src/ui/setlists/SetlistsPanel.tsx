@@ -1,6 +1,6 @@
 // Panel de setlists de la lista: traslado de #setlists-panel y renderSetlistsPanel() de index.html.
-// Las setlists de grupo se muestran y se pueden tocar en Modo Bolo, pero se editan en la app actual hasta
-// el bloque 10 (si no, los cambios no llegarían al resto del grupo).
+// Setlists de grupo (traslado de shareActiveSetlistWithGroup / joinSharedSetlistByCode): se comparten con un código,
+// los cambios llegan a todo el grupo y al borrar una se sale del grupo.
 import { useState } from 'react';
 import type { Song } from '../../data/types';
 import { changeTranspose, moveSong, newSetlist, playableIds, removeSong, songTranspose } from '../../features/library/setlists';
@@ -10,7 +10,7 @@ import { bestVotedVersion } from '../../features/library/filterSongs';
 import { shareSetlist, type SharePayload } from '../../features/song/share';
 import { ShareModal } from '../share/ShareModal';
 import { usePrefs } from '../../state/prefs';
-import { openInLegacy } from '../nav/legacy';
+import { useOptionalAuth } from '../../state/auth';
 
 export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
   activeId: string | null; onSelect(id: string | null): void;
@@ -18,7 +18,10 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
 }) {
   const { tr, toast } = usePrefs();
   const { t, tx } = tr;
-  const { songs, setlists, updateSetlists } = useLibrary();
+  const { songs, setlists, updateSetlists, shareWithGroup, joinGroup } = useLibrary();
+  const auth = useOptionalAuth();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
   const [q, setQ] = useState('');
   const byId = new Map(songs.map((s) => [String(s.id), s] as const));
@@ -39,14 +42,37 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
     onSelect(sl.id);
     setName('');
   };
-  const readOnly = (fn: () => void) => () => {
-    if (current?.shared) { toast(tx('Las setlists de grupo se editan, por ahora, en la app actual')); return; }
-    fn();
+  const readOnly = (fn: () => void) => () => fn();
+  const copyCode = (c: string) => { try { void navigator.clipboard.writeText(c); } catch { /* sin portapapeles */ } toast(tx(`Código del grupo: ${c} (copiado)`)); };
+  const shareGroup = async () => {
+    if (!current) { toast(tx('Crea o elige un setlist primero')); return; }
+    if (current.shared) { copyCode(current.shared.code); return; }
+    if (!auth?.isPro) { toast(tx('Los setlists de grupo con el bolo sincronizado son PRO.')); return; }
+    setBusy(true);
+    const r = await shareWithGroup(current.id);
+    setBusy(false);
+    if (r.error) { toast(tx(r.error)); return; }
+    try { await navigator.clipboard.writeText(r.code!); } catch { /* sin portapapeles */ }
+    toast(tx(`Setlist compartido · código ${r.code} (copiado)`));
+  };
+  const join = async () => {
+    setBusy(true);
+    const r = await joinGroup(code);
+    setBusy(false);
+    if (r.error) { toast(tx(r.error)); return; }
+    setCode(''); if (r.id) onSelect(r.id);
+    toast(tx(`Te has unido a «${r.name}»`));
   };
   const remove = (id: string) => {
     const sl = setlists.find((s) => s.id === id);
     if (!sl) return;
-    if (sl.shared) { toast(tx('Para salir de un setlist de grupo, usa por ahora la app actual')); return; }
+    if (sl.shared) {
+      if (!window.confirm(tx(`¿Salir del setlist de grupo «${sl.name}»? Para volver necesitarás su código.`))) return;
+      updateSetlists((cur) => cur.filter((s) => s.id !== id));
+      if (activeId === id) onSelect(null);
+      toast(tx(`Has salido de «${sl.name}»`));
+      return;
+    }
     const index = setlists.findIndex((s) => s.id === id);
     const copy = JSON.parse(JSON.stringify(sl)) as typeof sl;
     updateSetlists((cur) => cur.filter((s) => s.id !== id));
@@ -69,9 +95,16 @@ export function SetlistsPanel({ activeId, onSelect, onOpenSong, onStartGig }: {
           className="flex-1 bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-600" />
         <button type="submit" className="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800">{tx('Crear')}</button>
       </form>
-      <button type="button" id="setlists-group-btn" onClick={() => openInLegacy('setlists')} className="mb-2 -mt-1 text-[11px] font-bold text-amber-800 hover:underline">
-        <i className="fa-solid fa-users mr-1" aria-hidden="true"></i>{tx('Setlists de grupo: compartir con tu grupo o unirte con un código')} <i className="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
-      </button>
+      <div id="setlists-group" className="mb-2 -mt-1 flex flex-wrap items-center gap-1.5 max-w-lg">
+        <button type="button" id="setlists-group-btn" disabled={busy || !current} onClick={() => void shareGroup()} className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[11px] font-bold disabled:opacity-50">
+          <i className="fa-solid fa-users mr-1" aria-hidden="true"></i>{current?.shared ? `${tx('Código del grupo')}: ${current.shared.code}` : tx('Compartir con mi grupo')}{!current?.shared && !auth?.isPro ? ' · PRO' : ''}
+        </button>
+        <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); void join(); }}>
+          <input id="join-group-code-input" type="text" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={8} placeholder={tx('Código')} aria-label={tx('Código del setlist de grupo')} autoCapitalize="characters"
+            className="w-20 bg-white border border-[#DED5C1] rounded-lg px-2 py-1 text-[11px] font-mono uppercase focus:outline-none focus:border-amber-600" />
+          <button type="submit" disabled={busy} className="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] font-bold disabled:opacity-50">{tx('Unirme')}</button>
+        </form>
+      </div>
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         {setlists.length ? setlists.map((s) => {
           const active = s.id === current?.id;
