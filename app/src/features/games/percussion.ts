@@ -5,6 +5,7 @@ import { drumKit } from '../../audio/sampler';
 import { ensureAudio, playGameDrum } from '../../audio/synth';
 import type { LocalStore } from '../../data/localStore';
 import { recordGameScore } from './scores';
+import { RHYTHM_CATS, RHYTHM_LIBRARY, type Rhythm } from '../learn/rhythmData';
 
 // ---------- Sonidos ----------
 export type PercSound = 'low' | 'high' | 'click' | 'accent' | 'boom' | 'crack';
@@ -170,7 +171,7 @@ export function matchTaps(expected: number[], taps: number[]): { exp: number; ta
 }
 
 // ---------- Dos manos: patrones de dos carriles (A grave, B agudo), en tiempos dentro del ciclo ----------
-export interface TwoLanePattern { id: string; name: string; desc: string; beats: number; a: number[]; b: number[]; accents?: number[] }
+export interface TwoLanePattern { id: string; name: string; desc: string; beats: number; a: number[]; b: number[]; accents?: number[]; group?: string; bpm?: number }
 export const TWO_LANE_PRESETS: TwoLanePattern[] = [
   { id: 'contra', name: 'Pulso + contratiempo', desc: 'Izquierda en cada tiempo, derecha justo en medio (el «y»).', beats: 4, a: [0, 1, 2, 3], b: [0.5, 1.5, 2.5, 3.5] },
   { id: 'backbeat', name: 'Bombo y caja', desc: 'Bombo en 1 y 3, caja en 2 y 4: el ritmo del rock y el pop.', beats: 4, a: [0, 2], b: [1, 3] },
@@ -179,3 +180,23 @@ export const TWO_LANE_PRESETS: TwoLanePattern[] = [
   { id: 'tresillo', name: 'Tresillo + pulso', desc: 'El 3+3+2 de la rumba y el reguetón sobre el pulso.', beats: 4, a: [0, 1, 2, 3], b: [0, 1.5, 3] },
   { id: '3x2', name: 'Polirritmo 3:2', desc: 'Dos golpes iguales abajo y tres iguales arriba en el mismo tiempo (cuadrícula de 6).', beats: 2, a: [0, 1], b: [0, 2 * T, 4 * T] },
 ];
+
+// Si todos los golpes caen en acentos (milonga…), el carril agudo toca el pulso que queda libre o, si no, el «y».
+function fillB(a: number[], beats: number): number[] {
+  const free = Array.from({ length: beats }, (_, k) => k).filter((k) => !a.includes(k));
+  return free.length ? free : Array.from({ length: beats }, (_, k) => k + 0.5);
+}
+/** Cualquier ritmo de Aprende › Ritmos en dos carriles: A (grave) marca los acentos del compás (o el pulso si el
+ *  ritmo no tiene acentos marcados) y B (agudo) toca el resto de golpes del rasgueo, cada uno en su sitio. */
+export function rhythmToTwoLane(r: Rhythm): TwoLanePattern {
+  const n = r.beats * r.sub, strokes: number[] = [];
+  for (let i = 0; i < n; i++) if (/[DUXpauRA]/.test(r.strum[i] ?? '-')) strokes.push(i);
+  let acc = r.accents.filter((i) => i < n);
+  if (acc.length < 2) acc = Array.from({ length: r.beats }, (_, k) => k * r.sub);
+  const at = (i: number) => Math.round((i / r.sub) * 1000) / 1000;
+  const b = strokes.filter((i) => !acc.includes(i)).map(at);
+  const cat = RHYTHM_CATS.find((c) => c.id === r.cat)?.name ?? 'Ritmos';
+  return { id: 'r-' + r.id, name: r.name, group: 'Ritmos · ' + cat, bpm: r.bpm, beats: r.beats, a: acc.map(at), b: b.length ? b : fillB(acc.map(at), r.beats),
+    desc: `${r.compas}. Grave: los acentos del ritmo; agudo: el resto del rasgueo (${r.strum.replace(/-/g, '·')}).` };
+}
+export const TWO_LANE_ALL: TwoLanePattern[] = [...TWO_LANE_PRESETS.map((p) => ({ ...p, group: 'Patrones de percusión' })), ...RHYTHM_LIBRARY.map(rhythmToTwoLane)];

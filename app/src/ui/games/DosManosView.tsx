@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
 import {
-  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, playPerc, saveRecord,
+  AudioScheduler, GRADE_COLOR, GRADE_LABEL, TWO_LANE_ALL, TWO_LANE_PRESETS, WINDOWS, accuracy, addResult, audio, grade, meanDev, newStats, playPerc, saveRecord,
   tapTime, type Grade, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
@@ -30,7 +30,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const stats = useRef<Stats>(newStats());
   const R = useRef({ sch: null as AudioScheduler | null, raf: 0, notes: [] as Note[], start: 0, end: 0, beatSec: 0.75, fromCycle: 0, cycleSec: 3 });
   const field = useRef<HTMLDivElement>(null);
-  const p = TWO_LANE_PRESETS.find((x) => x.id === pid)!;
+  const p = TWO_LANE_ALL.find((x) => x.id === pid) ?? TWO_LANE_PRESETS[0]!;
   const cycles = Math.max(2, Math.round(BEATS_PER_RUN / p.beats));
 
   const stopRun = () => { R.current.sch?.stop(); R.current.sch = null; cancelAnimationFrame(R.current.raf); };
@@ -107,9 +107,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
       <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col">
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <select id="dm-pattern" value={pid} disabled={running} onChange={(e) => { setPid(e.target.value); setState('idle'); }} aria-label={tx('Patrón')}
+            <select id="dm-pattern" value={pid} disabled={running} onChange={(e) => { const np = TWO_LANE_ALL.find((x) => x.id === e.target.value); setPid(e.target.value); if (np?.bpm) setBpm(Math.max(50, Math.min(200, Math.round(np.bpm / 5) * 5))); setState('idle'); }} aria-label={tx('Patrón')}
               className="flex-1 min-w-[160px] bg-zinc-950 border border-zinc-800 text-white rounded-lg px-2 py-1.5 text-[11px] font-bold">
-              {TWO_LANE_PRESETS.map((x) => <option key={x.id} value={x.id}>{tx(x.name)}</option>)}
+              {[...new Set(TWO_LANE_ALL.map((x) => x.group!))].map((g) => <optgroup key={g} label={tx(g)}>{TWO_LANE_ALL.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{tx(x.name)}</option>)}</optgroup>)}
             </select>
             <BpmControl bpm={bpm} setBpm={setBpm} disabled={running} tx={tx} />
           </div>
