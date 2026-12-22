@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Perfil y ranking en Trasteo v3 · 22/12/2026
+- El perfil ya no abre la app clásica: datos, estadísticas, logros, progreso de 14 días, canciones aportadas con sus votos, editar instrumento/mano/Instagram y la tarjeta para historias.
+- Ranking (puntos totales, reto de la semana, Héroe del Mástil y Salto Rítmico) dentro de la v3; tocar a alguien abre su perfil. Solo lee las mismas tablas públicas que la clásica.
+- «Ver ranking» del reto semanal abre el ranking de la v3. La pestaña «Clases» sigue en la clásica.
+- Textos traducidos a los 10 idiomas.
+
 ## [Metrónomo en la v3] · 22/12/2026
 - El metrónomo de la canción pasa a la v3 (barra de controles de la canción y Banda de Escalas y Quintas): punto que late, BPM ±5, compás 4/4 ↔ 3/4 y «Tap» que ahora sí fija el tempo con tus toques (en la clásica solo mostraba un aviso). Recuerda el tempo y el compás. La Banda ya no lleva a Trasteo clásico para el metrónomo.
 
