@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## [Cortes reales en funk y reggae] · 22/12/2026
+- La guitarra obligaba a cada nota a sonar al menos 1,5 s, así que los golpes cortos del skank y del funk seguían sonando largos. Ahora esas notas se apagan en seco al acabar (staccato), como cuando la mano izquierda para las cuerdas.
+
 ## [Reggae más real] · 22/12/2026
 - Reggae, one drop, doble skank, ska y rocksteady: el skank es un golpe muy corto en las 3 cuerdas agudas, cortado en seco (antes era un rasgueo abierto que se quedaba sonando).
 - Percusión de la demostración: el reggae ya no marca el 1; golpe de aro en el 3 («one drop»). El ska lleva caja en el 2 y el 4.
