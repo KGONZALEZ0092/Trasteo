@@ -1555,5 +1555,19 @@
  "Remate": "마무리",
  "Sencilla": "심플",
  "Simplificado": "간단 버전",
- "Skank abajo": "다운 스캥크"
+ "Skank abajo": "다운 스캥크",
+ "Relativo": "나란한조",
+ "Segundo": "2도",
+ "Tercero": "3도",
+ "Sexto": "6도",
+ "Subdom.": "버금딸림",
+ "Domin.": "딸림",
+ "Rel. Mayor": "나란한 장조",
+ "Rel. Menor": "나란한 단조",
+ "Armadura": "조표",
+ "Me escucha": "듣기",
+ "@tu_usuario": "@사용자이름",
+ "Nivel {n} de {n} · {n} opciones": "레벨 {n}/{n} · 보기 {n}개",
+ "Reiniciar marcador": "점수 초기화",
+ "Balada lenta a tempo": "느린 발라드를 박자에 맞춰"
 }

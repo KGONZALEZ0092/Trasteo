@@ -1555,5 +1555,19 @@
  "Remate": "Abschluss",
  "Sencilla": "Einfach",
  "Simplificado": "Vereinfacht",
- "Skank abajo": "Skank abwärts"
+ "Skank abajo": "Skank abwärts",
+ "Relativo": "Parallele",
+ "Segundo": "Zweite",
+ "Tercero": "Dritte",
+ "Sexto": "Sechste",
+ "Subdom.": "Subdom.",
+ "Domin.": "Domin.",
+ "Rel. Mayor": "Parallel-Dur",
+ "Rel. Menor": "Parallel-Moll",
+ "Armadura": "Vorzeichen",
+ "Me escucha": "Hört mir zu",
+ "@tu_usuario": "@dein_name",
+ "Nivel {n} de {n} · {n} opciones": "Stufe {n} von {n} · {n} Optionen",
+ "Reiniciar marcador": "Punkte zurücksetzen",
+ "Balada lenta a tempo": "Langsame Ballade im Takt"
 }

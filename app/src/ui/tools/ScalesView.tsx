@@ -55,9 +55,9 @@ export function ScalesView({ onBack }: { onBack(): void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [root, type, instrument, prefs.notation, accentKey]);
   const info = fifthsInfo(fRoot, fMode);
-  const wheelSvg = useMemo(() => ({ __html: fifthsWheelSvg(fRoot, fMode, prefs.notation, ACCENT) }),
+  const wheelSvg = useMemo(() => ({ __html: fifthsWheelSvg(fRoot, fMode, prefs.notation, ACCENT, tx('Armadura')) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fRoot, fMode, prefs.notation, accentKey]);
+    [fRoot, fMode, prefs.notation, accentKey, tx]);
 
   // ---- Escala ----
   const playFullScale = () => {

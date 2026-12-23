@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Más traducciones · 23/12/2026
+
+- Círculo de quintas: «Armadura», «Rel. Menor/Mayor» y los papeles de los acordes (Relativo, Segundo, Tercero, Sexto, Subdom., Domin.) traducidos a los 9 idiomas.
+- «Me escucha» en Cambios, el ejemplo «@tu_usuario» del perfil, «Nivel N de 3» del oído, «Reiniciar marcador» y un paso del Camino.
+
 ## Ritmos traducidos del todo · 23/12/2026
 
 - La etiqueta «mano» y el dedo de la animación, y el conteo «y» de la rejilla, ya se traducen (en inglés: hand, and).

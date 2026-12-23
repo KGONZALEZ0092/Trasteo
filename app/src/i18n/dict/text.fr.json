@@ -1555,5 +1555,19 @@
  "Remate": "Remate",
  "Sencilla": "Simple",
  "Simplificado": "Simplifié",
- "Skank abajo": "Skank vers le bas"
+ "Skank abajo": "Skank vers le bas",
+ "Relativo": "Relatif",
+ "Segundo": "Deuxième",
+ "Tercero": "Troisième",
+ "Sexto": "Sixième",
+ "Subdom.": "Sous-dom.",
+ "Domin.": "Domin.",
+ "Rel. Mayor": "Rel. majeur",
+ "Rel. Menor": "Rel. mineur",
+ "Armadura": "Armure",
+ "Me escucha": "Il m'écoute",
+ "@tu_usuario": "@ton_pseudo",
+ "Nivel {n} de {n} · {n} opciones": "Niveau {n} sur {n} · {n} options",
+ "Reiniciar marcador": "Réinitialiser le score",
+ "Balada lenta a tempo": "Ballade lente en rythme"
 }

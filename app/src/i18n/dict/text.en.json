@@ -1885,5 +1885,19 @@
  "Remate": "Fill",
  "Sencilla": "Simple",
  "Simplificado": "Simplified",
- "Skank abajo": "Down skank"
+ "Skank abajo": "Down skank",
+ "Relativo": "Relative",
+ "Segundo": "Second",
+ "Tercero": "Third",
+ "Sexto": "Sixth",
+ "Subdom.": "Subdom.",
+ "Domin.": "Domin.",
+ "Rel. Mayor": "Rel. major",
+ "Rel. Menor": "Rel. minor",
+ "Armadura": "Key signature",
+ "Me escucha": "Listens to me",
+ "@tu_usuario": "@your_username",
+ "Nivel {n} de {n} · {n} opciones": "Level {n} of {n} · {n} options",
+ "Reiniciar marcador": "Reset score",
+ "Balada lenta a tempo": "Slow ballad in time"
 }
