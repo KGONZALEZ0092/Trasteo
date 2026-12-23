@@ -1,6 +1,7 @@
 // Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { applyStreakFire, fireLevel } from './streakFire';
 import { getSupabase } from '../../data/supabase';
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { syncWeeklyTasks } from '../../features/progress/weekly';
@@ -147,9 +148,12 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   usePercKeys((lane, ev) => hit(lane, ev), true);
 
   const s = stats.current;
+  // Aviso «🔥 ×10» en cada múltiplo de 10 de la racha (el fuego lo pone data-fire en la pista).
+  const prevStreak = useRef(0);
+  useEffect(() => { applyStreakFire(field.current, s.streak, prevStreak.current, (n) => `🔥 ×${n}`); prevStreak.current = s.streak; }, [s.streak]);
   const running = state === 'run';
   return (
-    <div id="view-dosmanos" className="flex-1 flex flex-col bg-zinc-950 text-white">
+    <div id="view-dosmanos" className="game-noselect flex-1 flex flex-col bg-zinc-950 text-white">
       <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0">
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
@@ -181,7 +185,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
           </div>
         </div>
 
-        <div ref={field} id="dm-field" className="gh-stage-shell relative flex-1 min-h-[110px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
+        <div ref={field} id="dm-field" data-fire={fireLevel(s.streak)} className="gh-stage-shell relative flex-1 min-h-[110px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
+          <div className="streak-fire" aria-hidden="true"></div>
           {[0, 1].map((l) => (
             <div key={l} className={`gh-lane-col relative ${l === 0 ? 'border-r border-zinc-800/70' : ''}`}>
               <div className="absolute top-1 inset-x-0 text-center text-[10px] font-extrabold tracking-wide" style={{ color: COLORS[l], textShadow: `0 0 8px ${COLORS[l]}` }}>{tx(l === 0 ? 'A · Grave (izq.)' : 'B · Agudo (der.)')}</div>

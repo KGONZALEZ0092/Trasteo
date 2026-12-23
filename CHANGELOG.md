@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Fuego de racha y juegos sin selección de texto · 23/12/2026
+- Héroe del Mástil y Dos manos: llamas en la parte baja de la pista desde 10 aciertos seguidos, más altas a 20 y a 30, y aviso «🔥 ×10» en cada múltiplo de 10.
+- En el Héroe del Mástil, Dos manos y Eco rítmico ya no se selecciona texto ni sale el menú de copiar al tocar o mantener pulsado.
+
 ## Héroe del Mástil: cambios de acorde a tu ritmo · 23/12/2026
 - Nuevo selector «Cambio de acorde»: cada compás, cada 2 o cada 4 compases. Por defecto cada 2 en Fácil y Normal, y cada compás en Difícil y Maestro (como antes).
 - Con cambios cada 2 o 4 compases, los palos flamencos (soleá, bulería, alegrías…) usan un acorde por tramo en vez de cambiar dentro del compás.

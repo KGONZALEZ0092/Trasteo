@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { applyStreakFire } from './streakFire';
 import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
 const RHYTHM_CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
@@ -65,7 +66,11 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const prompt = useRef<HTMLSpanElement>(null);
   const hud = { score: useRef<HTMLSpanElement>(null), combo: useRef<HTMLSpanElement>(null), acc: useRef<HTMLSpanElement>(null) };
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const prevCombo = useRef(0);
   const updateHud = useCallback(() => {
+    applyStreakFire(stageRef.current, game.combo, prevCombo.current, (n) => `🔥 ×${n}`);
+    prevCombo.current = game.combo;
     if (hud.score.current) hud.score.current.textContent = String(game.score);
     if (hud.combo.current) hud.combo.current.textContent = `${game.combo}x`;
     if (hud.acc.current) hud.acc.current.textContent = game.accuracyText(t('ready'));
@@ -328,7 +333,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const MODE_OFF = 'py-1.5 rounded-lg text-zinc-300 font-bold text-[11px] transition';
 
   return (
-    <div id="view-game" className="flex-1 flex flex-col bg-zinc-950 text-white gh-arena-enter">
+    <div id="view-game" className="game-noselect flex-1 flex flex-col bg-zinc-950 text-white gh-arena-enter">
       <header className="bg-black text-white border-b border-zinc-800 px-2.5 lg:px-6 py-1.5 flex items-center justify-between gap-2">
         <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div className="flex items-center gap-2 min-w-0">
@@ -436,7 +441,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
         )}
 
-        <div className="gh-stage-shell relative flex-1 min-h-[150px] lg:min-h-[300px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
+        <div ref={stageRef} className="gh-stage-shell relative flex-1 min-h-[150px] lg:min-h-[300px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
+          <div className="streak-fire" aria-hidden="true"></div>
           <div id="gh-lanes-bg" ref={lanesBg} className="absolute inset-0 grid grid-cols-5 pointer-events-none">
             {game.pool.map((_, i) => <div key={i} className={`gh-lane-col border-r last:border-r-0 border-zinc-800/70 ${i % 2 === 0 ? 'bg-zinc-900/25' : ''}`}></div>)}
           </div>
