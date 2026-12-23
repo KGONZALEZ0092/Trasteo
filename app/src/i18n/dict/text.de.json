@@ -1499,5 +1499,9 @@
  "Sin golpe": "Ohne Schlag",
  "Más lleno": "Voller",
  "Más sencillo": "Einfacher",
- "Sin chasquido": "Ohne Chasquido"
+ "Sin chasquido": "Ohne Chasquido",
+ "PERFECTO": "PERFEKT",
+ "PRONTO": "ZU FRÜH",
+ "TARDE": "ZU SPÄT",
+ "FALLO": "VERPASST"
 }
