@@ -1922,5 +1922,12 @@
  "tocaba": "المطلوب",
  "Cambio de acorde": "تغيير الوتر",
  "cada compás": "كل مقياس",
- "cada {n} compases": "كل {n} مقاييس"
+ "cada {n} compases": "كل {n} مقاييس",
+ "Modo práctica": "وضع التدريب",
+ "Tempo que sube solo": "إيقاع يتسارع تلقائيًا",
+ "Para seguir, toca:": "للمتابعة اعزف:",
+ "Tempo: {n} BPM": "الإيقاع: {n} BPM",
+ "Fallas sobre todo": "أكثر ما تخطئ فيه",
+ "Cambio más difícil": "أصعب تبديل",
+ "Practicar este cambio": "تدرّب على هذا التبديل"
 }

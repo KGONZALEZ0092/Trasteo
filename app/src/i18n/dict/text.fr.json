@@ -1922,5 +1922,12 @@
  "tocaba": "attendu",
  "Cambio de acorde": "Changement d’accord",
  "cada compás": "chaque mesure",
- "cada {n} compases": "toutes les {n} mesures"
+ "cada {n} compases": "toutes les {n} mesures",
+ "Modo práctica": "Mode entraînement",
+ "Tempo que sube solo": "Tempo progressif",
+ "Para seguir, toca:": "Pour continuer, joue :",
+ "Tempo: {n} BPM": "Tempo : {n} BPM",
+ "Fallas sobre todo": "Tu rates surtout",
+ "Cambio más difícil": "Changement le plus difficile",
+ "Practicar este cambio": "Travailler ce changement"
 }

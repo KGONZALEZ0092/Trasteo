@@ -1922,5 +1922,12 @@
  "tocaba": "era",
  "Cambio de acorde": "Troca de acorde",
  "cada compás": "a cada compasso",
- "cada {n} compases": "a cada {n} compassos"
+ "cada {n} compases": "a cada {n} compassos",
+ "Modo práctica": "Modo prática",
+ "Tempo que sube solo": "Tempo que sobe sozinho",
+ "Para seguir, toca:": "Para continuar, toque:",
+ "Tempo: {n} BPM": "Tempo: {n} BPM",
+ "Fallas sobre todo": "Você erra mais",
+ "Cambio más difícil": "Troca mais difícil",
+ "Practicar este cambio": "Praticar esta troca"
 }
