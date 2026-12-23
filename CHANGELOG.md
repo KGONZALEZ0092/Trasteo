@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Dos manos: aviso de cada golpe como en el Héroe del Mástil · 23/12/2026
+- Al tocar, sobre el carril aparece un aro, chispas y PERFECTO, PRONTO o TARDE (con los milisegundos). Si se te pasa una nota sale FALLO y si golpeas sin nota, FUERA DE RITMO. En los 10 idiomas.
+
 ## Diccionario en el móvil: arreglado el contenido amontonado · 23/12/2026
 - En el móvil, las dos partes del diccionario (acorde y sus formas; lista de acordes o arpegios) se encogían y se montaban unas encima de otras. Ahora van una debajo de otra con su altura completa y la ventana se desplaza entera. En el ordenador no cambia.
 

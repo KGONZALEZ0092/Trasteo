@@ -1830,5 +1830,9 @@
  "Sin golpe": "No tap",
  "Más lleno": "Fuller",
  "Más sencillo": "Simpler",
- "Sin chasquido": "No chasquido"
+ "Sin chasquido": "No chasquido",
+ "PERFECTO": "PERFECT",
+ "PRONTO": "EARLY",
+ "TARDE": "LATE",
+ "FALLO": "MISS"
 }

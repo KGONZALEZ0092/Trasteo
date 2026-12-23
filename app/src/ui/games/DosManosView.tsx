@@ -35,6 +35,33 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const [flash, setFlash] = useState<[string | null, string | null]>([null, null]);
   const [, setTick] = useState(0);
   const stats = useRef<Stats>(newStats());
+  const fxLayer = useRef<HTMLDivElement>(null);
+  // Aviso de cada golpe, como en el Héroe del Mástil: aro, chispas y PERFECTO / PRONTO / TARDE sobre el carril.
+  const spawnFx = (lane: number, g: Grade | 'extra', d: number | null) => {
+    const fx = fxLayer.current; if (!fx) return;
+    const ok = g !== 'miss' && g !== 'extra';
+    const left = `${lane * 50 + 25}%`;
+    const ring = document.createElement('div');
+    ring.className = `gh-hit-ring ${ok ? '' : 'miss'}`; ring.style.left = left; ring.style.bottom = '6px'; ring.style.marginLeft = '-28px';
+    fx.appendChild(ring); setTimeout(() => ring.remove(), 500);
+    if (ok) {
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35, dist = 26 + Math.random() * 22;
+        const sp = document.createElement('span');
+        sp.className = 'gh-spark'; sp.style.left = left; sp.style.bottom = '32px';
+        sp.style.background = i % 2 ? COLORS[lane]! : '#34D399'; sp.style.boxShadow = `0 0 10px ${COLORS[lane]}`;
+        sp.style.setProperty('--dx', `${(Math.cos(a) * dist).toFixed(1)}px`); sp.style.setProperty('--dy', `${(Math.sin(a) * dist - 14).toFixed(1)}px`);
+        fx.appendChild(sp); setTimeout(() => sp.remove(), 560);
+      }
+    }
+    const label = g === 'perfect' ? 'PERFECTO' : g === 'miss' ? 'FALLO' : g === 'extra' ? 'FUERA DE RITMO' : (d ?? 0) < 0 ? 'PRONTO' : 'TARDE';
+    const pop = document.createElement('div');
+    pop.className = `gh-score-pop ${ok ? '' : 'miss'}`; pop.style.left = left; pop.style.bottom = '58px'; pop.style.transform = 'translateX(-50%)';
+    pop.style.fontSize = '17px'; pop.style.fontWeight = '900';
+    if (ok) { pop.style.color = GRADE_COLOR[g === 'perfect' ? 'perfect' : (d ?? 0) < 0 ? 'early' : 'late']; }
+    pop.textContent = tx(label) + (d != null && g !== 'perfect' ? ` ${d > 0 ? '+' : ''}${Math.round(d)} ms` : '');
+    fx.appendChild(pop); setTimeout(() => pop.remove(), 700);
+  };
   const R = useRef({ sch: null as AudioScheduler | null, raf: 0, notes: [] as Note[], start: 0, end: 0, beatSec: 0.75, fromCycle: 0, cycleSec: 3 });
   const field = useRef<HTMLDivElement>(null);
   const p = TWO_LANE_ALL.find((x) => x.id === pid) ?? TWO_LANE_PRESETS[0]!;
@@ -64,7 +91,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     const frame = () => {
       const now = c.currentTime, X = R.current, h = field.current?.clientHeight ?? 300, hitY = h - 34;
       for (const n of X.notes) {
-        if (!n.done && now - n.t > WINDOWS.hit / 1000) { n.done = 'miss'; addResult(stats.current, 'miss'); setLast({ g: 'miss', lane: n.lane, d: null }); }
+        if (!n.done && now - n.t > WINDOWS.hit / 1000) { n.done = 'miss'; addResult(stats.current, 'miss'); setLast({ g: 'miss', lane: n.lane, d: null }); spawnFx(n.lane, 'miss', null); }
         if (!n.el) continue;
         const dt = n.t - now;
         const vis = dt < LEAD && dt > -0.25 && !(n.done && n.done !== 'miss' && dt < -0.05);
@@ -113,9 +140,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     const t = tapTime(c, ev);
     let best: Note | null = null, bd = Infinity;
     for (const n of R.current.notes) { if (n.lane !== lane || n.done) continue; const d = Math.abs(t - n.t); if (d < bd) { bd = d; best = n; } }
-    if (!best || bd * 1000 > WINDOWS.hit) { stats.current.extra++; stats.current.streak = 0; setLast({ g: 'miss', lane, d: null }); return; }
+    if (!best || bd * 1000 > WINDOWS.hit) { stats.current.extra++; stats.current.streak = 0; setLast({ g: 'miss', lane, d: null }); spawnFx(lane, 'extra', null); return; }
     const d = (t - best.t) * 1000, g = grade(d);
-    best.done = g; addResult(stats.current, g, d); setLast({ g, lane, d });
+    best.done = g; addResult(stats.current, g, d); setLast({ g, lane, d }); spawnFx(lane, g, d);
   };
   usePercKeys((lane, ev) => hit(lane, ev), true);
 
@@ -163,6 +190,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
               ))}
             </div>
           ))}
+          <div ref={fxLayer} id="dm-fx" className="absolute inset-0 pointer-events-none z-30 overflow-visible" style={{ bottom: 0 }}></div>
           <div id="dm-hit-line" className="absolute inset-x-0 h-8 border-y-2 border-amber-400/95 bg-gradient-to-r from-sky-500/15 via-amber-400/25 to-amber-500/15 shadow-[0_0_20px_rgb(var(--ac-400)/0.35)] pointer-events-none z-10" style={{ bottom: 18 }}></div>
           {state === 'done' && (
             <div className="absolute inset-0 bg-zinc-950/90 flex flex-col items-center justify-center gap-1 text-center p-3">

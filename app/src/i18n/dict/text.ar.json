@@ -1499,5 +1499,9 @@
  "Sin golpe": "بلا ضربة",
  "Más lleno": "أكثر امتلاءً",
  "Más sencillo": "أبسط",
- "Sin chasquido": "بلا تشاسكيدو"
+ "Sin chasquido": "بلا تشاسكيدو",
+ "PERFECTO": "ممتاز",
+ "PRONTO": "مبكر",
+ "TARDE": "متأخر",
+ "FALLO": "فائت"
 }
