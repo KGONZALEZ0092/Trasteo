@@ -15,6 +15,8 @@ import { LibraryProvider, useLibrary } from './state/library';
 import { PrefsProvider } from './state/prefs';
 import { ListView } from './ui/list/ListView';
 import { SettingsModal } from './ui/settings/SettingsModal';
+import { NewPasswordModal } from './ui/account/NewPasswordModal';
+import { decodeShareToken, findSharedSong, songBySlug, songFromShared, type SharedSongItem } from './features/song/share';
 import { OPEN_PRO_EVENT, ProModal } from './ui/settings/MoreOptions';
 import { SongView } from './ui/song/SongView';
 import { Toast } from './ui/Toast';
@@ -110,15 +112,16 @@ function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
   const auth = useOptionalAuth();
   const { tr, toast, store } = usePrefs();
-  const [tab, setTab] = useState<ListTab>('all');
+  const [tab, setTab] = useState<ListTab>(() => new URLSearchParams(window.location.search).get('vista') === 'setlists' ? 'setlists' : 'all');
   const [activeSetlistId, setActiveSetlistId] = useState<string | null>(null);
   const [setlistTarget, setSetlistTarget] = useState<Song | null>(null);
   // Contexto de apertura: desde qué setlist se abrió (para su tono) y si estamos en Modo Bolo.
   const [fullscreen, setFullscreen] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const bootVista = useRef(new URLSearchParams(window.location.search).get('vista')).current;
+  const [settingsOpen, setSettingsOpen] = useState(bootVista === 'ajustes');
+  const [accountOpen, setAccountOpen] = useState(bootVista === 'cuenta');
   const [proReason, setProReason] = useState<string | null>(null);
   useEffect(() => {
     const on = (e: Event) => setProReason(String((e as CustomEvent).detail || ''));
@@ -128,7 +131,7 @@ function Shell() {
   const [createPrefill, setCreatePrefill] = useState<SongDraft>(EMPTY_DRAFT);
   // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
   const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
-  const [requestsOpen, setRequestsOpen] = useState(false);
+  const [requestsOpen, setRequestsOpen] = useState(bootVista === 'peticiones');
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
   const [dictTab, setDictTab] = useState<ExplorerTab | undefined>(undefined);
   const [learn, setLearn] = useState<LearnTab | null>(bootLearnFromUrl);
@@ -185,6 +188,18 @@ function Shell() {
     setMastil({ ...mastilSong(), start });
     openTool('mastil');
   }, [mastilSong, openTool]);
+  // ?vista=ajustes|cuenta|peticiones|setlists ya se abren arriba; aquí se limpia la dirección. ?ritmo=: practicar ese
+  // ritmo en el Mástil (enlaces «ritmo-salto-…» de la clásica).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const ritmo = q.get('ritmo');
+    if (ritmo) {
+      const r = rhythmForSaltoRef(ritmo);
+      if (r) { const pr = practiceFromRhythm(r, tr.tx(r.name)); const seq = pr.chords.length ? pr.chords : ['C']; openMastil({ style: registerRhythmStyle(pr), chords: true, bpm: pr.bpm, song: { title: pr.name, chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq } }); }
+    }
+    if (['ajustes', 'cuenta', 'peticiones', 'setlists'].includes(q.get('vista') || '')) { try { window.history.replaceState(window.history.state, '', basePath()); } catch { /* */ } }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const closeTool = useCallback(() => {
     if (readToolFromHistory()) window.history.back();
     else setTool(null);
@@ -345,6 +360,38 @@ function Shell() {
     if (a.note) setTimeout(() => toast(String(a.note)), 600);
   }, [songs, addSong, openSong, openMastil, toast, tr]);
 
+  // Enlaces que antes abría la clásica: ?trasteo_share=… (canción o setlist compartido) y ?cancion=<ruta>.
+  const { status: libStatus, keepLocalSongs, updateSetlists } = useLibrary();
+  const linkDone = useRef(false);
+  useEffect(() => {
+    if (linkDone.current || libStatus.kind === 'loading') return;
+    linkDone.current = true;
+    const q = new URLSearchParams(location.search);
+    const token = q.get('trasteo_share'), slug = q.get('cancion');
+    if (!token && !slug) return;
+    q.delete('trasteo_share'); q.delete('cancion');
+    try { history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch { /* */ }
+    if (slug) { const s = songBySlug(slug, songs); if (s) openSong(s.id); else toast(tr.tx('No encuentro esa canción')); return; }
+    const data = decodeShareToken(token!);
+    if (!data) { toast(tr.tx('El enlace compartido no es válido')); return; }
+    const fresh: Song[] = [];
+    const idOf = (item: SharedSongItem): string | number | null => {
+      const found = findSharedSong(item, [...songs, ...fresh]); if (found) return found.id;
+      const n = songFromShared(item); if (!n) return null; fresh.push(n); return n.id;
+    };
+    if (data.kind === 'song' && data.song) {
+      const id = idOf(data.song as SharedSongItem);
+      keepLocalSongs(fresh);
+      if (id != null) { setTimeout(() => openSong(id), 0); toast(tr.tx(`Canción importada: ${String((data.song as SharedSongItem).title)}`)); }
+    } else if (data.kind === 'setlist' && Array.isArray(data.songs)) {
+      const ids = (data.songs as SharedSongItem[]).map(idOf).filter((x): x is string | number => x != null);
+      keepLocalSongs(fresh);
+      const name = String(data.setlistName || 'Setlist compartido').slice(0, 40);
+      updateSetlists((cur) => [{ id: 'sl-' + Date.now(), name, songIds: ids, songMeta: {} }, ...cur]);
+      toast(tr.tx(`Setlist importado: ${name}`));
+    }
+  }, [libStatus.kind, songs, keepLocalSongs, updateSetlists, openSong, toast, tr]);
+
   const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget, favoritesOnly, setFavoritesOnly };
 
   // Barra inferior (bnGo): «Canciones» quita el filtro de favoritas y vuelve a la lista; «Favoritos» lo alterna.
@@ -374,6 +421,7 @@ function Shell() {
       <BottomNav hidden={fullscreen || !!gig} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <NewPasswordModal tx={tr.tx} />
       {proReason !== null && <ProModal reason={proReason} onClose={() => setProReason(null)} onSignIn={() => { setSettingsOpen(false); setAccountOpen(true); }} tr={tr} toast={toast} />}
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />

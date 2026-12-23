@@ -1295,5 +1295,13 @@
  "hasta el": "종료일",
  "mensual": "월간",
  "se renueva el": "갱신일",
- "¡Gracias! Activando tu PRO…": "감사합니다! PRO를 활성화하는 중…"
+ "¡Gracias! Activando tu PRO…": "감사합니다! PRO를 활성화하는 중…",
+ "El enlace compartido no es válido": "공유 링크가 올바르지 않아요",
+ "No encuentro esa canción": "그 곡을 찾을 수 없어요",
+ "Contraseña cambiada": "비밀번호를 바꿨어요",
+ "Las contraseñas no coinciden": "비밀번호가 일치하지 않아요",
+ "Elige tu contraseña nueva": "새 비밀번호를 정하세요",
+ "Contraseña nueva": "새 비밀번호",
+ "Repite la contraseña": "비밀번호 다시 입력",
+ "Guardar contraseña": "비밀번호 저장"
 }

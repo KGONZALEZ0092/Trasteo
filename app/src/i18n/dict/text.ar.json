@@ -1295,5 +1295,13 @@
  "hasta el": "حتى",
  "mensual": "شهري",
  "se renueva el": "يتجدد في",
- "¡Gracias! Activando tu PRO…": "شكرًا! جارٍ تفعيل PRO…"
+ "¡Gracias! Activando tu PRO…": "شكرًا! جارٍ تفعيل PRO…",
+ "El enlace compartido no es válido": "الرابط المشترك غير صالح",
+ "No encuentro esa canción": "لا أجد هذه الأغنية",
+ "Contraseña cambiada": "تم تغيير كلمة المرور",
+ "Las contraseñas no coinciden": "كلمتا المرور غير متطابقتين",
+ "Elige tu contraseña nueva": "اختر كلمة مرورك الجديدة",
+ "Contraseña nueva": "كلمة المرور الجديدة",
+ "Repite la contraseña": "أعد كتابة كلمة المرور",
+ "Guardar contraseña": "حفظ كلمة المرور"
 }
