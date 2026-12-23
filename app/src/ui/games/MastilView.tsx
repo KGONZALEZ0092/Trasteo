@@ -136,6 +136,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const [askMic, setAskMic] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [pitchText, setPitchText] = useState('Mic: --');
+  // Último acorde fallado con el micrófono: se ve unos segundos.
+  const [wrongText, setWrongText] = useState('');
+  useEffect(() => { if (!wrongText) return; const id = window.setTimeout(() => setWrongText(''), 2200); return () => window.clearTimeout(id); }, [wrongText]);
   const [latency, setLatency] = useState(() => readMicLatency(store.readText(MIC_LATENCY_KEY)));
   const latencyRef = useRef(latency); latencyRef.current = latency;
   const alive = useRef(true);
@@ -225,7 +228,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (!alive.current) { stream.getTracks().forEach((tk) => tk.stop()); return; }
       mic.current = new MastilMic(c, stream, micSource(c, stream), game, () => latencyRef.current,
-        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: setMicLevel }, show);
+        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: setMicLevel, wrong: (h, e) => setWrongText(`${tx('Has tocado')} ${h} · ${tx('tocaba')} ${e}`) }, show);
       micRemember(store, true);
       setMicOn(true);
       toast(tx('Micro activo: toca tu guitarra. Mejor con auriculares.'));
@@ -414,6 +417,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           <div id="gh-hit-line" ref={hitLine} className="absolute left-0 right-0 bottom-10 h-10 border-y-2 border-amber-400/95 bg-gradient-to-r from-emerald-500/15 via-amber-400/25 to-fuchsia-500/15 backdrop-blur-[1px] flex items-center justify-between px-2.5 pointer-events-none z-10 shadow-[0_0_20px_rgb(var(--ac-400)/0.35)]">
             <span id="gh-hit-prompt" ref={prompt} className="text-[9px] font-mono uppercase tracking-widest text-amber-200 font-extrabold drop-shadow">{t('hitHere')}</span>
             <span id="gh-live-pitch" className="text-[10px] font-mono font-bold text-emerald-300">{pitchText}</span>
+            {wrongText && <span id="gh-mic-wrong" role="status" className="text-[10px] font-bold text-rose-300">{wrongText}</span>}
           </div>
           <div id="gh-fx-layer" ref={fxLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
           <div id="gh-notes-layer" ref={notesLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
