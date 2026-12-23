@@ -1919,5 +1919,8 @@
  "/mes": "/mois",
  "/año": "/an",
  "Has tocado": "Tu as joué",
- "tocaba": "attendu"
+ "tocaba": "attendu",
+ "Cambio de acorde": "Changement d’accord",
+ "cada compás": "chaque mesure",
+ "cada {n} compases": "toutes les {n} mesures"
 }

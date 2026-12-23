@@ -1919,5 +1919,8 @@
  "/mes": "/月",
  "/año": "/年",
  "Has tocado": "你弹的是",
- "tocaba": "应为"
+ "tocaba": "应为",
+ "Cambio de acorde": "换和弦",
+ "cada compás": "每小节",
+ "cada {n} compases": "每 {n} 小节"
 }

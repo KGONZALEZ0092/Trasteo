@@ -1919,5 +1919,8 @@
  "/mes": "/月",
  "/año": "/年",
  "Has tocado": "弾いたのは",
- "tocaba": "正解は"
+ "tocaba": "正解は",
+ "Cambio de acorde": "コードチェンジ",
+ "cada compás": "毎小節",
+ "cada {n} compases": "{n}小節ごと"
 }

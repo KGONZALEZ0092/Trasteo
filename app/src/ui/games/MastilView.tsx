@@ -48,7 +48,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const game = useMemo(() => {
     const g = new MastilGame(AUDIO);
     const s = readGameSettings(store.readText(GAME_SETTINGS_KEY));
-    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm;
+    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm; g.barsPerChord = s.barsPerChord;
     g.song = song;
     if (fromSong) g.scale = 'song';
     return g;
@@ -110,6 +110,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     }
   }, []);
 
+  const nextLabel = tx('Siguiente:');
   const renderNotes = useCallback(() => {
     const layer = notesLayer.current;
     if (!layer) return;
@@ -118,7 +119,21 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     const pxPerSec = Math.max(hitY / 2.6, 30 / game.stepDur());
     const tt = game.curT;
     const good = game.windows().good;
-    layer.innerHTML = game.notes.map((n) => {
+    // Líneas de tiempo: marcada en el 1 de cada compás, suave en los demás tiempos, con el número del tiempo.
+    const beat = game.beatDur(), beats = game.cfg().beats;
+    let grid = '';
+    for (let b = Math.max(0, Math.floor((tt - (H - hitY) / pxPerSec) / beat)); b * beat <= tt + (hitY + 30) / pxPerSec; b++) {
+      const y = hitY - (b * beat - tt) * pxPerSec;
+      if (y < -10 || y > H + 10) continue;
+      const first = b % beats === 0;
+      grid += `<div class="gh-beat-line absolute inset-x-0 ${first ? 'gh-bar-line' : ''}" style="top:${y.toFixed(1)}px;height:${first ? 2 : 1}px;background:rgba(255,255,255,${first ? 0.35 : 0.08})"></div>`
+        + `<div class="absolute left-0.5 text-[9px] font-mono font-bold ${first ? 'text-amber-300' : 'text-zinc-500'}" style="top:${(y - 11).toFixed(1)}px">${(b % beats) + 1}</div>`;
+    }
+    // Aviso del próximo cambio de acorde, con un compás de antelación.
+    const nx = tt >= 0 && game.itemMode === 'chords' ? game.nextChange(tt) : null;
+    const nextHtml = nx && nx.inSec <= game.barSteps() * game.stepDur() + 0.01
+      ? `<div id="gh-next-chord" class="absolute top-1 inset-x-0 text-center"><span class="px-2 py-0.5 rounded-lg bg-zinc-950/80 border border-amber-400/60 text-amber-200 text-xs font-extrabold">${nextLabel} ${show(nx.chord)}</span></div>` : '';
+    layer.innerHTML = grid + nextHtml + game.notes.map((n) => {
       if (n.result === 'perfect' || n.result === 'good') return '';
       const y = hitY - (n.t - tt) * pxPerSec;
       if (y < -30 || y > H + 20) return '';
@@ -128,7 +143,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const missed = n.result === 'miss';
       return `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold text-[10px] ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
     }).join('') + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
-  }, [game, show]);
+  }, [game, show, nextLabel]);
 
   // ---- Micrófono ----
   const mic = useRef<MastilMic | null>(null);
@@ -246,7 +261,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   };
 
   // ---- Controles ----
-  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.bpm }));
+  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.bpm, barsPerChord: game.barsPerChord }));
   const setStyle = (st: string) => {
     // Un ritmo de Aprende › Ritmos: se registra y se toca con sus acordes y su tempo, igual que con «Entrenar» desde Ritmos.
     const rid = /^ritmo-(.+)$/.exec(st)?.[1];
@@ -260,7 +275,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     }
     saveSettings(); stopLoop(); game.rebuildPool(); resetScore(); redraw();
   };
-  const setDifficulty = (d: Difficulty) => { game.difficulty = d; saveSettings(); stopLoop(); resetScore(); redraw(); };
+  const setDifficulty = (d: Difficulty) => { game.difficulty = d; game.barsPerChord = 0; saveSettings(); stopLoop(); resetScore(); redraw(); };
+  const setChordBars = (n: 1 | 2 | 4) => { game.barsPerChord = n; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const changeBpm = (delta: number) => { game.bpm = Math.max(45, Math.min(180, game.bpm + Math.sign(delta) * 5)); saveSettings(); stopLoop(); resetScore(); redraw(); };
   const setMode = (m: ItemMode) => { game.itemMode = m; game.rebuildPool(); if (game.running) { stopLoop(); resetScore(); } redraw(); };
   const setRoot = (r: string) => { game.root = r; game.rebuildPool(); resetScore(); redraw(); };
@@ -398,6 +414,16 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             <button key={k} type="button" id={`gh-diff-${k}`} role="radio" aria-checked={k === game.difficulty} onClick={() => setDifficulty(k)}
               className={'py-0.5 rounded-md font-bold text-[10px] transition ' + (k === game.difficulty ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-300 hover:bg-zinc-800')}>{tx(DIFFICULTY[k].name)}</button>
           ))}
+        </div>
+
+        <div id="gh-bars-bar" role="radiogroup" aria-label={tx('Cambio de acorde')} className="flex items-center gap-1 text-[10px]">
+          <span className="text-zinc-400 font-bold shrink-0">{tx('Cambio de acorde')}:</span>
+          <div className="grid grid-cols-3 gap-0.5 flex-1 bg-zinc-900 border border-zinc-800 rounded-lg p-0.5">
+            {([1, 2, 4] as const).map((n) => (
+              <button key={n} type="button" id={`gh-bars-${n}`} role="radio" aria-checked={game.chordBars() === n} onClick={() => setChordBars(n)}
+                className={'py-0.5 rounded-md font-bold transition ' + (game.chordBars() === n ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-300 hover:bg-zinc-800')}>{tx(n === 1 ? 'cada compás' : `cada ${n} compases`)}</button>
+            ))}
+          </div>
         </div>
 
         {isSong && (

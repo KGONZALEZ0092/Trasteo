@@ -184,16 +184,19 @@ export function songChordsForGame(content: string, shift: number, transpose: (c:
 }
 export const DEMO_SONG: SongChords = { title: 'Demo', chords: ['Am', 'G', 'F', 'E7'], sequence: ['Am', 'G', 'F', 'E7'] };
 
-export interface GameSettings { style: string; difficulty: Difficulty; bpm: number }
+/** Compases que dura cada acorde; 0 = según la dificultad (2 en Fácil y Normal, 1 en Difícil y Maestro). */
+export type BarsPerChord = 0 | 1 | 2 | 4;
+export interface GameSettings { style: string; difficulty: Difficulty; bpm: number; barsPerChord: BarsPerChord }
 export const GAME_SETTINGS_KEY = 'trasteo_gh_settings_v1';
 export const MIC_LATENCY_KEY = 'trasteo_gh_mic_latency_v1';
 export function readGameSettings(raw: string | null): GameSettings {
-  const out: GameSettings = { style: 'rumba', difficulty: 'normal', bpm: 100 };
+  const out: GameSettings = { style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 };
   try {
     const s = JSON.parse(raw || '{}');
     if (GAME_STYLES[s.style]) out.style = s.style;
     if (DIFFICULTY[s.difficulty as Difficulty]) out.difficulty = s.difficulty;
     if (typeof s.bpm === 'number') out.bpm = Math.max(45, Math.min(180, Math.round(s.bpm)));
+    if ([0, 1, 2, 4].includes(s.barsPerChord)) out.barsPerChord = s.barsPerChord;
   } catch { /* valores por defecto */ }
   return out;
 }
@@ -206,7 +209,7 @@ export function strumPreview(style: GameStyle): string {
 
 /** Estado completo de una partida; la pantalla lo dibuja y lo hace avanzar con el reloj. */
 export class MastilGame {
-  style = 'rumba'; difficulty: Difficulty = 'normal'; bpm = 100; itemMode: ItemMode = 'chords';
+  style = 'rumba'; difficulty: Difficulty = 'normal'; bpm = 100; itemMode: ItemMode = 'chords'; barsPerChord: BarsPerChord = 0;
   root = 'G'; scale: 'song' | ScaleType = 'pent_minor';
   song: SongChords = DEMO_SONG;
   pool: PoolItem[] = [];
@@ -224,6 +227,17 @@ export class MastilGame {
   stepDur(): number { return 60 / this.bpm / (this.cfg().sub || 2); }
   beatDur(): number { return 60 / this.bpm; }
   barSteps(): number { const c = this.cfg(); return c.beats * c.sub; }
+  /** Compases que dura cada acorde. */
+  chordBars(): 1 | 2 | 4 { return this.barsPerChord || (this.difficulty === 'easy' || this.difficulty === 'normal' ? 2 : 1); }
+  /** Con cambios cada 2 o 4 compases, los palos flamencos van con un acorde por tramo en vez de su armonía completa
+   *  dentro del compás; «cada compás» es el juego de siempre. */
+  simpleHarmony(): boolean { return this.chordBars() > 1; }
+  /** Próximo cambio de acorde desde el instante t: el acorde y cuántos segundos faltan (null si no hay en dos compases). */
+  nextChange(t: number): { chord: string; inSec: number } | null {
+    const sd = this.stepDur(), k0 = Math.max(0, Math.floor(t / sd)), cur = this.chordForStep(k0);
+    for (let k = k0 + 1; k <= k0 + this.barSteps() * 2; k++) { const ch = this.chordForStep(k); if (ch !== cur) return { chord: ch, inSec: k * sd - t }; }
+    return null;
+  }
   now(): number { return this.t0 + (this.clock() - this.wallStart) / 1000; }
   windows(): { good: number; perfect: number } {
     const d = DIFFICULTY[this.difficulty] || DIFFICULTY.normal;
@@ -264,15 +278,21 @@ export class MastilGame {
   /** ghChordForStep: acorde del paso k (estilo, o la canción si está elegida). */
   chordForStep(k: number): string {
     const bar = Math.floor(k / this.barSteps());
-    if (this.scale === 'song' && this.songSeq.length) return this.songSeq[bar % this.songSeq.length]!;
+    const ci = Math.floor(bar / this.chordBars()); // acorde n.º ci: dura chordBars() compases
+    if (this.scale === 'song' && this.songSeq.length) return this.songSeq[ci % this.songSeq.length]!;
     const rootIdx = Math.max(0, SHARP_NOTES.indexOf(normalizeRoot(this.root || 'G') as (typeof SHARP_NOTES)[number]));
     const c = this.cfg();
+    if (c.harm && this.simpleHarmony()) {
+      const steps = c.harm.map((h) => h[1]).filter((x, i, a) => i === 0 || x.iv !== a[i - 1]!.iv || x.suf !== a[i - 1]!.suf);
+      const it = steps[ci % steps.length]!;
+      return SHARP_NOTES[(rootIdx + it.iv) % 12] + it.suf;
+    }
     if (c.harm) {
       const s = k % this.barSteps();
       const hh = c.harm.filter((x) => x[0] <= s).pop() || c.harm[0]!;
       return SHARP_NOTES[(rootIdx + hh[1].iv) % 12] + hh[1].suf;
     }
-    const it = c.prog[bar % c.prog.length]!;
+    const it = c.prog[ci % c.prog.length]!;
     return SHARP_NOTES[(rootIdx + it.iv) % 12] + it.suf;
   }
 

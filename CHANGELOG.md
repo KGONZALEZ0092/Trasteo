@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Héroe del Mástil: cambios de acorde a tu ritmo · 23/12/2026
+- Nuevo selector «Cambio de acorde»: cada compás, cada 2 o cada 4 compases. Por defecto cada 2 en Fácil y Normal, y cada compás en Difícil y Maestro (como antes).
+- Con cambios cada 2 o 4 compases, los palos flamencos (soleá, bulería, alegrías…) usan un acorde por tramo en vez de cambiar dentro del compás.
+- La pista muestra líneas de compás y de tiempo con su número.
+- Aviso «Siguiente: G» un compás antes de cada cambio de acorde.
+
 ## Héroe del Mástil: mejor detección de acordes · 23/12/2026
 - El micrófono comprueba si lo que tocas se parece al acorde que tocaba en ese momento, en vez de adivinar entre todos los acordes de la partida. Acordes parecidos (C y Am, G y Em) solo compiten si los dos tocaban a la vez.
 - Al fallar un acorde, avisa de lo que ha oído: «Has tocado Am · tocaba C».

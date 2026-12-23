@@ -65,7 +65,7 @@ function setLegacy(o: { style: string; difficulty: Difficulty; mode: ItemMode; r
 }
 function makeV3(o: { style: string; difficulty: Difficulty; mode: ItemMode; root: string; scale: string; bpm?: number }) {
   const rec = recorder();
-  const g = new MastilGame(rec);
+  const g = new MastilGame(rec); g.barsPerChord = 1;
   g.style = o.style; g.difficulty = o.difficulty; g.itemMode = o.mode; g.root = o.root; g.scale = o.scale as MastilGame['scale'];
   g.bpm = o.bpm ?? GAME_STYLES[o.style]!.bpm;
   g.rebuildPool();
@@ -113,7 +113,7 @@ describe('Mástil: igual que en Trasteo clásico', () => {
       const legacySong = plain(L.run('getActiveSongChordsForGame()'));
       const song = songChordsForGame(content, shift, transposeChord, 'Mi canción — Yo', 'Am');
       expect(song).toEqual(legacySong);
-      const rec = recorder(); const g = new MastilGame(rec);
+      const rec = recorder(); const g = new MastilGame(rec); g.barsPerChord = 1;
       Object.assign(g, { style: 'pop', difficulty: 'normal', itemMode: 'chords', root: 'G', scale: 'song', bpm: 96, song });
       g.rebuildPool();
       expect(g.pool).toEqual(plain(L.run('ghPool')));
@@ -177,21 +177,21 @@ describe('Mástil: igual que en Trasteo clásico', () => {
   it('elegir estilo trae su tempo y su tónica', () => {
     for (const style of STYLES) {
       L.run(`__els['gh-root'].value = 'G'; setGameRhythmStyle(${JSON.stringify(style)})`);
-      const g = new MastilGame(recorder()); g.root = 'G'; g.setStyle(style);
+      const g = new MastilGame(recorder()); g.barsPerChord = 1; g.root = 'G'; g.setStyle(style);
       expect({ bpm: g.bpm, root: g.root }).toEqual(plain(L.run(`({ bpm: ghBpm, root: __els['gh-root'].value })`)));
     }
   });
 
   it('ajustes guardados y vista previa del rasgueo', () => {
-    expect(readGameSettings('{"style":"bossa","difficulty":"hard","bpm":300}')).toEqual({ style: 'bossa', difficulty: 'hard', bpm: 180 });
-    expect(readGameSettings('{"style":"nada","difficulty":"x"}')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100 });
-    expect(readGameSettings('no es json')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100 });
+    expect(readGameSettings('{"style":"bossa","difficulty":"hard","bpm":300}')).toEqual({ style: 'bossa', difficulty: 'hard', bpm: 180, barsPerChord: 0 });
+    expect(readGameSettings('{"style":"nada","difficulty":"x"}')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 });
+    expect(readGameSettings('no es json')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 });
     expect(strumPreview(GAME_STYLES.rumba!)).toBe('↓↑ ✕↑ ↓↑ ✕↑');
   });
 
   it('el fotograma da por falladas las notas pasadas, con el margen del micrófono', () => {
     let now = 0;
-    const g = new MastilGame(recorder(), () => now);
+    const g = new MastilGame(recorder(), () => now); g.barsPerChord = 1;
     g.style = 'rock'; g.bpm = 120; g.rebuildPool(); g.start();
     now = 2000 + 1000 * 0.4; // t = 0,4 s: la nota de 0 s queda atrás
     g.frame(0.5);
@@ -201,3 +201,27 @@ describe('Mástil: igual que en Trasteo clásico', () => {
     expect(g.combo).toBe(0);
   });
 });
+
+describe('Mástil · cambios de acorde más pausados', () => {
+  it('cada acorde dura 2 compases en Fácil y Normal, 1 en Difícil y Maestro, o lo elegido', () => {
+    const g = new MastilGame(recorder()); g.root = 'G'; g.setStyle('pop');
+    const bar = g.barSteps();
+    const per = (bars: number) => { const seen: string[] = []; for (let b = 0; b < 8; b++) seen.push(g.chordForStep(b * bar)); return seen.filter((c, i) => i % bars !== 0 && c !== seen[i - 1]).length; };
+    g.difficulty = 'normal'; expect(g.chordBars()).toBe(2); expect(per(2)).toBe(0);
+    g.difficulty = 'master'; expect(g.chordBars()).toBe(1);
+    g.barsPerChord = 4; expect(g.chordBars()).toBe(4); expect(per(4)).toBe(0);
+  });
+  it('flamenco con cambios cada 2 compases: un acorde por tramo, sin cambios dentro del compás', () => {
+    const g = new MastilGame(recorder()); g.root = 'A'; g.setStyle('solea'); g.difficulty = 'easy';
+    const bar = g.barSteps();
+    for (let b = 0; b < 4; b++) { const set = new Set(Array.from({ length: bar }, (_, s) => g.chordForStep(b * bar + s))); expect(set.size).toBe(1); }
+  });
+  it('avisa del próximo cambio de acorde', () => {
+    const g = new MastilGame(recorder()); g.root = 'G'; g.setStyle('pop'); g.barsPerChord = 1;
+    const nx = g.nextChange(0);
+    expect(nx).not.toBeNull();
+    expect(nx!.chord).not.toBe(g.chordForStep(0));
+    expect(nx!.inSec).toBeCloseTo(g.barSteps() * g.stepDur(), 5);
+  });
+});
+
