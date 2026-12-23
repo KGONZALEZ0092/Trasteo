@@ -112,7 +112,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         </div>
 
         <div id="explorer-body" className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-4">
-        <div id="explorer-left" className="flex flex-col gap-3 min-h-0 lg:overflow-y-auto lg:pr-1">
+        <div id="explorer-left" className="flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 lg:overflow-y-auto lg:pr-1">
         {tab === 'chords' && (
           <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2">
             <div className="grid grid-cols-4 gap-1">
@@ -162,7 +162,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           </div>
         )}
         </div>
-        <div id="explorer-right" className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
+        <div id="explorer-right" className="flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 lg:flex-1">
 
         {tab === 'chords' && (
           <div id="explorer-quality" className="flex flex-wrap gap-1 pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
