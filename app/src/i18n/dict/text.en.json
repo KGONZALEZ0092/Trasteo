@@ -1834,5 +1834,10 @@
  "PERFECTO": "PERFECT",
  "PRONTO": "EARLY",
  "TARDE": "LATE",
- "FALLO": "MISS"
+ "FALLO": "MISS",
+ "Séptima": "Seventh",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 {n}-day streak · +{n} points",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 {n}-day streak · +{n} points",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 {n}-day streak · +{n} points · week bonus!",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 {n}-day streak · +{n} points · month bonus!"
 }
