@@ -1503,5 +1503,11 @@
  "PERFECTO": "パーフェクト",
  "PRONTO": "早い",
  "TARDE": "遅い",
- "FALLO": "ミス"
+ "FALLO": "ミス",
+ "Séptima": "7度",
+ "Lección {n} de {n}": "レッスン {n} / {n}",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 {n}日連続 · +{n}ポイント",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 {n}日連続 · +{n}ポイント",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 {n}日連続 · +{n}ポイント · 週ボーナス！",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 {n}日連続 · +{n}ポイント · 月ボーナス！"
 }
