@@ -4,6 +4,7 @@ import { App } from './App';
 import { aliasLegacyVista } from './ui/nav/legacy';
 import { registerOffline } from './offline';
 import './ui/styles/index.css';
+import './ui/styles/icons.css';
 
 // Direcciones antiguas (?vista=salto, retos, camino-N…) se traducen a su pantalla de la v3.
 {

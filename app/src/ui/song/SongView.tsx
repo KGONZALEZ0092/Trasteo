@@ -255,7 +255,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
             <i className="fa-solid fa-list-ul" aria-hidden="true"></i>
           </button>
           <button type="button" onClick={onFav} className={`${HDR_BTN} text-zinc-300`} title={tx('Favorita')} aria-label={tx('Favorita')} aria-pressed={isFav}>
-            <i className={`fa-${isFav ? 'solid' : 'regular'} fa-star ${isFav ? 'text-amber-400' : ''}`} aria-hidden="true"></i>
+            <i className={`fa-${isFav ? 'solid ph-fill' : 'regular'} fa-star ${isFav ? 'text-amber-400' : ''}`} aria-hidden="true"></i>
           </button>
           <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg overflow-hidden">
             <button type="button" onClick={() => changeScrollSpeed(-0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Reducir velocidad scroll')} aria-label={tx('Reducir velocidad scroll')}>-</button>
@@ -395,11 +395,11 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                     <div className="flex items-center gap-1 shrink-0">
                       <button type="button" onClick={() => voteVersion(song.id, version.id, 1)} aria-pressed={myVote === 1}
                         className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === 1 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-emerald-50'}`} title={tx('Pulgar arriba')} aria-label={tx('Pulgar arriba')}>
-                        <i className={`fa-${myVote === 1 ? 'solid' : 'regular'} fa-thumbs-up`} aria-hidden="true"></i>
+                        <i className={`fa-${myVote === 1 ? 'solid ph-fill' : 'regular'} fa-thumbs-up`} aria-hidden="true"></i>
                       </button>
                       <button type="button" onClick={() => voteVersion(song.id, version.id, -1)} aria-pressed={myVote === -1}
                         className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === -1 ? 'bg-rose-600 text-white border-rose-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-rose-50'}`} title={tx('Pulgar abajo')} aria-label={tx('Pulgar abajo')}>
-                        <i className={`fa-${myVote === -1 ? 'solid' : 'regular'} fa-thumbs-down`} aria-hidden="true"></i>
+                        <i className={`fa-${myVote === -1 ? 'solid ph-fill' : 'regular'} fa-thumbs-down`} aria-hidden="true"></i>
                       </button>
                       <span data-testid="version-score" className={`font-mono text-[10px] font-extrabold px-0.5 min-w-[1.2rem] text-center ${verScore > 0 ? 'text-emerald-700' : verScore < 0 ? 'text-rose-600' : 'text-stone-600'}`}>{verScore > 0 ? '+' + verScore : verScore}</span>
                       <button type="button" onClick={() => onNewVersion({ title: song.title || '', artist: song.artist || '', key: version.key || song.key || 'Am', tags: song.tags.join(', '), content: version.content || '', versionLabel: '' })}

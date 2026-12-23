@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Iconos Phosphor · 23/12/2026
+- Todos los iconos de la app pasan de Font Awesome a Phosphor (licencia MIT), con trazo fino. El marcado no cambia: `app/src/ui/styles/icons.css` dibuja cada clase `fa-*` con su icono Phosphor (generado por `tools/icons/fa_to_phosphor.py`).
+- Favorito, «me gusta» y «no me gusta» activos se ven rellenos.
+- Batería propia con el mismo estilo (Phosphor no tiene).
+- La app ya no descarga Font Awesome desde cdnjs.
+
 ## Sin selección de texto en toda la app · 23/12/2026
 - Como en una app nativa: no se selecciona texto ni sale el menú de copiar al mantener pulsado. Los campos donde se escribe siguen funcionando con normalidad.
 
