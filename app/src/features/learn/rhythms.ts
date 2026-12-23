@@ -143,7 +143,29 @@ export function flamencoStrumAt(chord: string, dir0: string, when: number, accen
 
 /** playRhythmDemo: los sonidos, los pasos que se iluminan y cuánto dura (en segundos). */
 /** opts (v3): tempo = factor de velocidad (0,7 = lento); bars = otra progresión, un acorde por compás. */
-export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean; strums?: string[] } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+/** Toque humano (solo en la guitarra de la v3): nadie rasguea como una máquina. Cada golpe se adelanta o retrasa
+ *  unos milisegundos y cambia un poco de fuerza; el 1 de cada compás pesa algo más y los contratiempos menos; y los
+ *  golpes hacia abajo flojos (sin acento y fuera del pulso) no llegan a la cuerda más grave. El azar es fijo
+ *  (semilla), así que el mismo ritmo suena igual cada vez que lo escuchas. */
+function humanRand(seed: number): () => number {
+  let x = (seed * 2654435761) >>> 0 || 1;
+  return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+}
+export function humanizeStep(ev: RhythmEvent[], o: { rand: () => number; onBeat: boolean; downbeat: boolean; accent: boolean; light: boolean }): RhythmEvent[] {
+  const j = (o.rand() - 0.5) * 0.014; // ±7 ms
+  const g = (0.9 + o.rand() * 0.16) * (o.downbeat ? 1.08 : o.onBeat ? 1 : 0.9);
+  let out = ev;
+  const strs = ev.filter((e) => e.kind === 'string');
+  if (o.light && !o.accent && strs.length >= 5) {
+    const low = strs.reduce((a, b) => (a.freq <= b.freq ? a : b));
+    out = ev.filter((e) => e !== low);
+  }
+  return out.map((e) => e.kind === 'string'
+    ? { ...e, delay: Math.max(0, e.delay + j + (o.rand() - 0.5) * 0.004), velocity: e.velocity * g * (0.95 + o.rand() * 0.1) }
+    : { ...e, delay: Math.max(0, e.delay + j * 0.5), velocity: e.velocity * (0.92 + o.rand() * 0.16) });
+}
+
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean; strums?: string[]; human?: boolean } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
   const stepSec = 60 / (r.bpm * (opts.tempo ?? 1)) / r.sub;
   const cycle = r.beats * r.sub;
   const bars = opts.bars?.length ? opts.bars : r.bars;
@@ -153,6 +175,8 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
   if (mixN > 1) nCycles = Math.max(nCycles, mixN);
   const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
   const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
+  const human = withStrings && opts.human !== false;
+  const rand = humanRand([...r.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
   for (let c = 0; c < nCycles; c++) for (let i = 0; i < cycle; i++) {
     const when = (c * cycle + i) * stepSec + 0.05;
     const acc = r.accents.includes(i);
@@ -165,7 +189,9 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
     if (ch && ch !== '-') {
       const chord = rhythmChordAt(r, c, i, opts.bars);
-      events.push(...(opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)
+      const plain = !(opts.flamenco && withStrings) && !(withStrings && (usesFunkStrum(r) || usesSkankStrum(r) || usesJazzComp(r)));
+      const add = (ev: RhythmEvent[]) => events.push(...(human ? humanizeStep(ev, { rand, onBeat: i % r.sub === 0, downbeat: i === 0, accent: acc, light: plain && (ch === 'D' || ch === 'd') && i % r.sub !== 0 }) : ev));
+      add((opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)
         : withStrings && (usesFunkStrum(r) || usesSkankStrum(r)) ? funkStrumAt(chord, ch, when, acc, usesSkankStrum(r)) : withStrings && usesJazzComp(r) ? jazzStrumAt(chord, ch, when, acc) : rhythmStrumAt(chord, ch, when, acc, withStrings)));
     }
     steps.push({ at: (when - 0.05) * 1000 + 50, i, ch, finger: r.fingers ? r.fingers[i] ?? null : null });

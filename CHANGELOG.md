@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Ritmos más humanos y 7 ritmos nuevos · 23/12/2026
+- Toque humano en la guitarra de los ritmos (Ritmos, «Cómo tocarla» y el entrenamiento): cada golpe se mueve unos milisegundos y cambia un poco de fuerza, el 1 del compás pesa más y los contratiempos menos, y los golpes flojos hacia abajo no tocan la cuerda más grave. Siempre suena igual para el mismo ritmo.
+- Ritmos nuevos: Fandango de Huelva, Tanguillos de Cádiz, Garrotín, Soleá por bulería, Son montuno (guajeo), Joropo y Rumba catalana (ventilador), con variaciones, progresiones y textos en los 10 idiomas.
+- Variaciones nuevas para Abanico y Alzapúa, que no tenían.
+
 ## Controles compactos en el móvil y más traducciones · 23/12/2026
 - Móvil: los controles de la canción fluyen juntos y con botones más bajos (4 filas en un iPhone en vez de 7). El escritorio no cambia.
 - Traducidos a los 9 idiomas unos 170 textos que seguían en español: controles de la canción, Banda, «Cómo tocarla», arpegios, looper, juegos, setlists, clases, avisos y frases con números (meses en Trasteo, horas de uso…).
