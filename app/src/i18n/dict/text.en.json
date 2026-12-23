@@ -1919,5 +1919,8 @@
  "/mes": "/month",
  "/año": "/year",
  "Has tocado": "You played",
- "tocaba": "expected"
+ "tocaba": "expected",
+ "Cambio de acorde": "Chord change",
+ "cada compás": "every bar",
+ "cada {n} compases": "every {n} bars"
 }

@@ -1919,5 +1919,8 @@
  "/mes": "/mês",
  "/año": "/ano",
  "Has tocado": "Você tocou",
- "tocaba": "era"
+ "tocaba": "era",
+ "Cambio de acorde": "Troca de acorde",
+ "cada compás": "a cada compasso",
+ "cada {n} compases": "a cada {n} compassos"
 }

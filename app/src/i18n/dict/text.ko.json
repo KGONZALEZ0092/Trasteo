@@ -1919,5 +1919,8 @@
  "/mes": "/월",
  "/año": "/년",
  "Has tocado": "연주한 코드",
- "tocaba": "정답"
+ "tocaba": "정답",
+ "Cambio de acorde": "코드 전환",
+ "cada compás": "매 마디",
+ "cada {n} compases": "{n}마디마다"
 }

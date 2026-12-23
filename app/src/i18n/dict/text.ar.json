@@ -1919,5 +1919,8 @@
  "/mes": "/شهر",
  "/año": "/سنة",
  "Has tocado": "عزفت",
- "tocaba": "المطلوب"
+ "tocaba": "المطلوب",
+ "Cambio de acorde": "تغيير الوتر",
+ "cada compás": "كل مقياس",
+ "cada {n} compases": "كل {n} مقاييس"
 }
