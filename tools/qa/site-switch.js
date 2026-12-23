@@ -8,7 +8,7 @@
 //  · la clásica tiene «Volver a Trasteo», usa el manifiesto y el service worker de la raíz y comparte los datos;
 //  · sin conexión, la v3 y la clásica vuelven a abrir;
 //  · un usuario con la app anterior instalada (service worker viejo) pasa a la v3 y se borra la copia vieja.
-// Uso: (cd app && TRASTEO_BASE=/Trasteo/ VITE_CLASSIC_PATH=/Trasteo/clasica/ npx vite build --outDir /ruta/dist)
+// Uso: (cd app && TRASTEO_BASE=/Trasteo/ VITE_PUBLISHED=1 npx vite build --outDir /ruta/dist)
 //      && APP_DIST=/ruta/dist node tools/deploy/build-site.mjs /ruta/site && SITE=/ruta/site node tools/qa/site-switch.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
