@@ -68,7 +68,7 @@ export function lessonFretboardSvg(b: LessonBoard, o: BoardOpts): string {
   const X = (fret: number) => { const x = padL + (fret - from + 0.5) * fw; return leftHanded ? W - x : x; };
   const lineX = (i: number) => { const x = padL + i * fw; return leftHanded ? W - x : x; };
   const Y = (s: number) => padT + (5 - s) * sh;
-  const roleColor: Record<string, string> = { R: acHex(600), '3': '#0284C7', '5': '#059669' };
+  const roleColor: Record<string, string> = { R: acHex(600), '3': '#0284C7', '5': '#059669', '7': '#9333EA' };
   let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none" role="img" aria-label="Mástil de guitarra">`;
   svg += `<rect x="${Math.min(lineX(0), lineX(nF))}" y="${padT - 4}" width="${Math.abs(lineX(nF) - lineX(0))}" height="${sh * 5 + 8}" rx="6" fill="#2A1A10"/>`;
   [3, 5, 7, 9, 15, 17].forEach((m) => { if (m >= from && m <= to) svg += `<circle cx="${X(m)}" cy="${padT + sh * 2.5}" r="4" fill="rgba(255,255,255,0.18)"/>`; });
@@ -103,7 +103,7 @@ export function lessonFretboardSvg(b: LessonBoard, o: BoardOpts): string {
   return svg + '</svg>';
 }
 /** Leyenda del mástil: ¿hay terceras y quintas marcadas? */
-export const boardRoles = (b: LessonBoard) => ({ third: /"role":"3"/.test(JSON.stringify(b)), fifth: /"role":"5"/.test(JSON.stringify(b)) });
+export const boardRoles = (b: LessonBoard) => ({ third: /"role":"3"/.test(JSON.stringify(b)), fifth: /"role":"5"/.test(JSON.stringify(b)), seventh: /"role":"7"/.test(JSON.stringify(b)) });
 
 // ---------- Sonidos de las lecciones (notas que suenan: frecuencia, duración, retraso, intensidad) ----------
 export interface Pluck { freq: number; duration: number; delay: number; velocity: number }

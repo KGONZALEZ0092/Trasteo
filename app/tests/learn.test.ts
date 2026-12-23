@@ -17,7 +17,7 @@ const memStore = () => { const m = new Map<string, string>(); return new LocalSt
 describe('Aprende · datos y lecciones', () => {
   it('lecciones, inglés, camino, niveles, oído y logros son los de la app actual', () => {
     expect(LESSONS.filter((l) => !l.v3)).toEqual(run('LESSONS_ES_COPY'));
-    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => !['cifrado', 'tecnicas', 'barre', 'caged'].includes(k)))).toEqual(run('LESSONS_EN'));
+    expect(Object.fromEntries(Object.entries(LESSONS_EN).filter(([k]) => !['cifrado', 'tecnicas', 'barre', 'caged', 'compas', 'septimas', 'colores', 'grados', 'tablatura', 'menores', 'quintas', 'cadencias', 'modos', 'blues', 'notasguia', 'afinacion', 'dinamica'].includes(k)))).toEqual(run('LESSONS_EN'));
     // La v3 añade pasos de Eco rítmico y Dos dedos (v3: true); el resto es idéntico a la app clásica.
     const classic = (u: typeof LEARN_PATH) => u.map((x) => ({ ...x, nodes: x.nodes.filter((n) => !n.v3) }));
     expect(classic(LEARN_PATH)).toEqual(run('LEARN_PATH'));
@@ -43,7 +43,7 @@ describe('Aprende · datos y lecciones', () => {
         const v3 = lessonFretboardSvg(l.board, { leftHanded, notation, accent: (s) => '#AC' + s });
         expect(strip(v3)).toBe(strip(String(L.lessonFretboardSvg(l.board as never))));
         expect((v3.match(/data-s=/g) ?? []).length).toBe((String(L.lessonFretboardSvg(l.board as never)).match(/onclick=/g) ?? []).length);
-        expect(boardRoles(l.board)).toEqual({ third: /"role":"3"/.test(JSON.stringify(l.board)), fifth: /"role":"5"/.test(JSON.stringify(l.board)) });
+        expect((({ seventh: _s, ...r }) => r)(boardRoles(l.board))).toEqual({ third: /"role":"3"/.test(JSON.stringify(l.board)), fifth: /"role":"5"/.test(JSON.stringify(l.board)) });
         n++;
       }
     }
@@ -62,7 +62,7 @@ describe('Aprende · datos y lecciones', () => {
   });
   it('lección completada: guarda y avisa solo la primera vez', () => {
     const st = memStore();
-    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/13)');
+    expect(markLessonDone(st, 'notas', 'quiz', new Date('2026-12-20T10:00:00Z'))).toBe('✅ Lección completada (1/26)');
     expect(markLessonDone(st, 'notas', 'mic')).toBeNull();
     expect(st.readScores().lessons).toEqual({ notas: { at: '2026-12-20T10:00:00.000Z', how: 'quiz' } });
     LESSONS.filter((l) => l.id !== 'notas' && l.id !== 'pentatonica').forEach((l) => markLessonDone(st, l.id, 'mic'));

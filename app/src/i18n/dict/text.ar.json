@@ -1503,5 +1503,11 @@
  "PERFECTO": "ممتاز",
  "PRONTO": "مبكر",
  "TARDE": "متأخر",
- "FALLO": "فائت"
+ "FALLO": "فائت",
+ "Séptima": "السابعة",
+ "Lección {n} de {n}": "الدرس {n} من {n}",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 سلسلة {n} يوم · +{n} نقاط",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 سلسلة {n} أيام · +{n} نقاط",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 سلسلة {n} أيام · +{n} نقاط · مكافأة الأسبوع!",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 سلسلة {n} أيام · +{n} نقاط · مكافأة الشهر!"
 }

@@ -1503,5 +1503,11 @@
  "PERFECTO": "PARFAIT",
  "PRONTO": "TROP TÔT",
  "TARDE": "TROP TARD",
- "FALLO": "RATÉ"
+ "FALLO": "RATÉ",
+ "Séptima": "Septième",
+ "Lección {n} de {n}": "Leçon {n} sur {n}",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 Série de {n} jour · +{n} points",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 Série de {n} jours · +{n} points",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 Série de {n} jours · +{n} points · bonus semaine !",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 Série de {n} jours · +{n} points · bonus mois !"
 }

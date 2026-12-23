@@ -1503,5 +1503,11 @@
  "PERFECTO": "完美",
  "PRONTO": "太早",
  "TARDE": "太晚",
- "FALLO": "漏掉"
+ "FALLO": "漏掉",
+ "Séptima": "七音",
+ "Lección {n} de {n}": "第 {n} 课，共 {n} 课",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 连续 {n} 天 · +{n} 分",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 连续 {n} 天 · +{n} 分",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 连续 {n} 天 · +{n} 分 · 周奖励！",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 连续 {n} 天 · +{n} 分 · 月奖励！"
 }

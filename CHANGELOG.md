@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Teoría mucho más completa: 13 lecciones nuevas · 23/12/2026
+
+- Teoría pasa de 13 a 26 lecciones: ritmo y compás, acordes de séptima, sus/add9/acordes con bajo, grados y transporte, leer tablaturas, tonalidades menores y relativas, círculo de quintas, cadencias, modos, escala de blues, notas guía, afinar de oído y armónicos, y dinámica y articulación.
+- Cada una con mástil, botones para escuchar, pregunta y ejercicio con micrófono; la séptima se marca en morado en el mástil.
+- Traducidas a los 10 idiomas. También se traducen «Lección N de M» y el aviso de racha diaria.
+
 ## Dos manos: aviso de cada golpe como en el Héroe del Mástil · 23/12/2026
 - Al tocar, sobre el carril aparece un aro, chispas y PERFECTO, PRONTO o TARDE (con los milisegundos). Si se te pasa una nota sale FALLO y si golpeas sin nota, FUERA DE RITMO. En los 10 idiomas.
 
