@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Ritmos traducidos del todo · 23/12/2026
+
+- La etiqueta «mano» y el dedo de la animación, y el conteo «y» de la rejilla, ya se traducen (en inglés: hand, and).
+- Traducidos 30 nombres de progresiones (p. ej. «Pop clásico» → Classic pop) y 15 nombres de variaciones a los 9 idiomas.
+
 ## Círculo de quintas dentro de su lección · 23/12/2026
 
 - La lección «El círculo de quintas» incluye el círculo interactivo de Escalas y quintas: tocar una tonalidad la marca y suena, con su tónica, relativa, armadura y sus acordes (que también suenan).
