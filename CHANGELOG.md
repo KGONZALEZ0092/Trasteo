@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Ventanas más anchas en el ordenador · 23/12/2026
+- Diccionario de acordes y arpegios: en el ordenador la ventana es más ancha y se divide en dos columnas, con el acorde y sus formas a la izquierda y la lista de acordes o de arpegios a la derecha, cada una con su propio desplazamiento. En el móvil toda la ventana se desplaza de una vez, en vez de dejar los arpegios encogidos abajo.
+- Más anchas en el ordenador: Aprende, Compositor, Perfil, Peticiones, ¿Qué puedo tocar?, Crear canción y Ajustes. Las ventanas pequeñas (iniciar sesión, compartir, avisos) no cambian.
+
 ## Ritmos más humanos y 7 ritmos nuevos · 23/12/2026
 - Toque humano en la guitarra de los ritmos (Ritmos, «Cómo tocarla» y el entrenamiento): cada golpe se mueve unos milisegundos y cambia un poco de fuerza, el 1 del compás pesa más y los contratiempos menos, y los golpes flojos hacia abajo no tocan la cuerda más grave. Siempre suena igual para el mismo ritmo.
 - Ritmos nuevos: Fandango de Huelva, Tanguillos de Cádiz, Garrotín, Soleá por bulería, Son montuno (guajeo), Joropo y Rumba catalana (ventilador), con variaciones, progresiones y textos en los 10 idiomas.

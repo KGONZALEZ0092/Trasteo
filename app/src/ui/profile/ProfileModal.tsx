@@ -142,7 +142,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
 
   return (
     <div id="profile-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-[#FFFDF9] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="profile-name">
+      <div className="bg-[#FFFDF9] w-full max-w-md lg:max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="profile-name">
         <div className="flex items-center justify-between gap-2 mb-2">
           <h3 className="text-base font-extrabold text-stone-900 truncate"><i className="fa-solid fa-circle-user text-amber-600 mr-1.5" aria-hidden="true"></i><span id="profile-name">{d.name}</span></h3>
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg bg-stone-100 text-stone-600" aria-label={tx('Cerrar')}>✕</button>
