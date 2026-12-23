@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Las formas de un acorde suenan cada una con sus notas · 23/12/2026
+- Diccionario: al tocar una forma (abierto, cejilla en el 3, cejilla en el 8…) y al pulsar «Golpe» o «Arpegio», suena esa forma. Antes sonaba siempre la primera.
+
 ## Ventanas más anchas en el ordenador · 23/12/2026
 - Diccionario de acordes y arpegios: en el ordenador la ventana es más ancha y se divide en dos columnas, con el acorde y sus formas a la izquierda y la lista de acordes o de arpegios a la derecha, cada una con su propio desplazamiento. En el móvil toda la ventana se desplaza de una vez, en vez de dejar los arpegios encogidos abajo.
 - Más anchas en el ordenador: Aprende, Compositor, Perfil, Peticiones, ¿Qué puedo tocar?, Crear canción y Ajustes. Las ventanas pequeñas (iniciar sesión, compartir, avisos) no cambian.
