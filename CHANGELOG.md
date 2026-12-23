@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Trasteo clásico retirado · 23/12/2026
+- /Trasteo/clasica/ ya no publica la app clásica: redirige a Trasteo (v3) conservando sus parámetros, que la v3 entiende.
+- La v3 ya no manda nada a la clásica: las pantallas que aún podían caer allí (salto, cuenta, ajustes, setlists y peticiones) se abren dentro de la v3.
+- El código de la clásica sigue en index.html de la raíz del repositorio y en el historial de Git, por si hiciera falta recuperarlo.
+
 ## Enlaces especiales en Trasteo v3 · 23/12/2026
 - Los enlaces de canciones y setlists compartidos (?trasteo_share=) se importan en la v3: si la canción ya está en el cancionero se usa esa; si no, se guarda en el dispositivo.
 - ?cancion=<ruta> abre la canción en la v3.

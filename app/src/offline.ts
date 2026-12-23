@@ -1,9 +1,9 @@
 // Uso sin conexión (como la app anterior): el service worker de /Trasteo/sw.js guarda la página y lo que carga.
-// Solo en la app publicada en la raíz (VITE_CLASSIC_PATH definido): la vista previa y las pruebas no lo registran.
+// Solo en la app publicada (VITE_PUBLISHED=1 al compilar): la vista previa y las pruebas no lo registran.
 export const SHELL_CACHE = 'trasteo-v3-shell';
 
 export function registerOffline(): void {
-  if (!import.meta.env.VITE_CLASSIC_PATH || !('serviceWorker' in navigator)) return;
+  if (!import.meta.env.VITE_PUBLISHED || !('serviceWorker' in navigator)) return;
   const base = import.meta.env.BASE_URL;
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${base}sw.js`).catch(() => { /* sin service worker: la app funciona igual con conexión */ });
