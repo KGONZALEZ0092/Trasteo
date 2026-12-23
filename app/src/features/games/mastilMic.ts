@@ -6,6 +6,7 @@
 //    fotogramas seguidos (≥ 60 ms). Un acorde que no está en el juego es un fallo; si en 400 ms no hay un acorde
 //    claro, el rasgueo no cuenta. Un golpe apagado esperado vale con cualquier golpe.
 //  · Notas: 130 ms después del ataque, detector de tono McLeod (60-1300 Hz).
+import { MIC_MIN_RMS } from '../../audio/micInput';
 import { DEFAULT_OPTIONS, chordTemplate, cosineSimilarity, l2Normalize, parseChord, spectrumToChroma, TEMPLATE_WEIGHTS } from '../../audio/ChordDetector';
 import { getChordNotes } from '../../music/chords';
 import { SHARP_NOTES, normalizeRoot, parseChordSymbol } from '../../music/notes';
@@ -108,7 +109,7 @@ export class MastilMic {
     const nowS = performance.now() / 1000;
     // Nivel de fondo: baja rápido y sube despacio
     this.baseRms = rms < this.baseRms ? this.baseRms * 0.8 + rms * 0.2 : this.baseRms * 0.995 + rms * 0.005;
-    const isOnset = post > Math.max(0.008, this.baseRms * 1.8) && post > pre * 1.6 && post > this.prevRms * 1.3 && nowS - this.lastOnset > 0.11;
+    const isOnset = post > Math.max(MIC_MIN_RMS, this.baseRms * 1.6) && post > pre * 1.4 && post > this.prevRms * 1.2 && nowS - this.lastOnset > 0.11;
     this.prevRms = rms;
     if (isOnset && this.game.running) {
       this.lastOnset = nowS;
