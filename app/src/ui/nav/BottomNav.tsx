@@ -12,7 +12,7 @@ const BUTTONS: { k: BnKey; tile: string; icon: string; label: string }[] = [
   { k: 'songs', tile: 'text-amber-300', icon: 'fa-music', label: 'Canciones' },
   { k: 'favs', tile: 'text-amber-400', icon: 'fa-star', label: 'Favoritos' },
   { k: 'learn', tile: 'text-sky-400', icon: 'fa-graduation-cap', label: 'Aprende' },
-  { k: 'tuner', tile: 'bn-tile-main', icon: 'fa-wave-square', label: 'Afinador' },
+  { k: 'tuner', tile: 'bn-tile-main', icon: 'fa-waveform', label: 'Afinador' },
   { k: 'games', tile: 'text-emerald-400', icon: 'fa-gamepad', label: 'Juegos' },
   { k: 'tools', tile: 'text-amber-300', icon: 'fa-layer-group', label: 'Útiles' },
   { k: 'me', tile: 'text-amber-400', icon: 'fa-user', label: 'Cuenta' },

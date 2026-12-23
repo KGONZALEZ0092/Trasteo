@@ -14,7 +14,7 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
     { icon: 'fa-ear-listen', color: 'text-violet-500', label: 'Entrenador de oído', sub: 'Intervalos y acordes', target: 'aprende-ear' },
   ] },
   tools: { title: 'Herramientas', items: [
-    { icon: 'fa-wave-square', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },
+    { icon: 'fa-waveform', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },
     { icon: 'fa-book-open', color: 'text-amber-500', label: 'Diccionario de acordes', sub: 'Acordes, formas y arpegios', target: 'diccionario' },
     { icon: 'fa-layer-group', color: 'text-emerald-500', label: 'Escalas y quintas', sub: 'Escalas, círculo de quintas y looper', target: 'escalas' },
     { icon: 'fa-unlock-keyhole', color: 'text-amber-600', label: '¿Qué puedo tocar?', sub: 'Canciones con tus acordes', target: 'tocar' },
