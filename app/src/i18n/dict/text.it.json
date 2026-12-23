@@ -1295,5 +1295,13 @@
  "hasta el": "fino al",
  "mensual": "mensile",
  "se renueva el": "si rinnova il",
- "¡Gracias! Activando tu PRO…": "Grazie! Attivazione del tuo PRO…"
+ "¡Gracias! Activando tu PRO…": "Grazie! Attivazione del tuo PRO…",
+ "El enlace compartido no es válido": "Il link condiviso non è valido",
+ "No encuentro esa canción": "Non trovo questa canzone",
+ "Contraseña cambiada": "Password cambiata",
+ "Las contraseñas no coinciden": "Le password non coincidono",
+ "Elige tu contraseña nueva": "Scegli la nuova password",
+ "Contraseña nueva": "Nuova password",
+ "Repite la contraseña": "Ripeti la password",
+ "Guardar contraseña": "Salva password"
 }

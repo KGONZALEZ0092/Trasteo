@@ -1628,5 +1628,12 @@
  "anual": "yearly",
  "hasta el": "until",
  "mensual": "monthly",
- "se renueva el": "renews on"
+ "se renueva el": "renews on",
+ "El enlace compartido no es válido": "The shared link isn't valid",
+ "Contraseña cambiada": "Password changed",
+ "Las contraseñas no coinciden": "The passwords don't match",
+ "Elige tu contraseña nueva": "Choose your new password",
+ "Contraseña nueva": "New password",
+ "Repite la contraseña": "Repeat the password",
+ "Guardar contraseña": "Save password"
 }
