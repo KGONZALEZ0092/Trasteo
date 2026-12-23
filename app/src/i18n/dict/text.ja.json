@@ -1922,5 +1922,12 @@
  "tocaba": "正解は",
  "Cambio de acorde": "コードチェンジ",
  "cada compás": "毎小節",
- "cada {n} compases": "{n}小節ごと"
+ "cada {n} compases": "{n}小節ごと",
+ "Modo práctica": "練習モード",
+ "Tempo que sube solo": "テンポ自動アップ",
+ "Para seguir, toca:": "続けるには弾いて:",
+ "Tempo: {n} BPM": "テンポ: {n} BPM",
+ "Fallas sobre todo": "特にミスが多い:",
+ "Cambio más difícil": "最も難しいチェンジ",
+ "Practicar este cambio": "このチェンジを練習"
 }

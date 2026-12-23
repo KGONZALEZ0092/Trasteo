@@ -1922,5 +1922,12 @@
  "tocaba": "expected",
  "Cambio de acorde": "Chord change",
  "cada compás": "every bar",
- "cada {n} compases": "every {n} bars"
+ "cada {n} compases": "every {n} bars",
+ "Modo práctica": "Practice mode",
+ "Tempo que sube solo": "Auto tempo up",
+ "Para seguir, toca:": "To continue, play:",
+ "Tempo: {n} BPM": "Tempo: {n} BPM",
+ "Fallas sobre todo": "You miss mostly",
+ "Cambio más difícil": "Hardest change",
+ "Practicar este cambio": "Practice this change"
 }

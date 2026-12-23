@@ -22,6 +22,8 @@ import { accentHex, chordDiagramSvg } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { useAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
+import { openView } from '../nav/legacy';
+import { presetChangePair } from '../learn/ChangesTab';
 import { MicPermissionPopup } from '../tools/MicPermissionPopup';
 
 const AUDIO: GameAudio = {
@@ -49,7 +51,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const game = useMemo(() => {
     const g = new MastilGame(AUDIO);
     const s = readGameSettings(store.readText(GAME_SETTINGS_KEY));
-    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm; g.barsPerChord = s.barsPerChord;
+    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm; g.barsPerChord = s.barsPerChord; g.practice = s.practice; g.autoTempo = s.autoTempo;
     g.song = song;
     if (fromSong) g.scale = 'song';
     return g;
@@ -116,6 +118,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   }, []);
 
   const nextLabel = tx('Siguiente:');
+  const holdLabel = tx('Para seguir, toca:');
   const renderNotes = useCallback(() => {
     const layer = notesLayer.current;
     if (!layer) return;
@@ -138,7 +141,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     const nx = tt >= 0 && game.itemMode === 'chords' ? game.nextChange(tt) : null;
     const nextHtml = nx && nx.inSec <= game.barSteps() * game.stepDur() + 0.01
       ? `<div id="gh-next-chord" class="absolute top-1 inset-x-0 text-center"><span class="px-2 py-0.5 rounded-lg bg-zinc-950/80 border border-amber-400/60 text-amber-200 text-xs font-extrabold">${nextLabel} ${show(nx.chord)}</span></div>` : '';
-    layer.innerHTML = grid + nextHtml + game.notes.map((n) => {
+    const holdHtml = game.hold ? `<div id="gh-hold" class="absolute inset-x-0 top-1/3 text-center"><span class="px-3 py-1 rounded-xl bg-zinc-950/85 border border-emerald-400/70 text-emerald-200 text-sm font-extrabold">${holdLabel} ${show(game.hold.chord)}</span></div>` : '';
+    layer.innerHTML = grid + (game.hold ? holdHtml : nextHtml) + game.notes.map((n) => {
       if (n.result === 'perfect' || n.result === 'good') return '';
       const y = hitY - (n.t - tt) * pxPerSec;
       if (y < -30 || y > H + 20) return '';
@@ -148,7 +152,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const missed = n.result === 'miss';
       return `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold text-[10px] ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
     }).join('') + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
-  }, [game, show, nextLabel]);
+  }, [game, show, nextLabel, holdLabel]);
 
   // ---- Micrófono ----
   const mic = useRef<MastilMic | null>(null);
@@ -162,6 +166,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const [latency, setLatency] = useState(() => readMicLatency(store.readText(MIC_LATENCY_KEY)));
   const latencyRef = useRef(latency); latencyRef.current = latency;
   const alive = useRef(true);
+  const [weak, setWeak] = useState<ReturnType<MastilGame['weakSpots']> | null>(null);
 
   // ---- Bucle de fotogramas ----
   const raf = useRef(0);
@@ -169,13 +174,14 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (!game.running) return;
     const r = game.frame(mic.current ? mic.current.grace() : 0);
     if (r.missed) updateHud();
+    if (r.tempoUp) { toast(tx(`Tempo: ${r.tempoUp} BPM`)); redraw(); }
     if (prompt.current) {
       const tt = game.curT;
       prompt.current.textContent = tt < 0 ? 'Prepárate…' : `${game.cfg().name.split(' (')[0]} · ${show(game.chordForStep(Math.max(0, Math.floor(tt / game.stepDur()))))}`;
     }
     renderNotes();
     raf.current = requestAnimationFrame(frame);
-  }, [game, renderNotes, show, updateHud]);
+  }, [game, renderNotes, show, updateHud, toast, tx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hitAt = useCallback((lane: number, tt: number, fromMic = false) => {
     ensureAudio();
@@ -210,6 +216,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
         }
       } catch { /* sin almacenamiento */ }
     }
+    if (game.running) setWeak(game.weakSpots());
     game.stop();
     cancelAnimationFrame(raf.current);
     setRunning(false);
@@ -217,6 +224,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
 
   const resetScore = useCallback(() => {
     stopLoop();
+    setWeak(null);
     game.reset();
     if (notesLayer.current) notesLayer.current.innerHTML = '';
     if (prompt.current) prompt.current.textContent = 'Golpea aquí';
@@ -226,6 +234,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const toggleLoop = useCallback(() => {
     if (game.running) { game.pausedT = game.now(); stopLoop(); return; }
     ensureAudio();
+    setWeak(null);
     game.start();
     setRunning(true);
     raf.current = requestAnimationFrame(frame);
@@ -266,7 +275,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   };
 
   // ---- Controles ----
-  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.bpm, barsPerChord: game.barsPerChord }));
+  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.tempoTarget || game.bpm, barsPerChord: game.barsPerChord, practice: game.practice, autoTempo: game.autoTempo }));
   const setStyle = (st: string) => {
     // Un ritmo de Aprende › Ritmos: se registra y se toca con sus acordes y su tempo, igual que con «Entrenar» desde Ritmos.
     const rid = /^ritmo-(.+)$/.exec(st)?.[1];
@@ -281,6 +290,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     saveSettings(); stopLoop(); game.rebuildPool(); resetScore(); redraw();
   };
   const setDifficulty = (d: Difficulty) => { game.difficulty = d; game.barsPerChord = 0; saveSettings(); stopLoop(); resetScore(); redraw(); };
+  const togglePractice = () => { game.practice = !game.practice; saveSettings(); stopLoop(); resetScore(); redraw(); };
+  const toggleAutoTempo = () => { game.autoTempo = !game.autoTempo; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const setChordBars = (n: 1 | 2 | 4) => { game.barsPerChord = n; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const changeBpm = (delta: number) => { game.bpm = Math.max(45, Math.min(180, game.bpm + Math.sign(delta) * 5)); saveSettings(); stopLoop(); resetScore(); redraw(); };
   const setMode = (m: ItemMode) => { game.itemMode = m; game.rebuildPool(); if (game.running) { stopLoop(); resetScore(); } redraw(); };
@@ -431,6 +442,15 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="gh-practice" aria-pressed={game.practice} onClick={togglePractice}
+            className={'py-1 rounded-lg font-bold border transition ' + (game.practice ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}>
+            <i className="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>{tx('Modo práctica')}</button>
+          <button type="button" id="gh-autotempo" aria-pressed={game.autoTempo} onClick={toggleAutoTempo}
+            className={'py-1 rounded-lg font-bold border transition ' + (game.autoTempo ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}>
+            <i className="fa-solid fa-gauge-high mr-1" aria-hidden="true"></i>{tx('Tempo que sube solo')}</button>
+        </div>
+
         {isSong && (
           <div id="gh-song-banner" className="flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-400/40 rounded-lg px-2 py-0.5 text-[10px]">
             <div className="min-w-0 flex items-center gap-1">
@@ -486,6 +506,16 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             );
           })}
         </div>
+
+        {weak && (weak.chord || weak.change) && (
+          <div id="gh-weak" className="rounded-xl border border-amber-500/50 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-100 flex items-center gap-2 flex-wrap">
+            <i className="fa-solid fa-magnifying-glass-chart text-amber-400" aria-hidden="true"></i>
+            {weak.chord && <span>{tx('Fallas sobre todo')} <b>{show(weak.chord.name)}</b> ({Math.round(weak.chord.missRate * 100)}%)</span>}
+            {weak.change && <span>· {tx('Cambio más difícil')}: <b>{show(weak.change.from)} → {show(weak.change.to)}</b></span>}
+            {weak.change && <button type="button" id="gh-weak-practice" onClick={() => { presetChangePair(weak.change!.from, weak.change!.to); openView('aprende-changes'); }}
+              className="ml-auto px-2 py-0.5 rounded-lg bg-amber-500 text-zinc-950 font-extrabold">{tx('Practicar este cambio')}</button>}
+          </div>
+        )}
 
         <div className="flex items-center gap-1.5">
           <button type="button" id="gh-toggle" onClick={toggleLoop} className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-md transition">

@@ -183,9 +183,9 @@ describe('Mástil: igual que en Trasteo clásico', () => {
   });
 
   it('ajustes guardados y vista previa del rasgueo', () => {
-    expect(readGameSettings('{"style":"bossa","difficulty":"hard","bpm":300}')).toEqual({ style: 'bossa', difficulty: 'hard', bpm: 180, barsPerChord: 0 });
-    expect(readGameSettings('{"style":"nada","difficulty":"x"}')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 });
-    expect(readGameSettings('no es json')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 });
+    expect(readGameSettings('{"style":"bossa","difficulty":"hard","bpm":300}')).toEqual({ style: 'bossa', difficulty: 'hard', bpm: 180, barsPerChord: 0, practice: false, autoTempo: false });
+    expect(readGameSettings('{"style":"nada","difficulty":"x"}')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0, practice: false, autoTempo: false });
+    expect(readGameSettings('no es json')).toEqual({ style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0, practice: false, autoTempo: false });
     expect(strumPreview(GAME_STYLES.rumba!)).toBe('↓↑ ✕↑ ↓↑ ✕↑');
   });
 
@@ -225,3 +225,36 @@ describe('Mástil · cambios de acorde más pausados', () => {
   });
 });
 
+
+describe('Héroe del Mástil: práctica, tempo que sube y puntos débiles', () => {
+  let wall = 0;
+  const mk = () => { wall = 0; const g = new MastilGame(recorder(), () => wall); g.setStyle('rumba'); g.difficulty = 'normal'; g.barsPerChord = 1; g.itemMode = 'chords'; g.rebuildPool(); return g; };
+  it('el modo práctica para el tiempo en el primer acorde nuevo hasta tocarlo', () => {
+    const g = mk(); g.practice = true; g.start();
+    wall = (0.05 - g.t0) * 1000; g.frame();
+    expect(g.hold).not.toBeNull();
+    const held = g.hold!; wall += 5000; g.frame();
+    expect(g.curT).toBeCloseTo(held.t, 5); expect(held.result).toBeNull(); expect(g.missCount).toBe(0);
+    const r = g.hitAt(held.lane, g.now());
+    expect(r?.ok).toBe(true); expect(g.hold).toBeNull();
+  });
+  it('el tempo sube 5 BPM tras 4 compases sin fallos y no pasa del objetivo', () => {
+    const g = mk(); g.autoTempo = true; g.bpm = 100; g.start();
+    expect(g.bpm).toBe(70); expect(g.tempoTarget).toBe(100);
+    const kc = g.barSteps() * 4; let up: number | null = null;
+    for (let i = 0; i < 4000 && !up; i++) {
+      wall += 16; const t = g.now();
+      g.notes.forEach((n) => { if (!n.result && Math.abs(n.t - t) < 0.02) g.hitAt(n.lane, n.t); });
+      up = g.frame().tempoUp;
+    }
+    expect(up).toBe(75); expect(g.stepOffsetK).toBe(kc);
+    g.reset(); expect(g.bpm).toBe(100);
+  });
+  it('el resumen señala el acorde que más se falla y el cambio más difícil', () => {
+    const g = mk();
+    const n = (chord: string, prev: string | null) => ({ k: 0, t: 0, lane: 0, label: chord, chord, change: prev !== chord, prev, result: null }) as never;
+    for (let i = 0; i < 4; i++) { (g as any).noteStat(n('F', 'C'), true, 0); (g as any).noteStat(n('C', 'F'), false, 0.01); }
+    const w = g.weakSpots();
+    expect(w.chord?.name).toBe('F'); expect(w.change).toMatchObject({ from: 'C', to: 'F' });
+  });
+});

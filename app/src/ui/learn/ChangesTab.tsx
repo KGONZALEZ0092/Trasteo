@@ -15,6 +15,12 @@ import { MicLevelMeter } from '../common/MicLevelMeter';
 type Mode = 'mic' | 'tap';
 // Como el objeto chg de la app actual: pareja, modo y último resultado se mantienen al cambiar de pestaña.
 const keep: { pair: number; mode: Mode; lastResult: ChangesResult | null } = { pair: 0, mode: 'mic', lastResult: null };
+/** Abre el entrenador con esta pareja de acordes (desde el resumen del Héroe del Mástil); la añade si no está en la lista. */
+export function presetChangePair(a: string, b: string): void {
+  let i = CHANGE_PAIRS.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  if (i === -1) { CHANGE_PAIRS.push([a, b]); i = CHANGE_PAIRS.length - 1; }
+  keep.pair = i; keep.lastResult = null;
+}
 
 interface Run { t0: number; count: number; cur: string | null; cand: string | null; n: number; timer: number; raf: number; lastTs: number;
   stream: MediaStream | null; src: MediaStreamAudioSourceNode | null; an: AnalyserNode | null; mode: Mode }

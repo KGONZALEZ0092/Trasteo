@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Héroe del Mástil: modo práctica, tempo que sube solo y puntos débiles · 23/12/2026
+- Modo práctica: el juego se para en el primer golpe de cada acorde nuevo («Para seguir, toca: G») y sigue cuando lo tocas, sin fallos por tiempo.
+- Tempo que sube solo: empieza 30 BPM por debajo y sube 5 BPM cada 4 compases sin fallos, hasta el tempo elegido.
+- Al pausar, resumen con el acorde que más fallas y el cambio más difícil, y botón «Practicar este cambio» que abre Cambios en un minuto con esa pareja.
+
 ## Fuego de racha y juegos sin selección de texto · 23/12/2026
 - Héroe del Mástil y Dos manos: llamas en la parte baja de la pista desde 10 aciertos seguidos, más altas a 20 y a 30, y aviso «🔥 ×10» en cada múltiplo de 10.
 - En el Héroe del Mástil, Dos manos y Eco rítmico ya no se selecciona texto ni sale el menú de copiar al tocar o mantener pulsado.

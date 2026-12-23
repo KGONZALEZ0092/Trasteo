@@ -159,7 +159,7 @@ export const GAME_SCALES: { value: 'song' | ScaleType; label: string }[] = [
 export type ItemMode = 'notes' | 'chords';
 export type StrumDir = 'down' | 'up' | 'mute' | 'bass' | 'rasg';
 export interface PoolItem { lane: number; label: string; isChord: boolean }
-export interface GameNote { k: number; t: number; lane: number; label: string; chord: string; isChord: boolean; strumDir: StrumDir | null; accent: boolean; result: null | 'perfect' | 'good' | 'miss' | 'skip' }
+export interface GameNote { k: number; t: number; lane: number; label: string; chord: string; isChord: boolean; strumDir: StrumDir | null; accent: boolean; change?: boolean; prev?: string | null; result: null | 'perfect' | 'good' | 'miss' | 'skip' }
 const DIR_OF: Record<string, StrumDir> = { D: 'down', U: 'up', X: 'mute', P: 'bass', R: 'rasg' };
 export const DIR_ICON: Record<StrumDir, string> = { down: ' ↓', up: ' ↑', mute: ' ✕', bass: ' ♩', rasg: ' ≋' };
 
@@ -186,17 +186,18 @@ export const DEMO_SONG: SongChords = { title: 'Demo', chords: ['Am', 'G', 'F', '
 
 /** Compases que dura cada acorde; 0 = según la dificultad (2 en Fácil y Normal, 1 en Difícil y Maestro). */
 export type BarsPerChord = 0 | 1 | 2 | 4;
-export interface GameSettings { style: string; difficulty: Difficulty; bpm: number; barsPerChord: BarsPerChord }
+export interface GameSettings { style: string; difficulty: Difficulty; bpm: number; barsPerChord: BarsPerChord; practice: boolean; autoTempo: boolean }
 export const GAME_SETTINGS_KEY = 'trasteo_gh_settings_v1';
 export const MIC_LATENCY_KEY = 'trasteo_gh_mic_latency_v1';
 export function readGameSettings(raw: string | null): GameSettings {
-  const out: GameSettings = { style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0 };
+  const out: GameSettings = { style: 'rumba', difficulty: 'normal', bpm: 100, barsPerChord: 0, practice: false, autoTempo: false };
   try {
     const s = JSON.parse(raw || '{}');
     if (GAME_STYLES[s.style]) out.style = s.style;
     if (DIFFICULTY[s.difficulty as Difficulty]) out.difficulty = s.difficulty;
     if (typeof s.bpm === 'number') out.bpm = Math.max(45, Math.min(180, Math.round(s.bpm)));
     if ([0, 1, 2, 4].includes(s.barsPerChord)) out.barsPerChord = s.barsPerChord;
+    out.practice = s.practice === true; out.autoTempo = s.autoTempo === true;
   } catch { /* valores por defecto */ }
   return out;
 }
@@ -210,6 +211,15 @@ export function strumPreview(style: GameStyle): string {
 /** Estado completo de una partida; la pantalla lo dibuja y lo hace avanzar con el reloj. */
 export class MastilGame {
   style = 'rumba'; difficulty: Difficulty = 'normal'; bpm = 100; itemMode: ItemMode = 'chords'; barsPerChord: BarsPerChord = 0;
+  /** Modo práctica: el tiempo se para en el primer golpe de cada acorde nuevo hasta que se toca. */
+  practice = false; hold: GameNote | null = null;
+  /** Tempo que sube solo: empieza 30 BPM por debajo y sube 5 cada 4 compases sin fallos, hasta tempoTarget. */
+  autoTempo = false; tempoTarget = 0; cycleStartK = 0; cycleMisses = 0;
+  /** Ancla del tiempo de los pasos (cambia al subir el tempo): stepTime(k) = timeOffset + (k − stepOffsetK) · stepDur. */
+  stepOffsetK = 0; timeOffset = 0; lastGenChord: string | null = null;
+  /** Para el resumen de puntos débiles. */
+  chordStats: Record<string, { hit: number; miss: number }> = {};
+  changeStats: Record<string, { n: number; miss: number; err: number }> = {};
   root = 'G'; scale: 'song' | ScaleType = 'pent_minor';
   song: SongChords = DEMO_SONG;
   pool: PoolItem[] = [];
@@ -227,6 +237,8 @@ export class MastilGame {
   stepDur(): number { return 60 / this.bpm / (this.cfg().sub || 2); }
   beatDur(): number { return 60 / this.bpm; }
   barSteps(): number { const c = this.cfg(); return c.beats * c.sub; }
+  stepTime(k: number): number { return this.timeOffset + (k - this.stepOffsetK) * this.stepDur(); }
+  stepAt(t: number): number { return this.stepOffsetK + Math.floor((t - this.timeOffset) / this.stepDur() + 1e-9); }
   /** Compases que dura cada acorde. */
   chordBars(): 1 | 2 | 4 { return this.barsPerChord || (this.difficulty === 'easy' || this.difficulty === 'normal' ? 2 : 1); }
   /** Con cambios cada 2 o 4 compases, los palos flamencos van con un acorde por tramo en vez de su armonía completa
@@ -234,8 +246,8 @@ export class MastilGame {
   simpleHarmony(): boolean { return this.chordBars() > 1; }
   /** Próximo cambio de acorde desde el instante t: el acorde y cuántos segundos faltan (null si no hay en dos compases). */
   nextChange(t: number): { chord: string; inSec: number } | null {
-    const sd = this.stepDur(), k0 = Math.max(0, Math.floor(t / sd)), cur = this.chordForStep(k0);
-    for (let k = k0 + 1; k <= k0 + this.barSteps() * 2; k++) { const ch = this.chordForStep(k); if (ch !== cur) return { chord: ch, inSec: k * sd - t }; }
+    const k0 = Math.max(0, this.stepAt(t)), cur = this.chordForStep(k0);
+    for (let k = k0 + 1; k <= k0 + this.barSteps() * 2; k++) { const ch = this.chordForStep(k); if (ch !== cur) return { chord: ch, inSec: this.stepTime(k) - t }; }
     return null;
   }
   now(): number { return this.t0 + (this.clock() - this.wallStart) / 1000; }
@@ -329,16 +341,20 @@ export class MastilGame {
     const c = this.cfg();
     const stepDur = this.stepDur();
     const barSteps = this.barSteps();
-    while (this.genK * stepDur < untilT) {
+    void stepDur;
+    while (this.stepTime(this.genK) < untilT) {
       const k = this.genK++;
       const s = k % barSteps;
       if (!this.stepPlayable(s)) continue;
       const chord = this.chordForStep(k);
       const lane = this.laneForChord(chord, k);
       const item = this.pool[lane] || { label: chord, isChord: true };
+      const noteChord = this.itemMode === 'chords' ? item.label : chord;
+      const prev = this.lastGenChord;
+      this.lastGenChord = noteChord;
       this.notes.push({
-        k, t: k * stepDur, lane, label: item.label,
-        chord: this.itemMode === 'chords' ? item.label : chord,
+        k, t: this.stepTime(k), lane, label: item.label, change: noteChord !== prev, prev,
+        chord: noteChord,
         isChord: this.itemMode === 'chords',
         strumDir: this.itemMode === 'chords' ? (DIR_OF[c.strum[s % c.strum.length]!] ?? null) : null,
         accent: (c.accents || [0]).includes(s % c.strum.length),
@@ -384,10 +400,10 @@ export class MastilGame {
     const stepDur = this.stepDur();
     const barSteps = this.barSteps();
     const a = this.audio;
-    while ((this.schedK + 1) * stepDur < t + 0.12) {
+    while (this.stepTime(this.schedK + 1) < t + 0.12) {
       const k = ++this.schedK;
       if (k < 0) continue;
-      const delay = Math.max(0, k * stepDur - t);
+      const delay = Math.max(0, this.stepTime(k) - t);
       const s = k % barSteps;
       const dr = c.drums[s % c.drums.length] || '';
       if (dr.includes('k')) a.kick(delay, 0.16);
@@ -416,7 +432,8 @@ export class MastilGame {
     const win = this.windows();
     const d = DIFFICULTY[this.difficulty] || DIFFICULTY.normal;
     let best: GameNote | null = null, bestErr = Infinity, other: GameNote | null = null;
-    this.notes.forEach((n) => {
+    if (this.hold && !this.hold.result && lane === this.hold.lane) { best = this.hold; bestErr = 0; } // práctica: el acorde que se espera, sin prisa
+    else this.notes.forEach((n) => {
       if (n.result) return;
       const e = t - n.t;
       if (Math.abs(e) > win.good) return;
@@ -435,6 +452,8 @@ export class MastilGame {
       }
       if (perfect) this.perfect++; else this.good++;
       this.hits++;
+      this.noteStat(b, false, Math.abs(bestErr));
+      if (b === this.hold) this.hold = null;
       this.combo++;
       if (this.combo > this.bestCombo) this.bestCombo = this.combo;
       this.offsetSum += bestErr; this.offsetN++;
@@ -442,6 +461,7 @@ export class MastilGame {
       const dirIcon = b.strumDir ? DIR_ICON[b.strumDir] : '';
       out = { lane, ok: true, text: `${perfect ? 'PERFECTO' : (bestErr < 0 ? 'PRONTO' : 'TARDE')}${dirIcon}` };
     } else if (o) {
+      if (!this.hold) this.noteStat(o, true, 0);
       if (item && !fromMic) { if (item.isChord) this.playStrum(item.label, o.strumDir || 'down'); else a.string(noteToFreq(item.label, 4), 0.3, 0, 0.1); }
       this.combo = 0;
       this.score = Math.max(0, this.score - 20);
@@ -457,11 +477,12 @@ export class MastilGame {
   }
 
   /** Un fotograma (stepGuitarHeroFrame sin el dibujo). micGrace: margen extra antes de dar por fallada una nota. */
-  frame(micGrace = 0): { missed: number } {
+  frame(micGrace = 0): { missed: number; tempoUp: number | null } {
     const wall = this.clock();
     if (this.lastWall && wall - this.lastWall > 300) this.wallStart += (wall - this.lastWall) - 16; // pestaña en segundo plano
     this.lastWall = wall;
-    const t = this.now();
+    if (this.hold) this.wallStart = wall - (this.hold.t - this.t0) * 1000; // práctica: el tiempo espera al acorde
+    let t = this.now();
     this.curT = t;
     const win = this.windows();
     const beatNo = Math.floor(t / this.beatDur() + 1e-6);
@@ -471,18 +492,25 @@ export class MastilGame {
     }
     this.scheduleBacking(t);
     this.ensureNotes(t + 4);
+    if (this.practice && !this.hold && t >= 0 && this.itemMode === 'chords') {
+      const h = this.notes.find((n) => !n.result && n.change && n.t <= t);
+      if (h) { this.hold = h; this.wallStart = wall - (h.t - this.t0) * 1000; t = h.t; this.curT = t; }
+    }
     let missed = 0;
     this.notes.forEach((n) => {
-      if (!n.result && n.t + win.good + micGrace < t) {
+      if (!n.result && n !== this.hold && n.t + win.good + micGrace < t) {
         n.result = 'miss';
         this.missCount++;
         this.attempts++;
         this.combo = 0;
+        this.cycleMisses++;
+        this.noteStat(n, true, 0);
         missed++;
       }
     });
-    this.notes = this.notes.filter((n) => n.t > t - 0.6);
-    return { missed };
+    this.notes = this.notes.filter((n) => n.t > t - 0.6 || n === this.hold);
+    const tempoUp = this.autoTempoStep(t);
+    return { missed, tempoUp };
   }
 
   /** toggleGuitarHeroLoop (arrancar o reanudar). */
@@ -492,12 +520,16 @@ export class MastilGame {
       const resumeAt = this.pausedT - Math.min(4, this.cfg().beats) * this.beatDur();
       this.notes.forEach((n) => { if (!n.result && n.t < this.pausedT!) n.result = 'skip'; });
       this.t0 = resumeAt;
-      this.schedK = Math.floor(this.pausedT / this.stepDur());
+      this.schedK = this.stepAt(this.pausedT);
       this.pausedT = null;
+      this.hold = null;
     } else {
       this.notes = [];
       this.genK = 0;
       this.schedK = -1;
+      this.stepOffsetK = 0; this.timeOffset = 0; this.lastGenChord = null; this.hold = null;
+      this.cycleStartK = 0; this.cycleMisses = 0;
+      if (this.autoTempo) { if (!this.tempoTarget) this.tempoTarget = this.bpm; this.bpm = Math.max(45, this.tempoTarget - 30); }
       this.t0 = -Math.min(4, this.cfg().beats) * this.beatDur();
     }
     this.lastClickBeat = -99;
@@ -517,6 +549,49 @@ export class MastilGame {
     this.perfect = 0; this.good = 0; this.missCount = 0; this.extra = 0; this.offsetSum = 0; this.offsetN = 0;
     this.bestCombo = 0;
     this.notes = []; this.genK = 0; this.schedK = -1; this.curT = 0;
+    this.hold = null; this.stepOffsetK = 0; this.timeOffset = 0; this.lastGenChord = null;
+    if (this.tempoTarget) { this.bpm = this.tempoTarget; this.tempoTarget = 0; }
+    this.chordStats = {}; this.changeStats = {};
+  }
+
+  /** Apunta un acierto o fallo de la nota para el resumen (por acorde y por cambio de acorde). */
+  private noteStat(n: GameNote, miss: boolean, err: number): void {
+    if (this.itemMode !== 'chords') return;
+    const c = (this.chordStats[n.chord] ??= { hit: 0, miss: 0 });
+    if (miss) c.miss++; else c.hit++;
+    if (n.change && n.prev && n.prev !== n.chord) {
+      const ch = (this.changeStats[`${n.prev}→${n.chord}`] ??= { n: 0, miss: 0, err: 0 });
+      ch.n++; if (miss) ch.miss++; else ch.err += err;
+    }
+  }
+
+  /** Tempo que sube solo: al cerrar cada tramo de 4 compases sin fallos, +5 BPM (hasta tempoTarget). Devuelve el tempo nuevo. */
+  private autoTempoStep(t: number): number | null {
+    if (!this.autoTempo || !this.tempoTarget || t < 0) return null;
+    const cyc = this.barSteps() * 4, kc = this.cycleStartK + cyc;
+    if (this.stepAt(t) < kc) return null;
+    let up: number | null = null;
+    if (this.cycleMisses === 0 && this.bpm < this.tempoTarget) {
+      this.timeOffset = this.stepTime(kc); this.stepOffsetK = kc;
+      this.bpm = Math.min(this.tempoTarget, this.bpm + 5);
+      this.notes = this.notes.filter((n) => n.k < kc || n === this.hold);
+      const lastKept = this.notes.filter((n) => n.k < kc).pop();
+      this.lastGenChord = lastKept ? lastKept.chord : this.lastGenChord;
+      this.genK = kc; this.schedK = Math.min(this.schedK, kc - 1);
+      up = this.bpm;
+    }
+    this.cycleStartK = kc; this.cycleMisses = 0;
+    return up;
+  }
+
+  /** Resumen: el acorde que más se falla y el cambio de acorde más difícil (null si no hay datos suficientes). */
+  weakSpots(): { chord: { name: string; missRate: number } | null; change: { from: string; to: string; missRate: number; avgMs: number } | null } {
+    const chords = Object.entries(this.chordStats).map(([name, v]) => ({ name, n: v.hit + v.miss, missRate: v.miss / Math.max(1, v.hit + v.miss) }))
+      .filter((x) => x.n >= 3 && x.missRate >= 0.2).sort((a, b) => b.missRate - a.missRate);
+    const changes = Object.entries(this.changeStats).map(([k, v]) => { const [from, to] = k.split('→') as [string, string]; const hits = v.n - v.miss; return { from, to, n: v.n, missRate: v.miss / Math.max(1, v.n), avgMs: hits ? Math.round(v.err / hits * 1000) : 0 }; })
+      .filter((x) => x.n >= 2 && (x.missRate >= 0.25 || x.avgMs >= 60)).sort((a, b) => b.missRate - a.missRate || b.avgMs - a.avgMs);
+    const c = chords[0], ch = changes[0];
+    return { chord: c ? { name: c.name, missRate: c.missRate } : null, change: ch ? { from: ch.from, to: ch.to, missRate: ch.missRate, avgMs: ch.avgMs } : null };
   }
 
   /** Texto de precisión del marcador (updateGuitarHeroHUD). */

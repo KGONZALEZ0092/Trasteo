@@ -1922,5 +1922,12 @@
  "tocaba": "应为",
  "Cambio de acorde": "换和弦",
  "cada compás": "每小节",
- "cada {n} compases": "每 {n} 小节"
+ "cada {n} compases": "每 {n} 小节",
+ "Modo práctica": "练习模式",
+ "Tempo que sube solo": "自动加速",
+ "Para seguir, toca:": "继续请弹:",
+ "Tempo: {n} BPM": "速度:{n} BPM",
+ "Fallas sobre todo": "最常出错:",
+ "Cambio más difícil": "最难的换和弦",
+ "Practicar este cambio": "练习这个换和弦"
 }

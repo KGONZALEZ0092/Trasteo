@@ -1922,5 +1922,12 @@
  "tocaba": "정답",
  "Cambio de acorde": "코드 전환",
  "cada compás": "매 마디",
- "cada {n} compases": "{n}마디마다"
+ "cada {n} compases": "{n}마디마다",
+ "Modo práctica": "연습 모드",
+ "Tempo que sube solo": "템포 자동 상승",
+ "Para seguir, toca:": "계속하려면 연주:",
+ "Tempo: {n} BPM": "템포: {n} BPM",
+ "Fallas sobre todo": "가장 많이 틀린 코드:",
+ "Cambio más difícil": "가장 어려운 전환",
+ "Practicar este cambio": "이 전환 연습"
 }

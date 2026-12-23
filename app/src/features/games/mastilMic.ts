@@ -164,7 +164,7 @@ export class MastilMic {
     const chroma = spectrumToChroma(this.detBuf, this.ctx.sampleRate, this.det.fftSize, this.detChroma, o);
     // 1) ¿Se parece al acorde (o acordes) que tocaban en ese momento?
     const win = this.game.windows();
-    const expected = this.game.notes.filter((n) => !n.result && n.isChord && n.strumDir !== 'mute' && Math.abs(n.t - p.tOnset) <= win.good)
+    const expected = this.game.notes.filter((n) => !n.result && n.isChord && n.strumDir !== 'mute' && (n === this.game.hold || Math.abs(n.t - p.tOnset) <= win.good))
       .map((n) => ({ lane: n.lane, label: this.game.pool[n.lane]?.label ?? n.label }));
     const v = verifyExpected(chroma, expected, this.game.pool);
     // 2) Si no, qué acorde suena (para contar el fallo y decir qué se ha oído).
