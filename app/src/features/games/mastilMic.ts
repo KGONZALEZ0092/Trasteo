@@ -51,9 +51,30 @@ export function chordDecision(chroma: Float32Array, pool: { label: string; isCho
   return top;
 }
 
+/**
+ * Verificación de hipótesis: en vez de «¿qué acorde suena?», «¿se parece a alguno de los que tocaban ahora?».
+ * Acierto si la similitud con el acorde esperado pasa goodThreshold y ningún acorde de otra familia (que no sea
+ * también esperado) le saca más de VERIFY_SLACK. Así C y Am solo compiten si los dos tocaban a la vez.
+ */
+export const VERIFY_SLACK = 0.03;
+export function verifyExpected(chroma: Float32Array, expected: { lane: number; label: string }[], pool: { label: string; isChord: boolean }[]): { lane: number; label: string; s: number } | null {
+  if (!expected.length) return null;
+  const o = DEFAULT_OPTIONS;
+  const fams = new Set(expected.map((e) => chordFamily(e.label)));
+  let best: { lane: number; label: string; s: number } | null = null;
+  for (const e of expected) { const s = cosineSimilarity(chroma, chordTpl(e.label)); if (!best || s > best.s) best = { lane: e.lane, label: e.label, s }; }
+  if (!best || best.s < o.goodThreshold) return null;
+  let rival = 0;
+  const others = [...pool.filter((it) => it && it.isChord !== false).map((it) => it.label), ...TRIADS];
+  for (const label of others) { if (fams.has(chordFamily(label))) continue; const s = cosineSimilarity(chroma, chordTpl(label)); if (s > rival) rival = s; }
+  return best.s + VERIFY_SLACK >= rival ? best : null;
+}
+
 export interface MicCallbacks {
   /** Golpe del micrófono en el carril (−1: otro acorde u otra nota) en el instante t del juego. */
   hit(lane: number, t: number): void;
+  /** Acorde fallado: lo que se ha oído y lo que tocaba (ya formateados). */
+  wrong?(heard: string, expected: string): void;
   pitch(text: string): void;
   level(level: number): void;
 }
@@ -141,15 +162,23 @@ export class MastilMic {
     if (age > MIC_DECIDE_MAX) { this.pending = null; return; } // dudoso: no cuenta
     this.det.getFloatFrequencyData(this.detBuf);
     const chroma = spectrumToChroma(this.detBuf, this.ctx.sampleRate, this.det.fftSize, this.detChroma, o);
-    const d = chordDecision(chroma, this.game.pool);
-    const key = d ? d.fam : null;
-    if (!key || !d) { p.cand = null; p.n = 0; return; }
+    // 1) ¿Se parece al acorde (o acordes) que tocaban en ese momento?
+    const win = this.game.windows();
+    const expected = this.game.notes.filter((n) => !n.result && n.isChord && n.strumDir !== 'mute' && Math.abs(n.t - p.tOnset) <= win.good)
+      .map((n) => ({ lane: n.lane, label: this.game.pool[n.lane]?.label ?? n.label }));
+    const v = verifyExpected(chroma, expected, this.game.pool);
+    // 2) Si no, qué acorde suena (para contar el fallo y decir qué se ha oído).
+    const d = v ? null : chordDecision(chroma, this.game.pool);
+    const key = v ? `ok:${v.lane}` : d ? d.fam : null;
+    if (!key) { p.cand = null; p.n = 0; return; }
     if (p.cand !== key) { p.cand = key; p.n = 0; p.since = nowS; }
     p.n++;
     if (p.n >= o.hitFrames && (nowS - p.since) * 1000 >= o.minConfirmMs - 1) {
       this.pending = null;
-      this.cb.pitch(`Mic: ${this.format(d.label)}`);
-      this.cb.hit(d.lane, p.tOnset);
+      if (v) { this.cb.pitch(`Mic: ${this.format(v.label)}`); this.cb.hit(v.lane, p.tOnset); return; }
+      this.cb.pitch(`Mic: ${this.format(d!.label)}`);
+      if (expected.length && !expected.some((e) => e.lane === d!.lane)) this.cb.wrong?.(this.format(d!.label), this.format(expected[0]!.label));
+      this.cb.hit(d!.lane, p.tOnset);
     }
   }
 

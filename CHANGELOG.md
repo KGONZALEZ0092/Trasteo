@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Héroe del Mástil: mejor detección de acordes · 23/12/2026
+- El micrófono comprueba si lo que tocas se parece al acorde que tocaba en ese momento, en vez de adivinar entre todos los acordes de la partida. Acordes parecidos (C y Am, G y Em) solo compiten si los dos tocaban a la vez.
+- Al fallar un acorde, avisa de lo que ha oído: «Has tocado Am · tocaba C».
+
 ## Micrófono igual de sensible que el afinador · 23/12/2026
 - El Héroe del Mástil, el entrenador de cambios, las lecciones y el Compositor oyen la guitarra con el mismo volumen mínimo que el afinador. Antes pedían entre 1,6 y 2,4 veces más volumen.
 - El Héroe del Mástil también reconoce rasgueos más suaves.
