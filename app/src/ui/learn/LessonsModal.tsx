@@ -25,6 +25,7 @@ import { openView } from '../nav/legacy';
 import { ChangesTab } from './ChangesTab';
 import { RhythmsTab } from './RhythmsTab';
 import { MicLevelMeter } from '../common/MicLevelMeter';
+import { FifthsWheel } from '../tools/FifthsWheel';
 
 export type LearnTab = 'path' | 'theory' | 'rhythms' | 'changes' | 'ear' | 'arpeggios';
 const TABS: [LearnTab, string, string, string][] = [
@@ -314,6 +315,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
                     </div>
                   </>
                 )}
+                {l.id === 'quintas' && <FifthsWheel />}
                 {(l.listen?.length || l.listenChords?.length || l.listenScale || l.progressions?.length || l.techniques?.length) ? (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {(l.listen || []).map((x, k) => <button key={`i${k}`} type="button" onClick={() => play(lessonIntervalNotes(x.interval))} className={LISTEN_BTN}><i className="fa-solid fa-volume-high mr-1" aria-hidden="true"></i>{x.label}</button>)}

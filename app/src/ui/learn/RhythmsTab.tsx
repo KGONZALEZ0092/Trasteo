@@ -91,7 +91,7 @@ export function RhythmsTab() {
     const schedule = () => { demo.steps.forEach((s, k) => timers.current.push(window.setTimeout(() => {
       if (strums && k % cycleLen === 0) setLiveVar((o) => ({ ...o, [id]: Math.floor(k / cycleLen) % strums.length }));
       document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
-      if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger);
+      if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger, tx);
     }, s.at)));
     timers.current.push(window.setTimeout(stop, demo.end)); };
   };
@@ -164,8 +164,8 @@ export function RhythmsTab() {
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${mixed[r.id] ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700 hover:bg-amber-50'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>
             </div>
           )}
-          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id])) }} />
-          <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s)) }} />
+          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id]), tx) }} />
+          <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s), tx) }} />
           {r.progs && r.progs.length > 0 && (
             <div className="mt-2" data-progs="">
               <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">{tx('Progresiones que suenan a este ritmo')}</div>
