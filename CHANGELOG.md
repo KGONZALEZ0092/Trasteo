@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Icono del afinador · 23/12/2026
+- El afinador usa el icono de onda de sonido (Phosphor «waveform») en la barra inferior, la cabecera y el menú. El Drone, el Bajo de la Banda y el diccionario siguen con la onda cuadrada.
+
 ## Iconos Phosphor · 23/12/2026
 - Todos los iconos de la app pasan de Font Awesome a Phosphor (licencia MIT), con trazo fino. El marcado no cambia: `app/src/ui/styles/icons.css` dibuja cada clase `fa-*` con su icono Phosphor (generado por `tools/icons/fa_to_phosphor.py`).
 - Favorito, «me gusta» y «no me gusta» activos se ven rellenos.

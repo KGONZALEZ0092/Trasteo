@@ -104,7 +104,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
                 <i className="fa-solid fa-book-open" aria-hidden="true"></i>
               </button>
               <button type="button" id="tuner-header-btn" onClick={() => openView('afinador')} className="w-7 h-7 rounded-lg bg-amber-400 hover:bg-amber-500 active:scale-95 text-zinc-950 flex items-center justify-center transition text-xs" title={tx('Afinador')} aria-label={tx('Afinador')}>
-                <i className="fa-solid fa-wave-square" aria-hidden="true"></i>
+                <i className="fa-solid fa-waveform" aria-hidden="true"></i>
               </button>
               <span className="relative">
                 <button type="button" id="game-header-btn" onClick={() => setGamesOpen((v) => !v)} aria-expanded={gamesOpen} aria-haspopup="menu" className={`${HDR_BTN} text-emerald-400`} title={tx('Juegos')} aria-label={tx('Juegos')}>

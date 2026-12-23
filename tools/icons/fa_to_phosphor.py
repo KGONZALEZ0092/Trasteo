@@ -21,7 +21,7 @@ M = {
 'stairs':'steps','star':'star','stop':'stop','stopwatch':'timer','sun':'sun','table-cells':'grid-four','tag':'tag','thumbs-down':'thumbs-down',
 'thumbs-up':'thumbs-up','trash-can':'trash','tree':'tree','trophy':'trophy','umbrella-beach':'umbrella','unlock-keyhole':'lock-key-open',
 'upload':'upload-simple','user':'user','user-slash':'user-minus','users':'users','volume-high':'speaker-high','wand-magic-sparkles':'magic-wand',
-'wave-square':'wave-square','wind':'wind','xmark':'x','youtube':'youtube-logo',
+'wave-square':'wave-square','waveform':'waveform','wind':'wind','xmark':'x','youtube':'youtube-logo',
 }
 
 # Genera app/src/ui/styles/icons.css: cada clase fa-* de la app se dibuja con el icono Phosphor equivalente (máscara CSS),
