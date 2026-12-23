@@ -112,6 +112,8 @@ function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
   const auth = useOptionalAuth();
   const { tr, toast, store } = usePrefs();
+  // Título de la pestaña en el idioma elegido.
+  useEffect(() => { document.title = tr.tx('Trasteo — Acordes, cancionero y estudio de guitarra'); }, [tr]);
   const [tab, setTab] = useState<ListTab>(() => new URLSearchParams(window.location.search).get('vista') === 'setlists' ? 'setlists' : 'all');
   const [activeSetlistId, setActiveSetlistId] = useState<string | null>(null);
   const [setlistTarget, setSetlistTarget] = useState<Song | null>(null);
@@ -404,7 +406,7 @@ function Shell() {
   const bnFavs = () => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); toList(); };
 
   return (
-    <div id="app-shell" className="w-full max-w-md lg:max-w-6xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
+    <div id="app-shell" className="w-full max-w-md lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
       {tool === 'tuner' ? (
         <TunerView onBack={closeTool} />
       ) : tool === 'mastil' ? (

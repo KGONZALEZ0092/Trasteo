@@ -134,9 +134,9 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
             </div>
           </div>
 
-          <div className="relative w-full lg:flex-1 min-w-0 lg:min-w-[160px] lg:max-w-lg">
+          <div className="relative w-full lg:flex-1 min-w-0 lg:min-w-[220px] lg:max-w-xl">
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs" aria-hidden="true"></i>
-            <input ref={searchRef} type="text" id="search-input" value={query} aria-label={t('searchPlaceholder')}
+            <input ref={searchRef} type="text" id="search-input" value={query} aria-label={t('searchPlaceholder')} title={t('searchPlaceholder')}
               onChange={(e) => { setQuery(e.target.value); if (e.target.value) countRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }}
               placeholder={listening ? tx('Te escucho… di el título o el artista') : t('searchPlaceholder')}
               className="w-full bg-zinc-900 text-white placeholder-zinc-400 rounded-xl pl-9 pr-16 py-1.5 text-sm border border-zinc-800 focus:outline-none focus:border-amber-500 transition" />

@@ -25,6 +25,8 @@ export function AddToSetlistModal({ song, onClose }: { song: Song | null; onClos
     if (!song) return;
     updateSetlists((cur) => [newSetlist(n, [song.id]), ...cur]);
     setName('');
+    // Igual que al marcar uno existente: aviso y la ventana se cierra sola.
+    toast(tx(`Añadida a «${n}»`)); setTimeout(onClose, 350);
   };
 
   return (

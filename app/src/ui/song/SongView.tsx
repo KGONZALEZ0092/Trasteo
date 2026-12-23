@@ -259,7 +259,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
           </button>
           <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg overflow-hidden">
             <button type="button" onClick={() => changeScrollSpeed(-0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Reducir velocidad scroll')} aria-label={tx('Reducir velocidad scroll')}>-</button>
-            <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className={`h-7 px-1.5 hover:bg-zinc-800 active:scale-95 flex items-center justify-center gap-1 text-zinc-100 transition text-[11px] ${scrolling ? 'bg-amber-500/25' : ''}`} title="Auto-Scroll" aria-label="Auto-Scroll">
+            <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className={`h-7 px-1.5 hover:bg-zinc-800 active:scale-95 flex items-center justify-center gap-1 text-zinc-100 transition text-[11px] ${scrolling ? 'bg-amber-500/25' : ''}`} title="Auto-Scroll" aria-label={tx('Desplazamiento automático')}>
               <i className="fa-solid fa-angles-down text-amber-400 text-[10px]" aria-hidden="true"></i>
               <span className="font-bold text-[11px] text-amber-300 tabular-nums">{speed.toFixed(1)}x</span>
             </button>
@@ -474,7 +474,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               return (
                 <div key={line.index} className="song-seg-line mb-2">
                   {line.segments.map((s, i) => (
-                    <span key={i} className="seg">
+                    <span key={i} className={s.lyric && !/\s$/.test(s.lyric) && /^\S/.test(line.segments[i + 1]?.lyric ?? '') ? 'seg seg-mid' : 'seg'}>
                       <span className="chord-line seg-ch" style={{ fontSize: fsC }}>{s.chord ? chordToken(s.chord, show(s.chord), 0) : ' '}</span>
                       <span className="lyric-line seg-ly" style={{ fontSize: fsL }}>{s.lyric || ' '}</span>
                     </span>
