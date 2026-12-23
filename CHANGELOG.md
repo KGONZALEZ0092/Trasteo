@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Controles compactos en el móvil y más traducciones · 23/12/2026
+- Móvil: los controles de la canción fluyen juntos y con botones más bajos (4 filas en un iPhone en vez de 7). El escritorio no cambia.
+- Traducidos a los 9 idiomas unos 170 textos que seguían en español: controles de la canción, Banda, «Cómo tocarla», arpegios, looper, juegos, setlists, clases, avisos y frases con números (meses en Trasteo, horas de uso…).
+
 ## Trasteo clásico retirado · 23/12/2026
 - /Trasteo/clasica/ ya no publica la app clásica: redirige a Trasteo (v3) conservando sus parámetros, que la v3 entiende.
 - La v3 ya no manda nada a la clásica: las pantallas que aún podían caer allí (salto, cuenta, ajustes, setlists y peticiones) se abren dentro de la v3.

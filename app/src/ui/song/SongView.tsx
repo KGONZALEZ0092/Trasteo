@@ -305,6 +305,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               </button>
               <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{capo ? `${tx('Suena en')} ${show(targetKey(version.key || song.key || 'C', transpose).key)} · ${tx('Cejilla')} ${capo} (${tx('formas de')} ${show(tk.key)})` : `${tx('Tono')} ${show(tk.key)}`}</span>
             </div>
+            <div id="song-ctl-flow" className="space-y-1">
             <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
               <div id="instrument-tabs" className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" role="group" aria-label={t('defaultInstrument')}>
                 {INSTRUMENTS.map((i) => (
@@ -371,6 +372,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 <button type="button" onClick={copySong} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Copiar')} aria-label={tx('Copiar')}><i className="fa-solid fa-copy text-[9px]" aria-hidden="true"></i></button>
                 <button type="button" onClick={() => window.print()} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Imprimir')} aria-label={tx('Imprimir')}><i className="fa-solid fa-print text-[9px]" aria-hidden="true"></i></button>
               </div>
+            </div>
             </div>
           </div>
 
