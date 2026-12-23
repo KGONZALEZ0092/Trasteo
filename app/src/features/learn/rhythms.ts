@@ -202,10 +202,10 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
 export const RHYTHM_SYM: Record<string, string> = { D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', A: '⟲', a: '↓', p: '↓', u: '↑', '-': '·' };
 
 /** rhythmGridHtml: la rejilla de pasos (mismo HTML que la actual). */
-export function rhythmGridHtml(r: Rhythm): string {
+export function rhythmGridHtml(r: Rhythm, tx: (s: string) => string = (s) => s): string {
   const cycle = r.beats * r.sub;
   const sym = RHYTHM_SYM;
-  const label = (i: number) => r.labels ? r.labels[i]! : (r.sub === 1 ? String(i + 1) : (i % r.sub === 0 ? String(i / r.sub + 1) : (r.sub === 2 ? 'y' : (r.sub === 3 ? '·' : ['', 'e', 'y', 'a'][i % 4]!))));
+  const label = (i: number) => r.labels ? r.labels[i]! : (r.sub === 1 ? String(i + 1) : (i % r.sub === 0 ? String(i / r.sub + 1) : (r.sub === 2 ? tx('y') : (r.sub === 3 ? '·' : ['', 'e', tx('y'), 'a'][i % 4]!))));
   const cols = cycle <= 12 ? cycle : Math.ceil(cycle / 2);
   return `<div id="rhy-grid-${r.id}" class="grid gap-0.5 mt-2" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr)); max-width: ${cols * 44}px">${Array.from({ length: cycle }, (_, i) => {
     const acc = r.accents.includes(i);
@@ -218,21 +218,21 @@ export function rhythmGridHtml(r: Rhythm): string {
 }
 
 /** handAnimSvg: la mano derecha sobre las seis cuerdas (mismo SVG que la actual). */
-export function handAnimSvg(id: string, accent: (shade: number) => string): string {
+export function handAnimSvg(id: string, accent: (shade: number) => string, tx: (s: string) => string = (s) => s): string {
   const strings = [0, 1, 2, 3, 4, 5].map((i) => `<line x1="10" x2="250" y1="${14 + i * 12}" y2="${14 + i * 12}" stroke="#D6D3D1" stroke-width="${2.2 - i * 0.3}"/>`).join('');
-  return `<svg viewBox="0 -14 260 112" class="w-full h-28 bg-[#2A1A10] rounded-xl" aria-label="Animación de la mano derecha">
+  return `<svg viewBox="0 -14 260 112" class="w-full h-28 bg-[#2A1A10] rounded-xl" aria-label="${tx('Animación de la mano derecha')}">
                 ${strings}
                 <g id="hand-${id}" style="transition: transform 0.12s ease-out; transform: translate(150px, 0px)">
                     <rect x="-18" y="-6" width="52" height="22" rx="11" fill="#F5D0A9" stroke="#C2410C" stroke-width="1.2"/>
                     <circle cx="-14" cy="5" r="6" fill="#FBBF8E" stroke="#C2410C" stroke-width="1"/>
-                    <text id="hand-label-${id}" x="10" y="9" text-anchor="middle" font-size="10" font-weight="800" fill="#7C2D12">mano</text>
+                    <text id="hand-label-${id}" x="10" y="9" text-anchor="middle" font-size="10" font-weight="800" fill="#7C2D12">${tx('mano')}</text>
                 </g>
                 <text id="hand-dir-${id}" x="236" y="58" text-anchor="middle" font-size="22" font-weight="900" fill="${accent(400)}"></text>
             </svg>`;
 }
 
 /** animateHandStep: mueve la mano de la tarjeta `id` (mismo movimiento que la actual). */
-export function animateHandStep(id: string, ch: string, stepSec: number, finger: string | null): void {
+export function animateHandStep(id: string, ch: string, stepSec: number, finger: string | null, tx: (s: string) => string = (s) => s): void {
   const g = document.getElementById('hand-' + id) as SVGGElement | null;
   const lbl = document.getElementById('hand-label-' + id);
   const dir = document.getElementById('hand-dir-' + id);
@@ -240,7 +240,7 @@ export function animateHandStep(id: string, ch: string, stepSec: number, finger:
   const dur = Math.max(0.05, Math.min(0.25, stepSec * 0.7));
   const set = (y: number, ms: number, x = 150) => { g.style.transition = `transform ${ms}s ease-in-out`; g.style.transform = `translate(${x}px, ${y}px)`; };
   if (dir) dir.textContent = ({ D: '↓', U: '↑', X: '✕', P: '♩', R: '≋', a: '↓', p: '↓', u: '↑' } as Record<string, string>)[ch] || '';
-  if (lbl) lbl.textContent = finger || ({ D: 'i/m', U: 'i', X: 'golpe', P: 'p', R: 'e-a-m-i' } as Record<string, string>)[ch] || '';
+  if (lbl) lbl.textContent = finger || tx(({ D: 'i/m', U: 'i', X: 'golpe', P: 'p', R: 'e-a-m-i' } as Record<string, string>)[ch] || '');
   if (ch === 'D' || ch === 'a' || ch === 'p') { set(-4, 0.01); setTimeout(() => set(70, dur), 15); }
   else if (ch === 'U' || ch === 'u') { set(70, 0.01); setTimeout(() => set(-4, dur), 15); }
   else if (ch === 'X') { set(30, 0.04, 150); g.style.opacity = '1'; setTimeout(() => set(36, 0.05, 150), 40); setTimeout(() => set(30, 0.05, 150), 110); }
