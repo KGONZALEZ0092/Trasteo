@@ -2,7 +2,7 @@ name: Publicar en GitHub Pages
 
 # Publica la web en https://kgonzalez0092.github.io/Trasteo/ cada vez que cambia main:
 #  · Trasteo 3.0 (carpeta app/, compilada) en la raíz /Trasteo/, con su service worker, manifest.json e icons/;
-#  · Trasteo clásico (index.html de la raíz del repositorio) en /Trasteo/clasica/, para lo que la v3 aún no tiene;
+#  · /Trasteo/clasica/ (Trasteo clásico, ya retirado) redirige a la raíz;
 #  · /Trasteo/v3/ redirige a la raíz; index1.html sigue como antes.
 # La web se monta con tools/deploy/build-site.mjs (probado con tools/qa/site-switch.js).
 # Requiere que en Settings → Pages el origen sea «GitHub Actions».
@@ -39,7 +39,7 @@ jobs:
           npm run build
         env:
           TRASTEO_BASE: /Trasteo/
-          VITE_CLASSIC_PATH: /Trasteo/clasica/
+          VITE_PUBLISHED: '1'
       - name: Montar la web
         run: |
           node tools/deploy/build-site.mjs _site
