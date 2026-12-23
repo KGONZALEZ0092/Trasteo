@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
 import { LEGACY_KEYS, type LocalStore } from '../../data/localStore';
-import { billingPortal, isInPlayStoreApp, PLAY_EXTERNAL_PAYMENTS, PRO_PRICES, startCheckout } from '../../features/pro/checkout';
+import { billingPortal, isInPlayStoreApp, PLAY_EXTERNAL_PAYMENTS, PRO_PRICES, proPrice, startCheckout } from '../../features/pro/checkout';
 import { canPromptInstall, isIos, isStandalone, onInstallChange, promptInstall } from '../../features/pwa/install';
 import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
@@ -19,6 +19,7 @@ type Tr = { t(k: string): string; tx(s: string): string };
 
 export function MoreOptions({ store, tr, toast, onOpenContact }: { store: LocalStore; tr: Tr; toast(m: string): void; onOpenContact(): void }) {
   const { t, tx } = tr;
+  const lang = document.documentElement.lang || 'es';
   const auth = useOptionalAuth();
   const { songs } = useLibrary();
   const [, force] = useState(0);
@@ -93,7 +94,7 @@ export function MoreOptions({ store, tr, toast, onOpenContact }: { store: LocalS
         <span className="min-w-0">
           <span className="flex items-center gap-1.5"><span className="text-xs font-bold text-stone-900">Trasteo PRO</span>
             <span className={auth?.isPro ? 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-400/70' : 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700'}>{auth?.isPro ? 'PRO' : t('proFreeLabel')}</span></span>
-          <span className="block text-[11px] text-stone-500">{auth?.isPro ? tx('Gestionar o cancelar suscripción') : `${tx('Hazte PRO')} · ${PRO_PRICES.monthly} · ${PRO_PRICES.yearly}`}</span>
+          <span className="block text-[11px] text-stone-500">{auth?.isPro ? tx('Gestionar o cancelar suscripción') : `${tx('Hazte PRO')} · ${proPrice('monthly', lang, tx)} · ${proPrice('yearly', lang, tx)}`}</span>
         </span>
         <i className="fa-solid fa-chevron-right text-stone-400 text-xs shrink-0" aria-hidden="true"></i>
       </button>
@@ -121,6 +122,7 @@ export function MoreOptions({ store, tr, toast, onOpenContact }: { store: LocalS
 /** Ventana de Trasteo PRO (pro-modal de la clásica). */
 export function ProModal({ reason, onClose, onSignIn, tr, toast }: { reason: string; onClose(): void; onSignIn(): void; tr: Tr; toast(m: string): void }) {
   const { t, tx } = tr;
+  const lang = document.documentElement.lang || 'es';
   const auth = useOptionalAuth();
   const [busy, setBusy] = useState(false);
   const play = isInPlayStoreApp() && !PLAY_EXTERNAL_PAYMENTS;
@@ -168,10 +170,10 @@ export function ProModal({ reason, onClose, onSignIn, tr, toast }: { reason: str
           <>
             <div id="pro-plans" className="grid grid-cols-2 gap-2 mb-2">
               <button type="button" disabled={busy} onClick={() => void buy('monthly')} className="pro-plan-btn rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 p-2.5 text-left transition disabled:opacity-60">
-                <div className="text-[10px] uppercase font-bold text-zinc-400">{tx('Mensual')}</div><div className="text-sm font-extrabold">{PRO_PRICES.monthly}</div>
+                <div className="text-[10px] uppercase font-bold text-zinc-400">{tx('Mensual')}</div><div className="text-sm font-extrabold">{proPrice('monthly', lang, tx)}</div>
               </button>
               <button type="button" disabled={busy} onClick={() => void buy('yearly')} className="pro-plan-btn rounded-xl border-2 border-emerald-500 bg-emerald-950/60 hover:bg-emerald-900/60 p-2.5 text-left transition disabled:opacity-60">
-                <div className="text-[10px] uppercase font-bold text-emerald-300">{tx('Anual · recomendado')}</div><div className="text-sm font-extrabold">{PRO_PRICES.yearly}</div><div className="text-[10px] text-emerald-300">{tx(PRO_PRICES.yearlyNote)}</div>
+                <div className="text-[10px] uppercase font-bold text-emerald-300">{tx('Anual · recomendado')}</div><div className="text-sm font-extrabold">{proPrice('yearly', lang, tx)}</div><div className="text-[10px] text-emerald-300">{tx(PRO_PRICES.yearlyNote)}</div>
               </button>
             </div>
             {play ? <p className="text-[11px] text-zinc-300 leading-snug">{tx('La suscripción desde la app de Android llegará pronto. Si ya eres PRO, inicia sesión con tu cuenta y se activará aquí también.')}</p>

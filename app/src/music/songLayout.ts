@@ -8,8 +8,8 @@ import { normalizeSongContent, transposeTabLine } from './songFormat';
  * Acordes que la vista de canción reconoce entre corchetes. Es exactamente la expresión de la app actual,
  * con sus límites conocidos (no reconoce, p. ej., [Bm7b5], [C°] ni [F#m7(b5)]): ver docs/fase-1/informe.md.
  */
-export const SONG_CHORD_RE = /\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]/g;
-const SINGLE_CHORD_LINE_RE = /^\[([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]*(?:\/[A-G][#b]?)?)\]$/;
+export const SONG_CHORD_RE = /\[([A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|[°ø+]|\d{1,2}|[#b]\d{1,2}|\([^)\]]*\))*(?:\/[A-G][#b]?)?)\]/g;
+const SINGLE_CHORD_LINE_RE = /^\[([A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|[°ø+]|\d{1,2}|[#b]\d{1,2}|\([^)\]]*\))*(?:\/[A-G][#b]?)?)\]$/;
 
 export interface LayoutOptions {
   /** Desplazamiento efectivo en semitonos: transposición − cejilla. */

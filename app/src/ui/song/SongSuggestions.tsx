@@ -102,7 +102,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
           <div className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0">
             <div className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Ritmo')}</div>
             <div className="text-[12px] font-extrabold text-stone-900 leading-tight">{tx(sug.rhythm.name)}</div>
-            <div className="text-[10px] font-mono font-bold text-amber-800">{sug.rhythm.compas} · {sug.rhythm.bpm} BPM · {(rhythm.bars || []).slice(0, 8).map(show).join(' ')}{(rhythm.bars?.length ?? 0) > 8 ? ` … (${rhythm.bars!.length})` : ''}</div>
+            <div className="text-[10px] font-mono font-bold text-amber-800">{tx(sug.rhythm.compas)} · {sug.rhythm.bpm} BPM · {(rhythm.bars || []).slice(0, 8).map(show).join(' ')}{(rhythm.bars?.length ?? 0) > 8 ? ` … (${rhythm.bars!.length})` : ''}</div>
             {/* Rejilla: mismo HTML que en Aprende › Ritmos; solo datos de la biblioteca. */}
             <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(sug.rhythm, tx).replace(/ id="rhy-grid-/, ' data-grid="') }} />
             <div className="flex gap-1.5 mt-1.5">

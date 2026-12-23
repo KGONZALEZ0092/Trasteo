@@ -38,13 +38,13 @@ export function routineWarmup(now = new Date()) {
 
 /** Calentamiento del día: rota entre el ritmo en el Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos manos. */
 const warmKind = (now = new Date()) => (['mastil', 'eco', 'dosmanos'] as const)[now.getDate() % 3]!;
-function warmLabel(now: Date): string {
+function warmLabel(now: Date, tx: (s: string) => string = (s) => s): string {
   const k = warmKind(now), r = routineWarmup(now);
-  return k === 'eco' ? 'Calienta: Eco rítmico, reto del día' : k === 'dosmanos' ? `Calienta: Dos manos, ${r.name}` : `Calienta: ${r.name}`;
+  return k === 'eco' ? `${tx('Calienta')}: ${tx('Eco rítmico')}, ${tx('reto del día')}` : k === 'dosmanos' ? `${tx('Calienta')}: ${tx('Dos manos')}, ${tx(r.name)}` : `${tx('Calienta')}: ${tx(r.name)}`;
 }
 
 /** Las tres tareas de la rutina y cuántas están hechas (renderDailyRoutine). */
-export function routineItems(scores: Scores, now = new Date()) {
+export function routineItems(scores: Scores, now = new Date(), tx: (s: string) => string = (s) => s) {
   const day = localDayKey(now);
   const cur = obj(scores.routine);
   const r = cur.day === day ? cur : { day, song: false, warm: false };
@@ -55,7 +55,7 @@ export function routineItems(scores: Scores, now = new Date()) {
       || (node.type === 'lesson' && String(obj(obj(scores.lessons)[node.ref]).at ?? '').slice(0, 10) === now.toISOString().slice(0, 10))
     : true;
   const items = [
-    { k: 'warm', done: !!r.warm, icon: 'fa-hands-clapping', label: warmLabel(now), mins: 3 },
+    { k: 'warm', done: !!r.warm, icon: 'fa-hands-clapping', label: warmLabel(now, tx), mins: 3 },
     { k: 'path', done: !scores.pathLevelAsked ? false : nodeDone, icon: 'fa-route', label: scores.pathLevelAsked ? (node ? `Tu camino: ${node.label}` : 'Camino completado: repasa lo que quieras') : 'Haz el test de nivel y empieza tu camino', mins: 4 },
     { k: 'song', done: !!r.song, icon: 'fa-music', label: 'Toca una de tus canciones', mins: 3 },
   ] as const;
@@ -68,7 +68,7 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
   const { songs, favorites } = useLibrary();
   const loggedIn = !!useOptionalAuth()?.user;
   const [scores, refresh] = useScores();
-  const { items, doneN } = routineItems(scores);
+  const { items, doneN } = routineItems(scores, new Date(), tr.tx);
   const collapsed = !!scores.routineCollapsed;
 
   // Con las tres hechas, el día cuenta para el reto «Completa la rutina 3 días».
