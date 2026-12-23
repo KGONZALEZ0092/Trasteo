@@ -1499,5 +1499,9 @@
  "Sin golpe": "타격 없이",
  "Más lleno": "더 꽉 차게",
  "Más sencillo": "더 간단하게",
- "Sin chasquido": "차스키도 없이"
+ "Sin chasquido": "차스키도 없이",
+ "PERFECTO": "퍼펙트",
+ "PRONTO": "빠름",
+ "TARDE": "늦음",
+ "FALLO": "미스"
 }
