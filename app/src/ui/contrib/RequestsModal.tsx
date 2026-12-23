@@ -84,7 +84,7 @@ export function RequestsModal({ open, onClose, onOpenSong, onOpenAccount, onFulf
   const tabCls = (k: Tab) => 'flex-1 py-1.5 rounded-lg text-xs font-bold transition ' + (k === tab ? 'bg-stone-900 text-white' : 'bg-[#F7F4EE] text-stone-600 border border-[#E6DEC8]');
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="requests-title" className="bg-[#FFFDF9] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
+      <div role="dialog" aria-modal="true" aria-labelledby="requests-title" className="bg-[#FFFDF9] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl lg:max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
           <div>
             <h3 id="requests-title" className="text-base font-extrabold text-stone-900"><i className="fa-solid fa-hand-holding-heart text-rose-500 mr-1.5" aria-hidden="true"></i>{tx('Peticiones de canciones')}</h3>
