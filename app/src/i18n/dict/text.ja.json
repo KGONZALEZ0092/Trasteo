@@ -1499,5 +1499,9 @@
  "Sin golpe": "打撃なし",
  "Más lleno": "厚めに",
  "Más sencillo": "よりシンプル",
- "Sin chasquido": "チャスキードなし"
+ "Sin chasquido": "チャスキードなし",
+ "PERFECTO": "パーフェクト",
+ "PRONTO": "早い",
+ "TARDE": "遅い",
+ "FALLO": "ミス"
 }
