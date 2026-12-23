@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Diccionario en el móvil: arreglado el contenido amontonado · 23/12/2026
+- En el móvil, las dos partes del diccionario (acorde y sus formas; lista de acordes o arpegios) se encogían y se montaban unas encima de otras. Ahora van una debajo de otra con su altura completa y la ventana se desplaza entera. En el ordenador no cambia.
+
 ## Teoría: el sistema CAGED · 23/12/2026
 - Lección nueva en Teoría, «El sistema CAGED: un acorde en todo el mástil»: las cinco formas (C, A, G, E y D), cómo se mueven con cejilla, cómo se encadenan, cómo encontrar cualquier acorde y cómo practicarlo. Con el mástil de Do mayor del traste 0 al 12, botones para oír las cinco formas, pregunta y ejercicio con micrófono, en los 10 idiomas.
 
