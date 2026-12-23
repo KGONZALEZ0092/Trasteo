@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Enlaces especiales en Trasteo v3 · 23/12/2026
+- Los enlaces de canciones y setlists compartidos (?trasteo_share=) se importan en la v3: si la canción ya está en el cancionero se usa esa; si no, se guarda en el dispositivo.
+- ?cancion=<ruta> abre la canción en la v3.
+- El enlace del correo para cambiar la contraseña abre una ventana para escribir la nueva (la clásica solo iniciaba la sesión).
+- Las direcciones antiguas ?vista= (salto, ritmo-…, retos, camino-N, cuenta, ajustes, setlists, peticiones) abren su pantalla de la v3. Solo una ?vista= desconocida va todavía a la clásica.
+
 ## «Más opciones» de Ajustes en Trasteo v3 · 22/12/2026
 - Ajustes ya no manda a la app clásica: instalar la app (en iPhone explica cómo añadirla a la pantalla de inicio), Trasteo PRO, copia de seguridad (exportar e importar, en el mismo formato que la clásica) y contacto.
 - Ventana de Trasteo PRO con los planes mensual y anual, pago con Stripe por las mismas funciones del servidor (create-checkout y billing-portal) y «Gestionar o cancelar suscripción».

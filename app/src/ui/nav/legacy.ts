@@ -37,17 +37,28 @@ export function openView(v: LegacyView): void {
 
 /** ?vista=… que abre la propia v3. */
 export const NATIVE_VIEWS: readonly string[] = ['afinador', 'escalas', 'eco', 'dosmanos', 'diccionario', 'tocar', 'aprende', 'aprende-path', 'aprende-theory',
-  'aprende-rhythms', 'aprende-changes', 'aprende-ear', 'aprende-arpeggios', 'mastil', 'perfil', 'ranking-semana', 'componer'];
+  'aprende-rhythms', 'aprende-changes', 'aprende-ear', 'aprende-arpeggios', 'mastil', 'perfil', 'ranking-semana', 'componer', 'cuenta', 'ajustes', 'setlists', 'peticiones'];
 
-/** Si la dirección pide algo que solo hace Trasteo clásico, a dónde hay que llevarla (con todos sus parámetros):
- *  pantallas que la v3 aún no tiene (?vista=salto…), enlaces compartidos (?trasteo_share=…), canciones por
- *  dirección (?cancion=…) y el enlace para
- *  cambiar la contraseña (#…type=recovery). Devuelve null si la v3 se encarga. */
+/** Direcciones de la clásica cuya pantalla en la v3 es otra: el Salto ya no existe (sus ritmos se practican en el
+ *  Héroe del Mástil), los retos abren su juego y «camino-N» abre el Camino. Devuelve el ?vista= nativo y, para
+ *  «ritmo-…», el ritmo que hay que practicar. */
+export function aliasLegacyVista(v: string | null): { vista: string; ritmo?: string } | null {
+  if (!v) return null;
+  let m = /^ritmo-(?:salto|mastil)-(.+)$/.exec(v);
+  if (m) return { vista: 'mastil', ritmo: m[1] };
+  if (v === 'salto' || /^reto-(salto|mastil)-/.test(v)) return { vista: 'mastil' };
+  if (v === 'reto-eco') return { vista: 'eco' };
+  if (/^reto-dosdedos(-|$)/.test(v)) return { vista: 'dosmanos' };
+  m = /^camino-\d+$/.exec(v);
+  if (m) return { vista: 'aprende-path' };
+  return null;
+}
+
+/** Si la dirección pide una pantalla que solo tiene Trasteo clásico (?vista=salto…), a dónde llevarla con todos
+ *  sus parámetros. Los enlaces compartidos, ?cancion=, la vuelta del pago y el cambio de contraseña ya los atiende la
+ *  v3. Devuelve null si la v3 se encarga. */
 export function classicForwardUrl(search: string, hash: string, classicUrl: string): string | null {
-  const q = new URLSearchParams(search);
-  const vista = q.get('vista');
-  const needs = (vista !== null && vista !== '' && !NATIVE_VIEWS.includes(vista))
-    || q.has('trasteo_share') || q.has('cancion')
-    || /(^|[#&])type=recovery(&|$)/.test(hash);
+  const vista = new URLSearchParams(search).get('vista');
+  const needs = vista !== null && vista !== '' && !NATIVE_VIEWS.includes(vista);
   return needs ? `${classicUrl}${search}${hash}` : null;
 }
