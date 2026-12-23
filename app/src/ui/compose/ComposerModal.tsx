@@ -1,6 +1,7 @@
 // Rincón de composición (traslado de openComposer / renderComposer / toggleTranscribe de Trasteo clásico):
 // letra, ambiente y tono → progresiones que encajan, la Banda para probarlas, «Apunta lo que tocas» con el micrófono
 // y «Pasarla a una canción», que abre el formulario de crear canción con la letra y los acordes ya colocados.
+import { MIC_MIN_RMS } from '../../audio/micInput';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMPOSER_MOODS, composerSheet, moodChords, readDraft, saveDraft, type ComposerDraft } from '../../features/compose/composer';
 import { chordDecision } from '../../features/games/mastilMic';
@@ -53,7 +54,7 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
         if (ts - last < 70) return; last = ts;
         an.getFloatTimeDomainData(time);
         let rms = 0; for (let i = 0; i < time.length; i++) rms += time[i]! * time[i]!;
-        if (Math.sqrt(rms / time.length) < 0.012) { n = 0; return; }
+        if (Math.sqrt(rms / time.length) < MIC_MIN_RMS) { n = 0; return; }
         an.getFloatFrequencyData(freq);
         const dec = chordDecision(spectrumToChroma(freq, ctx.sampleRate, an.fftSize, chroma, DEFAULT_OPTIONS), CANDIDATES);
         if (!dec) return;

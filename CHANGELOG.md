@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Micrófono igual de sensible que el afinador · 23/12/2026
+- El Héroe del Mástil, el entrenador de cambios, las lecciones y el Compositor oyen la guitarra con el mismo volumen mínimo que el afinador. Antes pedían entre 1,6 y 2,4 veces más volumen.
+- El Héroe del Mástil también reconoce rasgueos más suaves.
+
 ## Traducciones completas y fallos del informe de QA · 23/12/2026
 - 330 textos que solo existían en inglés y español, traducidos al francés, alemán, italiano, portugués, japonés, coreano, chino y árabe (días restantes del reto semanal, afinador, looper, juegos, perfil, avisos…).
 - Traducidos también: precios del PRO (con el formato de cada idioma), nombres de afinaciones y «La = 441 Hz», sensibilidad «Alta», leyenda del Héroe del Mástil, nombre del juego Dos manos, calentamiento de la rutina, compases flamencos, botón de desplazamiento automático, etiqueta «GRATIS» en italiano y título de la pestaña del navegador.

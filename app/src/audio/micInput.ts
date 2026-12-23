@@ -2,6 +2,8 @@
 // automático de volumen desactivado (que hace falta para medir bien la afinación), y los umbrales de detección se
 // quedaban sin alcanzar. Todas las funciones que usan el micrófono pasan por aquí: micrófono → ganancia → análisis.
 // El ajuste está en Ajustes («Sensibilidad del micrófono») y es solo de la v3.
+/** Volumen mínimo (RMS) para considerar que hay sonido: el mismo del afinador en todos los usos del micrófono. */
+export const MIC_MIN_RMS = 0.005;
 export const MIC_GAIN_KEY = 'trasteo_v3_mic_gain';
 export const MIC_GAINS = [
   { value: 1, label: 'Normal' },

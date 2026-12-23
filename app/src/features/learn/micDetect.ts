@@ -1,5 +1,6 @@
 // Micrófono de las lecciones: traslado fiel de index.html (detectPitchAutocorrelation, ghMicChroma,
 // ghChordTemplateScore y la decisión de lessonToggleMic). Sin pantalla, para poder probarlo con señales sintéticas.
+import { MIC_MIN_RMS } from '../../audio/micInput';
 import { getChordNotes } from '../../music/chords';
 import { normalizeRoot, SHARP_NOTES } from '../../music/notes';
 
@@ -8,7 +9,7 @@ export function detectPitchAutocorrelation(buf: Float32Array, sampleRate: number
   let rms = 0;
   for (let i = 0; i < buf.length; i++) rms += buf[i]! * buf[i]!;
   rms = Math.sqrt(rms / buf.length);
-  if (rms < 0.012) return null;
+  if (rms < MIC_MIN_RMS) return null;
   const minFreq = 65, maxFreq = 980;
   const minLag = Math.floor(sampleRate / maxFreq);
   const maxLag = Math.min(buf.length - 1, Math.floor(sampleRate / minFreq));
@@ -81,7 +82,7 @@ export function lessonMicStep(type: 'note' | 'chord', target: string, hits: numb
   }
   let rms = 0; for (let k = 0; k < time.length; k++) rms += time[k]! * time[k]!;
   rms = Math.sqrt(rms / time.length);
-  if (rms < 0.01) return { heard: null, hits: 0, success: false };
+  if (rms < MIC_MIN_RMS) return { heard: null, hits: 0, success: false };
   const res = freq ? micChroma(freq, sampleRate, fftSize) : null;
   if (!res || res.clarity < 0.42) return { heard: null, hits, success: false };
   const tScore = chordTemplateScore(res.chroma, target);

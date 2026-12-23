@@ -27,8 +27,8 @@ describe('sensibilidad del micrófono', () => {
     expect(r).not.toBeNull();
     expect(Math.abs(1200 * Math.log2(r!.freq / 110))).toBeLessThan(5);
   });
-  it('lecciones y Mi tono: una nota baja no se detecta sin ganancia y sí con ×3', () => {
-    const quiet = string(196, 0.007);
+  it('lecciones y Mi tono: una nota muy baja no se detecta sin ganancia y sí con ×3 (mismo umbral que el afinador)', () => {
+    const quiet = string(196, 0.004);
     expect(detectPitchAutocorrelation(quiet, SR)).toBeNull();
     const f = detectPitchAutocorrelation(amp(quiet, DEFAULT_MIC_GAIN), SR);
     expect(f).not.toBeNull();

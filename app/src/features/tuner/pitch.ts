@@ -2,6 +2,7 @@
 // Traslado fiel de index.html: detectPitchMPM, GUITAR_TUNINGS, getTunerPresetStrings, tunerNearestString
 // y la lógica de startTunerPitchLoop (mediana, cuerda «bloqueada», margen del verde y silencio),
 // separada del DOM para poder probarla.
+import { MIC_MIN_RMS } from '../../audio/micInput';
 import { SHARP_NOTES } from '../../music/notes';
 
 export type TunerMode = 'guitar' | 'ukulele' | 'chromatic';
@@ -61,7 +62,7 @@ export function detectPitchMPM(buf: Float32Array, sr: number, minF: number, maxF
   let rms = 0;
   for (let i = 0; i < n; i++) rms += buf[i]! * buf[i]!;
   rms = Math.sqrt(rms / n);
-  if (rms < 0.005) return null;
+  if (rms < MIC_MIN_RMS) return null;
   const maxLag = Math.min(Math.floor(sr / minF) + 2, Math.floor(n / 2));
   const minLag = Math.max(2, Math.floor(sr / maxF));
   const W = n - maxLag;
