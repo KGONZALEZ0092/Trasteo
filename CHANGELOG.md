@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Círculo de quintas dentro de su lección · 23/12/2026
+
+- La lección «El círculo de quintas» incluye el círculo interactivo de Escalas y quintas: tocar una tonalidad la marca y suena, con su tónica, relativa, armadura y sus acordes (que también suenan).
+
 ## Teoría mucho más completa: 13 lecciones nuevas · 23/12/2026
 
 - Teoría pasa de 13 a 26 lecciones: ritmo y compás, acordes de séptima, sus/add9/acordes con bajo, grados y transporte, leer tablaturas, tonalidades menores y relativas, círculo de quintas, cadencias, modos, escala de blues, notas guía, afinar de oído y armónicos, y dinámica y articulación.
