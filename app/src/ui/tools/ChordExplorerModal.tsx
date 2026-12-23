@@ -71,10 +71,11 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   // Cabecera: en «Arpegios» el diagrama es siempre de guitarra. Las formas solo se ofrecen con guitarra.
   const headInst: DiagramInstrument = tab === 'arpeggios' ? 'guitar' : instrument;
   // Suena el instrumento del diagrama (piano, ukelele y bajo con sus sonidos grabados).
-  const sound = (c: string, arp = false) => playChordAudio(c, headInst, arp);
   const voicings = useMemo(() => (headInst === 'guitar' ? getChordVoicings(chord) : []), [headInst, chord]);
   const vIdx = voicing >= voicings.length ? 0 : voicing;
   const headShape = voicings[vIdx]?.shape ?? null;
+  // La forma elegida suena con sus propias notas (al cambiar de acorde, la primera forma).
+  const sound = (c: string, arp = false, shape: number[] | null = c === chord ? headShape : null) => playChordAudio(c, headInst, arp, shape);
 
   const selectChord = (c: string) => {
     if (c !== chord) setVoicing(0);
@@ -151,7 +152,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
             </div>
             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${voicings.length}, minmax(0, 1fr))` }}>
               {voicings.map((v, i) => (
-                <button key={i} type="button" aria-pressed={i === vIdx} onClick={() => { setVoicing(i); sound(chord); }}
+                <button key={i} type="button" aria-pressed={i === vIdx} onClick={() => { setVoicing(i); sound(chord, false, v.shape); }}
                   className={`rounded-xl border-2 ${i === vIdx ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white hover:border-amber-300'} p-1.5 flex flex-col items-center transition`}>
                   <ChordDiagram key={accentKey} chord={chord} inst="guitar" compact shape={v.shape} leftHanded={prefs.leftHanded} accentKey={accentKey} />
                   <span className="text-[10px] font-bold text-stone-700 leading-tight mt-1 text-center">{tx(v.name)}</span>

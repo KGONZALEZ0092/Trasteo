@@ -99,8 +99,10 @@ const modal = { chord: 'C', idx: 0 };
 export function setModalChord(chord: string, voicingIndex = 0): void { modal.chord = chord || 'C'; modal.idx = voicingIndex; }
 
 /** playChordAudio de la app actual. */
-export function playChordAudio(chord: string, instrument: string, arpeggio = false): void {
+/** shape: la forma concreta que hay que tocar en la guitarra (p. ej. la elegida en el diccionario). */
+export function playChordAudio(chord: string, instrument: string, arpeggio = false, shape?: number[] | null): void {
   if (instrument === 'piano' || instrument === 'ukulele' || instrument === 'bass') { void playInstrumentChord(chord, instrument, arpeggio); return; }
+  if (instrument === 'guitar' && shape) { playChord(chord, shape, arpeggio); return; }
   if (instrument === 'guitar' && chord === modal.chord) {
     const vs = getChordVoicings(chord);
     const v = vs[modal.idx] ?? vs[0];
