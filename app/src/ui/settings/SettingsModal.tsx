@@ -78,7 +78,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
   return (
     <>
     <Modal open={open} onClose={onClose} labelledBy="settings-title"
-      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-xl max-h-[88vh] overflow-y-auto">
+      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-sm lg:max-w-2xl p-4 space-y-3 shadow-xl max-h-[88vh] overflow-y-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <i className="fa-solid fa-gear text-amber-600 text-sm" aria-hidden="true"></i>

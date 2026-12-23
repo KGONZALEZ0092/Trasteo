@@ -221,7 +221,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
 
   return (
     <div id="lessons-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="lessons-title" className="bg-[#FFFDF9] rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
+      <div role="dialog" aria-modal="true" aria-labelledby="lessons-title" className="bg-[#FFFDF9] rounded-2xl w-full max-w-lg lg:max-w-5xl max-h-[90vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
           <h3 className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-graduation-cap text-sky-600 mr-1.5" aria-hidden="true"></i><span id="lessons-title">{tx(title)}</span></h3>
           <button type="button" onClick={close} aria-label={tx('Cerrar')} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>

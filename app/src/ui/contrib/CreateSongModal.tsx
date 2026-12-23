@@ -168,7 +168,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
 
   const keys = KEYS.includes(d.key) ? KEYS : [...KEYS, d.key];
   return (
-    <Modal open={open} onClose={close} labelledBy="create-song-title" panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-md p-4 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+    <Modal open={open} onClose={close} labelledBy="create-song-title" panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-md lg:max-w-3xl p-4 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
           <h3 id="create-song-title" className="text-sm font-bold">{tx('Nueva canción o versión')}</h3>

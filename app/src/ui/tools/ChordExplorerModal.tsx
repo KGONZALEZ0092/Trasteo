@@ -91,7 +91,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
   return (
     <Modal open={open} onClose={onClose} labelledBy="dictTitle-heading" backdropClassName="p-3 lg:p-6"
-      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-3xl h-[86vh] p-4 flex flex-col gap-3 shadow-xl">
+      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-3xl lg:max-w-6xl h-[86vh] p-4 flex flex-col gap-3 shadow-xl">
       <div id="chord-explorer-modal" className="contents">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -110,6 +110,8 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           </button>
         </div>
 
+        <div id="explorer-body" className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-4">
+        <div id="explorer-left" className="flex flex-col gap-3 min-h-0 lg:overflow-y-auto lg:pr-1">
         {tab === 'chords' && (
           <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2">
             <div className="grid grid-cols-4 gap-1">
@@ -158,6 +160,8 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
             </div>
           </div>
         )}
+        </div>
+        <div id="explorer-right" className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
 
         {tab === 'chords' && (
           <div id="explorer-quality" className="flex flex-wrap gap-1 pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
@@ -170,7 +174,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           </div>
         )}
         {tab === 'chords' && (
-          <div id="explorer-chords-grid" className={`flex-1 overflow-y-auto pr-0.5 grid ${GRID[density]} content-start`}>
+          <div id="explorer-chords-grid" className={`lg:flex-1 lg:overflow-y-auto pr-0.5 grid ${GRID[density]} content-start`}>
             {explorerChordList(quality).map((ch) => (
               <button key={ch} type="button" aria-pressed={ch === chord} onClick={() => selectChord(ch)}
                 className={`p-2 rounded-xl border cursor-pointer flex flex-col items-center ${ch === chord ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}`}>
@@ -182,7 +186,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         )}
 
         {tab === 'arpeggios' && (
-          <div id="explorer-arpeggios-panel" className="flex-1 overflow-y-auto pr-0.5 space-y-2.5">
+          <div id="explorer-arpeggios-panel" className="lg:flex-1 lg:overflow-y-auto pr-0.5 space-y-2.5">
             <ToneSelect value={gtr} onChange={(t) => { setGtr(t); saveTone(t); stopGuitar(); }} tx={tx} />
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1 shrink-0">{tx('Acorde base:')}</span>
@@ -225,6 +229,8 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
             ))}
           </div>
         )}
+        </div>
+        </div>
       </div>
     </Modal>
   );
