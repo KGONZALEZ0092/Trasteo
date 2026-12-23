@@ -136,6 +136,9 @@
         .song-seg-line .seg { display: inline-flex; flex-direction: column; min-width: 0; }
         .song-seg-line .seg-ch { white-space: pre; padding-right: 0.35em; line-height: 1.35; }
         .song-seg-line .seg-ly { white-space: pre; margin-bottom: 0; }
+        /* Acorde más ancho que su trozo de palabra: el hueco se une con una raya fina para que la palabra se lea entera */
+        .song-seg-line .seg-mid .seg-ly { display: flex; }
+        .song-seg-line .seg-mid .seg-ly::after { content: ''; flex: 1 1 0; height: 1px; align-self: center; background: currentColor; opacity: 0.3; }
         /* ===== Modo claro: cabecera y barra inferior claras (en modo oscuro siguen negras) ===== */
         body:not(.dark-mode) .app-bar { background: #FFFDF9 !important; color: #1c1917 !important; border-color: #E6DEC8 !important; box-shadow: 0 1px 0 rgba(120,100,60,0.04); }
         body:not(.dark-mode) .app-bar .bg-zinc-900,

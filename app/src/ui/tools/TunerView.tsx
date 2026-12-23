@@ -39,8 +39,8 @@ export function TunerView({ onBack }: { onBack(): void }) {
   const strings = useMemo(() => presetStrings(mode, tuning, refA), [mode, tuning, refA]);
 
   const idleText = useCallback(() => t('tunerReady')
-    + (mode === 'guitar' && tuning !== 'standard' ? ' · Afinación: ' + (GUITAR_TUNINGS[tuning]?.name ?? '') : '')
-    + (refA !== 440 ? ` · La = ${refA} Hz` : ''), [t, mode, tuning, refA]);
+    + (mode === 'guitar' && tuning !== 'standard' ? ` · ${tx('Afinación')}: ` + tx(GUITAR_TUNINGS[tuning]?.name ?? '') : '')
+    + (refA !== 440 ? ` · ${tx(`La = ${refA} Hz`)}` : ''), [t, tx, mode, tuning, refA]);
   const [gauge, setGauge] = useState<Gauge>(() => ({ note: '--', freq: 0, cents: 0, status: '', reference: false }));
 
   // ---- Aguja (setTunerNeedle) ----

@@ -30,7 +30,7 @@ describe('layoutSong', () => {
     expect(tk).toEqual({ key: 'Dm', flats: true });
     const { uniqueChords } = M.layoutSong('[Am]uno [F]dos [E7]tres [C#m]cuatro', { shift: 5, flats: tk.flats, easy: false });
     expect(uniqueChords).toEqual(['Dm', 'Bb', 'A7', 'Gbm']);
-    expect(M.layoutSong('[Am7]uno [Bm7b5]dos [Cmaj7]tres', { shift: 0, flats: false, easy: true }).uniqueChords).toEqual(['Am', 'C']);
+    expect(M.layoutSong('[Am7]uno [Bm7b5]dos [Cmaj7]tres', { shift: 0, flats: false, easy: true }).uniqueChords).toEqual(['Am', 'Bm', 'C']);
   });
 
   it('transpone los trastes de las tablaturas', () => {
@@ -64,8 +64,9 @@ describe('layoutSong', () => {
     }
   });
 
-  it('limitación heredada documentada: la vista no reconoce [Bm7b5], [C°] ni [F#m7(b5)] y los deja como texto', () => {
-    const { lines } = M.layoutSong('[Bm7b5]uno [C°]dos [F#m7(b5)]tres', { shift: 0, flats: false, easy: false });
-    expect(lines[0]).toEqual({ kind: 'text', index: 0, text: '[Bm7b5]uno [C°]dos [F#m7(b5)]tres' });
+  it('reconoce acordes compuestos ([Bmsus2], [Bm7b5], [C°], [F#m7(b5)]) en vez de dejarlos como texto', () => {
+    const l = M.layoutSong('infiern[Bmsus2]o [Bm7b5]uno [C°]dos [F#m7(b5)]tres', { shift: 0, flats: false, easy: false }).lines[0]!;
+    expect(l.kind).toBe('chords');
+    expect(l.kind === 'chords' && l.chords).toEqual(['Bmsus2', 'Bm7b5', 'C°', 'F#m7(b5)']);
   });
 });

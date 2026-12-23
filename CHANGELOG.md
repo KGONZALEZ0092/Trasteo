@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## Traducciones completas y fallos del informe de QA · 23/12/2026
+- 330 textos que solo existían en inglés y español, traducidos al francés, alemán, italiano, portugués, japonés, coreano, chino y árabe (días restantes del reto semanal, afinador, looper, juegos, perfil, avisos…).
+- Traducidos también: precios del PRO (con el formato de cada idioma), nombres de afinaciones y «La = 441 Hz», sensibilidad «Alta», leyenda del Héroe del Mástil, nombre del juego Dos manos, calentamiento de la rutina, compases flamencos, botón de desplazamiento automático, etiqueta «GRATIS» en italiano y título de la pestaña del navegador.
+- Las canciones reconocen acordes compuestos como [Bmsus2], [Bm7b5], [C°] o [F#m7(b5)]; antes salían como texto entre corchetes.
+- Cuando un acorde es más ancho que su trozo de palabra, el hueco se une con una raya fina para que la palabra se lea entera.
+- Crear un setlist desde «Añadir a setlist» avisa y cierra la ventana, igual que al marcar uno existente.
+- En el ordenador la app es algo más ancha en pantallas grandes y el buscador muestra el texto completo.
+
 ## Más traducciones · 23/12/2026
 
 - Círculo de quintas: «Armadura», «Rel. Menor/Mayor» y los papeles de los acordes (Relativo, Segundo, Tercero, Sexto, Subdom., Domin.) traducidos a los 9 idiomas.

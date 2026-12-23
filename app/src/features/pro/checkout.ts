@@ -3,6 +3,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const PRO_PRICES = { monthly: '2,99 €/mes', yearly: '19,99 €/año', yearlyNote: 'ahorras un 44%' };
+/** Precio en el formato del idioma (2,99 € / €2.99) seguido del periodo traducido. */
+export function proPrice(plan: 'monthly' | 'yearly', lang: string, tx: (s: string) => string): string {
+  const amount = new Intl.NumberFormat(lang || 'es', { style: 'currency', currency: 'EUR' }).format(plan === 'monthly' ? 2.99 : 19.99);
+  return amount + tx(plan === 'monthly' ? '/mes' : '/año');
+}
 /** En la app de Google Play solo se puede cobrar con Google Play Billing (igual que TRASTEO_PLAY_EXTERNAL_PAYMENTS). */
 export const PLAY_EXTERNAL_PAYMENTS = false;
 export function isInPlayStoreApp(): boolean {

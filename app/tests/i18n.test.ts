@@ -30,12 +30,15 @@ const spanishTexts = [...new Set([...Object.keys(L.UI_EN), ...Object.values(L.UI
     'Cuenta — Ajustes', 'Ajustes: Cuenta', '· Ajustes', 'Llevas 12 días', 'Texto que no existe', '  Ajustes  ', '', '3 de 5', 'Nivel 2 · 30 min',
   ]);
 
+// Claves corregidas a propósito respecto a la app clásica (allí estaban en español).
+const FIXED: Record<string, Record<string, string>> = { it: { proFreeLabel: 'GRATUITO' } };
+
 describe('idiomas · equivalencia con index.html (o mejor)', () => {
   for (const { code } of LANGUAGES) {
     it(`${code}: t(clave) y textos fijos`, async () => {
       const tr = await loadLanguage(code);
       L.setLang(code);
-      for (const k of allKeys) expect(tr.t(k), k).toBe(L.t(k));
+      for (const k of allKeys) expect(tr.t(k), k).toBe(FIXED[code]?.[k] ?? L.t(k));
       if (code === 'es') {
         for (const s of spanishTexts) expect(tr.tx(s)).toBe(s);
         return;

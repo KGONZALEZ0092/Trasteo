@@ -383,7 +383,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
               </select>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="hidden sm:inline text-[8px] font-mono text-zinc-400 whitespace-nowrap">↓Baja ↑Sube ✕Golpe ♩Bajo</span>
+              <span className="hidden sm:inline text-[8px] font-mono text-zinc-400 whitespace-nowrap">{tx('↓Baja ↑Sube ✕Golpe ♩Bajo')}</span>
               {!practiced && <div id="gh-rhythm-preview" className="font-mono text-[10px] font-extrabold tracking-wider text-emerald-300">{strumPreview(cfg)}</div>}
               {practiced && <button type="button" id="gh-pattern-toggle" onClick={() => togglePattern()} aria-pressed={showPattern} className="px-2 py-0.5 rounded-md bg-amber-500 text-zinc-950 font-extrabold text-[10px]"><i className="fa-solid fa-table-cells mr-1" aria-hidden="true"></i>{tx(showPattern ? 'Ocultar patrón' : 'Ver patrón')}</button>}
             </div>
