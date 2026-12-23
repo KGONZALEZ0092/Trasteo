@@ -26,7 +26,7 @@ describe('cuerda pulsada', () => {
     }
   });
 
-  it('en los 61 ritmos con acordes, los acordes se oyen en un móvil sin subir el volumen', () => {
+  it('en los 68 ritmos con acordes, los acordes se oyen en un móvil sin subir el volumen', () => {
     const phone = (x: Float32Array) => biquad('hp', 800, 0.707)(biquad('hp', 800, 0.707)(x));
     let n = 0;
     for (const r of RHYTHM_LIBRARY) {
@@ -57,6 +57,6 @@ describe('cuerda pulsada', () => {
       expect(rms(ks) / rms(tri), r.id).toBeLessThan(1.25);           // volumen total parecido al de antes
       expect(peak(ks.map((v, i) => v + dr[i]!)), r.id).toBeLessThan(0.9); // sin saturar
     }
-    expect(n).toBe(61);
+    expect(n).toBe(68);
   }, 90_000);
 });
