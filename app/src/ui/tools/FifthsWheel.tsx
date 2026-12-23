@@ -19,9 +19,9 @@ export function FifthsWheel() {
   const show = (n: string) => formatChordDisplay(n, prefs.notation);
   const sound = (ch: string) => playChordAudio(ch, 'guitar');
   const info = fifthsInfo(root, mode);
-  const svg = useMemo(() => ({ __html: fifthsWheelSvg(root, mode, prefs.notation, ACCENT) }),
+  const svg = useMemo(() => ({ __html: fifthsWheelSvg(root, mode, prefs.notation, ACCENT, tx('Armadura')) }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [root, mode, prefs.notation, prefs.accentTheme, dark]);
+    [root, mode, prefs.notation, prefs.accentTheme, dark, tx]);
   const onClick = (e: React.MouseEvent) => {
     const key = (e.target as Element).closest('[data-key]')?.getAttribute('data-key');
     if (!key) return;
