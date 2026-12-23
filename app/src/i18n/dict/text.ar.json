@@ -1555,5 +1555,19 @@
  "Remate": "ختمة",
  "Sencilla": "بسيطة",
  "Simplificado": "مبسّط",
- "Skank abajo": "سكانك لأسفل"
+ "Skank abajo": "سكانك لأسفل",
+ "Relativo": "النسبي",
+ "Segundo": "الثاني",
+ "Tercero": "الثالث",
+ "Sexto": "السادس",
+ "Subdom.": "تحت المسيطر",
+ "Domin.": "المسيطر",
+ "Rel. Mayor": "النسبي الكبير",
+ "Rel. Menor": "النسبي الصغير",
+ "Armadura": "الدليل",
+ "Me escucha": "يستمع إليّ",
+ "@tu_usuario": "@اسم_المستخدم",
+ "Nivel {n} de {n} · {n} opciones": "المستوى {n} من {n} · {n} خيارات",
+ "Reiniciar marcador": "إعادة ضبط النتيجة",
+ "Balada lenta a tempo": "بالاد بطيئة على الإيقاع"
 }

@@ -209,7 +209,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                     <select id="profile-edit-hand" value={eHand} onChange={(e) => setEHand(e.target.value)} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1"><option value="right">{tx('Diestro')}</option><option value="left">{tx('Zurdo')}</option></select>
                   </label>
                   <label className="col-span-2 space-y-0.5"><span className="text-[10px] font-bold text-stone-500">{tx('Usuario de Instagram (opcional)')}</span>
-                    <input id="profile-edit-instagram" type="text" maxLength={60} value={eIg} onChange={(e) => setEIg(e.target.value)} placeholder="@tu_usuario" autoCapitalize="off" className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1" />
+                    <input id="profile-edit-instagram" type="text" maxLength={60} value={eIg} onChange={(e) => setEIg(e.target.value)} placeholder={tx('@tu_usuario')} autoCapitalize="off" className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1" />
                   </label>
                 </div>
                 <button type="button" id="profile-save" onClick={saveProfile} className="mt-2 w-full py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold">{tx('Guardar')}</button>

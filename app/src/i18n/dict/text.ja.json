@@ -1555,5 +1555,19 @@
  "Remate": "締め",
  "Sencilla": "シンプル",
  "Simplificado": "簡略版",
- "Skank abajo": "ダウン・スカンク"
+ "Skank abajo": "ダウン・スカンク",
+ "Relativo": "平行調",
+ "Segundo": "2度",
+ "Tercero": "3度",
+ "Sexto": "6度",
+ "Subdom.": "下属",
+ "Domin.": "属",
+ "Rel. Mayor": "平行長調",
+ "Rel. Menor": "平行短調",
+ "Armadura": "調号",
+ "Me escucha": "聴き取り",
+ "@tu_usuario": "@ユーザー名",
+ "Nivel {n} de {n} · {n} opciones": "レベル {n}/{n}・選択肢 {n}",
+ "Reiniciar marcador": "スコアをリセット",
+ "Balada lenta a tempo": "スローバラードをテンポ通りに"
 }

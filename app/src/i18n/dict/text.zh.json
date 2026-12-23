@@ -1555,5 +1555,19 @@
  "Remate": "收尾",
  "Sencilla": "简单",
  "Simplificado": "简化",
- "Skank abajo": "向下 skank"
+ "Skank abajo": "向下 skank",
+ "Relativo": "关系调",
+ "Segundo": "二级",
+ "Tercero": "三级",
+ "Sexto": "六级",
+ "Subdom.": "下属",
+ "Domin.": "属",
+ "Rel. Mayor": "关系大调",
+ "Rel. Menor": "关系小调",
+ "Armadura": "调号",
+ "Me escucha": "听我弹",
+ "@tu_usuario": "@你的用户名",
+ "Nivel {n} de {n} · {n} opciones": "等级 {n}/{n} · {n} 个选项",
+ "Reiniciar marcador": "重置分数",
+ "Balada lenta a tempo": "慢板抒情曲跟上节拍"
 }
