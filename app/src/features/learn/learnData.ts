@@ -149,6 +149,21 @@ export const LESSONS: Lesson[] = [
         mic: { type: 'chord', target: 'F', label: 'Toca un F con cejilla en el traste 1' }
     },
     {
+        id: 'caged', v3: true, title: 'El sistema CAGED: un acorde en todo el mástil', icon: 'fa-layer-group',
+        body: [
+            'Con solo <b>cinco formas abiertas</b> que ya conoces, <b>C, A, G, E y D</b>, puedes tocar cualquier acorde mayor en <b>cinco sitios distintos</b> del mástil. Sus iniciales en ese orden forman la palabra <b>CAGED</b>, que es también el orden en que aparecen al subir por el mástil.',
+            '<b>La idea:</b> cada forma abierta se convierte en una forma móvil si pones una cejilla (con el dedo) en el lugar de las cuerdas al aire. La <b>forma de La</b> con cejilla en el traste 3 ya no es La: es <b>Do</b>. La <b>forma de Mi</b> con cejilla en el traste 8 también es <b>Do</b>.',
+            '<b>Las cinco formas de Do, en orden:</b> forma de <b>Do</b> abierta (trastes 0 a 3) → forma de <b>La</b> (cejilla en el 3) → forma de <b>Sol</b> (trastes 5 a 8) → forma de <b>Mi</b> (cejilla en el 8) → forma de <b>Re</b> (trastes 10 a 13). Después de la forma de Re vuelve a empezar la de Do, una octava más arriba (traste 12).',
+            '<b>Se encadenan:</b> cada forma comparte notas con la siguiente, así que nunca hay huecos. En el mástil de abajo están todas las notas de Do mayor (Do, Mi y Sol) desde el traste 0 hasta el 12; cada grupo de notas juntas es una de las cinco formas.',
+            '<b>Para cualquier acorde:</b> busca su nota base en la 6ª cuerda (forma de Mi), en la 5ª (forma de La) o en la 4ª (forma de Re). Para Re mayor: forma de Re abierta, forma de Do en el traste 2, forma de La en el 5, forma de Sol en el 7 y forma de Mi en el 10.',
+            '<b>Cómo practicarlo:</b> elige un acorde (empieza por Do) y tócalo en las cinco formas subiendo por el mástil y luego bajando. Después haz lo mismo con Sol y con Re. Las formas de Sol y de Do móviles cuestan más: de momento basta con tocar sus 3 o 4 cuerdas agudas.'
+        ],
+        board: { from: 0, to: 12, pcs: [0, 4, 7], root: 0 },
+        listenChords: [{ label: 'C (forma de Do)', chord: 'C' }, { label: 'A (forma de La)', chord: 'A' }, { label: 'G (forma de Sol)', chord: 'G' }, { label: 'E (forma de Mi)', chord: 'E' }, { label: 'D (forma de Re)', chord: 'D' }],
+        quiz: { q: 'Tocas la forma de La con cejilla en el traste 3. ¿Qué acorde suena?', options: ['A', 'C', 'G'], answer: 1, explain: 'La forma de La tiene la nota base en la 5ª cuerda: en el traste 3 de la 5ª está Do (C).' },
+        mic: { type: 'chord', target: 'C', label: 'Toca un C en cualquiera de sus cinco formas' }
+    },
+    {
         id: 'pentatonica', title: 'La pentatónica para improvisar', icon: 'fa-wand-magic-sparkles',
         body: [
             'La <b>pentatónica</b> es una escala de solo cinco notas que casi nunca suena mal: perfecta para tus primeros solos.',
@@ -295,6 +310,20 @@ export const LESSONS_EN: Record<string, LessonEn> = {
         ],
         quiz: { q: 'Which note is NOT in the A minor pentatonic?', options: ['D', 'F', 'G'], explain: 'The A minor pentatonic is A, C, D, E and G. F is left out.' },
         mic: 'Play a D inside the box (string 5, fret 5)'
+    },
+    caged: {
+        title: 'The CAGED system: one chord all over the neck',
+        body: [
+            'With just <b>five open shapes</b> you already know, <b>C, A, G, E and D</b>, you can play any major chord in <b>five different places</b> on the neck. Their initials in that order spell <b>CAGED</b>, which is also the order they appear in as you move up the neck.',
+            '<b>The idea:</b> each open shape becomes a movable shape when you put a barre (with your finger) where the open strings were. The <b>A shape</b> barred at fret 3 is no longer A: it is <b>C</b>. The <b>E shape</b> barred at fret 8 is also <b>C</b>.',
+            '<b>The five shapes of C, in order:</b> open <b>C</b> shape (frets 0 to 3) → <b>A</b> shape (barre at 3) → <b>G</b> shape (frets 5 to 8) → <b>E</b> shape (barre at 8) → <b>D</b> shape (frets 10 to 13). After the D shape, the C shape starts again an octave higher (fret 12).',
+            '<b>They link up:</b> each shape shares notes with the next one, so there are never any gaps. The neck below shows every note of C major (C, E and G) from fret 0 to 12; each cluster of notes is one of the five shapes.',
+            '<b>For any chord:</b> find its root on the 6th string (E shape), the 5th (A shape) or the 4th (D shape). For D major: open D shape, C shape at fret 2, A shape at 5, G shape at 7 and E shape at 10.',
+            '<b>How to practise:</b> pick a chord (start with C) and play it in all five shapes going up the neck and then back down. Then do the same with G and D. The movable G and C shapes are harder: for now, playing their top 3 or 4 strings is enough.'
+        ],
+        quiz: { q: 'You play the A shape with a barre at fret 3. Which chord sounds?', options: ['A', 'C', 'G'], explain: 'The A shape has its root on the 5th string: fret 3 of the 5th string is C.' },
+        mic: 'Play a C in any of its five shapes',
+        listenChords: ['C (C shape)', 'A (A shape)', 'G (G shape)', 'E (E shape)', 'D (D shape)']
     },
     barre: {
         title: 'Barre chords: the finger as a capo',
