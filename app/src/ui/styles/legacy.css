@@ -958,3 +958,21 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
             #instrument-tabs { gap: 4px !important; }
             #instrument-tabs .inst-btn, #instrument-tabs + div button { font-size: 12px !important; }
         }
+
+        /* Móvil: los controles de la canción fluyen juntos y pegados (sin huecos entre filas), con botones más bajos. */
+        @media (max-width: 1023px) {
+            #song-ctl-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+            #song-ctl-flow > * + * { margin-top: 0 !important; }
+            #song-ctl-flow .ctl-row { display: contents; }
+            #song-controls-bar.ctl-collapsed #song-ctl-flow { display: none; }
+            #song-ctl-flow #instrument-tabs { flex: 1 1 100%; gap: 4px; }
+            #song-ctl-flow > .ctl-row > div, #song-ctl-flow > .ctl-row > button { margin: 0 !important; }
+            #song-controls-bar button { min-height: 28px; min-width: 28px; padding-left: 6px; padding-right: 6px; }
+            #song-controls-bar #instrument-tabs .inst-btn { min-height: 30px; }
+            #song-controls-bar { padding: 4px 6px; }
+            #song-controls-mini button { min-height: 30px; }
+        }
+        @media (max-width: 1023px) {
+            #song-ctl-flow .ctl-row > div.border > button { min-height: 24px; min-width: 22px; padding-left: 4px; padding-right: 4px; }
+            #song-ctl-flow .ctl-row > div.border { min-height: 28px; }
+        }
