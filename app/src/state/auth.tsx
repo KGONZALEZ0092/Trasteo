@@ -39,6 +39,10 @@ interface AuthApi {
   isPro: boolean;
   /** Suscripción del servidor (plan, fin del periodo), para «Gestionar suscripción». */
   subscription: ProSubscription | null;
+  /** Se abrió el enlace del correo para cambiar la contraseña: hay que pedir la nueva. */
+  recovery: boolean;
+  updatePassword(password: string): Promise<boolean>;
+  clearRecovery(): void;
   /** Vuelve a leer la suscripción; devuelve si es PRO. */
   refreshPro(): Promise<boolean>;
   /** Este dispositivo es de pruebas (?modo-pruebas=1): Ajustes muestra el interruptor del PRO. */
@@ -118,10 +122,17 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
       try { cameFromOAuth = sessionStorage.getItem('trasteo_oauth_pending') === '1'; sessionStorage.removeItem('trasteo_oauth_pending'); } catch { /* sin sessionStorage */ }
       if (data.session?.user && cameFromOAuth) setWelcome(displayNameOf(data.session.user));
     }, () => { if (alive) apply(null); });
-    const { data: sub } = sb.auth.onAuthStateChange((_event, session) => apply(session));
+    const { data: sub } = sb.auth.onAuthStateChange((event, session) => { apply(session); if (event === 'PASSWORD_RECOVERY') setRecovery(true); });
     return () => { alive = false; sub.subscription.unsubscribe(); };
   }, [sb, apply]);
 
+  const [recovery, setRecovery] = useState(() => typeof location !== 'undefined' && /(^|[#&])type=recovery(&|$)/.test(location.hash));
+  const clearRecovery = useCallback(() => setRecovery(false), []);
+  const updatePassword = useCallback(async (password: string) => {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) { toast(tx(authErrorMessage(error.message))); return false; }
+    setRecovery(false); toast(tx('Contraseña cambiada')); return true;
+  }, [sb, toast, tx]);
   const [subscription, setSubscription] = useState<ProSubscription | null>(null);
   const userId = user?.id;
   const refreshPro = useCallback(async () => {
@@ -208,8 +219,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
 
   const clearWelcome = useCallback(() => setWelcome(null), [setWelcome]);
 
-  const api = useMemo<AuthApi>(() => ({ user, isPro, subscription, refreshPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
-    [user, isPro, subscription, refreshPro, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
+  const api = useMemo<AuthApi>(() => ({ user, isPro, subscription, refreshPro, recovery, updatePassword, clearRecovery, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, deleteAccount: removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome }),
+    [user, isPro, subscription, refreshPro, recovery, updatePassword, clearRecovery, testDevice, testPro, setTestPro, markTestDevice, signInWithPassword, signUp, signInWithGoogle, resetPassword, signOut, removeAccount, welcome, clearWelcome, welcomeStreak, showStreakInWelcome]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

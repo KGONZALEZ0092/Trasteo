@@ -36,3 +36,35 @@ export function shareSetlist(name: string, items: { song: Song; version: SongVer
   const songs = items.map((i) => songItem(i.song, i.version));
   return build('setlist', `Setlist: ${name}`, `${name} · ${songs.length} canciones`, { setlistName: name, songs }, appUrl);
 }
+
+// ---------- Recibir lo compartido (decodeShareToken / processIncomingShareToken de la clásica) ----------
+export function decodeShareToken(token: string): Record<string, unknown> | null {
+  try {
+    let b64 = String(token || '').trim().replace(/^TRASTEO:/i, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const v = JSON.parse(new TextDecoder().decode(bytes));
+    return v && typeof v === 'object' && typeof v.kind === 'string' ? v : null;
+  } catch { return null; }
+}
+export interface SharedSongItem { title?: string; artist?: string; key?: string; tags?: unknown; content?: string }
+const norm = (s: unknown) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** La canción del cancionero que es la misma (mismo título y, si lo hay, mismo artista). */
+export function findSharedSong(item: SharedSongItem, songs: Song[]): Song | undefined {
+  const t = norm(item.title), a = norm(item.artist);
+  return songs.find((s) => norm(s.title) === t && (!a || norm(s.artist) === a));
+}
+export function songFromShared(item: SharedSongItem): Song | null {
+  if (!item || !item.title || !item.content) return null;
+  const key = item.key || 'C';
+  return { id: 'shared-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), slug: '', url: '', title: String(item.title), artist: item.artist || 'Compartida',
+    submittedBy: '', submittedById: null, key, content: String(item.content), tags: Array.isArray(item.tags) ? item.tags.slice(0, 6).map(String) : [],
+    versions: [{ id: 'v-1', label: 'Compartida', key, content: String(item.content), votes: {} }] };
+}
+/** Enlace ?cancion=<slug>: la ruta de la canción (slug o la de su dirección) o su id. */
+export function songBySlug(slug: string, songs: Song[]): Song | undefined {
+  const clean = slug.replace(/^\/+|\/+$/g, '');
+  const slugOf = (s: Song) => { try { return s.slug || (s.url ? new URL(s.url).pathname.replace(/^\/+|\/+$/g, '') : ''); } catch { return s.slug || ''; } };
+  return clean ? songs.find((s) => slugOf(s) === clean || String(s.id) === clean) : undefined;
+}

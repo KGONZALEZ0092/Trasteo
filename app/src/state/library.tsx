@@ -58,6 +58,8 @@ interface LibraryApi {
   addVersion(songId: string | number, version: SongVersion): void;
   /** Comparte una setlist con el grupo (shared_setlists): devuelve el código o un mensaje de error. */
   shareWithGroup(id: string): Promise<{ code?: string; error?: string }>;
+  /** Guarda en el dispositivo canciones que no están en el cancionero (compartidas, de copias de seguridad…). */
+  keepLocalSongs(list: Song[]): void;
   /** Se une a un setlist de grupo con su código (RPC join_shared_setlist). */
   joinGroup(code: string): Promise<{ id?: string; name?: string; error?: string }>;
 }
@@ -268,6 +270,16 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
       return next;
     });
   }, []);
+  const keepLocalSongs = useCallback((list: Song[]) => {
+    setGroupSongs((cur) => {
+      const have = new Set([...songsRef.current, ...cur].map((s) => String(s.id)));
+      const add = list.filter((s) => !have.has(String(s.id)));
+      if (!add.length) return cur;
+      const next = [...cur, ...add];
+      try { localStorage.setItem(GROUP_SONGS_KEY, JSON.stringify(next)); } catch { /* lleno */ }
+      return next;
+    });
+  }, []);
   const applyRemote = useCallback((row: SharedRow, notify: boolean, force = false): string | null => {
     const cur = store.readSetlists();
     let idx = cur.findIndex((s) => s.shared?.remoteId === row.id);
@@ -406,8 +418,8 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup }),
-    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup]);
+  const api = useMemo(() => ({ songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup, keepLocalSongs }),
+    [songs, status, reload, favorites, toggleFavorite, stats, recordOpened, setlists, updateSetlists, setSongTags, notes, setNote, syncNow, voterKey, voteVersion, addSong, addVersion, shareWithGroup, joinGroup, keepLocalSongs]);
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 

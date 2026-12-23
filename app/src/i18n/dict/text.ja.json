@@ -1295,5 +1295,13 @@
  "hasta el": "まで：",
  "mensual": "月額",
  "se renueva el": "次回更新日：",
- "¡Gracias! Activando tu PRO…": "ありがとうございます！PROを有効化中…"
+ "¡Gracias! Activando tu PRO…": "ありがとうございます！PROを有効化中…",
+ "El enlace compartido no es válido": "共有リンクが無効です",
+ "No encuentro esa canción": "その曲が見つかりません",
+ "Contraseña cambiada": "パスワードを変更しました",
+ "Las contraseñas no coinciden": "パスワードが一致しません",
+ "Elige tu contraseña nueva": "新しいパスワードを決めてください",
+ "Contraseña nueva": "新しいパスワード",
+ "Repite la contraseña": "パスワードをもう一度",
+ "Guardar contraseña": "パスワードを保存"
 }

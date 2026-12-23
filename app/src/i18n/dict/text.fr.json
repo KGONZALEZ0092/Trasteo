@@ -1295,5 +1295,13 @@
  "hasta el": "jusqu'au",
  "mensual": "mensuel",
  "se renueva el": "renouvellement le",
- "¡Gracias! Activando tu PRO…": "Merci ! Activation de ton PRO…"
+ "¡Gracias! Activando tu PRO…": "Merci ! Activation de ton PRO…",
+ "El enlace compartido no es válido": "Le lien partagé n'est pas valide",
+ "No encuentro esa canción": "Je ne trouve pas cette chanson",
+ "Contraseña cambiada": "Mot de passe modifié",
+ "Las contraseñas no coinciden": "Les mots de passe ne correspondent pas",
+ "Elige tu contraseña nueva": "Choisis ton nouveau mot de passe",
+ "Contraseña nueva": "Nouveau mot de passe",
+ "Repite la contraseña": "Répète le mot de passe",
+ "Guardar contraseña": "Enregistrer le mot de passe"
 }
