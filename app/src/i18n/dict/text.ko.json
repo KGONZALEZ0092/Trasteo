@@ -1503,5 +1503,11 @@
  "PERFECTO": "퍼펙트",
  "PRONTO": "빠름",
  "TARDE": "늦음",
- "FALLO": "미스"
+ "FALLO": "미스",
+ "Séptima": "7도",
+ "Lección {n} de {n}": "레슨 {n} / {n}",
+ "🔥 Racha de {n} día · +{n} puntos": "🔥 {n}일 연속 · +{n}점",
+ "🔥 Racha de {n} días · +{n} puntos": "🔥 {n}일 연속 · +{n}점",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus semana!": "🔥 {n}일 연속 · +{n}점 · 주간 보너스!",
+ "🔥 Racha de {n} días · +{n} puntos · ¡bonus mes!": "🔥 {n}일 연속 · +{n}점 · 월간 보너스!"
 }

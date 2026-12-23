@@ -309,6 +309,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
                       <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: accentHex(600) }}></span>{tx('Raíz')}</span>
                       {roles.third && <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1 bg-sky-600"></span>{tx('Tercera')}</span>}
                       {roles.fifth && <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1 bg-emerald-600"></span>{tx('Quinta')}</span>}
+                      {roles.seventh && <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1 bg-purple-600"></span>{tx('Séptima')}</span>}
                       <span>{tx('Toca el mástil para oír cada nota')}</span>
                     </div>
                   </>
