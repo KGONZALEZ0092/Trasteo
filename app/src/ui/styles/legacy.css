@@ -997,3 +997,8 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
         .streak-fire-pop { position: absolute; left: 50%; top: 38%; z-index: 40; transform: translate(-50%, -50%); pointer-events: none; font-weight: 800; font-size: 1.6rem; color: #fde047; text-shadow: 0 0 12px rgba(255,120,0,0.95), 0 0 26px rgba(255,60,0,0.7); animation: streak-pop 1.2s ease-out forwards; white-space: nowrap; }
         @keyframes streak-pop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 70% { opacity: 1; transform: translate(-50%, -60%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -90%) scale(0.95); } }
         @media (prefers-reduced-motion: reduce) { .streak-fire::before, .streak-fire::after, .streak-fire-pop { animation: none; } }
+
+        /* Toda la app se comporta como una app nativa: sin seleccionar texto ni menú de copiar al mantener pulsado.
+           Los campos donde se escribe (buscador, editores, formularios) siguen permitiendo seleccionar y pegar. */
+        html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        input, textarea, select, [contenteditable="true"], [contenteditable=""] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }

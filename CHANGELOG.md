@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Sin selección de texto en toda la app · 23/12/2026
+- Como en una app nativa: no se selecciona texto ni sale el menú de copiar al mantener pulsado. Los campos donde se escribe siguen funcionando con normalidad.
+
 ## Héroe del Mástil: modo práctica, tempo que sube solo y puntos débiles · 23/12/2026
 - Modo práctica: el juego se para en el primer golpe de cada acorde nuevo («Para seguir, toca: G») y sigue cuando lo tocas, sin fallos por tiempo.
 - Tempo que sube solo: empieza 30 BPM por debajo y sube 5 BPM cada 4 compases sin fallos, hasta el tempo elegido.
