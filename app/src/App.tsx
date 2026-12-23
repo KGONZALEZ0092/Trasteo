@@ -214,7 +214,11 @@ function Shell() {
       if (v === 'componer') { setComposerOpen(true); return true; }
       if (v === 'ranking-semana') { setProfile({ tab: 'ranking', kind: 'weekly' }); return true; }
       const GOAL = 'Meta: al menos 20 golpes con un 65% de precisión';
-      if (v === 'mastil') { openMastil(); return true; }
+      if (v === 'mastil' || v === 'salto') { openMastil(); return true; }
+      if (v === 'ajustes') { setSettingsOpen(true); return true; }
+      if (v === 'cuenta') { setAccountOpen(true); return true; }
+      if (v === 'peticiones') { setRequestsOpen(true); return true; }
+      if (v === 'setlists') { setTab('setlists'); toList(); return true; }
       const reto = /^reto-mastil-([a-z0-9]+)$/.exec(v);
       if (reto) {
         if (weeklyState(store.readScores(), new Date()).done['mastil:' + reto[1]]) { toast(tr.tx('Esta prueba ya está superada')); return true; }
