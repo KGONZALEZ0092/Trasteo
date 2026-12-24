@@ -1002,3 +1002,6 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
            Los campos donde se escribe (buscador, editores, formularios) siguen permitiendo seleccionar y pegar. */
         html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         input, textarea, select, [contenteditable="true"], [contenteditable=""] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+        /* Logo «TRASTEO» en Comfortaa (redonda, sin estrechar). Colores y brillo, los de siempre. */
+        .brand-title { font-family: 'Comfortaa', 'Syne', sans-serif; font-weight: 700; font-stretch: normal; letter-spacing: 0.06em; transform: none; padding-right: 0.06em; margin-right: 0; }
