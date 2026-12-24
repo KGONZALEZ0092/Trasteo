@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Juegos a pantalla completa sin desplazarse · 24/12/2026
+- Héroe del Mástil, Dos manos y Eco rítmico ocupan exactamente la ventana (también con las barras del navegador del móvil): la pista se encoge o crece y el botón «Empezar» queda siempre a la vista, sin desplazarse.
+
 ## Juegos sin la barra inferior · 24/12/2026
 - Al abrir el Héroe del Mástil, Eco rítmico o Dos manos se oculta la barra de navegación de abajo; la pista ocupa ese espacio. Se sale con la flecha de arriba.
 
