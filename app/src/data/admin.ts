@@ -1,0 +1,57 @@
+// Administración: denuncias y canciones ocultas. Todo lo que cambia datos pasa por funciones del servidor
+// (admin_set_song_hidden, admin_resolve_report) que comprueban que quien llama es administrador
+// (supabase/migrations/20261224120000_admin_moderacion.sql). La app no tiene ninguna clave especial.
+import { getSupabase } from './supabase';
+
+export interface AdminReport { id: string; song_id: string | null; reason: string | null; details: string | null; contact: string | null; created_at?: string | null; resolved_at?: string | null; resolution?: string | null }
+export interface AdminSong { id: string; title: string; artist: string; hidden: boolean }
+
+const msg = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : String(e));
+
+/** ¿La sesión actual es de un administrador? (false si no hay sesión o la migración no está aplicada). */
+export async function checkIsAdmin(): Promise<boolean> {
+  try { const { data, error } = await getSupabase().rpc('is_app_admin'); return !error && data === true; } catch { return false; }
+}
+
+export async function listReports(): Promise<{ reports: AdminReport[]; songs: Record<string, AdminSong> } | { error: string }> {
+  try {
+    const sb = getSupabase();
+    const { data, error } = await sb.from('song_reports').select('*').limit(500);
+    if (error) return { error: msg(error) };
+    const reports = ((data ?? []) as Record<string, unknown>[]).map((r) => ({ ...r, id: String(r.id), song_id: r.song_id == null ? null : String(r.song_id) })) as AdminReport[];
+    reports.sort((a, b) => String(b.created_at ?? b.id).localeCompare(String(a.created_at ?? a.id), undefined, { numeric: true }));
+    const ids = [...new Set(reports.map((r) => r.song_id).filter(Boolean))] as string[];
+    const songs: Record<string, AdminSong> = {};
+    if (ids.length) {
+      const { data: s } = await sb.from('songs').select('id, title, artist, hidden').in('id', ids);
+      for (const x of (s ?? []) as Record<string, unknown>[]) songs[String(x.id)] = { id: String(x.id), title: String(x.title ?? ''), artist: String(x.artist ?? ''), hidden: !!x.hidden };
+    }
+    return { reports, songs };
+  } catch (e) { return { error: msg(e) }; }
+}
+
+export async function listHiddenSongs(): Promise<AdminSong[] | { error: string }> {
+  try {
+    const { data, error } = await getSupabase().from('songs').select('id, title, artist, hidden').eq('hidden', true).limit(1000);
+    if (error) return { error: msg(error) };
+    return ((data ?? []) as Record<string, unknown>[]).map((x) => ({ id: String(x.id), title: String(x.title ?? ''), artist: String(x.artist ?? ''), hidden: true }));
+  } catch (e) { return { error: msg(e) }; }
+}
+
+export async function searchSongs(q: string): Promise<AdminSong[] | { error: string }> {
+  try {
+    const t = q.trim().replace(/[%,()]/g, ' ');
+    if (!t) return [];
+    const { data, error } = await getSupabase().from('songs').select('id, title, artist, hidden').or(`title.ilike.%${t}%,artist.ilike.%${t}%`).limit(50);
+    if (error) return { error: msg(error) };
+    return ((data ?? []) as Record<string, unknown>[]).map((x) => ({ id: String(x.id), title: String(x.title ?? ''), artist: String(x.artist ?? ''), hidden: !!x.hidden }));
+  } catch (e) { return { error: msg(e) }; }
+}
+
+export async function setSongHidden(songId: string, hidden: boolean, note?: string): Promise<string | null> {
+  try { const { error } = await getSupabase().rpc('admin_set_song_hidden', { p_song_id: songId, p_hidden: hidden, p_note: note ?? null }); return error ? msg(error) : null; } catch (e) { return msg(e); }
+}
+
+export async function resolveReport(reportId: string, resolution: 'ocultada' | 'descartada'): Promise<string | null> {
+  try { const { error } = await getSupabase().rpc('admin_resolve_report', { p_report_id: reportId, p_resolution: resolution }); return error ? msg(error) : null; } catch (e) { return msg(e); }
+}

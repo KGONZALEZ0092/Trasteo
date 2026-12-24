@@ -8,11 +8,11 @@ alter table public.songs_backup_20261224 enable row level security;
 alter table public.song_versions_backup_20261224 enable row level security;
 revoke all on public.songs_backup_20261224, public.song_versions_backup_20261224 from anon, authenticated;
 -- 1) Borra las canciones actuales y lo que cuelga de ellas.
-delete from public.song_versions where song_id in (select id from public.songs);
-delete from public.song_votes where song_id in (select id from public.songs);
-delete from public.song_reports where song_id in (select id from public.songs);
-delete from public.user_favorites where song_id in (select id from public.songs);
-delete from public.user_song_notes where song_id in (select id from public.songs);
+delete from public.song_versions where song_id::text in (select id::text from public.songs);
+delete from public.song_votes where song_id::text in (select id::text from public.songs);
+delete from public.song_reports where song_id::text in (select id::text from public.songs);
+delete from public.user_favorites where song_id::text in (select id::text from public.songs);
+delete from public.user_song_notes where song_id::text in (select id::text from public.songs);
 delete from public.songs;
 -- 2) Inserta las 50 canciones.
 insert into public.songs (slug, artist, title, url, fetched_at, raw_content, submitted_by, hidden) values ($t$tradicional/la-cucaracha$t$, $t$Tradicional$t$, $t$La cucaracha$t$, $t$https://www.trasteo.com/tradicional/la-cucaracha$t$, '2026-12-24T12:00:00+00:00', $t$C
