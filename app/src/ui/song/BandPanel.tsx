@@ -45,7 +45,6 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
   const [tick, setTick] = useState<BandTick | null>(null);
   const [counting, setCounting] = useState(false);
   const [jam, setJam] = useState(false);
-  const userScrolled = useRef(0);
 
   // Acordes de la canción tal como suenan (las formas que ves + la cejilla), en el orden de la letra.
   const readChords = () => Array.from(contentRef.current?.querySelectorAll<HTMLElement>('.chord-token[data-ch]') ?? []).map((el) => transposeChord(el.dataset.ch || '', capo));
@@ -60,25 +59,8 @@ export function BandPanel({ songId, capo, contentRef, onClose, chords: given, on
     writeSaved(s);
   }, [bpm, stems, speed, style, vols]);
 
-  // Acorde que suena resaltado en la letra (y la letra le sigue si no has movido tú la pantalla).
-  useEffect(() => {
-    if (given) { onChord?.(tick ? seqInfo.firstIndex[tick.idx] ?? null : null); return; }
-    const root = contentRef.current; if (!root) return;
-    root.querySelectorAll('.chord-token-live').forEach((el) => el.classList.remove('chord-token-live'));
-    root.querySelectorAll('.song-line-live').forEach((el) => el.classList.remove('song-line-live'));
-    if (!tick) return;
-    const tokens = root.querySelectorAll<HTMLElement>('.chord-token[data-ch]');
-    const el = tokens[seqInfo.firstIndex[tick.idx] ?? -1];
-    if (!el) return;
-    el.classList.add('chord-token-live');
-    const line = el.closest('.song-seg-line, .mb-2') as HTMLElement | null; line?.classList.add('song-line-live');
-    if (Date.now() - userScrolled.current > 4000) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [tick, seqInfo, contentRef]);
-  useEffect(() => {
-    const mark = () => { userScrolled.current = Date.now(); };
-    window.addEventListener('wheel', mark, { passive: true }); window.addEventListener('touchmove', mark, { passive: true });
-    return () => { window.removeEventListener('wheel', mark); window.removeEventListener('touchmove', mark); };
-  }, []);
+  // La Banda ya no mueve ni resalta la letra (para eso está «Seguir letra»); solo avisa a quien le pasa sus acordes.
+  useEffect(() => { if (given) onChord?.(tick ? seqInfo.firstIndex[tick.idx] ?? null : null); }, [tick, seqInfo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const play = () => {
     if (playing) { stopBand(); setPlaying(false); setTick(null); return; }
