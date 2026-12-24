@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## «Seguir letra» sin la Banda · 24/12/2026
+- Nuevo botón «Seguir letra» en los controles de la canción: la letra avanza sola, acorde a acorde, resaltando la línea como con la Banda pero sin instrumentos.
+- Tempo ajustable (se recuerda por canción), cambio de acorde cada compás o cada 2, cuenta de entrada 1-2-3-4 y clic de metrónomo opcional. Traducido a los 10 idiomas.
+
 ## Héroe del Mástil más compacto · 24/12/2026
 - Los controles de arriba pasan de 6 filas a 4: marcador; estilo + «Patrón»; tónica, escala, tempo y Notas/Acordes; dificultad y cambio de acorde en desplegables, y Modo práctica / Tempo que sube solo como iconos.
 - Se quita la tira de flechas verdes: todos los estilos muestran el patrón con la misma rejilla que Aprende › Ritmos, flotante y ocultable con «Patrón».
