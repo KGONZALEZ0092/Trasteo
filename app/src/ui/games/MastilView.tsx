@@ -344,7 +344,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const MODE_OFF = 'py-1.5 rounded-lg text-zinc-300 font-bold text-[11px] transition';
 
   return (
-    <div id="view-game" className="game-noselect flex-1 flex flex-col bg-zinc-950 text-white gh-arena-enter">
+    <div id="view-game" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white gh-arena-enter">
       <header className="bg-black text-white border-b border-zinc-800 px-2.5 lg:px-6 py-1.5 flex items-center justify-between gap-2">
         <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div className="flex items-center gap-2 min-w-0">
@@ -356,7 +356,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
         </button>
       </header>
 
-      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col overflow-hidden">
+      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1">
           <div className="flex items-center justify-between gap-1.5">
             <div className="grid grid-cols-1 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5 shrink-0">
@@ -461,7 +461,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
         )}
 
-        <div ref={stageRef} className="gh-stage-shell relative flex-1 min-h-[150px] lg:min-h-[300px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
+        <div ref={stageRef} className="gh-stage-shell relative flex-1 min-h-[96px] lg:min-h-[200px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
           <div className="streak-fire" aria-hidden="true"></div>
           <div id="gh-lanes-bg" ref={lanesBg} className="absolute inset-0 grid grid-cols-5 pointer-events-none">
             {game.pool.map((_, i) => <div key={i} className={`gh-lane-col border-r last:border-r-0 border-zinc-800/70 ${i % 2 === 0 ? 'bg-zinc-900/25' : ''}`}></div>)}

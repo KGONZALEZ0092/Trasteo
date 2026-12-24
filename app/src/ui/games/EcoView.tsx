@@ -116,10 +116,10 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const dots = phase === 'count' ? 4 : totalBeats;
 
   return (
-    <div id="view-eco" className="game-noselect flex-1 flex flex-col bg-zinc-950 text-white">
+    <div id="view-eco" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white">
       <PercHeader title="Eco rítmico" sub="Escucha el patrón y repítelo" onBack={() => { stopRun(); onBack(); }} tx={tx}
         right={<span className="text-[10px] font-mono text-zinc-400">{tx('Ronda')} {Math.max(1, round)}/{ROUNDS}</span>} />
-      <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0">
+      <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">

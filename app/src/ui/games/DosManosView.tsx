@@ -153,9 +153,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   useEffect(() => { applyStreakFire(field.current, s.streak, prevStreak.current, (n) => `🔥 ×${n}`); prevStreak.current = s.streak; }, [s.streak]);
   const running = state === 'run';
   return (
-    <div id="view-dosmanos" className="game-noselect flex-1 flex flex-col bg-zinc-950 text-white">
+    <div id="view-dosmanos" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white">
       <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
-      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0">
+      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1.5">
           <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
           </div>
         </div>
 
-        <div ref={field} id="dm-field" data-fire={fireLevel(s.streak)} className="gh-stage-shell relative flex-1 min-h-[110px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
+        <div ref={field} id="dm-field" data-fire={fireLevel(s.streak)} className="gh-stage-shell relative flex-1 min-h-[90px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
           <div className="streak-fire" aria-hidden="true"></div>
           {[0, 1].map((l) => (
             <div key={l} className={`gh-lane-col relative ${l === 0 ? 'border-r border-zinc-800/70' : ''}`}>
