@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Información legal y panel de administración · 24/12/2026
+- Ajustes › «Información legal»: aviso legal, condiciones de uso y procedimiento de retirada de contenidos (borrador; faltan los datos del titular en `app/src/features/legal/legalInfo.ts`).
+- Ajustes › «Panel de administración» (solo cuentas administradoras): denuncias pendientes (ocultar la canción o descartar), buscar canciones y ocultar o volver a mostrar cualquiera, con registro de cada acción.
+- Base de datos: `supabase/migrations/20261224120000_admin_moderacion.sql` (tabla `app_admins`, funciones de servidor que comprueban el permiso, registro `moderation_log`). Probada en un PostgreSQL local; hay que ejecutarla en Supabase.
+- `supabase/seed/canciones_libres.sql`: corregida la comparación de identificadores (algunas tablas guardan el id de canción como texto).
+
 ## Ritmos y arpegios en bucle · 24/12/2026
 - «Escuchar» en Ritmos, en los arpegios del diccionario y en «Cómo tocarla» suena en bucle hasta pulsar «Parar», elegir otro ritmo o arpegio, o cerrar la ventana.
 - En los arpegios, cada vuelta toma el acorde, la velocidad y el instrumento elegidos en ese momento.

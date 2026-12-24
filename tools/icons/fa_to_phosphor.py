@@ -15,7 +15,7 @@ M = {
 'list-ol':'list-numbers','list-ul':'list-bullets','location-crosshairs':'crosshair','lock':'lock','magnifying-glass':'magnifying-glass',
 'magnifying-glass-chart':'chart-line-up','masks-theater':'mask-happy','microphone':'microphone','microphone-lines':'microphone-stage','moon':'moon',
 'music':'music-notes','note-sticky':'note','palette':'palette','paste':'clipboard','pause':'pause','pen':'pencil-simple','pen-nib':'pen-nib',
-'person-walking':'person-simple-walk','play':'play','closed-captioning':'subtitles','plus':'plus','print':'printer','quote-left':'quotes','record-vinyl':'vinyl-record','repeat':'repeat',
+'person-walking':'person-simple-walk','play':'play','shield-halved':'shield-check','closed-captioning':'subtitles','plus':'plus','print':'printer','quote-left':'quotes','record-vinyl':'vinyl-record','repeat':'repeat',
 'right-left':'arrows-left-right','rotate-left':'arrow-counter-clockwise','rotate-right':'arrow-clockwise','route':'path','ruler-horizontal':'ruler',
 'seedling':'plant','shapes':'shapes','share-nodes':'share-network','shuffle':'shuffle','sliders':'sliders-horizontal','spinner':'spinner',
 'stairs':'steps','star':'star','stop':'stop','stopwatch':'timer','sun':'sun','table-cells':'grid-four','tag':'tag','thumbs-down':'thumbs-down',

@@ -10,6 +10,9 @@ import { useOptionalAuth } from '../../state/auth';
 import { MIC_GAINS, readMicGain, writeMicGain } from '../../audio/micInput';
 import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
 import { Modal } from '../Modal';
+import { LegalModal } from '../legal/LegalModal';
+import { AdminModal } from '../admin/AdminModal';
+import { checkIsAdmin } from '../../data/admin';
 import { Toggle } from '../Toggle';
 
 const INSTRUMENTS: { value: Instrument; es: string }[] = [
@@ -41,6 +44,11 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
   const { store, prefs, dark, tr, update, toast } = usePrefs();
   const { t, tx } = tr;
   const auth = useOptionalAuth();
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const uid = auth?.user?.id;
+  useEffect(() => { let on = true; if (!uid) { setIsAdmin(false); return; } void checkIsAdmin().then((v) => { if (on) setIsAdmin(v); }); return () => { on = false; }; }, [uid]);
   const [micGain, setMicGain] = useState(() => readMicGain());
   const [contactOpen, setContactOpen] = useState(false);
   const taps = useRef<number[]>([]);
@@ -204,7 +212,23 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
           </div>
         )}
 
+        {isAdmin && (
+          <button type="button" id="settings-admin-btn" onClick={() => setAdminOpen(true)} className="w-full flex items-center justify-between gap-3 text-left bg-amber-50 border border-amber-300 rounded-xl p-2.5">
+            <span><span className="block text-xs font-extrabold text-amber-900"><i className="fa-solid fa-shield-halved mr-1.5" aria-hidden="true"></i>{tx('Panel de administración')}</span>
+              <span className="block text-[11px] text-amber-800">{tx('Denuncias y canciones ocultas')}</span></span>
+            <i className="fa-solid fa-chevron-right text-amber-700 text-xs" aria-hidden="true"></i>
+          </button>
+        )}
+
         <MoreOptions store={store} tr={tr} toast={toast} onOpenContact={() => setContactOpen(true)} />
+
+        <button type="button" id="settings-legal-btn" onClick={() => setLegalOpen(true)} className="w-full flex items-center justify-between gap-3 text-left bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
+          <span><span className="block text-xs font-bold text-stone-900">{tx('Información legal')}</span>
+            <span className="block text-[11px] text-stone-500">{tx('Aviso legal, condiciones de uso y retirada de contenidos')}</span></span>
+          <i className="fa-solid fa-chevron-right text-stone-400 text-xs" aria-hidden="true"></i>
+        </button>
+        {legalOpen && <LegalModal onClose={() => setLegalOpen(false)} />}
+        {adminOpen && <AdminModal onClose={() => setAdminOpen(false)} />}
 
         <div className={`${BOX} space-y-2`}>
           <div>
