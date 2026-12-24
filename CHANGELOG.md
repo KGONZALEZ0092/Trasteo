@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Sonido al volver a la app en iPhone · 24/12/2026
+- Si la app ha estado más de 8 segundos en segundo plano, el primer toque al volver crea un audio nuevo y lo desbloquea (en iPhone el audio podía decir que funcionaba sin sonar).
+- Las muestras ya cargadas (guitarras, ukelele, percusión…) se reutilizan al instante con el audio nuevo, sin volver a descargarlas ni a prepararlas.
+
 ## Aviso de derechos al subir canción · 24/12/2026
 - Bajo «Guardar canción»: «Al guardar confirmas que tienes derecho a publicar este contenido…», con enlace a las Condiciones de uso. En los 10 idiomas.
 

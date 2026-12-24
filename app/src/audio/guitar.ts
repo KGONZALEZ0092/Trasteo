@@ -184,6 +184,8 @@ export function prefetchGuitar(): void {
 /** Prepara las muestras para este contexto de audio. Devuelve false si no hay (y se usará la síntesis). */
 export function guitarReady(c: BaseAudioContext, timeoutMs = 4000): Promise<boolean> {
   if (decoded && decoded.ctx === c) return Promise.resolve(true);
+  // Audio nuevo (p. ej. al volver a la app en iPhone): el AudioBuffer no depende del contexto, se reutiliza al instante.
+  if (decoded && decoded.buffer.sampleRate === c.sampleRate) { decoded = { ...decoded, ctx: c }; return Promise.resolve(true); }
   prefetchGuitar();
   if (!decoding) decoding = (async () => {
     const got = await fetching;

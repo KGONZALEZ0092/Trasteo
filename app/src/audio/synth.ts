@@ -16,27 +16,47 @@ export function ensureAudio(): AudioContext | null {
   return ctx;
 }
 
-/** Al volver a la app (o tras una llamada, Siri…), el audio puede quedarse parado. Se reanuda en el primer toque
- *  y, si el sistema no lo deja volver a sonar, se crea uno nuevo: los sonidos se vuelven a preparar solos. */
+/** Al volver a la app (o tras una llamada, Siri…), el audio puede quedarse parado. En iPhone, tras un rato en
+ *  segundo plano, el audio puede incluso decir que está «running» y no sonar nada. Por eso, si la app ha estado
+ *  oculta más de unos segundos, en el primer toque al volver se crea un audio nuevo (dentro del propio toque, que
+ *  es lo que iOS exige para desbloquearlo). Los sonidos se vuelven a preparar solos para el audio nuevo. */
+const STALE_MS = 8000;
 let needsRevive = false;
+let hiddenAt = 0;
+let stale = false;
 let watching = false;
 function watchAudio(c: AudioContext) {
   c.addEventListener('statechange', () => { if (c === ctx && c.state !== 'running') needsRevive = true; });
   if (watching) return; watching = true;
-  const mark = () => { if (document.visibilityState === 'hidden') needsRevive = true; else revive(false); };
-  document.addEventListener('visibilitychange', mark);
-  window.addEventListener('pageshow', () => revive(false));
+  const onVis = () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); needsRevive = true; return; }
+    if (hiddenAt && Date.now() - hiddenAt > STALE_MS) stale = true;
+    revive(false);
+  };
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', () => { hiddenAt = Date.now(); needsRevive = true; });
+  window.addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted || (hiddenAt && Date.now() - hiddenAt > STALE_MS)) stale = true; revive(false); });
   const onGesture = () => revive(true);
   window.addEventListener('pointerdown', onGesture, true);
   window.addEventListener('touchend', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
 }
-function revive(gesture: boolean) {
-  const c = ctx; if (!c || (!needsRevive && c.state === 'running')) return;
+function unlock(c: AudioContext) {
   void c.resume().catch(() => {});
-  if (!gesture) return;
   // Un sonido vacío dentro del toque desbloquea el audio en iOS.
   try { const b = c.createBuffer(1, 1, c.sampleRate); const src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(); } catch { /* nada */ }
+}
+function replaceContext() {
+  const old = ctx; ctx = null; bus = null;
+  if (old) void old.close().catch(() => {});
+  const c = ensureAudio(); if (c) unlock(c);
+}
+function revive(gesture: boolean) {
+  const c = ctx; if (!c) return;
+  if (!gesture) { if (needsRevive || c.state !== 'running') void c.resume().catch(() => {}); return; }
+  if (stale) { stale = false; needsRevive = false; replaceContext(); return; }
+  if (!needsRevive && c.state === 'running') return;
+  unlock(c);
   needsRevive = false;
   window.setTimeout(() => {
     if (ctx === c && c.state !== 'running') { void c.close().catch(() => {}); ctx = null; bus = null; }
