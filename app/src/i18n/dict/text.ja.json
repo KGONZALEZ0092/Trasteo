@@ -1959,5 +1959,6 @@
  "Canción ocultada": "曲を非表示にしました",
  "No se pudo completar": "完了できませんでした",
  "Buscar": "検索",
- "Error": "エラー"
+ "Error": "エラー",
+ "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "保存すると、このコンテンツを公開する権利があることを確認したことになります（自作、パブリックドメイン、または許可済み）。"
 }

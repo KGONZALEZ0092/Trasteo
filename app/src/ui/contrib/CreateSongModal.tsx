@@ -13,6 +13,7 @@ import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
+import { LegalModal } from '../legal/LegalModal';
 
 const KEYS = ['C', 'Cm', 'D', 'Dm', 'E', 'Em', 'F', 'Fm', 'G', 'Gm', 'A', 'Am', 'B', 'Bm'];
 const INPUT = 'w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs';
@@ -41,6 +42,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
   const [undoText, setUndoText] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const photo = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
@@ -209,7 +211,12 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <i className="fa-solid fa-floppy-disk" aria-hidden="true"></i>
           <span>{tx('Guardar canción')}</span>
         </button>
+        <p id="new-song-rights" className="text-[10px] text-stone-500 leading-snug text-center">
+          {tx('Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).')}{' '}
+          <button type="button" onClick={() => setTermsOpen(true)} className="underline font-bold text-stone-600">{tx('Condiciones de uso')}</button>
+        </p>
       </form>
+      {termsOpen && <LegalModal initial="condiciones" onClose={() => setTermsOpen(false)} />}
     </Modal>
   );
 }
