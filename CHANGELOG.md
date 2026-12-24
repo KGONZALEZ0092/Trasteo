@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Logo en Comfortaa · 24/12/2026
+- La palabra «TRASTEO» del logo pasa a Comfortaa (redonda, sin estrechar). Colores y brillo, los de siempre; el resto de la app mantiene su letra.
+
 ## Icono del afinador · 23/12/2026
 - El afinador usa el icono de onda de sonido (Phosphor «waveform») en la barra inferior, la cabecera y el menú. El Drone, el Bajo de la Banda y el diccionario siguen con la onda cuadrada.
 
