@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## La Banda ya no mueve la letra · 24/12/2026
+- Al tocar con la Banda la letra ya no se resalta ni baja sola; para eso está «Seguir letra».
+
 ## «Seguir letra» en el Modo Bolo · 24/12/2026
 - Botón de «Seguir letra» en la barra del Modo Bolo, junto a «Sig.». El panel sigue abierto al pasar de canción durante el bolo.
 
