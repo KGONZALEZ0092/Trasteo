@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## «Seguir letra» en el Modo Bolo · 24/12/2026
+- Botón de «Seguir letra» en la barra del Modo Bolo, junto a «Sig.». El panel sigue abierto al pasar de canción durante el bolo.
+
 ## «Seguir letra» sin la Banda · 24/12/2026
 - Nuevo botón «Seguir letra» en los controles de la canción: la letra avanza sola, acorde a acorde, resaltando la línea como con la Banda pero sin instrumentos.
 - Tempo ajustable (se recuerda por canción), cambio de acorde cada compás o cada 2, cuenta de entrada 1-2-3-4 y clic de metrónomo opcional. Traducido a los 10 idiomas.

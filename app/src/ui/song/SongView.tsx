@@ -67,7 +67,11 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const [transpose, setTranspose] = useState(initialTranspose);
   const [easy, setEasy] = useState(() => store.readEasyMode());
   const [bandOpen, setBandOpen] = useState(false);
-  const [followOpen, setFollowOpen] = useState(false);
+  // En Modo Bolo «Seguir letra» sigue abierto al pasar de canción.
+  const [followOpen, setFollowOpenRaw] = useState(() => !!gig && sessionStorage.getItem('trasteo_gig_follow') === '1');
+  const setFollowOpen = (v: boolean | ((o: boolean) => boolean)) => setFollowOpenRaw((o) => {
+    const n = typeof v === 'function' ? v(o) : v; if (gig) sessionStorage.setItem('trasteo_gig_follow', n ? '1' : '0'); return n;
+  });
   const contentRef = useRef<HTMLElement | null>(null);
   const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, initialTranspose) : 0));
   const [chordsOnly, setChordsOnly] = useState(false);
@@ -289,6 +293,10 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="gig-lyrics-btn" onClick={() => { setBandOpen(false); setFollowOpen((o) => !o); }} aria-pressed={followOpen} title={tx('La letra avanza sola, acorde a acorde, al tempo que elijas')}
+              className={'px-2 py-0.5 rounded-lg text-[11px] font-extrabold flex items-center gap-1 transition ' + (followOpen ? 'bg-violet-600 text-white' : 'bg-zinc-950 text-amber-300')}>
+              <i className="fa-solid fa-closed-captioning" aria-hidden="true"></i><span className="hidden sm:inline">{tx('Seguir letra')}</span>
+            </button>
             <button type="button" onClick={() => gig.step(1)} disabled={gig.pos >= gig.total - 1} className="px-2 py-0.5 rounded-lg bg-zinc-950 text-amber-300 disabled:opacity-40 text-[11px] font-extrabold flex items-center gap-1 transition">
               <span>{tx('Sig.')}</span><i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
