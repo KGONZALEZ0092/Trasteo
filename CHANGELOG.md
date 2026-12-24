@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Aviso de derechos al subir canción · 24/12/2026
+- Bajo «Guardar canción»: «Al guardar confirmas que tienes derecho a publicar este contenido…», con enlace a las Condiciones de uso. En los 10 idiomas.
+
 ## Información legal y panel de administración · 24/12/2026
 - Ajustes › «Información legal»: aviso legal, condiciones de uso y procedimiento de retirada de contenidos (borrador; faltan los datos del titular en `app/src/features/legal/legalInfo.ts`).
 - Ajustes › «Panel de administración» (solo cuentas administradoras): denuncias pendientes (ocultar la canción o descartar), buscar canciones y ocultar o volver a mostrar cualquiera, con registro de cada acción.
