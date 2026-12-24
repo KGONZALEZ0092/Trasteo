@@ -1929,5 +1929,9 @@
  "Tempo: {n} BPM": "テンポ: {n} BPM",
  "Fallas sobre todo": "特にミスが多い:",
  "Cambio más difícil": "最も難しいチェンジ",
- "Practicar este cambio": "このチェンジを練習"
+ "Practicar este cambio": "このチェンジを練習",
+ "Seguir letra": "歌詞を追う",
+ "La letra avanza sola, acorde a acorde, al tempo que elijas": "歌詞が選んだテンポでコードごとに自動で進みます",
+ "Clic de metrónomo": "メトロノームのクリック",
+ "Esta canción no tiene acordes": "この曲にはコードがありません"
 }

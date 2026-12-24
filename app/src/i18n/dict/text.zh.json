@@ -1929,5 +1929,9 @@
  "Tempo: {n} BPM": "速度:{n} BPM",
  "Fallas sobre todo": "最常出错:",
  "Cambio más difícil": "最难的换和弦",
- "Practicar este cambio": "练习这个换和弦"
+ "Practicar este cambio": "练习这个换和弦",
+ "Seguir letra": "跟随歌词",
+ "La letra avanza sola, acorde a acorde, al tempo que elijas": "歌词按你选择的速度逐个和弦自动前进",
+ "Clic de metrónomo": "节拍器声",
+ "Esta canción no tiene acordes": "这首歌没有和弦"
 }

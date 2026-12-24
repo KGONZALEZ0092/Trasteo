@@ -1929,5 +1929,9 @@
  "Tempo: {n} BPM": "الإيقاع: {n} BPM",
  "Fallas sobre todo": "أكثر ما تخطئ فيه",
  "Cambio más difícil": "أصعب تبديل",
- "Practicar este cambio": "تدرّب على هذا التبديل"
+ "Practicar este cambio": "تدرّب على هذا التبديل",
+ "Seguir letra": "تتبّع الكلمات",
+ "La letra avanza sola, acorde a acorde, al tempo que elijas": "تتقدّم الكلمات وحدها، وترًا بعد وتر، بالسرعة التي تختارها",
+ "Clic de metrónomo": "نقرة المترونوم",
+ "Esta canción no tiene acordes": "لا تحتوي هذه الأغنية على أوتار"
 }

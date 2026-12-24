@@ -1929,5 +1929,9 @@
  "Tempo: {n} BPM": "Tempo: {n} BPM",
  "Fallas sobre todo": "You miss mostly",
  "Cambio más difícil": "Hardest change",
- "Practicar este cambio": "Practice this change"
+ "Practicar este cambio": "Practice this change",
+ "Seguir letra": "Follow lyrics",
+ "La letra avanza sola, acorde a acorde, al tempo que elijas": "The lyrics move on by themselves, chord by chord, at the tempo you choose",
+ "Clic de metrónomo": "Metronome click",
+ "Esta canción no tiene acordes": "This song has no chords"
 }

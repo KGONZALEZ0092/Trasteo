@@ -1929,5 +1929,9 @@
  "Tempo: {n} BPM": "템포: {n} BPM",
  "Fallas sobre todo": "가장 많이 틀린 코드:",
  "Cambio más difícil": "가장 어려운 전환",
- "Practicar este cambio": "이 전환 연습"
+ "Practicar este cambio": "이 전환 연습",
+ "Seguir letra": "가사 따라가기",
+ "La letra avanza sola, acorde a acorde, al tempo que elijas": "가사가 선택한 템포로 코드마다 저절로 넘어갑니다",
+ "Clic de metrónomo": "메트로놈 클릭",
+ "Esta canción no tiene acordes": "이 곡에는 코드가 없습니다"
 }
