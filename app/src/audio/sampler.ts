@@ -29,6 +29,8 @@ export class SpriteSampler {
 
   ready(c: BaseAudioContext, timeoutMs = 4000): Promise<boolean> {
     if (this.decoded && this.decoded.ctx === c) return Promise.resolve(true);
+    // Audio nuevo (p. ej. al volver a la app en iPhone): el AudioBuffer no depende del contexto, se reutiliza al instante.
+    if (this.decoded && this.decoded.buffer.sampleRate === c.sampleRate) { this.decoded = { ...this.decoded, ctx: c }; return Promise.resolve(true); }
     this.prefetch();
     if (!this.decoding) this.decoding = (async () => {
       const got = await this.fetching;
