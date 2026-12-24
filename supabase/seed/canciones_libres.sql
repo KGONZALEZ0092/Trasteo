@@ -4,6 +4,8 @@ begin;
 -- 0) Copia de seguridad dentro de la base de datos (incluye las ocultas). Para recuperarlas: insert into public.songs select * from public.songs_backup_20261224;
 create table if not exists public.songs_backup_20261224 as select * from public.songs;
 create table if not exists public.song_versions_backup_20261224 as select * from public.song_versions;
+alter table public.songs_backup_20261224 enable row level security;
+alter table public.song_versions_backup_20261224 enable row level security;
 revoke all on public.songs_backup_20261224, public.song_versions_backup_20261224 from anon, authenticated;
 -- 1) Borra las canciones actuales y lo que cuelga de ellas.
 delete from public.song_versions where song_id in (select id from public.songs);
