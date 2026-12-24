@@ -11,7 +11,7 @@ import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick }
 import { getSupabase } from '../../data/supabase';
 import {
   DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
-  practiceFromRhythm, practiceRhythm, readGameSettings, registerRhythmStyle, readMicLatency, strumPreview, type Difficulty, type GameAudio, type ItemMode, type SongChords,
+  practiceFromRhythm, practiceRhythm, styleRhythm, readGameSettings, registerRhythmStyle, readMicLatency, type Difficulty, type GameAudio, type ItemMode, type SongChords,
 } from '../../features/games/mastil';
 import { MastilMic } from '../../features/games/mastilMic';
 import { pushUserScores, recordGameScore } from '../../features/games/scores';
@@ -333,9 +333,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     return () => document.removeEventListener('keydown', onKey);
   }, [hitLane, toggleLoop]);
 
-  const cfg = game.cfg();
   // Practicando un ritmo de Aprende: su patrón, dibujado igual que en Ritmos, en un panel flotante que se oculta.
-  const practiced = practiceRhythm(game.style);
+  const practiced = styleRhythm(game.style);
   const [showPattern, setShowPattern] = useState(() => localStorage.getItem('trasteo_gh_pattern') !== '0');
   const togglePattern = () => setShowPattern((v) => { localStorage.setItem('trasteo_gh_pattern', v ? '0' : '1'); return !v; });
   const diag = (label: string) => ({ __html: chordDiagramSvg(label, 'guitar', { compact: true, darkBoard: true, leftHanded: prefs.leftHanded, accent: (s) => accentHex(s) }) });
@@ -357,53 +356,16 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       </header>
 
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
-        <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1">
-          <div className="flex items-center justify-between gap-1.5">
-            <div className="grid grid-cols-1 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5 shrink-0">
-              <button type="button" className="px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 font-extrabold text-[10px] flex items-center justify-center gap-1">
-                <i className="fa-solid fa-guitar" aria-hidden="true"></i><span>{tx('Mástil')}</span>
-              </button>
-            </div>
-            <div className="flex-1 flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-1.5 py-0.5 text-center">
-              <div className="flex items-center gap-1">
-                <span className="text-[9px] uppercase text-zinc-400 font-bold">{t('points')}</span>
-                <span id="gh-score" ref={hud.score} className="text-[11px] font-extrabold font-mono text-white">0</span>
-              </div>
-              <span className="text-zinc-700">|</span>
-              <div className="flex items-center gap-1">
-                <span className="text-[9px] uppercase text-zinc-400 font-bold">{t('streak')}</span>
-                <span id="gh-combo" ref={hud.combo} className="text-[11px] font-extrabold font-mono text-amber-400">0x</span>
-              </div>
-              <span className="text-zinc-700">|</span>
-              <div className="flex items-center gap-1">
-                <span className="sr-only">{t('accuracy')}</span>
-                <span id="gh-accuracy" ref={hud.acc} className="text-[10px] font-extrabold text-emerald-400 truncate">{t('ready')}</span>
-              </div>
-            </div>
+        <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1 text-[10px]">
+          <div className="flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-1.5 py-0.5 text-center">
+            <div className="flex items-center gap-1"><span className="text-[9px] uppercase text-zinc-400 font-bold">{t('points')}</span><span id="gh-score" ref={hud.score} className="text-[11px] font-extrabold font-mono text-white">0</span></div>
+            <span className="text-zinc-700">|</span>
+            <div className="flex items-center gap-1"><span className="text-[9px] uppercase text-zinc-400 font-bold">{t('streak')}</span><span id="gh-combo" ref={hud.combo} className="text-[11px] font-extrabold font-mono text-amber-400">0x</span></div>
+            <span className="text-zinc-700">|</span>
+            <div className="flex items-center gap-1"><span className="sr-only">{t('accuracy')}</span><span id="gh-accuracy" ref={hud.acc} className="text-[10px] font-extrabold text-emerald-400 truncate">{t('ready')}</span></div>
           </div>
-
-          <div className="grid grid-cols-12 gap-1 text-[10px]">
-            <select id="gh-root" value={game.root} disabled={isSong} onChange={(e) => setRoot(e.target.value)} aria-label={tx('Tónica')} className="col-span-2 bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-0.5 font-bold">
-              {GAME_ROOTS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <select id="gh-scale" value={game.scale} onChange={(e) => setScale(e.target.value as MastilGame['scale'])} aria-label={tx('Escala')} className="col-span-3 bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-0.5 font-bold truncate">
-              {GAME_SCALES.map((s) => <option key={s.value} value={s.value}>{SCALE_KEY[s.value] ? t(SCALE_KEY[s.value]!) : tx(s.label)}</option>)}
-            </select>
-            <div className="col-span-3 flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-md px-0.5">
-              <button type="button" onClick={() => changeBpm(-10)} aria-label={tx('Más lento')} className="w-4 h-4 rounded bg-zinc-800 hover:bg-zinc-700 font-bold text-[10px] flex items-center justify-center">-</button>
-              <span id="gh-bpm-label" className="font-mono font-extrabold text-amber-400 text-[10px]">{game.bpm}</span>
-              <button type="button" onClick={() => changeBpm(10)} aria-label={tx('Más rápido')} className="w-4 h-4 rounded bg-zinc-800 hover:bg-zinc-700 font-bold text-[10px] flex items-center justify-center">+</button>
-            </div>
-            <div className="col-span-4 grid grid-cols-2 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-md p-0.5">
-              <button type="button" id="gh-mode-notes" onClick={() => setMode('notes')} aria-pressed={game.itemMode === 'notes'} className={game.itemMode === 'notes' ? MODE_ON : MODE_OFF}>{tx('Notas')}</button>
-              <button type="button" id="gh-mode-chords" onClick={() => setMode('chords')} aria-pressed={game.itemMode === 'chords'} className={game.itemMode === 'chords' ? MODE_ON : MODE_OFF}>{tx('Acordes')}</button>
-            </div>
-          </div>
-
-          <div id="gh-rhythm-bar" className="flex items-center justify-between gap-1.5 bg-zinc-950 border border-zinc-800 rounded-md px-1.5 py-0.5 text-[10px]">
-            <div className="flex items-center gap-1 min-w-0">
-              <i className="fa-solid fa-guitar text-amber-400 text-[9px] shrink-0" aria-hidden="true"></i>
-              <select id="gh-rhythm-style" value={game.style} onChange={(e) => setStyle(e.target.value)} aria-label={tx('Estilo')} className="bg-transparent text-amber-300 font-bold text-[10px] truncate focus:outline-none">
+          <div id="gh-rhythm-bar" className="flex items-center gap-1">
+            <select id="gh-rhythm-style" value={game.style} onChange={(e) => setStyle(e.target.value)} aria-label={tx('Estilo')} className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-amber-300 rounded-md px-1 py-1 font-bold text-[11px] truncate">
                 {/* Los mismos ritmos que en Aprende › Ritmos, en el mismo orden; después, los estilos propios del juego. */}
                 {RHYTHM_CAT_ORDER.map((c) => (
                   <optgroup key={c.id} label={`${tx('Ritmos')} · ${tx(c.name)}`}>
@@ -416,39 +378,37 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
                   </optgroup>
                 ))}
               </select>
+            <button type="button" id="gh-pattern-toggle" onClick={() => togglePattern()} aria-pressed={showPattern} className={'shrink-0 px-2 py-1 rounded-md font-extrabold text-[10px] ' + (showPattern ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-950 border border-zinc-800 text-amber-300')}><i className="fa-solid fa-table-cells mr-1" aria-hidden="true"></i>{tx('Patrón')}</button>
+          </div>
+          <div className="flex items-center gap-1">
+            <select id="gh-root" value={game.root} disabled={isSong} onChange={(e) => setRoot(e.target.value)} aria-label={tx('Tónica')} className="bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-0.5 font-bold">
+              {GAME_ROOTS.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+            <select id="gh-scale" value={game.scale} onChange={(e) => setScale(e.target.value as MastilGame['scale'])} aria-label={tx('Escala')} className="min-w-0 bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-0.5 font-bold truncate">
+              {GAME_SCALES.map((s) => <option key={s.value} value={s.value}>{SCALE_KEY[s.value] ? t(SCALE_KEY[s.value]!) : tx(s.label)}</option>)}
+            </select>
+            <div className="flex items-center gap-0.5 bg-zinc-950 border border-zinc-800 rounded-md px-0.5 py-0.5 shrink-0">
+              <button type="button" onClick={() => changeBpm(-10)} aria-label={tx('Más lento')} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 font-bold flex items-center justify-center">-</button>
+              <span id="gh-bpm-label" className="font-mono font-extrabold text-amber-400 w-7 text-center">{game.bpm}</span>
+              <button type="button" onClick={() => changeBpm(10)} aria-label={tx('Más rápido')} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 font-bold flex items-center justify-center">+</button>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="hidden sm:inline text-[8px] font-mono text-zinc-400 whitespace-nowrap">{tx('↓Baja ↑Sube ✕Golpe ♩Bajo')}</span>
-              {!practiced && <div id="gh-rhythm-preview" className="font-mono text-[10px] font-extrabold tracking-wider text-emerald-300">{strumPreview(cfg)}</div>}
-              {practiced && <button type="button" id="gh-pattern-toggle" onClick={() => togglePattern()} aria-pressed={showPattern} className="px-2 py-0.5 rounded-md bg-amber-500 text-zinc-950 font-extrabold text-[10px]"><i className="fa-solid fa-table-cells mr-1" aria-hidden="true"></i>{tx(showPattern ? 'Ocultar patrón' : 'Ver patrón')}</button>}
+            <div className="grid grid-cols-2 gap-0.5 bg-zinc-950 border border-zinc-800 rounded-md p-0.5 shrink-0">
+              <button type="button" id="gh-mode-notes" onClick={() => setMode('notes')} aria-pressed={game.itemMode === 'notes'} className={game.itemMode === 'notes' ? MODE_ON : MODE_OFF}>{tx('Notas')}</button>
+              <button type="button" id="gh-mode-chords" onClick={() => setMode('chords')} aria-pressed={game.itemMode === 'chords'} className={game.itemMode === 'chords' ? MODE_ON : MODE_OFF}>{tx('Acordes')}</button>
             </div>
           </div>
-        </div>
-
-        <div id="gh-diff-bar" role="radiogroup" aria-label={tx('Dificultad')} className="grid grid-cols-4 gap-0.5 bg-zinc-900 border border-zinc-800 rounded-lg p-0.5">
-          {(Object.keys(DIFFICULTY) as Difficulty[]).map((k) => (
-            <button key={k} type="button" id={`gh-diff-${k}`} role="radio" aria-checked={k === game.difficulty} onClick={() => setDifficulty(k)}
-              className={'py-0.5 rounded-md font-bold text-[10px] transition ' + (k === game.difficulty ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-300 hover:bg-zinc-800')}>{tx(DIFFICULTY[k].name)}</button>
-          ))}
-        </div>
-
-        <div id="gh-bars-bar" role="radiogroup" aria-label={tx('Cambio de acorde')} className="flex items-center gap-1 text-[10px]">
-          <span className="text-zinc-400 font-bold shrink-0">{tx('Cambio de acorde')}:</span>
-          <div className="grid grid-cols-3 gap-0.5 flex-1 bg-zinc-900 border border-zinc-800 rounded-lg p-0.5">
-            {([1, 2, 4] as const).map((n) => (
-              <button key={n} type="button" id={`gh-bars-${n}`} role="radio" aria-checked={game.chordBars() === n} onClick={() => setChordBars(n)}
-                className={'py-0.5 rounded-md font-bold transition ' + (game.chordBars() === n ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-300 hover:bg-zinc-800')}>{tx(n === 1 ? 'cada compás' : `cada ${n} compases`)}</button>
-            ))}
+          <div className="flex items-center gap-1">
+            <select id="gh-diff" value={game.difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)} aria-label={tx('Dificultad')} className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-1 font-bold">
+              {(Object.keys(DIFFICULTY) as Difficulty[]).map((k) => <option key={k} value={k}>{tx(DIFFICULTY[k].name)}</option>)}
+            </select>
+            <select id="gh-bars" value={game.chordBars()} onChange={(e) => setChordBars(Number(e.target.value) as 1 | 2 | 4)} aria-label={tx('Cambio de acorde')} title={tx('Cambio de acorde')} className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-white rounded-md px-1 py-1 font-bold">
+              {([1, 2, 4] as const).map((n) => <option key={n} value={n}>{tx(n === 1 ? 'cada compás' : `cada ${n} compases`)}</option>)}
+            </select>
+            <button type="button" id="gh-practice" aria-pressed={game.practice} onClick={togglePractice} title={tx('Modo práctica')} aria-label={tx('Modo práctica')}
+              className={'shrink-0 w-8 h-7 rounded-md border flex items-center justify-center transition ' + (game.practice ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}><i className="fa-solid fa-hourglass-half" aria-hidden="true"></i></button>
+            <button type="button" id="gh-autotempo" aria-pressed={game.autoTempo} onClick={toggleAutoTempo} title={tx('Tempo que sube solo')} aria-label={tx('Tempo que sube solo')}
+              className={'shrink-0 w-8 h-7 rounded-md border flex items-center justify-center transition ' + (game.autoTempo ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}><i className="fa-solid fa-gauge-high" aria-hidden="true"></i></button>
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-1 text-[10px]">
-          <button type="button" id="gh-practice" aria-pressed={game.practice} onClick={togglePractice}
-            className={'py-1 rounded-lg font-bold border transition ' + (game.practice ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}>
-            <i className="fa-solid fa-hourglass-half mr-1" aria-hidden="true"></i>{tx('Modo práctica')}</button>
-          <button type="button" id="gh-autotempo" aria-pressed={game.autoTempo} onClick={toggleAutoTempo}
-            className={'py-1 rounded-lg font-bold border transition ' + (game.autoTempo ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}>
-            <i className="fa-solid fa-gauge-high mr-1" aria-hidden="true"></i>{tx('Tempo que sube solo')}</button>
         </div>
 
         {isSong && (
