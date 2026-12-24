@@ -82,12 +82,28 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
     setChord(c);
     sound(c);
   };
+  // «Escuchar» suena en bucle hasta pulsar «Parar», otro arpegio o cerrar la ventana. Cada vuelta toma el
+  // acorde, la velocidad y el instrumento de ese momento.
+  const [loopArp, setLoopArp] = useState<string | null>(null);
+  const loopTimer = useRef<number | undefined>(undefined);
+  const live = useRef({ speed, gtr, chord }); live.current = { speed, gtr, chord };
+  const stopArp = () => { clearTimeout(loopTimer.current); loopTimer.current = undefined; setLoopArp(null); stopGuitar(); };
   const listenArpeggio = (id: string) => {
     const arp = RHYTHM_ARPEGGIOS.find((a) => a.id === id);
     if (!arp) return;
-    setActiveArp(arp.id);
-    void playGuitarNotes(arpNotes(arp, speed, gtr), { tone: gtr });
+    if (loopArp === id) { stopArp(); return; }
+    clearTimeout(loopTimer.current);
+    setActiveArp(arp.id); setLoopArp(arp.id);
+    const round = () => {
+      const { speed: sp, gtr: tone } = live.current;
+      void playGuitarNotes(arpNotes(arp, sp, tone), { tone });
+      const period = 2 * arp.steps.length * arp.stepMs / sp;
+      loopTimer.current = window.setTimeout(round, period);
+    };
+    round();
   };
+  useEffect(() => { if (!open) stopArp(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { clearTimeout(loopTimer.current); stopGuitar(); }, []);
 
   const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
   return (
@@ -214,10 +230,10 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                     <div className="text-[11px] text-stone-500 mt-0.5">{tx(arp.desc)}</div>
                   </div>
                   <div className="shrink-0 w-[132px]">
-                    <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className="w-full px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
-                      <i className="fa-solid fa-play" aria-hidden="true"></i><span>{tx('Escuchar')}</span>
+                    <button type="button" data-listen="" onClick={() => listenArpeggio(arp.id)} className={`w-full px-3 py-1.5 rounded-xl ${loopArp === arp.id ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'} active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1 transition`}>
+                      <i className={`fa-solid ${loopArp === arp.id ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i><span>{tx(loopArp === arp.id ? 'Parar' : 'Escuchar')}</span>
                     </button>
-                    <SpeedSlider speed={speed} tx={tx} onChange={(sp) => { setSpeed(sp); clearTimeout(restartArp.current); if (activeArp) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === activeArp); if (a) restartArp.current = window.setTimeout(() => void playGuitarNotes(arpNotes(a, sp, gtr), { tone: gtr }), 250); } }} />
+                    <SpeedSlider speed={speed} tx={tx} onChange={(sp) => { setSpeed(sp); clearTimeout(restartArp.current); if (activeArp && !loopArp) { const a = RHYTHM_ARPEGGIOS.find((x) => x.id === activeArp); if (a) restartArp.current = window.setTimeout(() => void playGuitarNotes(arpNotes(a, sp, gtr), { tone: gtr }), 250); } }} />
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2.5 py-1">
