@@ -82,18 +82,30 @@ export function RhythmsTab() {
     const bars = pi != null ? r.progs?.[pi]?.[1] : undefined;
     const mix = (o.mix ?? mixed[id]) && !!RHYTHM_VARIATIONS[id]?.length;
     const strums = mix ? [r0.strum, ...RHYTHM_VARIATIONS[id]!.map((v) => v[1])] : undefined;
-    const demo = rhythmDemo(r, 2, true, { tempo: sp, bars, flamenco: usesFlamencoStrum(r), strums });
     const cycleLen = r.beats * r.sub;
     setPlaying(id);
     const my = token.current;
-    // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
-    void playStrumEvents(demo.events).then(() => { if (my === token.current) schedule(); });
-    const schedule = () => { demo.steps.forEach((s, k) => timers.current.push(window.setTimeout(() => {
-      if (strums && k % cycleLen === 0) setLiveVar((o) => ({ ...o, [id]: Math.floor(k / cycleLen) % strums.length }));
-      document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
-      if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger, tx);
-    }, s.at)));
-    timers.current.push(window.setTimeout(stop, demo.end)); };
+    // Suena en bucle hasta que pulses parar, otro ritmo o salgas: cada vuelta se vuelve a generar (con su
+    // pequeña variación humana) y se programa justo al terminar la anterior.
+    const round = (first: boolean) => {
+      if (my !== token.current) return;
+      const demo = rhythmDemo(r, 2, true, { tempo: sp, bars, flamenco: usesFlamencoStrum(r), strums });
+      const period = demo.end - 300;
+      const schedule = () => {
+        if (my !== token.current) return;
+        timers.current = []; // las de la vuelta anterior ya han sonado
+        demo.steps.forEach((s, k) => timers.current.push(window.setTimeout(() => {
+          if (strums && k % cycleLen === 0) setLiveVar((o) => ({ ...o, [id]: Math.floor(k / cycleLen) % strums.length }));
+          document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
+          if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger, tx);
+        }, s.at)));
+        timers.current.push(window.setTimeout(() => round(false), period));
+      };
+      // La primera vez se esperan las muestras de guitarra (un momento); la rejilla arranca con el sonido.
+      if (first) void playStrumEvents(demo.events).then(schedule);
+      else { void playStrumEvents(demo.events); schedule(); }
+    };
+    round(true);
   };
 
   // Al mover el deslizador sonando, se reinicia con la nueva velocidad cuando dejas de moverlo un instante.

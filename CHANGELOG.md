@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Ritmos y arpegios en bucle · 24/12/2026
+- «Escuchar» en Ritmos, en los arpegios del diccionario y en «Cómo tocarla» suena en bucle hasta pulsar «Parar», elegir otro ritmo o arpegio, o cerrar la ventana.
+- En los arpegios, cada vuelta toma el acorde, la velocidad y el instrumento elegidos en ese momento.
+
 ## La Banda ya no mueve la letra · 24/12/2026
 - Al tocar con la Banda la letra ya no se resalta ni baja sola; para eso está «Seguir letra».
 

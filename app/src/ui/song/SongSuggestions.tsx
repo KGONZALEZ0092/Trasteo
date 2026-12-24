@@ -53,16 +53,22 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     if (playing === 'rhythm') { stop(); return; }
     stop();
     saveTone(gtr);
-    const demo = rhythmDemo(rhythm, 2, true, { flamenco: usesFlamencoStrum(rhythm) });
     const my = token.current;
     setPlaying('rhythm');
-    void playStrumEvents(demo.events).then(() => {
+    // En bucle (todos los acordes de la canción, una y otra vez) hasta pulsar «Parar» o salir.
+    const round = () => {
       if (my !== token.current) return;
-      for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
-        document.querySelectorAll('#song-suggest .rhy-step').forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
-      }, s.at));
-      timers.current.push(window.setTimeout(stop, demo.end));
-    });
+      const demo = rhythmDemo(rhythm, 2, true, { flamenco: usesFlamencoStrum(rhythm) });
+      void playStrumEvents(demo.events).then(() => {
+        if (my !== token.current) return;
+        timers.current = [];
+        for (const s of demo.steps) timers.current.push(window.setTimeout(() => {
+          document.querySelectorAll('#song-suggest .rhy-step').forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
+        }, s.at));
+        timers.current.push(window.setTimeout(round, demo.end - 300));
+      });
+    };
+    round();
   };
 
   const playArpeggio = () => {
@@ -74,7 +80,11 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     const notes = list.flatMap((c, k) => arpeggioScheduleStrings(arp, c, false, gtr === 'ukulele').map((p) => ({ ...p, delay: p.delay + k * perChord })));
     const my = token.current;
     setPlaying('arp');
-    void playGuitarNotes(notes, { tone: gtr }).then(() => { if (my === token.current) timers.current.push(window.setTimeout(stop, list.length * perChord * 1000 + 600)); });
+    const round = () => {
+      if (my !== token.current) return;
+      void playGuitarNotes(notes, { tone: gtr }).then(() => { if (my === token.current) { timers.current = [window.setTimeout(round, list.length * perChord * 1000)]; } });
+    };
+    round();
   };
 
   const openRhythm = () => { stop(); focusRhythm(sug.rhythm.id); openView('aprende-rhythms'); };
