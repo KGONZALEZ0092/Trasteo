@@ -117,6 +117,13 @@ export function practiceRhythm(style: string): Rhythm | null {
   if (!p || !r) return null;
   return { ...r, strum: p.strum, accents: p.accents, fingers: p.strum === r.strum ? r.fingers : undefined };
 }
+/** El ritmo de cualquier estilo con la forma de Aprende › Ritmos, para dibujar su patrón igual que allí. */
+export function styleRhythm(style: string): Rhythm | null {
+  const pr = practiceRhythm(style); if (pr) return pr;
+  const c = GAME_STYLES[style]; if (!c) return null;
+  return { id: 'gh-' + style, cat: 'pop', name: c.name, compas: c.beats === 12 ? '12 tiempos' : `${c.beats}/4`, bpm: c.bpm, beats: c.beats, sub: c.sub,
+    strum: c.strum, accents: c.accents ?? [0], desc: '', tip: '', salto: null, mastil: null };
+}
 export function registerRhythmStyle(p: RhythmPractice): string {
   PRACTICES['ritmo-' + p.id] = p;
   const n = p.beats * p.sub;

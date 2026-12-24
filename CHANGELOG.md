@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Héroe del Mástil más compacto · 24/12/2026
+- Los controles de arriba pasan de 6 filas a 4: marcador; estilo + «Patrón»; tónica, escala, tempo y Notas/Acordes; dificultad y cambio de acorde en desplegables, y Modo práctica / Tempo que sube solo como iconos.
+- Se quita la tira de flechas verdes: todos los estilos muestran el patrón con la misma rejilla que Aprende › Ritmos, flotante y ocultable con «Patrón».
+
 ## Juegos a pantalla completa sin desplazarse · 24/12/2026
 - Héroe del Mástil, Dos manos y Eco rítmico ocupan exactamente la ventana (también con las barras del navegador del móvil): la pista se encoge o crece y el botón «Empezar» queda siempre a la vista, sin desplazarse.
 
