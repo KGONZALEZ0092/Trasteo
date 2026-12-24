@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Juegos sin la barra inferior · 24/12/2026
+- Al abrir el Héroe del Mástil, Eco rítmico o Dos manos se oculta la barra de navegación de abajo; la pista ocupa ese espacio. Se sale con la flecha de arriba.
+
 ## Logo en Comfortaa · 24/12/2026
 - La palabra «TRASTEO» del logo pasa a Comfortaa (redonda, sin estrechar). Colores y brillo, los de siempre; el resto de la app mantiene su letra.
 
