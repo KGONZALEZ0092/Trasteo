@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Vuelven los iconos originales · 25/12/2026
+- Vuelven los iconos de Font Awesome en toda la app; el afinador mantiene el icono de onda (Phosphor).
+- Font Awesome 6.4.0 se sirve desde la propia app (`app/public/vendor/fontawesome`, licencias en su LICENSE.txt), así funciona sin conexión.
+
 ## Logo con brillo que late · 25/12/2026
 - El brillo de neón detrás de «TRASTEO» parpadea suavemente (sube y baja cada 3,2 s). Se desactiva si el sistema pide reducir el movimiento.
 
