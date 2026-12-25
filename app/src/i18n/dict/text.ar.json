@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "افتحها واضغط على الرابط لتفعيل حسابك.",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "إن لم تجدها خلال دقائق، فتحقق من مجلد الرسائل غير المرغوبة أو العروض.",
  "Ya lo he confirmado: iniciar sesión": "لقد أكدت: تسجيل الدخول",
- "Entendido": "حسنًا"
+ "Entendido": "حسنًا",
+ "Privacidad": "الخصوصية",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "بإنشاء الحساب فإنك توافق على شروط الاستخدام و",
+ "política de privacidad": "سياسة الخصوصية",
+ "Espera un momento: estamos comprobando que no eres un robot.": "لحظة من فضلك: نتحقق من أنك لست روبوتًا.",
+ "¿Eliminar esta canción del listado público?": "حذف هذه الأغنية من القائمة العامة؟",
+ "Quedará en la papelera y podrás restaurarla.": "ستنتقل إلى سلة المحذوفات ويمكنك استعادتها.",
+ "¿Ocultar esta canción del listado público?": "إخفاء هذه الأغنية من القائمة العامة؟",
+ "Canción eliminada (en la papelera)": "تم حذف الأغنية (في سلة المحذوفات)",
+ "Canción restaurada": "تمت استعادة الأغنية",
+ "Papelera": "سلة المحذوفات",
+ "La papelera está vacía.": "سلة المحذوفات فارغة.",
+ "Restaurar": "استعادة",
+ "Eliminar": "حذف",
+ "Admin": "المشرف"
 }

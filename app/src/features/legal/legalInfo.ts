@@ -5,6 +5,6 @@ export const LEGAL = {
   nif: '',
   domicilio: '',
   email: 'info@trasteo.app',
-  actualizado: '24/12/2026',
+  actualizado: '25/12/2026',
 };
 

@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "打开邮件并点击链接以激活你的账户。",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "如果几分钟内没有收到，请查看垃圾邮件或推广邮件文件夹。",
  "Ya lo he confirmado: iniciar sesión": "我已确认：登录",
- "Entendido": "知道了"
+ "Entendido": "知道了",
+ "Privacidad": "隐私",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "创建账户即表示你接受使用条款和",
+ "política de privacidad": "隐私政策",
+ "Espera un momento: estamos comprobando que no eres un robot.": "请稍候：正在确认你不是机器人。",
+ "¿Eliminar esta canción del listado público?": "要从公开列表中删除这首歌吗？",
+ "Quedará en la papelera y podrás restaurarla.": "它会进入回收站，可以恢复。",
+ "¿Ocultar esta canción del listado público?": "要在公开列表中隐藏这首歌吗？",
+ "Canción eliminada (en la papelera)": "歌曲已删除（在回收站）",
+ "Canción restaurada": "歌曲已恢复",
+ "Papelera": "回收站",
+ "La papelera está vacía.": "回收站是空的。",
+ "Restaurar": "恢复",
+ "Eliminar": "删除",
+ "Admin": "管理"
 }

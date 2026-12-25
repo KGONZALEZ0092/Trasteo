@@ -8,6 +8,7 @@ import { createProfile, deleteAccount, fetchSubscription, isProSubscription, typ
 import { takeProReturn } from '../features/pro/checkout';
 import { getSupabase } from '../data/supabase';
 import { usePrefs } from './prefs';
+import { takeCaptchaToken } from '../features/security/captcha';
 import { initTestDevice, readTestPro, writeTestPro } from '../features/pro/testPro';
 
 export interface AuthUser { id: string; email: string; key: string; name: string }
@@ -163,7 +164,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   }, [userId, refreshPro, toast, tx, t]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
-    const { data, error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    const { data, error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken: takeCaptchaToken() } });
     if (error) { toast(tx(authErrorMessage(error.message))); return false; }
     apply(data.session);
     if (data.user) setWelcome(displayNameOf(data.user));
@@ -177,7 +178,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   }, [metaLang, tr.lang, user, sb]);
 
   const signUp = useCallback(async (name: string, email: string, password: string) => {
-    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim(), lang: tr.lang }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { captchaToken: takeCaptchaToken(), data: { artist_name: name.trim(), lang: tr.lang }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
     if (error) { toast(tx(authErrorMessage(error.message))); return false; }
     if (!data.session) {
       // El servidor pide confirmar el correo: aún no hay sesión. La ventana de cuenta muestra el aviso.
@@ -207,7 +208,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const resetPassword = useCallback(async (email: string) => {
     const id = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)) { toast(tx('Escribe tu correo en el primer campo y vuelve a pulsar')); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') });
+    const { error } = await sb.auth.resetPasswordForEmail(id, { captchaToken: takeCaptchaToken(), redirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') });
     toast(tx(error ? 'No se pudo enviar el correo de recuperación' : 'Te hemos enviado un correo para cambiar la contraseña'));
   }, [sb, toast, tx]);
 

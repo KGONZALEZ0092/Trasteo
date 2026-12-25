@@ -52,6 +52,24 @@ export async function setSongHidden(songId: string, hidden: boolean, note?: stri
   try { const { error } = await getSupabase().rpc('admin_set_song_hidden', { p_song_id: songId, p_hidden: hidden, p_note: note ?? null }); return error ? msg(error) : null; } catch (e) { return msg(e); }
 }
 
+/** Elimina la canción (queda en la papelera del administrador y se puede restaurar). */
+export async function deleteSong(songId: string, note?: string): Promise<string | null> {
+  try { const { error } = await getSupabase().rpc('admin_delete_song', { p_song_id: songId, p_note: note ?? null }); return error ? msg(error) : null; } catch (e) { return msg(e); }
+}
+
+export async function restoreSong(songId: string): Promise<string | null> {
+  try { const { error } = await getSupabase().rpc('admin_restore_song', { p_song_id: songId }); return error ? msg(error) : null; } catch (e) { return msg(e); }
+}
+
+export interface TrashedSong { id: string; title: string; artist: string; deletedAt: string }
+export async function listTrash(): Promise<TrashedSong[] | { error: string }> {
+  try {
+    const { data, error } = await getSupabase().from('songs_trash').select('song_id, data, deleted_at').order('deleted_at', { ascending: false }).limit(500);
+    if (error) return { error: msg(error) };
+    return ((data ?? []) as Record<string, unknown>[]).map((x) => { const d = (x.data ?? {}) as Record<string, unknown>; return { id: String(x.song_id), title: String(d.title ?? ''), artist: String(d.artist ?? ''), deletedAt: String(x.deleted_at ?? '') }; });
+  } catch (e) { return { error: msg(e) }; }
+}
+
 export async function resolveReport(reportId: string, resolution: 'ocultada' | 'descartada'): Promise<string | null> {
   try { const { error } = await getSupabase().rpc('admin_resolve_report', { p_report_id: reportId, p_resolution: resolution }); return error ? msg(error) : null; } catch (e) { return msg(e); }
 }

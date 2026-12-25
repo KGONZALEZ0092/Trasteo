@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "Öffne sie und tippe auf den Link, um dein Konto zu aktivieren.",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "Wenn du sie in ein paar Minuten nicht siehst, schau im Spam- oder Werbeordner nach.",
  "Ya lo he confirmado: iniciar sesión": "Bestätigt: anmelden",
- "Entendido": "Verstanden"
+ "Entendido": "Verstanden",
+ "Privacidad": "Datenschutz",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "Mit der Kontoerstellung akzeptierst du die Nutzungsbedingungen und die",
+ "política de privacidad": "Datenschutzerklärung",
+ "Espera un momento: estamos comprobando que no eres un robot.": "Einen Moment: Wir prüfen, dass du kein Roboter bist.",
+ "¿Eliminar esta canción del listado público?": "Diesen Song aus der öffentlichen Liste löschen?",
+ "Quedará en la papelera y podrás restaurarla.": "Er landet im Papierkorb und kann wiederhergestellt werden.",
+ "¿Ocultar esta canción del listado público?": "Diesen Song in der öffentlichen Liste ausblenden?",
+ "Canción eliminada (en la papelera)": "Song gelöscht (im Papierkorb)",
+ "Canción restaurada": "Song wiederhergestellt",
+ "Papelera": "Papierkorb",
+ "La papelera está vacía.": "Der Papierkorb ist leer.",
+ "Restaurar": "Wiederherstellen",
+ "Eliminar": "Löschen",
+ "Admin": "Admin"
 }

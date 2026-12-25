@@ -5,6 +5,9 @@ import { useAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
+import { Turnstile } from './Turnstile';
+import { LegalModal } from '../legal/LegalModal';
+import { hasCaptchaToken } from '../../features/security/captcha';
 
 const TAB_ON_LOGIN = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition';
 const TAB_ON_REG = 'py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition';
@@ -18,7 +21,7 @@ function GoogleIcon() {
 }
 
 export function AuthModal({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { tr, toast } = usePrefs();
+  const { tr, toast, dark } = usePrefs();
   const { t, tx } = tr;
   const auth = useAuth();
   const { syncNow } = useLibrary();
@@ -30,6 +33,8 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
   const [regEmail, setRegEmail] = useState('');
   const [regPass, setRegPass] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const needCaptcha = () => { if (hasCaptchaToken()) return false; toast(tx('Espera un momento: estamos comprobando que no eres un robot.')); return true; };
   const user = auth.user;
 
   const run = async (fn: () => Promise<boolean | void>) => {
@@ -37,8 +42,8 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
     setBusy(true);
     try { if (await fn()) { setLoginPass(''); setRegPass(''); onClose(); } } finally { setBusy(false); }
   };
-  const login = (e: FormEvent) => { e.preventDefault(); if (loginId.trim()) void run(() => auth.signInWithPassword(loginId, loginPass)); };
-  const register = (e: FormEvent) => { e.preventDefault(); if (regName.trim() && regEmail.trim() && regPass.length >= 6) void run(async () => {
+  const login = (e: FormEvent) => { e.preventDefault(); if (needCaptcha()) return; if (loginId.trim()) void run(() => auth.signInWithPassword(loginId, loginPass)); };
+  const register = (e: FormEvent) => { e.preventDefault(); if (needCaptcha()) return; if (regName.trim() && regEmail.trim() && regPass.length >= 6) void run(async () => {
     const r = await auth.signUp(regName, regEmail, regPass);
     if (r === 'confirm') { setPendingEmail(regEmail.trim().toLowerCase()); setLoginId(regEmail.trim().toLowerCase()); setRegPass(''); return false; }
     return r;
@@ -97,7 +102,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
               <input type="email" required autoComplete="email" value={loginId} onChange={(e) => setLoginId(e.target.value)} placeholder={tx('Correo electrónico')} aria-label={tx('Correo electrónico')} className={INPUT} />
               <input type="password" required autoComplete="current-password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} placeholder={tx('Contraseña')} aria-label={tx('Contraseña')} className={INPUT} />
               <button type="submit" disabled={busy} className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold transition">{tx('Entrar en mi cuenta')}</button>
-              <button type="button" onClick={() => void auth.resetPassword(loginId)} className="w-full text-center text-[11px] font-bold text-amber-700 underline py-1">{tx('¿Olvidaste tu contraseña?')}</button>
+              <button type="button" onClick={() => { if (!needCaptcha()) void auth.resetPassword(loginId); }} className="w-full text-center text-[11px] font-bold text-amber-700 underline py-1">{tx('¿Olvidaste tu contraseña?')}</button>
             </form>
           ) : (
             <form onSubmit={register} className="space-y-2">
@@ -105,10 +110,13 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
               <input type="email" required autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder={tx('Correo electrónico')} aria-label={tx('Correo electrónico')} className={INPUT} />
               <input type="password" required minLength={6} autoComplete="new-password" value={regPass} onChange={(e) => setRegPass(e.target.value)} placeholder={tx('Contraseña (mín. 6 caracteres)')} aria-label={tx('Contraseña (mín. 6 caracteres)')} className={INPUT} />
               <button type="submit" disabled={busy} className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition">{tx('Crear cuenta gratis')}</button>
+              <p className="text-[10px] text-stone-500 leading-snug text-center">{tx('Al crear la cuenta aceptas las condiciones de uso y la')} <button type="button" onClick={() => setPrivacyOpen(true)} className="underline font-bold text-stone-600">{tx('política de privacidad')}</button>.</p>
             </form>
           )}
+          <Turnstile lang={tr.lang} dark={dark} />
         </div>
       )}
+      {privacyOpen && <LegalModal initial="privacidad" onClose={() => setPrivacyOpen(false)} />}
     </Modal>
   );
 }

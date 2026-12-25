@@ -43,6 +43,8 @@ jobs:
         env:
           TRASTEO_BASE: /
           VITE_PUBLISHED: '1'
+          # Clave PÚBLICA de Cloudflare Turnstile (Settings → Secrets and variables → Actions → Variables). Vacía = sin captcha.
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - name: Montar la web
         run: |
           node tools/deploy/build-site.mjs _site

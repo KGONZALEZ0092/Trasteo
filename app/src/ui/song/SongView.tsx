@@ -33,6 +33,7 @@ import type { Instrument } from '../../data/localStore';
 import { ChordDiagram } from '../chords/ChordDiagram';
 import { ChordModal } from '../chords/ChordModal';
 import { setPlayingSong } from '../../features/games/songContext';
+import { SongAdminActions } from '../admin/SongAdminActions';
 
 const INSTRUMENTS: { value: Instrument; es: string }[] = [
   { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
@@ -521,6 +522,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               {verAuthor ? `${version.label || tx('Versión')} · ${t('sentBy')} ${verAuthor}` : (version.label || '')}
               {isSongUnreviewed(song) && <> · <span className="text-sky-700 font-bold">{tx('sin revisar')}</span></>}
             </span>
+            {!song.isDemo && <SongAdminActions song={song} onRemoved={onBack} />}
             {!song.isDemo && (
               <button type="button" onClick={() => setReporting(true)} className="text-stone-400 hover:text-rose-600"><i className="fa-regular fa-flag mr-1" aria-hidden="true"></i>{tx('Denunciar')}</button>
             )}

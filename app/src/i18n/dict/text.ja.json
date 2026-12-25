@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "メールを開いてリンクをタップし、アカウントを有効にしてください。",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "数分たっても届かない場合は、迷惑メールやプロモーションのフォルダを確認してください。",
  "Ya lo he confirmado: iniciar sesión": "確認しました:ログイン",
- "Entendido": "わかりました"
+ "Entendido": "わかりました",
+ "Privacidad": "プライバシー",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "アカウントを作成すると、利用規約と次に同意したことになります:",
+ "política de privacidad": "プライバシーポリシー",
+ "Espera un momento: estamos comprobando que no eres un robot.": "少々お待ちください:ロボットでないことを確認しています。",
+ "¿Eliminar esta canción del listado público?": "この曲を公開リストから削除しますか?",
+ "Quedará en la papelera y podrás restaurarla.": "ゴミ箱に移動し、復元できます。",
+ "¿Ocultar esta canción del listado público?": "この曲を公開リストから非表示にしますか?",
+ "Canción eliminada (en la papelera)": "曲を削除しました(ゴミ箱内)",
+ "Canción restaurada": "曲を復元しました",
+ "Papelera": "ゴミ箱",
+ "La papelera está vacía.": "ゴミ箱は空です。",
+ "Restaurar": "復元",
+ "Eliminar": "削除",
+ "Admin": "管理"
 }

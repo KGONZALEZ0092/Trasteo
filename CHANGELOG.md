@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Lanzamiento: privacidad, anti-bots, papelera de admin y páginas para Google · 25/12/2026
+- Política de privacidad completa (pestaña «Privacidad» en Información legal): datos, proveedores, base legal, plazos, derechos, menores y almacenamiento local. Enlace desde el registro. Las condiciones de uso reflejan que todo es gratis.
+- Protección anti-bots con Cloudflare Turnstile en registro, inicio de sesión y recuperación de contraseña (se completa activando el CAPTCHA en Supabase).
+- Administrador: eliminar canciones (van a una papelera con sus votos y favoritos, y se pueden restaurar) desde el panel y desde la propia canción, donde también se pueden ocultar.
+- Google: páginas por autor (/cancion/<autor>/) y de villancicos, migas de pan, texto propio por canción (acordes y si son fáciles, sin cejilla) y más direcciones en el sitemap.
+- SQL: borrar la cuenta de prueba y consulta de diagnóstico de las vistas que marca el Security Advisor.
+
 ## Correos de la cuenta en el idioma del usuario · 25/12/2026
 - La app guarda el idioma elegido en la cuenta (al registrarse y al cambiar de idioma), y las plantillas de correo de Supabase lo usan: confirmación, invitación, enlace mágico, cambio de correo, contraseña y código de verificación salen en el idioma del usuario (10 idiomas; español si no hay ninguno). En árabe, de derecha a izquierda.
 
