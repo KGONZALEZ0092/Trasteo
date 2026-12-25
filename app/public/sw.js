@@ -4,7 +4,7 @@
 // · Supabase y las funciones del servidor van siempre a la red.
 // · Recordatorio diario (periodicsync), igual que antes.
 const CACHE = 'trasteo-v3-shell';
-const KEEP = [CACHE, 'trasteo-reminder'];
+const KEEP = [CACHE, 'trasteo-reminder', 'trasteo-songs']; // trasteo-songs: catálogo para leer sin conexión
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('./').catch(() => null)).then(() => self.skipWaiting()));

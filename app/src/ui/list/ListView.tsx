@@ -74,6 +74,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
     text: status.offline ? tx('Sin conexión: no se ha podido cargar el catálogo. Tienes la canción de prueba mientras tanto.')
       : tx('No se ha podido cargar el catálogo de canciones. Tienes la canción de prueba mientras tanto.'), error: !status.offline,
   };
+  else if (status.savedAt) statusMsg = { text: `${tx('Sin conexión: estás viendo tus favoritas guardadas en este dispositivo')} (${new Date(status.savedAt).toLocaleDateString()}).`, error: false };
   else if (status.empty) statusMsg = { text: tx('La conexión funciona, pero public.songs no contiene canciones todavía. Tienes una canción de prueba para ir probando.'), error: false };
 
   return (

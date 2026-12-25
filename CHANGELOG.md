@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Botón «Volver» de los juegos en iPhone · 25/12/2026
+- Héroe del Mástil, Eco rítmico y Dos manos dejan libre la zona de la barra de estado y la muesca (app instalada en iPhone): el botón «Volver» quedaba debajo y no se podía pulsar.
+
+## Favoritas sin conexión · 25/12/2026
+- Las canciones favoritas se guardan en el dispositivo (gratis para todos). Sin conexión, la lista muestra esas canciones con el aviso «Sin conexión: estás viendo tus favoritas guardadas en este dispositivo».
+- La copia se actualiza sola al añadir o quitar favoritas; el service worker la conserva (`trasteo-songs`).
+
 ## Sonido al volver a la app en iPhone · 24/12/2026
 - Si la app ha estado más de 8 segundos en segundo plano, el primer toque al volver crea un audio nuevo y lo desbloquea (en iPhone el audio podía decir que funcionaba sin sonar).
 - Las muestras ya cargadas (guitarras, ukelele, percusión…) se reutilizan al instante con el audio nuevo, sin volver a descargarlas ni a prepararlas.
