@@ -458,7 +458,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
             </div>
           )}
 
-          <div id="chord-strip" className="px-2 py-1 border-b lg:border-b-0 border-[#EFE9DC] bg-[#FFFDF9] lg:bg-transparent">
+          <div id="chord-strip" data-collapsed={hideStrip ? "1" : undefined} className="px-2 py-1 border-b lg:border-b-0 border-[#EFE9DC] bg-[#FFFDF9] lg:bg-transparent">
             <div className="flex items-center justify-between gap-2 mb-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Acordes')}</span>
