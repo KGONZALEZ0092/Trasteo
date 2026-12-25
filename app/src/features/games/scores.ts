@@ -7,7 +7,7 @@ type Scores = Record<string, unknown>;
 const num = (v: unknown) => Number(v) || 0;
 
 /** Devuelve true si es un récord nuevo (puntos o racha). */
-export function recordGameScore(store: LocalStore, game: 'gh' | 'rc' | 'eco' | 'manos', score: number, streak: number, difficulty: string): boolean {
+export function recordGameScore(store: LocalStore, game: 'gh' | 'rc' | 'eco' | 'manos' | 'notas', score: number, streak: number, difficulty: string): boolean {
   const s: Scores = store.readScores();
   let improved = false;
   if ((score || 0) > num(s[game + 'Score'])) { s[game + 'Score'] = score; s[game + 'ScoreDiff'] = difficulty || ''; improved = true; }
