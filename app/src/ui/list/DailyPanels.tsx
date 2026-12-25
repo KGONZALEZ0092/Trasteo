@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDayKey, SCORES_EVENT } from '../../data/localStore';
 import { getSupabase } from '../../data/supabase';
 import { PATH_NODES, pathNextNodes, setPathStart } from '../../features/learn/learn';
-import { RHYTHM_LIBRARY, routineMark, routineWarmKind } from '../../features/learn/rhythms';
+import { RHYTHM_LIBRARY, routineMark, routinePathKey, routineWarmKind } from '../../features/learn/rhythms';
 import { currentWeeklyChallenge, loadWeeklyParticipants, syncWeeklyTasks, weeklyDaysLeft, weeklyRoutineDay, weeklyState } from '../../features/progress/weekly';
 import { useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
@@ -48,10 +48,10 @@ export function routineItems(scores: Scores, now = new Date(), tx: (s: string) =
   const day = localDayKey(now);
   const cur = obj(scores.routine);
   const r = cur.day === day ? cur : { day, song: false, warm: false };
-  const next = pathNextNodes(scores, 1)[0];
-  const node = next != null ? PATH_NODES[next] : null;
+  const pk = routinePathKey(scores, now);
+  const node = pk ? PATH_NODES.find((n) => `${n.type}:${n.ref}` === pk) ?? null : null;
   const nodeDone = node
-    ? obj(scores.pathDone)[`${node.type}:${node.ref}`] === day
+    ? !!(r as Record<string, unknown>).path || obj(scores.pathDone)[pk!] === day
       || (node.type === 'lesson' && String(obj(obj(scores.lessons)[node.ref]).at ?? '').slice(0, 10) === now.toISOString().slice(0, 10))
     : true;
   const items = [
@@ -91,7 +91,9 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
       else openView(`ritmo-salto-${routineWarmup().id}`);
     }
     else if (k === 'path') {
-      const next = scores.pathLevelAsked ? pathNextNodes(scores, 1)[0] : undefined;
+      const pk = scores.pathLevelAsked ? routinePathKey(scores) : null;
+      const pi = pk ? PATH_NODES.findIndex((n) => `${n.type}:${n.ref}` === pk) : -1;
+      const next = pi >= 0 ? pi : scores.pathLevelAsked ? pathNextNodes(scores, 1)[0] : undefined;
       if (next != null) setPathStart(next);
       openView('aprende-path');
     }

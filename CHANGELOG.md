@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Arreglos: modo oscuro y rutina del día · 25/12/2026
+- Modo oscuro: la tarjeta «Modo niños» de Ajustes tenía letra blanca sobre fondo claro; ahora tiene fondo oscuro. La pantalla del modo niños conserva sus colores claros aunque el modo oscuro esté activo.
+- Rutina del día: el paso «Tu camino» se marca al abrir la lección que propone (antes solo al aprobar el test). El paso del día queda fijo y no cambia al completarlo.
+
 ## Riffs: tocar con tu guitarra · 25/12/2026
 - Nuevo botón «Tocar con mi guitarra» en los riffs: el micrófono escucha y, cuando tocas la nota iluminada, el mástil y la tablatura pasan a la siguiente (que va corriendo hacia la derecha). Funciona también con notas repetidas.
 - Muestra la nota que hay que tocar, la que se oye y el nivel del micrófono. Al terminar el riff vuelve a empezar.
