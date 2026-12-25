@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "Der Papierkorb ist leer.",
  "Restaurar": "Wiederherstellen",
  "Eliminar": "Löschen",
- "Admin": "Admin"
+ "Admin": "Admin",
+ "No se ha encontrado ninguna canción con": "Kein Song gefunden für",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "Der „Testsong“ ist in die App eingebaut und nicht in der Datenbank."
 }

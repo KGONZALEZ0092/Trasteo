@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "O lixo está vazio.",
  "Restaurar": "Restaurar",
  "Eliminar": "Eliminar",
- "Admin": "Admin"
+ "Admin": "Admin",
+ "No se ha encontrado ninguna canción con": "Nenhuma canção encontrada com",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "A «Canção de teste» vem incluída na app e não está na base de dados."
 }

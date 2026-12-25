@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "ゴミ箱は空です。",
  "Restaurar": "復元",
  "Eliminar": "削除",
- "Admin": "管理"
+ "Admin": "管理",
+ "No se ha encontrado ninguna canción con": "次に一致する曲はありません:",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "「テスト曲」はアプリに組み込まれており、データベースにはありません。"
 }

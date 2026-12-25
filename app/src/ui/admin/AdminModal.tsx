@@ -21,6 +21,7 @@ export function AdminModal({ onClose }: { onClose(): void }) {
   const [trash, setTrash] = useState<TrashedSong[]>([]);
   const [q, setQ] = useState('');
   const [found, setFound] = useState<AdminSong[]>([]);
+  const [searched, setSearched] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -45,7 +46,7 @@ export function AdminModal({ onClose }: { onClose(): void }) {
   const toggleSong = (s: AdminSong) => act('s' + s.id, () => setSongHidden(s.id, !s.hidden), s.hidden ? 'Canción visible de nuevo' : 'Canción ocultada');
   const removeSong = (s: AdminSong) => { if (!window.confirm(`${tx('¿Eliminar esta canción del listado público?')}\n${s.title} · ${s.artist}\n${tx('Quedará en la papelera y podrás restaurarla.')}`)) return; void act('d' + s.id, () => deleteSong(s.id), 'Canción eliminada (en la papelera)'); };
   const restore = (t: TrashedSong) => act('t' + t.id, () => restoreSong(t.id), 'Canción restaurada');
-  const runSearch = async () => { const r = await searchSongs(q); if (Array.isArray(r)) setFound(r); else setErr(r.error); };
+  const runSearch = async () => { const r = await searchSongs(q); if (Array.isArray(r)) { setFound(r); setSearched(q.trim()); } else setErr(r.error); };
 
   const pending = reports.filter((r) => !r.resolved_at);
   const list = showDone ? reports : pending;
@@ -100,6 +101,7 @@ export function AdminModal({ onClose }: { onClose(): void }) {
               <button type="submit" className={`${BTN} bg-stone-900 text-white`}>{tx('Buscar')}</button>
             </form>
             {found.map(songRow)}
+            {searched && !found.length && <p className="text-xs text-stone-500">{tx('No se ha encontrado ninguna canción con')} «{searched}». {tx('La «Canción de prueba» viene incluida en la app y no está en la base de datos.')}</p>}
             <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 pt-2">{tx('Canciones ocultas')} ({hidden.length})</div>
             {!hidden.length && <p className="text-xs text-stone-500">{tx('No hay canciones ocultas.')}</p>}
             {hidden.map(songRow)}

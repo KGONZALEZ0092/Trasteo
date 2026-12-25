@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "سلة المحذوفات فارغة.",
  "Restaurar": "استعادة",
  "Eliminar": "حذف",
- "Admin": "المشرف"
+ "Admin": "المشرف",
+ "No se ha encontrado ninguna canción con": "لم يُعثر على أي أغنية تطابق",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "«أغنية التجربة» مضمّنة في التطبيق وليست في قاعدة البيانات."
 }

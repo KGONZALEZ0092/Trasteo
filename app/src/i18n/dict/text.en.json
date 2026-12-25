@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "The trash is empty.",
  "Restaurar": "Restore",
  "Eliminar": "Delete",
- "Admin": "Admin"
+ "Admin": "Admin",
+ "No se ha encontrado ninguna canción con": "No song found matching",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "The “Test song” is built into the app and is not in the database."
 }

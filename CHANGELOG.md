@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Panel de admin: permiso de denuncias y búsqueda sin resultados · 26/12/2026
+- Migración que da a la tabla de denuncias el permiso de lectura que le faltaba (las filas siguen limitadas al administrador por su regla RLS).
+- La búsqueda del panel avisa cuando no encuentra nada y explica que la «Canción de prueba» viene incluida en la app.
+
 ## Vistas seguras y canciones ocultas fuera de la API · 25/12/2026
 - Migración que corrige los 4 errores «Security Definer View» del Security Advisor (song_scores, song_requests_ranked, community_points y weekly_challenge_ranking) sin cambiar los rankings, y que impide leer las canciones ocultas desde la API. Probada en una base local que reproduce las vistas y reglas reales (antes/después idénticos salvo las canciones ocultas) y con su reversión.
 
