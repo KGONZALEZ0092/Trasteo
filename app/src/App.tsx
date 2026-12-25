@@ -3,6 +3,10 @@ import { track, trackVisit } from './features/analytics/usage';
 import { EcoView } from './ui/games/EcoView';
 import { DosManosView } from './ui/games/DosManosView';
 import { FretNotesView } from './ui/games/FretNotesView';
+import { KidsHome, type KidsGame } from './ui/kids/KidsHome';
+import { kidsOn } from './features/kids/kids';
+import { setFretNotesPreset } from './features/games/fretNotes';
+import { TWO_LANE_PRESETS } from './features/games/percussion';
 import { bootChallengeFromUrl } from './features/games/challenge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabase } from './data/supabase';
@@ -170,6 +174,8 @@ function Shell() {
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
   const [tool, setTool] = useState<Tool | null>(() => { bootToolFromUrl(); return readToolFromHistory(); });
 
+  const [kids, setKids] = useState(kidsOn);
+  useEffect(() => { const h = () => setKids(kidsOn()); window.addEventListener('trasteo:kids', h); return () => window.removeEventListener('trasteo:kids', h); }, []);
   const openTool = useCallback((t: Tool) => {
     if (readToolFromHistory() === t) return;
     try {
@@ -441,6 +447,13 @@ function Shell() {
         <DosManosView onBack={closeTool} />
       ) : tool === 'notas' ? (
         <FretNotesView onBack={closeTool} />
+      ) : kids ? (
+        <KidsHome onOpenGame={(g: KidsGame) => {
+          if (g === 'notas') setFretNotesPreset({ mode: 'name', range: 'open', strings: [0, 1, 2, 3, 4, 5], naturals: true });
+          if (g === 'eco') setPercStart({ game: 'eco', ref: 'facil', bpm: 70 });
+          if (g === 'dosmanos') setPercStart({ game: 'dosmanos', ref: TWO_LANE_PRESETS[0]!.id, bpm: 70 });
+          openTool(g === 'tuner' ? 'tuner' : g);
+        }} />
       ) : song ? (
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
@@ -448,7 +461,7 @@ function Shell() {
       ) : (
         <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
       )}
-      <BottomNav hidden={fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <BottomNav hidden={kids || fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <NewPasswordModal tx={tr.tx} />
