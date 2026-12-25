@@ -2,7 +2,7 @@
 // todo se abre en la v3, y sus direcciones antiguas se traducen con aliasLegacyVista.
 
 export type LegacyView =
-  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'eco' | 'dosmanos' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
+  | 'afinador' | 'escalas' | 'mastil' | 'salto' | 'eco' | 'dosmanos' | 'notas' | 'aprende' | 'aprende-path' | 'aprende-theory' | 'aprende-rhythms' | 'aprende-changes'
   | 'aprende-ear' | 'aprende-arpeggios' | 'aprende-riffs' | `camino-${number}` | `ritmo-${'salto' | 'mastil'}-${string}`
   | `reto-${'salto' | 'mastil' | 'dosdedos'}-${string}` | 'reto-eco' | 'ranking-semana'
   | 'perfil' | 'cuenta' | 'tocar' | 'peticiones' | 'componer' | 'diccionario' | 'ajustes' | 'setlists';

@@ -1039,3 +1039,7 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
         /* «Tocar con micro»: acorde que toca (azul) y acordes ya sonados (verde) */
         .chord-token.mic-now { background: #0284c7; color: #fff !important; border-radius: 6px; padding: 0 4px; box-shadow: 0 0 0 3px rgba(14,165,233,.35); }
         .chord-token.mic-done { color: #059669 !important; }
+
+        /* Notas del mástil: la posición preguntada late suave */
+        @keyframes fretnote-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+        .fretnote-pulse { animation: fretnote-pulse 1.1s ease-in-out infinite; }

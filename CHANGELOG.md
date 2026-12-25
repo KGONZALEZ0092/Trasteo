@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Juego «Notas del mástil» · 25/12/2026
+- Nuevo juego en Juegos: «¿Qué nota es?» (se ilumina una posición y eliges la nota) y «Encuéntrala» (te pide una nota y la tocas en la cuerda indicada). Rondas de 60 s con puntos por racha y rapidez, récord, sonido de guitarra real y repaso de las notas falladas, que salen más a menudo.
+- Ajustes: trastes 0–5, 5–12 o todo; qué cuerdas; solo notas naturales. Respeta la notación Do/Re/Mi o C/D/E.
+
 ## Riffs de dominio público y 24 ritmos nuevos · 25/12/2026
 - Aprende › Riffs: 11 melodías de dominio público (Oda a la alegría, Estrellita, Martinillo, La cucaracha, When the Saints, Greensleeves, Para Elisa, Canon de Pachelbel, Romance anónimo, boogie de blues, cadencia andaluza) con mástil que se ilumina nota a nota, tablatura, guitarra real, velocidad, repetición y avance nota a nota. La digitación se calcula sola buscando la posición más cómoda.
 - Ritmos: salsa, cha-cha-chá, guaracha, vallenato, cueca, chamamé, candombe, baião, forró, jota, pasodoble, muiñeira, farruca, tientos, verdiales, colombianas, metal, grunge, Motown, bluegrass, gospel, calypso, afrobeat y zouk, cada uno con sus progresiones (92 en total).
