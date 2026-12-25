@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Perfil solo con sesión · 25/12/2026
+- Sin sesión iniciada, el botón de perfil abre la pantalla de iniciar sesión en vez de un perfil vacío. El ranking sigue visible para todos.
+
 ## Todo gratis y aviso legal sin datos personales · 25/12/2026
 - Lanzamiento gratuito: todas las funciones están disponibles para todo el mundo (estilos de la Banda, setlists de grupo, clases…). Se quita «Trasteo PRO» de Ajustes y el interruptor de pruebas; los pagos quedan preparados para activarlos más adelante (FREE_LAUNCH en features/pro/checkout.ts).
 - Aviso legal: sin el aviso de «Borrador» y sin nombre, NIF ni domicilio; el titular se identifica con el correo info@trasteo.app.
