@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "Nenhuma canção encontrada com",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "A «Canção de teste» vem incluída na app e não está na base de dados.",
  "Marcar revisada": "Marcar como revista",
- "Canción marcada como revisada": "Canção marcada como revista"
+ "Canción marcada como revisada": "Canção marcada como revista",
+ "Usuarios": "Utilizadores",
+ "Cuentas": "Contas",
+ "Correo confirmado": "Email confirmado",
+ "Hoy": "Hoje",
+ "Últimos 7 días": "Últimos 7 dias",
+ "Últimos 30 días": "Últimos 30 dias",
+ "Activos (7 días)": "Ativos (7 dias)",
+ "Últimos registros": "Últimos registos",
+ "Todavía no hay cuentas registradas.": "Ainda não há contas registadas.",
+ "Último acceso": "Último acesso",
+ "Confirmado": "Confirmado",
+ "Sin confirmar": "Por confirmar",
+ "Ver más": "Ver mais",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Falta executar no Supabase o ficheiro 20261231120000_admin_usuarios.sql."
 }

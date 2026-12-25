@@ -14,9 +14,14 @@ export function cloudPreferences(rawPrefs: Record<string, unknown>, baseSongMeta
   return out;
 }
 
+const isMissingPrefsColumn = (e: { code?: string; message?: string }) => e.code === '42703' || /preferences/.test(e.message ?? '') && /does not exist|schema cache/.test(e.message ?? '');
+
 export async function saveProfilePrefs(sb: SupabaseClient, userId: string, artistName: string, preferences: Record<string, unknown>, now = new Date()): Promise<Result<null>> {
   try {
     const { error } = await sb.from('profiles').upsert({ id: userId, artist_name: artistName, preferences, updated_at: now.toISOString() });
+    // Si la base de datos aún no tiene la columna «preferences» (falta 20261231130000_perfil_preferencias.sql),
+    // los ajustes siguen en el dispositivo y no se avisa de un error en cada inicio.
+    if (error && isMissingPrefsColumn(error)) return ok(null);
     return error ? fail(error) : ok(null);
   } catch (e) { return fail(e); }
 }
@@ -24,6 +29,10 @@ export async function saveProfilePrefs(sb: SupabaseClient, userId: string, artis
 export async function fetchProfile(sb: SupabaseClient, userId: string): Promise<Result<{ artistName: string | null; preferences: Record<string, unknown> | null }>> {
   try {
     const { data, error } = await sb.from('profiles').select('artist_name, preferences').eq('id', userId).maybeSingle();
+    if (error && isMissingPrefsColumn(error)) {
+      const r = await sb.from('profiles').select('artist_name').eq('id', userId).maybeSingle();
+      return r.error ? fail(r.error) : ok({ artistName: r.data?.artist_name ?? null, preferences: null });
+    }
     if (error) return fail(error);
     const p = data?.preferences;
     return ok({ artistName: data?.artist_name ?? null, preferences: p && typeof p === 'object' && !Array.isArray(p) ? p as Record<string, unknown> : null });
