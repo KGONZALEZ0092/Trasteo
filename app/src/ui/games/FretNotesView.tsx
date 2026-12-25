@@ -9,6 +9,17 @@ import { bumpPracticeHistory } from '../../features/learn/learn';
 import { track } from '../../features/analytics/usage';
 import { NOTE_NAMES, OPEN_MIDI, RANGE_FRETS, candidates, isNatural, nextQuestion, noteAt, pointsFor, type FretMode, type FretRange, type FretSettings, type Pos } from '../../features/games/fretNotes';
 import { PercHeader } from './PercKit';
+import { newSeed, takeChallenge, type Challenge } from '../../features/games/challenge';
+import { rng, seedFrom } from '../../features/games/percussion';
+import { ChallengeBanner, ChallengeOutcome, ChallengeShare } from './ChallengeKit';
+
+const cfgOf = (s: FretSettings) => `${s.mode}|${s.range}|${s.strings.join('')}|${s.naturals ? 1 : 0}`;
+function settingsFromCfg(cfg: string): FretSettings | null {
+  const [mode, range, st, nat] = cfg.split('|');
+  const strings = [...(st ?? '')].map(Number).filter((n) => n >= 0 && n <= 5);
+  if (!['name', 'find'].includes(mode!) || !['low', 'mid', 'all'].includes(range!) || !strings.length) return null;
+  return { mode: mode as FretMode, range: range as FretRange, strings: [...new Set(strings)].sort(), naturals: nat === '1' };
+}
 
 const LATIN: Record<string, string> = { C: 'Do', 'C#': 'Do#', D: 'Re', 'D#': 'Re#', E: 'Mi', F: 'Fa', 'F#': 'Fa#', G: 'Sol', 'G#': 'Sol#', A: 'La', 'A#': 'La#', B: 'Si' };
 const ROUND_SEC = 60;
@@ -55,7 +66,8 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const { tx } = tr;
   const latin = prefs.notation === 'latin';
   const nm = (n: number) => (latin ? LATIN[NOTE_NAMES[n]!]! : NOTE_NAMES[n]!);
-  const [set, setSet] = useState<FretSettings>(loadSettings);
+  const challenge = useRef<Challenge | null>(takeChallenge('notas'));
+  const [set, setSet] = useState<FretSettings>(() => (challenge.current && settingsFromCfg(challenge.current.cfg)) || loadSettings());
   const [phase, setPhase] = useState<Phase>('idle');
   const [q, setQ] = useState<Pos | null>(null);
   const [left, setLeft] = useState(ROUND_SEC);
@@ -67,17 +79,18 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const [marks, setMarks] = useState<{ p: Pos; ok: boolean }[]>([]);
   const [fb, setFb] = useState<{ ok: boolean; text: string } | null>(null);
   const [record, setRecord] = useState(() => Number(store.readScores().notasScore) || 0);
-  const R = useRef({ asked: 0, misses: {} as Record<number, number>, timer: 0, wait: false });
+  const R = useRef({ asked: 0, misses: {} as Record<number, number>, timer: 0, wait: false, rand: Math.random as () => number, seed: '' });
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* sin espacio */ } }, [set]);
   useEffect(() => () => clearInterval(R.current.timer), []);
   const pool = useMemo(() => candidates(set).length, [set]);
 
-  const ask = (prev: Pos | null) => { const p = nextQuestion(set, prev, R.current.misses); setQ(p); setMarks([]); R.current.asked = performance.now(); R.current.wait = false; };
+  const ask = (prev: Pos | null) => { const p = nextQuestion(set, prev, challenge.current ? {} : R.current.misses, R.current.rand); setQ(p); setMarks([]); R.current.asked = performance.now(); R.current.wait = false; };
   const start = () => {
     if (!pool) { toast(tx('Elige al menos una cuerda')); return; }
     ensureAudio(); track('game', 'notas');
     setScore(0); setStreak(0); setBest(0); setHits(0); setTries(0); setFb(null); R.current.misses = {};
+    R.current.seed = challenge.current?.seed ?? newSeed(); R.current.rand = rng(seedFrom('notas-' + R.current.seed));
     setLeft(ROUND_SEC); setPhase('play'); ask(null);
     clearInterval(R.current.timer);
     const t0 = Date.now();
@@ -128,7 +141,8 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { clearInterval(R.current.timer); onBack(); }} tx={tx}
         right={<span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">
-        {phase !== 'play' && (
+        {challenge.current && phase !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
+        {phase !== 'play' && !challenge.current && (
           <div className="space-y-2.5">
             <div className="flex gap-1.5">
               <button type="button" id="fn-mode-name" className={`flex-1 ${chip(set.mode === 'name')}`} onClick={() => setSet({ ...set, mode: 'name' as FretMode })}><i className="fa-solid fa-circle-question mr-1" aria-hidden="true"></i>{tx('¿Qué nota es?')}</button>
@@ -171,6 +185,10 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
             {Object.keys(R.current.misses).length > 0 && <div className="text-[11px] text-zinc-400 mt-1.5">{tx('Repasa')}: {Object.entries(R.current.misses).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n]) => nm(Number(n))).join(', ')}</div>}
           </div>
         )}
+        {phase === 'done' && challenge.current && <ChallengeOutcome c={challenge.current} score={score} tx={tx} />}
+        {phase === 'done' && <ChallengeShare score={score} gameName="Notas del mástil" tx={tx} toast={toast} again={!!challenge.current}
+          make={(n) => ({ v: 1, g: 'notas', s: score, n, seed: R.current.seed, cfg: cfgOf(set) })} />}
+        {phase === 'done' && challenge.current && <button type="button" onClick={() => { challenge.current = null; setPhase('idle'); }} className="text-[11px] text-zinc-400 underline">{tx('Salir del reto y elegir mis ajustes')}</button>}
         {phase !== 'play' && (
           <button type="button" id="fn-start" onClick={start} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm"><i className="fa-solid fa-play mr-1.5" aria-hidden="true"></i>{phase === 'done' ? tx('Otra ronda') : tx('Empezar (60 s)')}</button>
         )}
