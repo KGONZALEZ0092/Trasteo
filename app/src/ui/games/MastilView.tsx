@@ -343,7 +343,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const MODE_OFF = 'py-1.5 rounded-lg text-zinc-300 font-bold text-[11px] transition';
 
   return (
-    <div id="view-game" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white gh-arena-enter">
+    <div id="view-game" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe gh-arena-enter">
       <header className="bg-black text-white border-b border-zinc-800 px-2.5 lg:px-6 py-1.5 flex items-center justify-between gap-2">
         <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div className="flex items-center gap-2 min-w-0">
