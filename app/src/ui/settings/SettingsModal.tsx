@@ -1,5 +1,6 @@
 // Ajustes: traslado del modal #settings-modal de index.html, con el mismo marcado y las mismas clases.
 // «Más opciones» (instalar la app, plan PRO y pagos, copia de seguridad y contacto) está en MoreOptions.tsx.
+import { FREE_LAUNCH } from '../../features/pro/checkout';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
@@ -204,7 +205,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             className="bg-white border border-[#DED5C1] rounded-lg px-2 py-1 text-xs" /></label>
         </div>
 
-        {auth?.testDevice && (
+        {auth?.testDevice && !FREE_LAUNCH && (
           <div id="settings-pro-row" className={`flex items-center justify-between gap-3 ${BOX}`}>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">

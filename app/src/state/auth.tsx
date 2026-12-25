@@ -3,6 +3,7 @@
 // Además se guarda el usuario en trasteo_user_v1, como la actual, porque es la clave de las favoritas.
 import { createContext, useRef, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
+import { FREE_LAUNCH } from '../features/pro/checkout';
 import { createProfile, deleteAccount, fetchSubscription, isProSubscription, type ProSubscription } from '../data/account';
 import { takeProReturn } from '../features/pro/checkout';
 import { getSupabase } from '../data/supabase';
@@ -90,7 +91,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     setTestProState(readTestPro());
     toast(t(on ? 'proActiveToast' : 'proFreeToast'));
   }, [toast, t]);
-  const isPro = serverPro || (testDevice && testPro);
+  // Lanzamiento: todas las funciones son gratis para todos (FREE_LAUNCH). Los pagos se activarán más adelante.
+  const isPro = FREE_LAUNCH || serverPro || (testDevice && testPro);
   const [welcome, setWelcomeState] = useState<string | null>(null);
   const [welcomeStreak, setWelcomeStreak] = useState<string | null>(null);
   const welcomeAt = useRef(0);

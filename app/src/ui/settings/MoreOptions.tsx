@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
 import { LEGACY_KEYS, type LocalStore } from '../../data/localStore';
-import { billingPortal, isInPlayStoreApp, PLAY_EXTERNAL_PAYMENTS, PRO_PRICES, proPrice, startCheckout } from '../../features/pro/checkout';
+import { FREE_LAUNCH, billingPortal, isInPlayStoreApp, PLAY_EXTERNAL_PAYMENTS, PRO_PRICES, proPrice, startCheckout } from '../../features/pro/checkout';
 import { canPromptInstall, isIos, isStandalone, onInstallChange, promptInstall } from '../../features/pwa/install';
 import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
@@ -90,14 +90,14 @@ export function MoreOptions({ store, tr, toast, onOpenContact }: { store: LocalS
         </div>
       )}
 
-      <button type="button" id="settings-pro-btn" onClick={() => openProModal()} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
+      {!FREE_LAUNCH && <button type="button" id="settings-pro-btn" onClick={() => openProModal()} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
         <span className="min-w-0">
           <span className="flex items-center gap-1.5"><span className="text-xs font-bold text-stone-900">Trasteo PRO</span>
             <span className={auth?.isPro ? 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-400/70' : 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700'}>{auth?.isPro ? 'PRO' : t('proFreeLabel')}</span></span>
           <span className="block text-[11px] text-stone-500">{auth?.isPro ? tx('Gestionar o cancelar suscripción') : `${tx('Hazte PRO')} · ${proPrice('monthly', lang, tx)} · ${proPrice('yearly', lang, tx)}`}</span>
         </span>
         <i className="fa-solid fa-chevron-right text-stone-400 text-xs shrink-0" aria-hidden="true"></i>
-      </button>
+      </button>}
 
       <div className={`flex items-center justify-between gap-3 ${BOX}`}>
         <div className="min-w-0">

@@ -183,8 +183,9 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
       </div>
       {/* Mientras buscas, la rutina, el reto y los accesos se ocultan para que los resultados salgan arriba (syncListExtras) */}
       {!listBusy && <WeekBanner />}
-      {!listBusy && <DailyRoutine onOpenSong={onOpenSong} />}
-      {!listBusy && <WeeklyChallenge onCreateSong={onCreateSong} />}
+      {/* La rutina de hoy y el reto semanal, solo con la sesión iniciada. */}
+      {!listBusy && loggedIn && <DailyRoutine onOpenSong={onOpenSong} />}
+      {!listBusy && loggedIn && <WeeklyChallenge onCreateSong={onCreateSong} />}
       <div id="discover-bar" className={`mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2${listBusy ? ' hidden' : ''}`}>
         <button type="button" onClick={() => openView('tocar')} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-amber-400 text-left min-w-0">
           <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i className="fa-solid fa-unlock-keyhole" aria-hidden="true"></i></span>

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Todo gratis y aviso legal sin datos personales · 25/12/2026
+- Lanzamiento gratuito: todas las funciones están disponibles para todo el mundo (estilos de la Banda, setlists de grupo, clases…). Se quita «Trasteo PRO» de Ajustes y el interruptor de pruebas; los pagos quedan preparados para activarlos más adelante (FREE_LAUNCH en features/pro/checkout.ts).
+- Aviso legal: sin el aviso de «Borrador» y sin nombre, NIF ni domicilio; el titular se identifica con el correo info@trasteo.app.
+- La rutina de hoy y el reto semanal solo se muestran con la sesión iniciada.
+
 ## Título de la canción en la pestaña y enlace de confirmación · 25/12/2026
 - La pestaña del navegador muestra la canción abierta («La cucaracha — Tradicional · Acordes | Trasteo»), también para buscadores.
 - El enlace del correo de confirmación de cuenta vuelve siempre a la web (trasteo.app).
