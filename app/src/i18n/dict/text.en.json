@@ -1961,5 +1961,22 @@
  "Buscar": "Search",
  "Error": "Error",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "By saving you confirm you have the right to publish this content (it is yours, in the public domain or you have permission).",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: you are viewing your favorites saved on this device"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: you are viewing your favorites saved on this device",
+ "Estadísticas": "Statistics",
+ "Visitas por día": "Visits per day",
+ "Lo más usado": "Most used",
+ "Canciones más abiertas": "Most opened songs",
+ "Todavía no hay datos.": "No data yet.",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "Anonymous data: only how many times each part is used is counted, without knowing who.",
+ "Escalas y círculo de quintas": "Scales and circle of fifths",
+ "Aprende · Camino": "Learn · Path",
+ "Aprende · Teoría": "Learn · Theory",
+ "Aprende · Ritmos": "Learn · Rhythms",
+ "Aprende · Cambios": "Learn · Changes",
+ "Aprende · Oído": "Learn · Ear",
+ "Aprende · Arpegios": "Learn · Arpeggios",
+ "Banda (en canción)": "Band (in song)",
+ "Setlists": "Setlists",
+ "Subir canción": "Upload song",
+ "Canciones abiertas": "Songs opened"
 }

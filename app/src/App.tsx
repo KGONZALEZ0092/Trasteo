@@ -1,4 +1,5 @@
 import { setPercStart } from './features/games/percussion';
+import { track, trackVisit } from './features/analytics/usage';
 import { EcoView } from './ui/games/EcoView';
 import { DosManosView } from './ui/games/DosManosView';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -306,6 +307,17 @@ function Shell() {
 
   // Modo Bolo sincronizado (setlists de grupo): al pasar de canción se avisa al grupo por Realtime (broadcast) y,
   // si sigues al grupo, cambias de canción con ellos (gigSyncChannelFor / gigSyncBroadcast de la clásica).
+  // Estadísticas anónimas de uso (Panel de administración).
+  useEffect(() => { trackVisit(); }, []);
+  useEffect(() => { if (songId) { track('song', songId); } }, [songId]);
+  useEffect(() => { if (tool) track('tool', tool); }, [tool]);
+  useEffect(() => { if (learn) track('learn', learn); }, [learn]);
+  useEffect(() => { if (panel) track('panel', panel); }, [panel]);
+  useEffect(() => { if (ctx?.gig) track('gig'); }, [ctx?.gig]);
+  useEffect(() => { if (tab === 'setlists') track('setlists'); }, [tab]);
+  useEffect(() => { if (composerOpen) track('composer'); }, [composerOpen]);
+  useEffect(() => { if (createOpen) track('create_song'); }, [createOpen]);
+  useEffect(() => { if (requestsOpen) track('requests'); }, [requestsOpen]);
   const [followGroup, setFollowGroup] = useState(true);
   const gigRid = ctx?.gig ? ctxSetlist?.shared?.remoteId ?? null : null;
   const gigChan = useRef<ReturnType<ReturnType<typeof getSupabase>['channel']> | null>(null);

@@ -1961,5 +1961,22 @@
  "Buscar": "검색",
  "Error": "오류",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "저장하면 이 콘텐츠를 게시할 권리가 있음을 확인하는 것입니다(본인 작품, 퍼블릭 도메인 또는 허락을 받음).",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "오프라인: 이 기기에 저장된 즐겨찾기를 보고 있습니다"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "오프라인: 이 기기에 저장된 즐겨찾기를 보고 있습니다",
+ "Estadísticas": "통계",
+ "Visitas por día": "일별 방문",
+ "Lo más usado": "가장 많이 사용",
+ "Canciones más abiertas": "가장 많이 연 곡",
+ "Todavía no hay datos.": "아직 데이터가 없습니다.",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "익명 데이터: 각 부분이 몇 번 사용되는지만 세며 누가 썼는지는 알 수 없습니다.",
+ "Escalas y círculo de quintas": "스케일과 5도권",
+ "Aprende · Camino": "배우기 · 경로",
+ "Aprende · Teoría": "배우기 · 이론",
+ "Aprende · Ritmos": "배우기 · 리듬",
+ "Aprende · Cambios": "배우기 · 코드 전환",
+ "Aprende · Oído": "배우기 · 청음",
+ "Aprende · Arpegios": "배우기 · 아르페지오",
+ "Banda (en canción)": "밴드(곡 안)",
+ "Setlists": "셋리스트",
+ "Subir canción": "곡 올리기",
+ "Canciones abiertas": "연 곡"
 }

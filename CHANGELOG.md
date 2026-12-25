@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Estadísticas de uso para administradores · 25/12/2026
+- Panel de administración › «Estadísticas»: visitas por día, lo más usado (afinador, juegos, Aprende, Banda, Seguir letra, Modo Bolo…) y canciones más abiertas, en 7, 30 o 90 días.
+- Contadores anónimos por día, sin datos personales ni identificador del dispositivo (`supabase/migrations/20261225120000_estadisticas_uso.sql`, probada en un PostgreSQL local). Mención en el aviso legal.
+
 ## Botón «Volver» de los juegos en iPhone · 25/12/2026
 - Héroe del Mástil, Eco rítmico y Dos manos dejan libre la zona de la barra de estado y la muesca (app instalada en iPhone): el botón «Volver» quedaba debajo y no se podía pulsar.
 

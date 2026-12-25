@@ -1961,5 +1961,22 @@
  "Buscar": "بحث",
  "Error": "خطأ",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "بالحفظ تؤكد أن لديك الحق في نشر هذا المحتوى (من تأليفك أو في الملك العام أو لديك إذن).",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "غير متصل: تعرض مفضلاتك المحفوظة على هذا الجهاز"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "غير متصل: تعرض مفضلاتك المحفوظة على هذا الجهاز",
+ "Estadísticas": "الإحصاءات",
+ "Visitas por día": "الزيارات يوميًا",
+ "Lo más usado": "الأكثر استخدامًا",
+ "Canciones más abiertas": "الأغاني الأكثر فتحًا",
+ "Todavía no hay datos.": "لا توجد بيانات بعد.",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "بيانات مجهولة: يُحسب فقط عدد مرات استخدام كل جزء دون معرفة من استخدمه.",
+ "Escalas y círculo de quintas": "السلالم ودائرة الخامسات",
+ "Aprende · Camino": "تعلّم · المسار",
+ "Aprende · Teoría": "تعلّم · النظرية",
+ "Aprende · Ritmos": "تعلّم · الإيقاعات",
+ "Aprende · Cambios": "تعلّم · التبديلات",
+ "Aprende · Oído": "تعلّم · الأذن",
+ "Aprende · Arpegios": "تعلّم · الأربيجات",
+ "Banda (en canción)": "الفرقة (في الأغنية)",
+ "Setlists": "قوائم الأغاني",
+ "Subir canción": "رفع أغنية",
+ "Canciones abiertas": "الأغاني المفتوحة"
 }

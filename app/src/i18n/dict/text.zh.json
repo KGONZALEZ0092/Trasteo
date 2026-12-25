@@ -1961,5 +1961,22 @@
  "Buscar": "搜索",
  "Error": "错误",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "保存即表示你确认有权发布此内容（为你本人创作、属于公有领域或已获许可）。",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "离线：正在查看此设备上保存的收藏"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "离线：正在查看此设备上保存的收藏",
+ "Estadísticas": "统计",
+ "Visitas por día": "每日访问",
+ "Lo más usado": "最常用",
+ "Canciones más abiertas": "打开最多的歌曲",
+ "Todavía no hay datos.": "暂无数据。",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "匿名数据：只统计各部分的使用次数，不知道是谁。",
+ "Escalas y círculo de quintas": "音阶与五度圈",
+ "Aprende · Camino": "学习 · 路线",
+ "Aprende · Teoría": "学习 · 理论",
+ "Aprende · Ritmos": "学习 · 节奏",
+ "Aprende · Cambios": "学习 · 换和弦",
+ "Aprende · Oído": "学习 · 听力",
+ "Aprende · Arpegios": "学习 · 琶音",
+ "Banda (en canción)": "乐队（歌曲内）",
+ "Setlists": "歌单",
+ "Subir canción": "上传歌曲",
+ "Canciones abiertas": "打开的歌曲"
 }

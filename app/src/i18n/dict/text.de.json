@@ -1961,5 +1961,22 @@
  "Buscar": "Suchen",
  "Error": "Fehler",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "Mit dem Speichern bestätigst du, dass du diesen Inhalt veröffentlichen darfst (er ist von dir, gemeinfrei oder du hast die Erlaubnis).",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: du siehst deine auf diesem Gerät gespeicherten Favoriten"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: du siehst deine auf diesem Gerät gespeicherten Favoriten",
+ "Estadísticas": "Statistiken",
+ "Visitas por día": "Besuche pro Tag",
+ "Lo más usado": "Am meisten genutzt",
+ "Canciones más abiertas": "Am häufigsten geöffnete Lieder",
+ "Todavía no hay datos.": "Noch keine Daten.",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "Anonyme Daten: Es wird nur gezählt, wie oft jeder Teil genutzt wird, ohne zu wissen, von wem.",
+ "Escalas y círculo de quintas": "Tonleitern und Quintenzirkel",
+ "Aprende · Camino": "Lernen · Pfad",
+ "Aprende · Teoría": "Lernen · Theorie",
+ "Aprende · Ritmos": "Lernen · Rhythmen",
+ "Aprende · Cambios": "Lernen · Wechsel",
+ "Aprende · Oído": "Lernen · Gehör",
+ "Aprende · Arpegios": "Lernen · Arpeggien",
+ "Banda (en canción)": "Band (im Lied)",
+ "Setlists": "Setlists",
+ "Subir canción": "Lied hochladen",
+ "Canciones abiertas": "Geöffnete Lieder"
 }
