@@ -1,4 +1,5 @@
 // Catálogo, favoritas y estadísticas de uso. Lee y escribe las mismas claves que la app actual.
+import { readOfflineSongs, saveOfflineSongs } from '../data/offlineSongs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getSupabase } from '../data/supabase';
 import { loadCatalog } from '../data/songs';
@@ -27,7 +28,7 @@ export function prefsFromCloud(p: Record<string, unknown>): Partial<Prefs> {
 /** Límite de favoritas de la versión gratuita (toggleFavoriteById de la app actual). */
 export const FREE_FAVORITES_LIMIT = 100;
 
-type CatalogStatus = { kind: 'loading' } | { kind: 'ready'; empty: boolean } | { kind: 'error'; offline: boolean };
+type CatalogStatus = { kind: 'loading' } | { kind: 'ready'; empty: boolean; savedAt?: number } | { kind: 'error'; offline: boolean };
 
 interface LibraryApi {
   songs: Song[];
@@ -110,16 +111,33 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
         setSongs([buildDemoSong(), ...res.value.songs]);
         setStatus({ kind: 'ready', empty: res.value.songs.length === 0 });
       } else {
-        setSongs([buildDemoSong()]);
-        setStatus({ kind: 'error', offline: res.error.offline || (typeof navigator !== 'undefined' && navigator.onLine === false) });
+        const offline = res.error.offline || (typeof navigator !== 'undefined' && navigator.onLine === false);
+        void fallback(offline);
       }
-    }, () => {
-      if (!cancelled) setStatus({ kind: 'error', offline: typeof navigator !== 'undefined' && navigator.onLine === false });
-    });
+    }, () => { if (!cancelled) void fallback(typeof navigator !== 'undefined' && navigator.onLine === false); });
+    // Sin red: la copia guardada en el dispositivo la última vez que se cargó el catálogo.
+    async function fallback(offline: boolean) {
+      const copy = await readOfflineSongs();
+      if (cancelled) return;
+      if (copy) { setSongs([buildDemoSong(), ...copy.songs]); setStatus({ kind: 'ready', empty: false, savedAt: copy.savedAt }); return; }
+      setSongs([buildDemoSong()]);
+      setStatus({ kind: 'error', offline });
+    }
     return () => { cancelled = true; };
   }, [loader, attempt]);
 
   useEffect(() => { setFavorites(new Set(store.readFavorites(userKey))); }, [store, userKey]);
+
+  // Sin conexión se pueden leer los favoritos: se guarda en el dispositivo una copia de esas canciones cada vez
+  // que cambian (solo con el catálogo cargado de la red; con la copia no se toca).
+  useEffect(() => {
+    if (status.kind !== 'ready' || status.savedAt) return;
+    const t = window.setTimeout(() => {
+      const fav = rawSongs.filter((s) => !s.isDemo && favorites.has(String(s.id)));
+      void saveOfflineSongs(fav);
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [status, rawSongs, favorites]);
 
   // ---------- Nube ----------
   // Los fallos no se callan (B19): se avisa una vez por tipo y lo guardado en el dispositivo se conserva.
