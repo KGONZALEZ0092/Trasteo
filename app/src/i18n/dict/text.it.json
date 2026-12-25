@@ -1961,5 +1961,22 @@
  "Buscar": "Cerca",
  "Error": "Errore",
  "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "Salvando confermi di avere il diritto di pubblicare questo contenuto (è tuo, è di pubblico dominio o hai il permesso).",
- "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: stai vedendo i tuoi preferiti salvati su questo dispositivo"
+ "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: stai vedendo i tuoi preferiti salvati su questo dispositivo",
+ "Estadísticas": "Statistiche",
+ "Visitas por día": "Visite al giorno",
+ "Lo más usado": "I più usati",
+ "Canciones más abiertas": "Canzoni più aperte",
+ "Todavía no hay datos.": "Ancora nessun dato.",
+ "Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.": "Dati anonimi: si conta solo quante volte si usa ogni parte, senza sapere chi.",
+ "Escalas y círculo de quintas": "Scale e circolo delle quinte",
+ "Aprende · Camino": "Impara · Percorso",
+ "Aprende · Teoría": "Impara · Teoria",
+ "Aprende · Ritmos": "Impara · Ritmi",
+ "Aprende · Cambios": "Impara · Cambi",
+ "Aprende · Oído": "Impara · Orecchio",
+ "Aprende · Arpegios": "Impara · Arpeggi",
+ "Banda (en canción)": "Band (nella canzone)",
+ "Setlists": "Setlist",
+ "Subir canción": "Carica canzone",
+ "Canciones abiertas": "Canzoni aperte"
 }

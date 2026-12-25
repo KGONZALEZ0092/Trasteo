@@ -39,6 +39,7 @@ export function LegalModal({ onClose, initial = 'aviso' }: { onClose(): void; in
             <P>Trasteo actúa como prestador de un servicio de alojamiento de los contenidos que suben sus usuarios y no los revisa antes de publicarlos. Cuando tenga conocimiento efectivo de que un contenido es ilícito o vulnera derechos de terceros, lo retirará con diligencia, según el procedimiento de «Retirada de contenidos».</P>
             <H>5. Datos personales</H>
             <P>Los datos de la cuenta (correo y nombre de usuario) se usan solo para prestar el servicio: iniciar sesión, sincronizar tus favoritos, setlists y notas, y mostrar tus aportaciones. Se alojan en Supabase y no se venden a terceros. Puedes borrarlos desde Ajustes («Borrar todos mis datos») o escribiendo a {L.email}. Puedes reclamar ante la Agencia Española de Protección de Datos.</P>
+            <P>Para saber qué partes de la app se usan más, Trasteo cuenta de forma anónima cuántas veces al día se abre cada sección o canción. Esos contadores no incluyen ningún dato personal ni identificador del dispositivo, y no permiten saber quién ha hecho qué.</P>
             <H>6. Legislación</H>
             <P>Se aplica la legislación española. Última actualización: {L.actualizado}.</P>
           </>)}

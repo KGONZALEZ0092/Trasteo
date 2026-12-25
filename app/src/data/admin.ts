@@ -55,3 +55,20 @@ export async function setSongHidden(songId: string, hidden: boolean, note?: stri
 export async function resolveReport(reportId: string, resolution: 'ocultada' | 'descartada'): Promise<string | null> {
   try { const { error } = await getSupabase().rpc('admin_resolve_report', { p_report_id: reportId, p_resolution: resolution }); return error ? msg(error) : null; } catch (e) { return msg(e); }
 }
+
+export interface UsageRow { day: string; event: string; key: string; count: number }
+/** Contadores de uso de los últimos `days` días (solo administradores; ver 20261225120000_estadisticas_uso.sql). */
+export async function listUsage(days: number): Promise<UsageRow[] | { error: string }> {
+  try {
+    const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+    const out: UsageRow[] = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const { data, error } = await getSupabase().from('usage_daily').select('day, event, key, count').gte('day', since).range(from, from + 999);
+      if (error) return { error: msg(error) };
+      const rows = (data ?? []) as Record<string, unknown>[];
+      for (const r of rows) out.push({ day: String(r.day), event: String(r.event), key: String(r.key ?? ''), count: Number(r.count) || 0 });
+      if (rows.length < 1000) break;
+    }
+    return out;
+  } catch (e) { return { error: msg(e) }; }
+}

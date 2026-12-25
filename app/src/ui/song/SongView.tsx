@@ -1,6 +1,7 @@
 // Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
 // Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
 // «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
+import { track } from '../../features/analytics/usage';
 import { Metronome } from './Metronome';
 import { openView } from '../nav/legacy';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -72,6 +73,8 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const setFollowOpen = (v: boolean | ((o: boolean) => boolean)) => setFollowOpenRaw((o) => {
     const n = typeof v === 'function' ? v(o) : v; if (gig) sessionStorage.setItem('trasteo_gig_follow', n ? '1' : '0'); return n;
   });
+  useEffect(() => { if (bandOpen) track('band'); }, [bandOpen]);
+  useEffect(() => { if (followOpen) track('follow'); }, [followOpen]);
   const contentRef = useRef<HTMLElement | null>(null);
   const [capo, setCapo] = useState(() => (store.readEasyMode() ? bestEasyCapo(version.content, initialTranspose) : 0));
   const [chordsOnly, setChordsOnly] = useState(false);
