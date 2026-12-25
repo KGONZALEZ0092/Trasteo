@@ -18,6 +18,7 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
     { icon: 'fa-waveform', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },
     { icon: 'fa-book-open', color: 'text-amber-500', label: 'Diccionario de acordes', sub: 'Acordes, formas y arpegios', target: 'diccionario' },
     { icon: 'fa-layer-group', color: 'text-emerald-500', label: 'Escalas y quintas', sub: 'Escalas, círculo de quintas y looper', target: 'escalas' },
+    { icon: 'fa-music', color: 'text-rose-500', label: 'Riffs para puntear', sub: 'Melodías famosas con mástil y tablatura', target: 'aprende-riffs' },
     { icon: 'fa-unlock-keyhole', color: 'text-amber-600', label: '¿Qué puedo tocar?', sub: 'Canciones con tus acordes', target: 'tocar' },
     { icon: 'fa-pen-nib', color: 'text-pink-500', label: 'Componer', sub: 'Progresiones y apunta lo que tocas', target: 'componer' },
   ] },

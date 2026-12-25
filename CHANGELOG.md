@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Acceso directo a los riffs · 25/12/2026
+- «Riffs para puntear» aparece en el menú Útiles, además de en la pestaña de Aprende.
+
 ## Modo niños · 25/12/2026
 - Nuevo «Modo niños» en Ajustes: pantalla sencilla con 4 botones grandes (Aprende, Juega, Canciones, Afinar), sin anuncios, cuenta ni comunidad. Para salir hay que resolver una suma.
 - 10 lecciones con dibujos y palabras sencillas: partes de la guitarra, cómo cogerla, las seis cuerdas, los dedos con número y color, rasgueo, Mi menor, Do fácil, Sol7 fácil, cambiar de acorde y primera canción.
