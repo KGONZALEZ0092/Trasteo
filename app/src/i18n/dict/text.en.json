@@ -1983,5 +1983,18 @@
  "Volver a medir": "Measure again",
  "Tu canción": "Your song",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "Comfortable keys for your voice (easy-chord keys first). Tap one to use it:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Sing for a few seconds and I’ll suggest the most comfortable keys for your voice."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Sing for a few seconds and I’ll suggest the most comfortable keys for your voice.",
+ "Texto": "Text",
+ "Arrastrar acordes": "Drag chords",
+ "Cómo editar los acordes": "How to edit the chords",
+ "Revisa estos acordes, no son válidos:": "Check these chords, they are not valid:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "is not a valid chord (e.g. Am, G7, F#m, C/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "Drag the chord to its place, above the lyrics",
+ "Otro…": "Other…",
+ "Añadir un acorde a la paleta": "Add a chord to the palette",
+ "Añadir": "Add",
+ "Acorde": "Chord",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "Drag a chord above the syllable where it changes. Tap a chord to change it, or type in the space above each line. Drag it out to remove it.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "First type or paste the lyrics in Text mode; here you place the chords above them.",
+ "Listo": "Done"
 }

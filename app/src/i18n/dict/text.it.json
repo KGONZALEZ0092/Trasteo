@@ -1983,5 +1983,18 @@
  "Volver a medir": "Misura di nuovo",
  "Tu canción": "La tua canzone",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "Tonalità comode per la tua voce (prima quelle con accordi facili). Toccane una per usarla:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Canta qualche secondo e ti propongo le tonalità più comode per la tua voce."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Canta qualche secondo e ti propongo le tonalità più comode per la tua voce.",
+ "Texto": "Testo",
+ "Arrastrar acordes": "Trascina accordi",
+ "Cómo editar los acordes": "Come modificare gli accordi",
+ "Revisa estos acordes, no son válidos:": "Controlla questi accordi, non sono validi:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "non è un accordo valido (es.: Am, G7, F#m, C/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "Trascina l’accordo al suo posto, sopra il testo",
+ "Otro…": "Altro…",
+ "Añadir un acorde a la paleta": "Aggiungi un accordo alla tavolozza",
+ "Añadir": "Aggiungi",
+ "Acorde": "Accordo",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "Trascina un accordo sopra la sillaba dove cambia. Tocca un accordo per cambiarlo o scrivi nello spazio sopra ogni riga. Trascinalo fuori per toglierlo.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "Prima scrivi o incolla il testo in modalità Testo; qui metti gli accordi sopra.",
+ "Listo": "Fatto"
 }

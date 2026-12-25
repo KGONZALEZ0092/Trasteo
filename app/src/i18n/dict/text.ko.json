@@ -1983,5 +1983,18 @@
  "Volver a medir": "다시 측정",
  "Tu canción": "내 노래",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "내 목소리에 편한 조(쉬운 코드 조 우선). 눌러서 사용:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "몇 초간 노래하면 가장 편한 조를 추천해 드려요."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "몇 초간 노래하면 가장 편한 조를 추천해 드려요.",
+ "Texto": "텍스트",
+ "Arrastrar acordes": "코드 끌기",
+ "Cómo editar los acordes": "코드 편집 방법",
+ "Revisa estos acordes, no son válidos:": "다음 코드를 확인하세요. 올바르지 않습니다:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "은(는) 올바른 코드가 아닙니다 (예: Am, G7, F#m, C/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "코드를 가사 위 제자리로 끌어 놓으세요",
+ "Otro…": "기타…",
+ "Añadir un acorde a la paleta": "팔레트에 코드 추가",
+ "Añadir": "추가",
+ "Acorde": "코드",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "코드가 바뀌는 음절 위로 끌어 놓으세요. 코드를 눌러 바꾸거나 각 줄 위 칸에 입력하세요. 밖으로 끌면 삭제됩니다.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "먼저 텍스트 모드에서 가사를 입력하거나 붙여넣으세요. 여기서는 그 위에 코드를 놓습니다.",
+ "Listo": "완료"
 }

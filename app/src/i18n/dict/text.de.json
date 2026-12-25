@@ -1983,5 +1983,18 @@
  "Volver a medir": "Erneut messen",
  "Tu canción": "Dein Lied",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "Bequeme Tonarten für deine Stimme (zuerst die mit leichten Akkorden). Tippe eine an:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Sing ein paar Sekunden und ich schlage dir die bequemsten Tonarten vor."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Sing ein paar Sekunden und ich schlage dir die bequemsten Tonarten vor.",
+ "Texto": "Text",
+ "Arrastrar acordes": "Akkorde ziehen",
+ "Cómo editar los acordes": "Wie die Akkorde bearbeiten",
+ "Revisa estos acordes, no son válidos:": "Prüfe diese Akkorde, sie sind ungültig:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "ist kein gültiger Akkord (z. B. Am, G7, F#m, C/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "Zieh den Akkord an seine Stelle über dem Text",
+ "Otro…": "Andere…",
+ "Añadir un acorde a la paleta": "Akkord zur Palette hinzufügen",
+ "Añadir": "Hinzufügen",
+ "Acorde": "Akkord",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "Zieh einen Akkord über die Silbe, an der er wechselt. Tippe einen Akkord an, um ihn zu ändern, oder schreib in die Lücke über jeder Zeile. Zieh ihn heraus, um ihn zu entfernen.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "Schreib oder füge zuerst den Text im Textmodus ein; hier setzt du die Akkorde darüber.",
+ "Listo": "Fertig"
 }

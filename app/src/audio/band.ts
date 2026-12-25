@@ -80,12 +80,19 @@ function getMix(ctx: AudioContext): Mix {
 }
 
 /** Volumen de cada instrumento (1 = normal, 0 a 1,5), también mientras suena. */
+// Igualación de niveles entre instrumentos (medido: RMS de cada uno sonando solo, mismo tempo y acordes),
+// para que a volumen 100% todos se oigan parecido: el bajo sonaba ~12 dB por encima de la guitarra acústica.
+const LEVEL_TRIM: Partial<Record<Stem | 'guitarDist' | 'electricDist', number>> = {
+  bass: 0.47, guitar: 2.5, electric: 0.63, electricDist: 0.63, cajon: 1.6, congas: 1.3, perc: 1.8,
+  piano: 5, epiano: 4, harmonica: 5, sax: 5,
+};
+
 function applyVols() {
   if (!mix) return;
   const t = mix.ctx.currentTime;
   for (const k of Object.keys(mix.vol) as (Stem | 'guitarDist' | 'electricDist')[]) {
     const v = cfg.vols?.[k === 'guitarDist' ? 'guitar' : k === 'electricDist' ? 'electric' : k] ?? 1;
-    mix.vol[k].gain.setTargetAtTime(Math.max(0, Math.min(1.5, v)), t, 0.03);
+    mix.vol[k].gain.setTargetAtTime(Math.max(0, Math.min(1.5, v)) * (LEVEL_TRIM[k] ?? 1), t, 0.03);
   }
 }
 

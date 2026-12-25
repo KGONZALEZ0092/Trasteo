@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Editor de acordes arrastrables y volúmenes de la Banda · 25/12/2026
+- Nueva canción: modo «Arrastrar acordes» además del modo Texto. Cada línea tiene encima su carril; los acordes se arrastran desde la paleta (acordes de la canción + básicos + «Otro…») con el dedo o el ratón, se mueven, se sacan fuera para quitarlos, y al tocar un acorde o el hueco del carril se escribe uno. Se valida que lo escrito sea un acorde (acepta también Do, Re, Mi…). Botón «Pantalla completa» y desplazamiento automático al arrastrar cerca del borde.
+- Al guardar se avisan los acordes no válidos entre corchetes (los rótulos tipo [Estribillo] se respetan).
+- Las ventanas ya no se cierran si se suelta el dedo fuera tras pulsar dentro.
+- Banda: niveles igualados entre instrumentos (medidos): el bajo baja ~6,5 dB, la guitarra acústica sube ~8 dB, la eléctrica baja ~4 dB y piano, teclados, armónica y saxo suben.
+- Diccionario: la pestaña «Arpegios por Ritmo» con margen y el icono del color del texto.
+
 ## Componer: «Mi tono» · 25/12/2026
 - En Componer, el bloque «Mi tono» mide tu voz (o usa la medida guardada) y propone los 3 tonos más cómodos para cantar, priorizando los de acordes fáciles sin cejilla (★). Al tocar uno se usa como tono de la canción.
 

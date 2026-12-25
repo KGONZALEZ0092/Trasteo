@@ -29,8 +29,8 @@ const saved = {
 let pendingArp: { id: string; chord: string } | null = null;
 export function focusArpeggio(id: string, chord: string): void { pendingArp = { id, chord }; }
 
-const TAB_ON = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
-const TAB_OFF = 'py-1.5 rounded-lg text-xs font-bold text-stone-700 hover:text-stone-950 transition flex items-center justify-center gap-1.5';
+const TAB_ON = 'px-2.5 py-1.5 rounded-lg leading-tight text-center text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
+const TAB_OFF = 'px-2.5 py-1.5 rounded-lg leading-tight text-center text-xs font-bold text-stone-700 hover:text-stone-950 transition flex items-center justify-center gap-1.5';
 const INST_ON = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white';
 const INST_OFF = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700';
 const DEN_ON = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white';
@@ -120,10 +120,10 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
 
         <div className="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]" role="tablist">
           <button type="button" id="exp-tab-chords" role="tab" aria-selected={tab === 'chords'} onClick={() => setTab('chords')} className={tab === 'chords' ? TAB_ON : TAB_OFF}>
-            <i className="fa-solid fa-guitar" aria-hidden="true"></i><span>{tx('Acordes')}</span>
+            <i className="fa-solid fa-guitar shrink-0" aria-hidden="true"></i><span>{tx('Acordes')}</span>
           </button>
           <button type="button" id="exp-tab-arpeggios" role="tab" aria-selected={tab === 'arpeggios'} onClick={() => setTab('arpeggios')} className={tab === 'arpeggios' ? TAB_ON : TAB_OFF}>
-            <i className="fa-solid fa-wave-square text-amber-700" aria-hidden="true"></i><span>{tx('Arpegios por Ritmo')}</span>
+            <i className={`fa-solid fa-wave-square shrink-0 ${tab === 'arpeggios' ? '' : 'text-amber-700'}`} aria-hidden="true"></i><span>{tx('Arpegios por Ritmo')}</span>
           </button>
         </div>
 
