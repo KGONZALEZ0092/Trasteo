@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Rutina del día que se cumple de verdad · 25/12/2026
+- «Calienta» ya no se marca al abrir el juego: cuenta al terminar una partida del juego de ese día (Eco rítmico, Dos manos, o el Héroe del Mástil con al menos 8 notas).
+- «Tu camino» abre directamente la lección o el ejercicio que toca (antes se quedaba en Aprende). También al pulsar una lección desde el Camino.
+
 ## Impresión más limpia · 25/12/2026
 - Al imprimir una canción no sale la barra inferior, ni la tira de acordes o «Cómo tocarla» si están plegadas, ni sus botones.
 

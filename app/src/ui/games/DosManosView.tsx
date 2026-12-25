@@ -1,6 +1,7 @@
 // Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire, fireLevel } from './streakFire';
 import { getSupabase } from '../../data/supabase';
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
@@ -116,6 +117,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const finish = () => {
     stopRun(); setState('done');
     if (saveRecord(store, 'manos', stats.current, pid)) toast(tx('¡Nuevo récord en Dos manos!'));
+    { const rt = routineWarmDone(store, 'dosmanos'); if (rt) setTimeout(() => toast(tx(rt)), 1600); }
     // Camino («dosmanos:<patrón>») y reto semanal («dosdedos:<ritmo>», por su id o por su antiguo patrón del Salto).
     const r = pid.startsWith('r-') ? RHYTHM_LIBRARY.find((x) => x.id === pid.slice(2)) : undefined;
     const wk = r ? ['dosdedos:' + r.id, ...(r.salto ? ['dosdedos:' + r.salto] : [])] : ['dosdedos:' + pid];

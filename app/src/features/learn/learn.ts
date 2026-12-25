@@ -275,3 +275,8 @@ export function checkAchievements(store: LocalStore, inBand: boolean): Achieveme
   store.writeScores({ ...s, achievements: Array.from(have) });
   return fresh;
 }
+
+// Paso del camino que hay que abrir directamente al entrar en Aprende (desde «Tu rutina de hoy»).
+let pendingPathStart: number | null = null;
+export function setPathStart(i: number): void { pendingPathStart = i; }
+export function takePathStart(): number | null { const i = pendingPathStart; pendingPathStart = null; return i; }
