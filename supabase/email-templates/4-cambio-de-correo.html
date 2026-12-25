@@ -1,14 +1,131 @@
+{{ $l := "" }}{{ with .Data }}{{ $l = printf "%v" .lang }}{{ end }}{{ if eq $l "en" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Confirm your new email</h1>
+    <p style="font-size:15px;line-height:1.5">You asked to change your Trasteo account email from <b>{{ .Email }}</b> to <b>{{ .NewEmail }}</b>. Confirm it with the button.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirm the change</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">If the button doesn't work, copy and paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">If you didn't request this change, don't tap the link and write to us at info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Chords, songbook and guitar practice · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "pt" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Confirme o seu novo e-mail</h1>
+    <p style="font-size:15px;line-height:1.5">Pediu para mudar o e-mail da sua conta Trasteo de <b>{{ .Email }}</b> para <b>{{ .NewEmail }}</b>. Confirme com o botão.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar a alteração</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se o botão não funcionar, copie e cole este link no seu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se não pediu esta alteração, não toque no link e escreva-nos para info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancioneiro e estudo de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "fr" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Confirmez votre nouvel e-mail</h1>
+    <p style="font-size:15px;line-height:1.5">Vous avez demandé à changer l'e-mail de votre compte Trasteo de <b>{{ .Email }}</b> à <b>{{ .NewEmail }}</b>. Confirmez avec le bouton.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmer le changement</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Si vous n'avez pas demandé ce changement, n'appuyez pas sur le lien et écrivez-nous à info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accords, recueil de chansons et pratique de la guitare · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "de" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Bestätige deine neue E-Mail</h1>
+    <p style="font-size:15px;line-height:1.5">Du möchtest die E-Mail deines Trasteo-Kontos von <b>{{ .Email }}</b> zu <b>{{ .NewEmail }}</b> ändern. Bestätige es mit der Schaltfläche.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Änderung bestätigen</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Wenn du das nicht angefordert hast, tippe nicht auf den Link und schreib uns an info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Akkorde, Liederbuch und Gitarrenübung · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "it" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Conferma la tua nuova email</h1>
+    <p style="font-size:15px;line-height:1.5">Hai chiesto di cambiare l'email del tuo account Trasteo da <b>{{ .Email }}</b> a <b>{{ .NewEmail }}</b>. Confermalo con il pulsante.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Conferma la modifica</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se il pulsante non funziona, copia e incolla questo link nel browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se non hai richiesto questa modifica, non toccare il link e scrivici a info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accordi, canzoniere e studio della chitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ja" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">新しいメールアドレスの確認</h1>
+    <p style="font-size:15px;line-height:1.5">Trasteo アカウントのメールアドレスを <b>{{ .Email }}</b> から <b>{{ .NewEmail }}</b> に変更するリクエストを受け付けました。ボタンで確認してください。</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">変更を確認</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">ボタンが動作しない場合は、このリンクをブラウザに貼り付けてください:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">心当たりがない場合はリンクをタップせず、info@trasteo.app までご連絡ください。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · コード、歌本、ギター練習 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ko" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">새 이메일을 확인하세요</h1>
+    <p style="font-size:15px;line-height:1.5">Trasteo 계정 이메일을 <b>{{ .Email }}</b>에서 <b>{{ .NewEmail }}</b>(으)로 변경하도록 요청했습니다. 버튼으로 확인하세요.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">변경 확인</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">버튼이 작동하지 않으면 이 링크를 브라우저에 붙여 넣으세요:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">요청하지 않았다면 링크를 누르지 말고 info@trasteo.app로 알려 주세요.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 코드, 노래책, 기타 연습 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "zh" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">确认你的新邮箱</h1>
+    <p style="font-size:15px;line-height:1.5">你申请将 Trasteo 账户邮箱从 <b>{{ .Email }}</b> 更改为 <b>{{ .NewEmail }}</b>。请点击按钮确认。</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">确认更改</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">如果按钮无法使用，请将此链接复制到浏览器中：<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">如果这不是你本人操作，请不要点击链接，并写信至 info@trasteo.app。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 和弦、歌本与吉他练习 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ar" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917" dir="rtl">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">أكّد بريدك الجديد</h1>
+    <p style="font-size:15px;line-height:1.5">طلبت تغيير بريد حسابك في Trasteo من <b>{{ .Email }}</b> إلى <b>{{ .NewEmail }}</b>. أكّد ذلك بالزر.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">تأكيد التغيير</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">إذا لم يعمل الزر، انسخ هذا الرابط والصقه في متصفحك:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">إن لم تطلب هذا التغيير فلا تضغط الرابط واكتب إلينا على info@trasteo.app.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · أكوردات، كتاب أغانٍ وتدريب على الغيتار · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else }}
 <div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
     <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
     <h1 style="font-size:20px;margin:0 0 12px">Confirma tu nuevo correo</h1>
     <p style="font-size:15px;line-height:1.5">Has pedido cambiar el correo de tu cuenta de Trasteo de <b>{{ .Email }}</b> a <b>{{ .NewEmail }}</b>. Confírmalo con el botón.</p>
-    <p style="text-align:center;margin:26px 0">
-      <a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar el cambio</a>
-    </p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar el cambio</a></p>
     <p style="font-size:12px;color:#78716c;line-height:1.5">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
     <p style="font-size:12px;color:#78716c;line-height:1.5">Si no has pedido este cambio, no pulses el enlace y escríbenos a info@trasteo.app.</p>
     <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
     <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancionero y estudio de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
   </div>
 </div>
+{{ end }}

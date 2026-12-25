@@ -1,14 +1,131 @@
+{{ $l := "" }}{{ with .Data }}{{ $l = printf "%v" .lang }}{{ end }}{{ if eq $l "en" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Welcome to Trasteo! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">Thanks for signing up. Confirm your email to activate your account and start saving your favorites, setlists and progress.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirm my email</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">If the button doesn't work, copy and paste this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">If you didn't create a Trasteo account, you can ignore this message.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Chords, songbook and guitar practice · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "pt" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Bem-vindo ao Trasteo! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">Obrigado por se registar. Confirme o seu e-mail para ativar a conta e começar a guardar favoritos, setlists e progresso.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar o meu e-mail</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se o botão não funcionar, copie e cole este link no seu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se não criou uma conta no Trasteo, pode ignorar esta mensagem.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancioneiro e estudo de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "fr" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Bienvenue sur Trasteo ! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">Merci pour votre inscription. Confirmez votre e-mail pour activer votre compte et enregistrer vos favoris, setlists et progrès.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmer mon e-mail</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Si vous n'avez pas créé de compte Trasteo, ignorez ce message.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accords, recueil de chansons et pratique de la guitare · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "de" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Willkommen bei Trasteo! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">Danke für deine Anmeldung. Bestätige deine E-Mail, um dein Konto zu aktivieren und Favoriten, Setlists und Fortschritt zu speichern.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">E-Mail bestätigen</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Wenn du kein Trasteo-Konto erstellt hast, kannst du diese Nachricht ignorieren.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Akkorde, Liederbuch und Gitarrenübung · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "it" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Benvenuto su Trasteo! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">Grazie per esserti registrato. Conferma la tua email per attivare l'account e salvare preferiti, setlist e progressi.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Conferma la mia email</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se il pulsante non funziona, copia e incolla questo link nel browser:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se non hai creato un account Trasteo, ignora questo messaggio.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accordi, canzoniere e studio della chitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ja" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Trasteo へようこそ!🎸</h1>
+    <p style="font-size:15px;line-height:1.5">ご登録ありがとうございます。メールアドレスを確認してアカウントを有効にし、お気に入りやセットリスト、進捗を保存しましょう。</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">メールアドレスを確認</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">ボタンが動作しない場合は、このリンクをブラウザに貼り付けてください:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Trasteo のアカウントを作成していない場合は、このメールを無視してください。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · コード、歌本、ギター練習 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ko" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Trasteo에 오신 것을 환영합니다! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">가입해 주셔서 감사합니다. 이메일을 확인해 계정을 활성화하고 즐겨찾기, 세트리스트, 진행 상황을 저장하세요.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">이메일 확인</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">버튼이 작동하지 않으면 이 링크를 브라우저에 붙여 넣으세요:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Trasteo 계정을 만들지 않았다면 이 메일을 무시하세요.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 코드, 노래책, 기타 연습 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "zh" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">欢迎来到 Trasteo！🎸</h1>
+    <p style="font-size:15px;line-height:1.5">感谢注册。请确认你的邮箱以激活账户，开始保存收藏、歌单和学习进度。</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">确认我的邮箱</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">如果按钮无法使用，请将此链接复制到浏览器中：<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">如果你没有注册 Trasteo 账户，请忽略此邮件。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 和弦、歌本与吉他练习 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ar" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917" dir="rtl">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">مرحبًا بك في Trasteo! 🎸</h1>
+    <p style="font-size:15px;line-height:1.5">شكرًا لتسجيلك. أكّد بريدك الإلكتروني لتفعيل حسابك والبدء بحفظ المفضلة وقوائم الأغاني وتقدّمك.</p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">تأكيد بريدي</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">إذا لم يعمل الزر، انسخ هذا الرابط والصقه في متصفحك:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">إن لم تنشئ حسابًا في Trasteo فتجاهل هذه الرسالة.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · أكوردات، كتاب أغانٍ وتدريب على الغيتار · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else }}
 <div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
     <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
     <h1 style="font-size:20px;margin:0 0 12px">¡Bienvenido a Trasteo! 🎸</h1>
     <p style="font-size:15px;line-height:1.5">Gracias por registrarte. Confirma tu correo para activar tu cuenta y empezar a guardar tus favoritos, setlists y progreso.</p>
-    <p style="text-align:center;margin:26px 0">
-      <a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar mi correo</a>
-    </p>
+    <p style="text-align:center;margin:26px 0"><a href="{{ .ConfirmationURL }}" style="background:#d97706;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;display:inline-block">Confirmar mi correo</a></p>
     <p style="font-size:12px;color:#78716c;line-height:1.5">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#b45309;word-break:break-all">{{ .ConfirmationURL }}</a></p>
     <p style="font-size:12px;color:#78716c;line-height:1.5">Si no has creado una cuenta en Trasteo, puedes ignorar este mensaje.</p>
     <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
     <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancionero y estudio de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
   </div>
 </div>
+{{ end }}

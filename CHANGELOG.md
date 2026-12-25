@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Correos de la cuenta en el idioma del usuario · 25/12/2026
+- La app guarda el idioma elegido en la cuenta (al registrarse y al cambiar de idioma), y las plantillas de correo de Supabase lo usan: confirmación, invitación, enlace mágico, cambio de correo, contraseña y código de verificación salen en el idioma del usuario (10 idiomas; español si no hay ninguno). En árabe, de derecha a izquierda.
+
 ## Aviso de confirmación de correo y plantillas en español · 25/12/2026
 - Al registrarse con correo, la ventana de cuenta muestra un aviso fijo: «Revisa tu correo», con la dirección a la que se envió, recordatorio de mirar en spam, y un botón para iniciar sesión cuando ya esté confirmado (con el correo ya escrito).
 - Plantillas de correo de Supabase en español (confirmar registro, invitación, enlace mágico, cambio de correo, restablecer contraseña y código de verificación) en supabase/email-templates/.
