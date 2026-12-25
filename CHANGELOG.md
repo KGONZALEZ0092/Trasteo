@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Trasteo en trasteo.app · 25/12/2026
+- La web pasa al dominio propio https://trasteo.app (raíz del dominio). Las canciones quedan en trasteo.app/cancion/<artista>/<título>/; las páginas para buscadores, el sitemap y el robots.txt usan ya trasteo.app.
+- Los enlaces antiguos de kgonzalez0092.github.io/Trasteo/… siguen funcionando: GitHub los redirige y la app los lleva a la misma canción o pantalla (también ?vista=…, /clasica/ y /v3/).
+- Correo de contacto info@trasteo.app en el aviso legal y en el formulario de contacto.
+- La imagen de «Mi semana» y la dirección guardada de las canciones nuevas usan trasteo.app.
+
 ## Cada canción con su dirección y su página para Google · 25/12/2026
 - Al abrir una canción, la dirección cambia a cancion/<artista>/<título>/ (p. ej. /Trasteo/cancion/tradicional/al-pasar-la-barca/). Se puede copiar y compartir; al entrar por ella se abre esa canción, y «Atrás» vuelve a la lista.
 - Al publicar, se genera una página estática por canción con título, artista, acordes y letra ya escritos en el HTML, más título y descripción propios, dirección canónica y datos estructurados, para que Google pueda leerla e indexarla. También se generan un índice de canciones (cancion/), sitemap.xml y robots.txt.
