@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Tablatura de los riffs en movimiento · 25/12/2026
+- La tablatura de los riffs avanza sola hacia la derecha mientras suena y resalta en amarillo la nota que se está tocando. Los nombres de las cuerdas se quedan fijos a la izquierda.
+
 ## Acceso directo a los riffs · 25/12/2026
 - «Riffs para puntear» aparece en el menú Útiles, además de en la pestaña de Aprende.
 

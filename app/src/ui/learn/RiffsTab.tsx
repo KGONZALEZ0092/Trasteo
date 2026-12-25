@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ensureAudio } from '../../audio/synth';
 import { playStrumEvents, stopGuitar, type GuitarTone } from '../../audio/guitar';
-import { RIFFS, midiToFreq, parseRiff, riffTab, type RiffNote } from '../../features/learn/riffs';
+import { RIFFS, midiToFreq, parseRiff, riffTabColumns, type RiffNote } from '../../features/learn/riffs';
 import { usePrefs } from '../../state/prefs';
 import { ToneSelect, savedTone, saveTone } from './guitarTones';
 import { SpeedSlider } from './SpeedToggle';
@@ -45,7 +45,15 @@ export function RiffsTab() {
   const timers = useRef<number[]>([]);
   const riff = RIFFS.find((r) => r.id === id)!;
   const notes = useMemo(() => parseRiff(riff.score), [riff]);
-  const tab = useMemo(() => riffTab(notes), [notes]);
+  const cols = useMemo(() => riffTabColumns(notes), [notes]);
+  const tabBox = useRef<HTMLDivElement>(null);
+  // La tablatura corre hacia la derecha siguiendo la nota que suena (queda a un tercio del ancho).
+  useEffect(() => {
+    const box = tabBox.current; if (!box) return;
+    if (active < 0) { box.scrollTo({ left: 0, behavior: 'smooth' }); return; }
+    const el = box.querySelector<HTMLElement>(`[data-col="${active}"]`); if (!el) return;
+    box.scrollTo({ left: Math.max(0, el.offsetLeft - box.clientWidth / 3), behavior: 'smooth' });
+  }, [active]);
 
   const stop = () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; stopGuitar(); setPlaying(false); setActive(-1); };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,7 +93,15 @@ export function RiffsTab() {
         </div>
         <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(riff.desc)}</p>
         <div className="mt-2 rounded-lg overflow-hidden"><Fretboard notes={notes} active={active < 0 ? 0 : active} /></div>
-        <pre id="riff-tab" className="mt-2 bg-zinc-950 text-amber-200 rounded-lg p-2 text-[11px] leading-[1.25] overflow-x-auto font-mono">{tab.join('\n')}</pre>
+        <div className="mt-2 bg-zinc-950 text-amber-200 rounded-lg p-2 text-[11px] leading-[1.25] font-mono whitespace-pre flex">
+          <span className="shrink-0">{['e|', 'B|', 'G|', 'D|', 'A|', 'E|'].join('\n')}</span>
+        <div ref={tabBox} id="riff-tab" className="relative min-w-0 flex-1 overflow-x-auto no-scrollbar flex">
+          {cols.map((c, i) => (
+            <span key={i} data-col={i} className={`rounded-sm transition-colors ${i === active ? 'bg-amber-400 text-zinc-950 font-bold' : ''}`}>{c.join('\n')}</span>
+          ))}
+          <span>{'|\n|\n|\n|\n|\n|'}</span>
+        </div>
+        </div>
         <div className="flex flex-wrap items-center gap-2 mt-2">
           <button type="button" id="riff-play" onClick={() => (playing ? stop() : play())} className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 ${playing ? 'bg-rose-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
             <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i>{playing ? tx('Parar') : tx('Escuchar')}
