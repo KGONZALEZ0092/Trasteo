@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Logo con brillo que late · 25/12/2026
+- El brillo de neón detrás de «TRASTEO» parpadea suavemente (sube y baja cada 3,2 s). Se desactiva si el sistema pide reducir el movimiento.
+
 ## Logo con su letra original · 25/12/2026
 - «TRASTEO» vuelve a la letra original (Syne estrecha) con un brillo de neón suave y fijo detrás, sin parpadeo. Se deja de descargar Comfortaa.
 

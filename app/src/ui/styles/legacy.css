@@ -1013,15 +1013,23 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
             padding-right: env(safe-area-inset-right, 0px);
         }
 
-        /* Logo de la cabecera: letra original (Syne), sin parpadeo ni barrido, con un brillo de neón suave y fijo detrás. */
+        /* Logo de la cabecera: letra original (Syne), sin barrido; brillo de neón suave detrás que late despacio. */
         .brand-title.brand-calm {
-            animation: none;
             background-image: linear-gradient(90deg, rgb(var(--ac-500)) 0%, rgb(var(--ac-300)) 55%, rgb(var(--ac-500)) 100%);
             background-size: 100% auto;
-            filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.55)) drop-shadow(0 0 10px rgb(var(--ac-500) / 0.35));
+            filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.5)) drop-shadow(0 0 10px rgb(var(--ac-500) / 0.3));
+            animation: brandSoftGlow 3.2s ease-in-out infinite;
         }
         body:not(.dark-mode) .brand-title.brand-calm {
             background-image: linear-gradient(90deg, rgb(var(--ac-700)) 0%, rgb(var(--ac-500)) 100%);
-            filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.4)) drop-shadow(0 0 9px rgb(var(--ac-500) / 0.22));
+            animation-name: brandSoftGlowLight;
+        }
+        @keyframes brandSoftGlow {
+            0%, 100% { filter: drop-shadow(0 0 2px rgb(var(--ac-400) / 0.35)) drop-shadow(0 0 6px rgb(var(--ac-500) / 0.18)); }
+            50% { filter: drop-shadow(0 0 4px rgb(var(--ac-400) / 0.7)) drop-shadow(0 0 14px rgb(var(--ac-500) / 0.45)); }
+        }
+        @keyframes brandSoftGlowLight {
+            0%, 100% { filter: drop-shadow(0 0 2px rgb(var(--ac-400) / 0.25)) drop-shadow(0 0 5px rgb(var(--ac-500) / 0.12)); }
+            50% { filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.5)) drop-shadow(0 0 11px rgb(var(--ac-500) / 0.3)); }
         }
         @media (prefers-reduced-motion: reduce) { .brand-title.brand-calm { animation: none; } }
