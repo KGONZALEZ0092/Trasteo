@@ -10,6 +10,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Cada día, para que las canciones nuevas tengan su página para buscadores.
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: read
@@ -43,7 +46,7 @@ jobs:
       - name: Montar la web
         run: |
           node tools/deploy/build-site.mjs _site
-          find _site -type f -not -path '_site/assets/*' | sort
+          find _site -type f -not -path '_site/assets/*' -not -path '_site/cancion/*' | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

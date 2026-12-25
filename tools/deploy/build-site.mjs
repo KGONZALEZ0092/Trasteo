@@ -8,6 +8,7 @@
 // Uso: node tools/deploy/build-site.mjs _site
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { buildSongPages } from './build-songs.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = resolve(process.argv[2] || '_site');
@@ -37,4 +38,6 @@ writeFileSync(join(OUT, 'clasica/index.html'), REDIRECT('Trasteo'));
 mkdirSync(join(OUT, 'v3'), { recursive: true });
 writeFileSync(join(OUT, 'v3/index.html'), REDIRECT('Trasteo'));
 writeFileSync(join(OUT, '.nojekyll'), '');
+const nSongs = await buildSongPages(OUT, built, { base: '/Trasteo/', site: process.env.SITE_URL || 'https://kgonzalez0092.github.io/Trasteo/' });
+console.log('Páginas de canciones:', nSongs);
 console.log('Web montada en', OUT);

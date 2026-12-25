@@ -16,7 +16,7 @@ export function isInPlayStoreApp(): boolean {
     return sessionStorage.getItem('trasteo_twa') === '1' || new URLSearchParams(location.search).get('source') === 'play';
   } catch { return false; }
 }
-const returnUrl = () => location.origin + location.pathname;
+const returnUrl = () => location.origin + (import.meta.env.BASE_URL || '/');
 
 export async function startCheckout(sb: SupabaseClient, plan: 'monthly' | 'yearly'): Promise<{ url?: string; alreadyPro?: boolean; error?: string }> {
   try {
