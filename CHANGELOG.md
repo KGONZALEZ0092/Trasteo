@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Cada canción con su dirección y su página para Google · 25/12/2026
+- Al abrir una canción, la dirección cambia a cancion/<artista>/<título>/ (p. ej. /Trasteo/cancion/tradicional/al-pasar-la-barca/). Se puede copiar y compartir; al entrar por ella se abre esa canción, y «Atrás» vuelve a la lista.
+- Al publicar, se genera una página estática por canción con título, artista, acordes y letra ya escritos en el HTML, más título y descripción propios, dirección canónica y datos estructurados, para que Google pueda leerla e indexarla. También se generan un índice de canciones (cancion/), sitemap.xml y robots.txt.
+- Las canciones nuevas tienen su página en la publicación diaria automática; mientras tanto, su dirección ya abre la app igualmente (404.html).
+- Inicio de sesión con Google, recuperar contraseña, retos y pagos vuelven siempre a la dirección principal de la app.
+
 ## Modo oscuro más completo y editor de canciones más grande · 25/12/2026
 - Modo oscuro: arreglados los fondos claros que quedaban con letra blanca (pestañas del Perfil y otras barras) y las cajas de colores (avisos ámbar, verdes, azules, rosas y violetas), con su texto aclarado. Revisadas en modo oscuro todas las pantallas principales.
 - Los iconos de los menús desplegables (Juegos, Útiles, Cuenta…) mantienen sus colores en modo oscuro, como en el claro.

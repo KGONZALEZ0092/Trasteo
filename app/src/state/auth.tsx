@@ -183,7 +183,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const signInWithGoogle = useCallback(async () => {
     try {
       try { sessionStorage.setItem('trasteo_oauth_pending', '1'); } catch { /* sin sessionStorage */ }
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + (import.meta.env.BASE_URL || '/'), queryParams: { prompt: 'select_account' } } });
       if (error) throw error;
     } catch (e) {
       try { sessionStorage.removeItem('trasteo_oauth_pending'); } catch { /* sin sessionStorage */ }
@@ -195,7 +195,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   const resetPassword = useCallback(async (email: string) => {
     const id = email.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id)) { toast(tx('Escribe tu correo en el primer campo y vuelve a pulsar')); return; }
-    const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: window.location.origin + window.location.pathname });
+    const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') });
     toast(tx(error ? 'No se pudo enviar el correo de recuperación' : 'Te hemos enviado un correo para cambiar la contraseña'));
   }, [sb, toast, tx]);
 

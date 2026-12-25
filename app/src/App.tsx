@@ -56,6 +56,7 @@ import { PATH_NODES } from './features/learn/learn';
 import { RHYTHM_LIBRARY } from './features/learn/rhythmData';
 import { weeklyState } from './features/progress/weekly';
 import type { Difficulty } from './features/games/mastil';
+import { appBase, findSongBySlug, slugFromPath, songPath } from './features/song/songUrl';
 
 // Navegación como en la app actual: al abrir una canción se añade una entrada al historial
 // ({ trasteo: 'song', id }), así el botón «Atrás» del móvil vuelve a la lista.
@@ -75,7 +76,10 @@ function readToolFromHistory(): Tool | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string };
   return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
 }
-const basePath = () => window.location.pathname;
+const basePath = () => appBase();
+// Si se entra por la dirección de una canción (cancion/…), se abre al cargar el catálogo, encima de la lista.
+const bootSongSlug = slugFromPath(window.location.pathname);
+if (bootSongSlug) { try { window.history.replaceState(null, '', appBase() + window.location.search + window.location.hash); } catch { /* */ } }
 
 // Al entrar con ?vista=afinador se abre esa pantalla encima de la lista, así «Atrás» vuelve a la lista.
 function bootToolFromUrl(): void {
@@ -121,6 +125,8 @@ function bootLearnFromUrl(): LearnTab | null {
 
 function Shell() {
   const { songs, recordOpened, setlists } = useLibrary();
+  const songsUrlRef = useRef(songs); songsUrlRef.current = songs;
+  const urlForSong = (id: string | number): string | undefined => { const s = songsUrlRef.current.find((x) => String(x.id) === String(id)); return s ? songPath(s) : undefined; };
   const auth = useOptionalAuth();
   const { tr, toast, store } = usePrefs();
   // Título de la pestaña en el idioma elegido.
@@ -293,9 +299,18 @@ function Shell() {
     setOpenVersion(versionId);
     if (readSongFromHistory() === String(id)) return; // ya está abierta: solo cambia la versión
     recordOpened(id);
-    window.history.pushState({ trasteo: 'song', id }, '');
+    window.history.pushState({ trasteo: 'song', id }, '', urlForSong(id));
     setSongId(String(id));
-  }, [recordOpened]);
+  }, [recordOpened]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const bootSongDone = useRef(false);
+  useEffect(() => {
+    if (!bootSongSlug || bootSongDone.current || !songs.length) return;
+    const s = findSongBySlug(songs, bootSongSlug);
+    if (!s) return;
+    bootSongDone.current = true;
+    openSong(s.id);
+  }, [songs, openSong]);
 
   const back = useCallback(() => {
     if (readSongFromHistory()) window.history.back();
@@ -348,7 +363,7 @@ function Shell() {
       if (!p?.songId || !followRef.current) return;
       const song = songsRefApp.current.find((s) => String(s.id) === String(p.songId));
       if (!song) return;
-      window.history.replaceState({ trasteo: 'song', id: p.songId }, '');
+      window.history.replaceState({ trasteo: 'song', id: p.songId }, '', urlForSong(p.songId));
       setSongId(String(p.songId)); window.scrollTo(0, 0);
       if (p.by) toast(`${p.by} → ${song.title}`);
     }).subscribe();
@@ -364,7 +379,7 @@ function Shell() {
       const next = gigIds[gigPos + d];
       if (next == null) return;
       recordOpened(next);
-      window.history.replaceState({ trasteo: 'song', id: next }, '');
+      window.history.replaceState({ trasteo: 'song', id: next }, '', urlForSong(next));
       setSongId(String(next));
       try { void gigChan.current?.send({ type: 'broadcast', event: 'song', payload: { songId: next, by: auth?.user ? sharedName(auth.user.name) : 'Un miembro' } }); } catch { /* sin conexión */ }
     },

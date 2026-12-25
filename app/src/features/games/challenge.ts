@@ -43,7 +43,7 @@ export function bootChallengeFromUrl(): Challenge | null {
 }
 
 export function challengeUrl(c: Challenge): string {
-  const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+  const base = window.location.origin + (import.meta.env.BASE_URL || '/');
   return `${base}?reto=${encodeChallenge(c)}`;
 }
 
