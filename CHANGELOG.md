@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 12 riffs nuevos de dominio público · 25/12/2026
+- Para empezar: Jingle Bells, Oh! Susanna, Noche de paz, Canción de cuna de Brahms, Amazing Grace y un lick de pentatónica en La menor.
+- Intermedio: En la gruta del rey de la montaña (Grieg), La primavera (Vivaldi), El Danubio azul (Strauss), La casa del sol naciente (arpegio) y La bamba (arpegio).
+- Avanzado: Marcha turca (Mozart).
+- Digitados para no pasar del traste 9. Ya hay 23 riffs, traducidos a los 10 idiomas.
+
 ## Tablatura de los riffs en movimiento · 25/12/2026
 - La tablatura de los riffs avanza sola hacia la derecha mientras suena y resalta en amarillo la nota que se está tocando. Los nombres de las cuerdas se quedan fijos a la izquierda.
 
