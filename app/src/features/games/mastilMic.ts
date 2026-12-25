@@ -6,7 +6,7 @@
 //    fotogramas seguidos (≥ 60 ms). Un acorde que no está en el juego es un fallo; si en 400 ms no hay un acorde
 //    claro, el rasgueo no cuenta. Un golpe apagado esperado vale con cualquier golpe.
 //  · Notas: 130 ms después del ataque, detector de tono McLeod (60-1300 Hz).
-import { MIC_MIN_RMS } from '../../audio/micInput';
+import { MIC_MIN_RMS, levelFromSamples } from '../../audio/micInput';
 import { DEFAULT_OPTIONS, chordTemplate, cosineSimilarity, l2Normalize, parseChord, spectrumToChroma, TEMPLATE_WEIGHTS } from '../../audio/ChordDetector';
 import { getChordNotes } from '../../music/chords';
 import { SHARP_NOTES, normalizeRoot, parseChordSymbol } from '../../music/notes';
@@ -126,7 +126,7 @@ export class MastilMic {
     for (let i = 0; i < N; i++) sAll += buf[i]! * buf[i]!;
     const rms = Math.sqrt(sAll / N);
     this.lvl = this.lvl * 0.7 + rms * 0.3;
-    this.cb.level(Math.min(100, this.lvl * 900));
+    this.cb.level(Math.round(levelFromSamples(buf).level * 100)); // misma escala que el medidor del afinador
     const nowS = performance.now() / 1000;
     // Nivel de fondo: baja rápido y sube despacio
     this.baseRms = rms < this.baseRms ? this.baseRms * 0.8 + rms * 0.2 : this.baseRms * 0.995 + rms * 0.005;
@@ -185,11 +185,19 @@ export class MastilMic {
   private noteResolve(tOnset: number): void {
     this.chroma.getFloatTimeDomainData(this.timeBuf);
     const det = detectPitchMPM(this.timeBuf, this.ctx.sampleRate, 60, 1300);
-    if (!det) return; // sin tono claro (p. ej. la batería del juego): se ignora, no penaliza
+    // Sin tono claro, o demasiado flojo frente al fondo (la batería o el acompañamiento del propio juego que
+    // entra por el micro): se ignora y no penaliza.
+    if (!det || det.clarity < 0.88 || det.rms < Math.max(MIC_MIN_RMS * 1.6, this.baseRms * 2.2)) return;
     const midi = Math.round(69 + 12 * Math.log2(det.freq / 440));
     const note = SHARP_NOTES[((midi % 12) + 12) % 12]!;
     this.cb.pitch(`Mic: ${this.format(note)}`);
     const idx = this.game.pool.findIndex((p) => normalizeRoot(parseChordSymbol(p.label).root) === note);
+    const win = this.game.windows();
+    const expected = this.game.notes.filter((n) => !n.result && !n.isChord && Math.abs(n.t - tOnset) <= win.good);
+    // Una nota que no toca ahora solo cuenta como fallo si se oye con mucha claridad (si no, puede ser el acompañamiento).
+    if (idx === -1 || (expected.length && !expected.some((e) => e.lane === idx))) {
+      if (det.clarity < 0.94) return;
+    }
     this.cb.hit(idx !== -1 ? idx : -1, tOnset);
   }
 }

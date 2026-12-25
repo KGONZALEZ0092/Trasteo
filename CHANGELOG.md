@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Héroe del Mástil: micro en modo Notas más fiable · 25/12/2026
+- En modo Notas el micro ya no da por tocada una nota que es del acompañamiento del juego: exige un tono claro y bastante más fuerte que el fondo, y una nota que no toca ahora solo cuenta como fallo si se oye con mucha claridad.
+- El medidor de nivel del micro del juego usa la misma escala que el del afinador.
+
 ## Arpegios con la forma elegida · 25/12/2026
 - En «Arpegios por ritmo», los arpegios suenan y se escriben (tablatura) con la forma del acorde elegida en «Formas de tocar» (abierta, cejilla en La o en Mi).
 - «Golpe» y «Arpegio» van a la derecha, uno encima del otro.
