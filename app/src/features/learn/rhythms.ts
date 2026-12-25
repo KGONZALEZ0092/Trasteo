@@ -296,15 +296,29 @@ export const routineWarmKind = (now = new Date()) => (['mastil', 'eco', 'dosmano
 export function routineWarmDone(store: LocalStore, game: 'mastil' | 'eco' | 'dosmanos', now = new Date()): string | null {
   return routineWarmKind(now) === game ? routineMark(store, 'warm', now) : null;
 }
-export function routineMark(store: LocalStore, k: 'song' | 'warm', now = new Date()): string | null {
+/** Paso del camino que toca en la rutina de hoy («lesson:tonalidad»…). Se fija el primer momento del día para
+ *  que no cambie al completarlo. */
+export function routinePathKey(scores: Scores, now = new Date()): string | null {
+  const cur = obj(scores.routine);
+  if (cur.day === localDayKey(now) && typeof cur.pathKey === 'string') return cur.pathKey;
+  const i = pathNextNodes(scores, 1)[0];
+  const n = i != null ? PATH_NODES[i] : undefined;
+  return n ? `${n.type}:${n.ref}` : null;
+}
+export function routineMark(store: LocalStore, k: 'song' | 'warm' | 'path', now = new Date()): string | null {
   const scores = store.readScores();
   const day = localDayKey(now);
   const cur = obj(scores.routine);
   const r = cur.day === day ? { ...cur } as Record<string, unknown> : { day, song: false, warm: false };
+  if (typeof r.pathKey !== 'string') { const pk = routinePathKey(scores, now); if (pk) r.pathKey = pk; }
   if (r[k]) return null;
   r[k] = true;
-  const next: Scores = { ...scores, routine: r };
-  store.writeScores(next);
-  const done = obj(next.pathDone);
-  return r.song && r.warm && pathNextNodes(next, 1).every((i) => PATH_NODES[i] && done[`${PATH_NODES[i]!.type}:${PATH_NODES[i]!.ref}`] === day) ? '🎉 ¡Rutina del día completada!' : null;
+  store.writeScores({ ...scores, routine: r });
+  const pk = r.pathKey as string | undefined;
+  const pathOk = !!r.path || !pk || obj(scores.pathDone)[pk] === day;
+  return r.song && r.warm && pathOk ? '🎉 ¡Rutina del día completada!' : null;
+}
+/** Al abrir una lección (o completar un paso) del camino: si es el paso de la rutina de hoy, lo da por hecho. */
+export function routinePathTouched(store: LocalStore, key: string, now = new Date()): string | null {
+  return routinePathKey(store.readScores(), now) === key ? routineMark(store, 'path', now) : null;
 }

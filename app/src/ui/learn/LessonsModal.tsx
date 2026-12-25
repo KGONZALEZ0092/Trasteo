@@ -19,6 +19,7 @@ import { formatChordDisplay, SHARP_NOTES } from '../../music/notes';
 import { accentHex } from '../../music/diagram';
 import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
+import { routinePathTouched } from '../../features/learn/rhythms';
 import { usePrefs } from '../../state/prefs';
 import { showBadgeUnlock } from '../badgeUnlock';
 import { openView } from '../nav/legacy';
@@ -127,6 +128,9 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
     setDoneAtOpen(i >= 0 && !!lessonsProgress(store.readScores())[lessons[i]?.id ?? '']);
     setLessonIdx(i);
     scroll.current?.scrollTo(0, 0);
+    // Abrir la lección del camino que propone la rutina de hoy cuenta como hecho ese paso de la rutina.
+    const lid = lessons[i]?.id;
+    if (lid) { const m = routinePathTouched(store, 'lesson:' + lid); if (m) toast(tx(m)); }
   };
 
   // ---- Micrófono del ejercicio (lessonToggleMic) ----

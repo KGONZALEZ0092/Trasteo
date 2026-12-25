@@ -75,7 +75,7 @@ describe('Aprende · Cambios en un minuto', () => {
     expect(chgData(sc, 'C-G').hist.length).toBe(30);
     expect(chgData(sc, 'C-G').best).toBe(39);
     expect(sc.history['2026-12-20'].min).toBe(43);
-    expect(sc.routine).toEqual({ day: '2026-12-20', song: false, warm: true });
+    expect(sc.routine).toMatchObject({ day: '2026-12-20', song: false, warm: true });
   });
   it('rutina del día: calentamiento y canción se marcan por día, y el aviso sale como en routineMark', () => {
     const s = memStore();
@@ -90,7 +90,7 @@ describe('Aprende · Cambios en un minuto', () => {
     expect(routineMark(s2, 'warm', now)).toBe('🎉 ¡Rutina del día completada!');
     const next = new Date(2026, 11, 21, 10);
     routineMark(s, 'warm', next);
-    expect((s.readScores() as Record<string, any>).routine).toEqual({ day: '2026-12-21', song: false, warm: true });
+    expect((s.readScores() as Record<string, any>).routine).toMatchObject({ day: '2026-12-21', song: false, warm: true });
   });
 });
 
@@ -116,5 +116,25 @@ describe('Recordatorio diario', () => {
     expect(reminderCachePayload({ enabled: true }, { lastActiveDay: '2026-12-19' }, now)).toEqual({ enabled: true, streak: 0, practicedDay: null });
     expect(normalizeReminderTime('07:45')).toBe('07:45');
     expect(normalizeReminderTime('')).toBe('19:00');
+  });
+});
+
+describe('rutina del día: paso del camino', () => {
+  it('abrir la lección del camino de hoy marca el paso, y no cambia de paso al completarlo', async () => {
+    const { LocalStore } = await import('../src/data/localStore');
+    const { routinePathKey, routinePathTouched } = await import('../src/features/learn/rhythms');
+    const mem = new Map<string, string>();
+    const s = new LocalStore({ getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => { mem.set(k, v); }, removeItem: (k) => { mem.delete(k); } } as Storage);
+    const now = new Date(2026, 11, 25, 10);
+    s.writeScores({ pathLevelAsked: true, pathStart: 0 });
+    const pk = routinePathKey(s.readScores(), now)!;
+    expect(pk).toBeTruthy();
+    expect(routinePathTouched(s, 'lesson:otra-cosa', now)).toBeNull();
+    expect((s.readScores() as Record<string, any>).routine?.path).toBeFalsy();
+    routinePathTouched(s, pk, now);
+    const r = (s.readScores() as Record<string, any>).routine;
+    expect(r.path).toBe(true);
+    expect(r.pathKey).toBe(pk);
+    expect(routinePathKey(s.readScores(), now)).toBe(pk);
   });
 });
