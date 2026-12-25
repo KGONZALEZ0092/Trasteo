@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Vistas seguras y canciones ocultas fuera de la API · 25/12/2026
+- Migración que corrige los 4 errores «Security Definer View» del Security Advisor (song_scores, song_requests_ranked, community_points y weekly_challenge_ranking) sin cambiar los rankings, y que impide leer las canciones ocultas desde la API. Probada en una base local que reproduce las vistas y reglas reales (antes/después idénticos salvo las canciones ocultas) y con su reversión.
+
 ## Lanzamiento: privacidad, anti-bots, papelera de admin y páginas para Google · 25/12/2026
 - Política de privacidad completa (pestaña «Privacidad» en Información legal): datos, proveedores, base legal, plazos, derechos, menores y almacenamiento local. Enlace desde el registro. Las condiciones de uso reflejan que todo es gratis.
 - Protección anti-bots con Cloudflare Turnstile en registro, inicio de sesión y recuperación de contraseña (se completa activando el CAPTCHA en Supabase).
