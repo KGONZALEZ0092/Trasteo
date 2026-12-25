@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Diccionario: notas visibles y estilos en desplegable · 25/12/2026
+- Las notas del acorde (C · E · G) ya no quedan tapadas por «Golpe» y «Arpegio»: en pantallas estrechas los botones bajan a su propia fila.
+- Los estilos de los arpegios se eligen en un desplegable, como en Ritmos.
+
 ## Rutina del día que se cumple de verdad · 25/12/2026
 - «Calienta» ya no se marca al abrir el juego: cuenta al terminar una partida del juego de ese día (Eco rítmico, Dos manos, o el Héroe del Mástil con al menos 8 notas).
 - «Tu camino» abre directamente la lección o el ejercicio que toca (antes se quedaba en Aprende). También al pulsar una lección desde el Camino.

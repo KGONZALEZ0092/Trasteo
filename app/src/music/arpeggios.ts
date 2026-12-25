@@ -25,8 +25,8 @@ export const EXPLORER_QUALITIES: [string, string][] = [
 export const ARPEGGIO_QUICK_CHORDS = ['C', 'G', 'Am', 'F', 'Dm', 'Em', 'D', 'A', 'E7'];
 
 /** Cuerdas del bajo principal y del alterno (las dos más graves que suenan en la forma). */
-export function getChordBassStrings(chord: string): { primary: number; secondary: number; shape: FretShape } {
-  const shape = getChordFretShape(chord) || [-1, 3, 2, 0, 1, 0];
+export function getChordBassStrings(chord: string, override?: FretShape | null): { primary: number; secondary: number; shape: FretShape } {
+  const shape = override || getChordFretShape(chord) || [-1, 3, 2, 0, 1, 0];
   const activeIdx: number[] = [];
   shape.forEach((f, idx) => { if (f >= 0) activeIdx.push(idx); });
   const primary = activeIdx.length ? activeIdx[0]! : 1;
@@ -41,9 +41,9 @@ export function arpStepTargets(step: ArpStep, primary: number, secondary: number
 }
 
 /** Tablatura del arpegio sobre el acorde, como en la app actual (mismo HTML). */
-export function buildArpeggioTabHtml(arp: RhythmArpeggio, chord: string): string {
+export function buildArpeggioTabHtml(arp: RhythmArpeggio, chord: string, override?: FretShape | null): string {
   const stringNames = ['e', 'B', 'G', 'D', 'A', 'E'];
-  const { primary, secondary, shape } = getChordBassStrings(chord);
+  const { primary, secondary, shape } = getChordBassStrings(chord, override);
   const cols = arp.steps.map((step) => arpStepTargets(step, primary, secondary));
   const rowsHtml = stringNames.map((sName, rowIdx) => {
     const stringIndex = 5 - rowIdx;
@@ -65,15 +65,16 @@ export function arpeggioSchedule(arp: RhythmArpeggio, chord: string, slow: boole
 
 /** Igual que arpeggioSchedule, indicando además en qué cuerda (0 = Mi grave) suena cada nota. */
 /** slow: true = lento (×1,6 el paso), o un factor del paso (0,8 = rápido). uke: adaptado al ukelele (ver abajo). */
-export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow: boolean | number, uke = false): (PluckEvent & { string: number })[] {
+export function arpeggioScheduleStrings(arp: RhythmArpeggio, chord: string, slow: boolean | number, uke = false, override?: FretShape | null): (PluckEvent & { string: number })[] {
   const openMidi = [40, 45, 50, 55, 59, 64];
-  const { primary, secondary, shape } = getChordBassStrings(chord);
+  const { primary, secondary, shape } = getChordBassStrings(chord, override);
   const stepSec = arp.stepMs * (typeof slow === 'number' ? slow : slow ? 1.6 : 1) / 1000;
   if (uke) return ukeArpeggio(arp, chord, primary, secondary, stepSec);
   const out: (PluckEvent & { string: number })[] = [];
   [0, 1].forEach((rep) => arp.steps.forEach((step, idx0) => {
     const idx = idx0 + rep * arp.steps.length;
     arpStepTargets(step, primary, secondary).forEach((strIdx, subIdx) => {
+      if (override && (shape[strIdx] ?? -1) < 0) return; // forma elegida: una cuerda apagada no suena
       const fret = Math.max(0, shape[strIdx] ?? 0);
       const midi = (openMidi[strIdx] || 52) + fret;
       const isBass = strIdx <= 2;
