@@ -1,3 +1,112 @@
+{{ $l := "" }}{{ with .Data }}{{ $l = printf "%v" .lang }}{{ end }}{{ if eq $l "en" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Your verification code</h1>
+    <p style="font-size:15px;line-height:1.5">Enter this code in Trasteo to confirm it's you:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">If you didn't request this, ignore this message.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Chords, songbook and guitar practice · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "pt" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">O seu código de verificação</h1>
+    <p style="font-size:15px;line-height:1.5">Introduza este código no Trasteo para confirmar que é você:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se não foi você, ignore esta mensagem.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancioneiro e estudo de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "fr" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Votre code de vérification</h1>
+    <p style="font-size:15px;line-height:1.5">Saisissez ce code dans Trasteo pour confirmer que c'est bien vous :</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Si ce n'est pas vous, ignorez ce message.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accords, recueil de chansons et pratique de la guitare · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "de" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Dein Bestätigungscode</h1>
+    <p style="font-size:15px;line-height:1.5">Gib diesen Code in Trasteo ein, um zu bestätigen, dass du es bist:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Wenn du das nicht warst, ignoriere diese Nachricht.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Akkorde, Liederbuch und Gitarrenübung · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "it" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">Il tuo codice di verifica</h1>
+    <p style="font-size:15px;line-height:1.5">Inserisci questo codice in Trasteo per confermare che sei tu:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">Se non sei stato tu, ignora questo messaggio.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Accordi, canzoniere e studio della chitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ja" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">確認コード</h1>
+    <p style="font-size:15px;line-height:1.5">本人確認のため、このコードを Trasteo に入力してください:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">心当たりがない場合は無視してください。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · コード、歌本、ギター練習 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ko" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">인증 코드</h1>
+    <p style="font-size:15px;line-height:1.5">본인 확인을 위해 이 코드를 Trasteo에 입력하세요:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">요청하지 않았다면 무시하세요.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 코드, 노래책, 기타 연습 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "zh" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">你的验证码</h1>
+    <p style="font-size:15px;line-height:1.5">在 Trasteo 中输入此验证码以确认是你本人：</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">如果不是你本人操作，请忽略此邮件。</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · 和弦、歌本与吉他练习 · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else if eq $l "ar" }}
+<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917" dir="rtl">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
+    <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
+    <h1 style="font-size:20px;margin:0 0 12px">رمز التحقق</h1>
+    <p style="font-size:15px;line-height:1.5">أدخل هذا الرمز في Trasteo لتأكيد هويتك:</p>
+    <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
+    <p style="font-size:12px;color:#78716c;line-height:1.5">إن لم تكن أنت فتجاهل الرسالة.</p>
+    <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · أكوردات، كتاب أغانٍ وتدريب على الغيتار · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+  </div>
+</div>
+{{ else }}
 <div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c1917">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px 24px;border:1px solid #e6dec8">
     <div style="font-size:22px;font-weight:800;letter-spacing:2px;color:#d97706;margin-bottom:18px">TRASTEO</div>
@@ -6,6 +115,7 @@
     <p style="text-align:center;font-size:30px;font-weight:800;letter-spacing:6px;margin:22px 0">{{ .Token }}</p>
     <p style="font-size:12px;color:#78716c;line-height:1.5">Si no lo has pedido tú, ignora este mensaje.</p>
     <hr style="border:none;border-top:1px solid #eee;margin:20px 0">
-    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
+    <p style="font-size:11px;color:#a8a29e;margin:0">Trasteo · Acordes, cancionero y estudio de guitarra · <a href="https://trasteo.app" style="color:#a8a29e">trasteo.app</a> · <a href="mailto:info@trasteo.app" style="color:#a8a29e">info@trasteo.app</a></p>
   </div>
 </div>
+{{ end }}

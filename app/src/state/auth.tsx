@@ -104,8 +104,12 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     return true;
   }, []);
 
+  // Idioma guardado en la cuenta (user_metadata.lang): las plantillas de correo de Supabase lo usan para escribir
+  // en el idioma del usuario. Se actualiza cuando cambia el idioma de la app.
+  const [metaLang, setMetaLang] = useState<string | null | undefined>(undefined);
   const apply = useCallback((session: Session | null) => {
     const u = session?.user ? toAuthUser(session.user) : null;
+    setMetaLang(session?.user ? String((session.user.user_metadata as Record<string, unknown> | undefined)?.lang ?? '') : undefined);
     setUser((prev) => (prev && u && prev.id === u.id && prev.name === u.name ? prev : u));
     // Igual que initCloudSession: sin sesión se olvida el usuario; con sesión se guarda su clave.
     store.writeCurrentUserKey(u ? u.key : null);
@@ -166,8 +170,14 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     return true;
   }, [sb, apply, toast, tx]);
 
+  useEffect(() => {
+    if (metaLang === undefined || metaLang === null || metaLang === tr.lang || !user) return;
+    setMetaLang(null); // evita repetir mientras se guarda
+    void sb.auth.updateUser({ data: { lang: tr.lang } }).then(({ error }) => { if (!error) setMetaLang(tr.lang); });
+  }, [metaLang, tr.lang, user, sb]);
+
   const signUp = useCallback(async (name: string, email: string, password: string) => {
-    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim() }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim(), lang: tr.lang }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
     if (error) { toast(tx(authErrorMessage(error.message))); return false; }
     if (!data.session) {
       // El servidor pide confirmar el correo: aún no hay sesión. La ventana de cuenta muestra el aviso.
@@ -180,7 +190,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
       setWelcome(name.trim());
     }
     return true;
-  }, [sb, apply, toast, tx]);
+  }, [sb, apply, toast, tx, tr.lang]);
 
   const signInWithGoogle = useCallback(async () => {
     try {
