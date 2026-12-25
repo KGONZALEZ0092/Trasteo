@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "휴지통이 비어 있어요.",
  "Restaurar": "복원",
  "Eliminar": "삭제",
- "Admin": "관리자"
+ "Admin": "관리자",
+ "No se ha encontrado ninguna canción con": "다음과 일치하는 곡이 없어요:",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "“테스트 곡”은 앱에 내장되어 있으며 데이터베이스에는 없어요."
 }

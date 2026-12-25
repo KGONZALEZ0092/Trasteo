@@ -2361,5 +2361,7 @@
  "La papelera está vacía.": "回收站是空的。",
  "Restaurar": "恢复",
  "Eliminar": "删除",
- "Admin": "管理"
+ "Admin": "管理",
+ "No se ha encontrado ninguna canción con": "未找到匹配的歌曲：",
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "“测试歌曲”内置于应用中，不在数据库里。"
 }
