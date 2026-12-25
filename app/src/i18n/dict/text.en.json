@@ -2363,5 +2363,7 @@
  "Eliminar": "Delete",
  "Admin": "Admin",
  "No se ha encontrado ninguna canción con": "No song found matching",
- "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "The “Test song” is built into the app and is not in the database."
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "The “Test song” is built into the app and is not in the database.",
+ "Marcar revisada": "Mark as reviewed",
+ "Canción marcada como revisada": "Song marked as reviewed"
 }

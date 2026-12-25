@@ -2363,5 +2363,7 @@
  "Eliminar": "Elimina",
  "Admin": "Admin",
  "No se ha encontrado ninguna canción con": "Nessuna canzone trovata con",
- "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "La «Canzone di prova» è inclusa nell’app e non è nel database."
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "La «Canzone di prova» è inclusa nell’app e non è nel database.",
+ "Marcar revisada": "Segna come revisionata",
+ "Canción marcada como revisada": "Canzone segnata come revisionata"
 }

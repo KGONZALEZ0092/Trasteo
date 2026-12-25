@@ -2363,5 +2363,7 @@
  "Eliminar": "حذف",
  "Admin": "المشرف",
  "No se ha encontrado ninguna canción con": "لم يُعثر على أي أغنية تطابق",
- "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "«أغنية التجربة» مضمّنة في التطبيق وليست في قاعدة البيانات."
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "«أغنية التجربة» مضمّنة في التطبيق وليست في قاعدة البيانات.",
+ "Marcar revisada": "وضع علامة «تمت المراجعة»",
+ "Canción marcada como revisada": "تم وضع علامة المراجعة على الأغنية"
 }

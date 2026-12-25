@@ -9,8 +9,8 @@ import type { Song, SongRow, SongVersionRow } from './types';
 export const PAGE_SIZE = 1000;
 const SONG_COLS = 'id, slug, artist, title, url, fetched_at, raw_content, updated_at';
 // Igual que la app actual: si una columna opcional aún no existe en la base de datos, se prueba sin ella.
-const OPTIONAL_COLS = [', submitted_by, submitted_by_id, hidden', ', submitted_by, submitted_by_id', ', submitted_by', ''];
-const isMissingOptionalColumn = (e: { message?: string; details?: string }) => /submitted_by|hidden/i.test(`${e.message ?? ''} ${e.details ?? ''}`);
+const OPTIONAL_COLS = [', submitted_by, submitted_by_id, hidden, reviewed', ', submitted_by, submitted_by_id, hidden', ', submitted_by, submitted_by_id', ', submitted_by', ''];
+const isMissingOptionalColumn = (e: { message?: string; details?: string }) => /submitted_by|hidden|reviewed/i.test(`${e.message ?? ''} ${e.details ?? ''}`);
 
 /** Convierte una fila de public.songs en canción (equivale a mapSupabaseSongRow + ensureSongVersions). */
 export function mapSongRow(row: SongRow): Song {
@@ -24,6 +24,7 @@ export function mapSongRow(row: SongRow): Song {
     artist: row.artist,
     submittedBy: row.submitted_by || '',
     submittedById: row.submitted_by_id || null,
+    ...(row.reviewed ? { reviewed: true } : {}),
     key: firstChord,
     content,
     tags: [],

@@ -2363,5 +2363,7 @@
  "Eliminar": "删除",
  "Admin": "管理",
  "No se ha encontrado ninguna canción con": "未找到匹配的歌曲：",
- "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "“测试歌曲”内置于应用中，不在数据库里。"
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "“测试歌曲”内置于应用中，不在数据库里。",
+ "Marcar revisada": "标记为已审核",
+ "Canción marcada como revisada": "歌曲已标记为已审核"
 }

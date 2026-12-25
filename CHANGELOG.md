@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Sin canción de prueba, canciones revisadas y villancicos · 26/12/2026
+- Se elimina del código la «Canción de prueba»: el listado muestra solo las canciones de la base de datos.
+- «Sin revisar»: las canciones oficiales cuentan como revisadas y el administrador puede marcar cualquiera con «Marcar revisada» (migración `20261230120000_canciones_revisadas.sql`).
+- `supabase/seed/villancicos_libres.sql`: 24 villancicos de dominio público con letra y acordes (solo añade, no borra). Las páginas de Google los agrupan en Villancicos.
+
 ## Panel de admin: permiso de denuncias y búsqueda sin resultados · 26/12/2026
 - Migración que da a la tabla de denuncias el permiso de lectura que le faltaba (las filas siguen limitadas al administrador por su regla RLS).
 - La búsqueda del panel avisa cuando no encuentra nada y explica que la «Canción de prueba» viene incluida en la app.

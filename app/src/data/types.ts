@@ -25,6 +25,8 @@ export interface Song {
   publicVotes?: number;
   publicScore?: number;
   isDemo?: boolean;
+  /** Revisada por el administrador (o canción oficial): no muestra «sin revisar». */
+  reviewed?: boolean;
 }
 
 /** Fila de public.songs tal como llega de Supabase. */
@@ -38,6 +40,7 @@ export interface SongRow {
   submitted_by?: string | null;
   submitted_by_id?: string | null;
   hidden?: boolean | null;
+  reviewed?: boolean | null;
 }
 
 export interface SongVersionRow {

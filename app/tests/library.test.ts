@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Song } from '../src/data/types';
-import { buildDemoSong } from '../src/features/library/demoSong';
 import { availableTags, bestVotedVersion, filterSongs, isSongUnreviewed, type ListFilter } from '../src/features/library/filterSongs';
 import { chordRowPieces, layoutSong } from '../src/music/songLayout';
 
@@ -43,7 +42,7 @@ describe('lista de canciones (renderList)', () => {
   it('sin revisar: aportada por alguien y sin votos públicos', () => {
     expect(isSongUnreviewed(song(1, 't', 'a', '', { submittedBy: 'x' }))).toBe(true);
     expect(isSongUnreviewed(song(1, 't', 'a', '', { submittedBy: 'x', publicVotes: 2 }))).toBe(false);
-    expect(isSongUnreviewed(buildDemoSong())).toBe(false);
+    expect(isSongUnreviewed(song(1, 't', 'a', '', { submittedBy: 'x', reviewed: true }))).toBe(false);
   });
 });
 
