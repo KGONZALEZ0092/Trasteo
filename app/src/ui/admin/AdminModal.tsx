@@ -1,6 +1,6 @@
 // Panel de administración (solo cuentas de public.app_admins): denuncias pendientes y canciones ocultas.
 import { useEffect, useState } from 'react';
-import { listHiddenSongs, listReports, resolveReport, searchSongs, setSongHidden, type AdminReport, type AdminSong } from '../../data/admin';
+import { listHiddenSongs, listReports, resolveReport, searchSongs, setSongHidden, type AdminReport, type AdminSong, deleteSong, restoreSong, listTrash, type TrashedSong } from '../../data/admin';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
 import { StatsTab } from './StatsTab';
@@ -18,6 +18,7 @@ export function AdminModal({ onClose }: { onClose(): void }) {
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [songs, setSongs] = useState<Record<string, AdminSong>>({});
   const [hidden, setHidden] = useState<AdminSong[]>([]);
+  const [trash, setTrash] = useState<TrashedSong[]>([]);
   const [q, setQ] = useState('');
   const [found, setFound] = useState<AdminSong[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,6 +30,8 @@ export function AdminModal({ onClose }: { onClose(): void }) {
     if ('error' in r) setErr(r.error); else { setReports(r.reports); setSongs(r.songs); }
     const h = await listHiddenSongs();
     if (Array.isArray(h)) setHidden(h); else setErr(h.error);
+    const tr = await listTrash();
+    if (Array.isArray(tr)) setTrash(tr); // sin la migración de la papelera, simplemente no se muestra
   };
   useEffect(() => { void load(); }, []);
 
@@ -40,6 +43,8 @@ export function AdminModal({ onClose }: { onClose(): void }) {
   const hideFromReport = (r: AdminReport) => act('r' + r.id, async () => (r.song_id ? (await setSongHidden(r.song_id, true, `denuncia ${r.id}`)) : null) ?? resolveReport(r.id, 'ocultada'), 'Canción ocultada y denuncia cerrada');
   const dismiss = (r: AdminReport) => act('r' + r.id, () => resolveReport(r.id, 'descartada'), 'Denuncia descartada');
   const toggleSong = (s: AdminSong) => act('s' + s.id, () => setSongHidden(s.id, !s.hidden), s.hidden ? 'Canción visible de nuevo' : 'Canción ocultada');
+  const removeSong = (s: AdminSong) => { if (!window.confirm(`${tx('¿Eliminar esta canción del listado público?')}\n${s.title} · ${s.artist}\n${tx('Quedará en la papelera y podrás restaurarla.')}`)) return; void act('d' + s.id, () => deleteSong(s.id), 'Canción eliminada (en la papelera)'); };
+  const restore = (t: TrashedSong) => act('t' + t.id, () => restoreSong(t.id), 'Canción restaurada');
   const runSearch = async () => { const r = await searchSongs(q); if (Array.isArray(r)) setFound(r); else setErr(r.error); };
 
   const pending = reports.filter((r) => !r.resolved_at);
@@ -48,7 +53,10 @@ export function AdminModal({ onClose }: { onClose(): void }) {
   const songRow = (s: AdminSong) => (
     <div key={s.id} className="flex items-center justify-between gap-2 bg-white border border-[#E6DEC8] rounded-xl px-2.5 py-1.5">
       <div className="min-w-0"><div className="text-xs font-bold text-stone-900 truncate">{s.title}</div><div className="text-[11px] text-stone-500 truncate">{s.artist} · #{s.id}</div></div>
+      <div className="flex gap-1 shrink-0">
       <button type="button" disabled={busy === 's' + s.id} onClick={() => void toggleSong(s)} className={`${BTN} ${s.hidden ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}>{tx(s.hidden ? 'Mostrar' : 'Ocultar')}</button>
+      <button type="button" disabled={busy === 'd' + s.id} onClick={() => removeSong(s)} className={`${BTN} bg-stone-800 text-white`} title={tx('Eliminar')} aria-label={tx('Eliminar')}><i className="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+      </div>
     </div>
   );
 
@@ -95,6 +103,14 @@ export function AdminModal({ onClose }: { onClose(): void }) {
             <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 pt-2">{tx('Canciones ocultas')} ({hidden.length})</div>
             {!hidden.length && <p className="text-xs text-stone-500">{tx('No hay canciones ocultas.')}</p>}
             {hidden.map(songRow)}
+            <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 pt-2"><i className="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>{tx('Papelera')} ({trash.length})</div>
+            {!trash.length && <p className="text-xs text-stone-500">{tx('La papelera está vacía.')}</p>}
+            {trash.map((t) => (
+              <div key={'t' + t.id} className="flex items-center justify-between gap-2 bg-white border border-[#E6DEC8] rounded-xl px-2.5 py-1.5">
+                <div className="min-w-0"><div className="text-xs font-bold text-stone-900 truncate">{t.title}</div><div className="text-[11px] text-stone-500 truncate">{t.artist} · {fmt(t.deletedAt)}</div></div>
+                <button type="button" disabled={busy === 't' + t.id} onClick={() => void restore(t)} className={`${BTN} bg-emerald-600 text-white`}>{tx('Restaurar')}</button>
+              </div>
+            ))}
           </>)}
         </div>
       </div>

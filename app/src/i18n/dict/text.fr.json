@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "Ouvrez-le et appuyez sur le lien pour activer votre compte.",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "Si vous ne le voyez pas d’ici quelques minutes, regardez dans le dossier spam ou promotions.",
  "Ya lo he confirmado: iniciar sesión": "C’est confirmé : me connecter",
- "Entendido": "Compris"
+ "Entendido": "Compris",
+ "Privacidad": "Confidentialité",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "En créant un compte, vous acceptez les conditions d’utilisation et la",
+ "política de privacidad": "politique de confidentialité",
+ "Espera un momento: estamos comprobando que no eres un robot.": "Un instant : nous vérifions que vous n’êtes pas un robot.",
+ "¿Eliminar esta canción del listado público?": "Supprimer cette chanson de la liste publique ?",
+ "Quedará en la papelera y podrás restaurarla.": "Elle ira dans la corbeille et vous pourrez la restaurer.",
+ "¿Ocultar esta canción del listado público?": "Masquer cette chanson de la liste publique ?",
+ "Canción eliminada (en la papelera)": "Chanson supprimée (dans la corbeille)",
+ "Canción restaurada": "Chanson restaurée",
+ "Papelera": "Corbeille",
+ "La papelera está vacía.": "La corbeille est vide.",
+ "Restaurar": "Restaurer",
+ "Eliminar": "Supprimer",
+ "Admin": "Admin"
 }

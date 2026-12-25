@@ -76,6 +76,16 @@ ${jsonld ? `    <script type="application/ld+json">${JSON.stringify(jsonld).repl
   return html.replace(/<div id="root"([^>]*)><\/div>/, `<div id="root"$1>${body}</div>`);
 }
 
+// Acordes que se tocan sin cejilla en la primera posición (para el texto «acordes fáciles, sin cejilla»).
+const OPEN_CHORDS = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Dmaj7', 'Amaj7', 'Emaj7',
+  'Asus2', 'Asus4', 'Dsus2', 'Dsus4', 'Esus4', 'Csus2', 'Gsus4', 'Cadd9', 'Gadd9', 'D/F#', 'G/B', 'C/G', 'C/E', 'Am/G', 'A/C#', 'D/A', 'E7sus4', 'A7sus4']);
+const XMAS = /villancico|navidad|christmas|jingle bells|noche de paz|silent night|deck the hall|we wish you|campana sobre campana|los peces en el r[ií]o|arre,? borriquito|hark|o come all|adeste/i;
+const PAGE = (base, crumbs, inner) => `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif">
+<p>${crumbs.map(([n, h]) => (h ? `<a href="${base}${h}">${esc(n)}</a>` : esc(n))).join(' › ')}</p>
+${inner}
+</main>`;
+const crumbLd = (site, crumbs) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h !== null ? { item: `${site}${h}` } : {}) })) });
+
 export async function buildSongPages(out, built, { base = '/', site = 'https://trasteo.app/' } = {}) {
   writeFileSync(join(out, '404.html'), withHead(built, base, ''));
   let songs;
@@ -86,27 +96,58 @@ export async function buildSongPages(out, built, { base = '/', site = 'https://t
     const artist = s.artist || 'Desconocido';
     const chords = songChords(s.raw_content);
     const title = `${s.title} — ${artist} · Acordes y letra para guitarra | Trasteo`;
-    const description = `Acordes de «${s.title}» (${artist}) para guitarra${chords.length ? `: ${chords.slice(0, 8).join(', ')}` : ''}. Letra con acordes, transposición, cejilla, diagramas y banda de acompañamiento en Trasteo.`;
-    const body = `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif">
-<p><a href="${base}">Trasteo</a> › <a href="${base}cancion/">Canciones</a></p>
-<h1 style="font-size:1.6rem;font-weight:800">${esc(s.title)}</h1>
-<p>${esc(artist)}${chords.length ? ` · Acordes: ${esc(chords.join(' '))}` : ''}</p>
+    const description = `Acordes de «${s.title}» (${artist}) para guitarra${chords.length ? `: ${chords.slice(0, 8).join(', ')}` : ''}${chords.length && chords.every((c) => OPEN_CHORDS.has(c)) ? ', fáciles y sin cejilla' : ''}. Letra con acordes, transposición, cejilla, diagramas y banda de acompañamiento en Trasteo.`;
+    const artistDir = dir.includes('/') ? dir.split('/')[0] : null;
+    const easy = chords.length > 0 && chords.every((c) => OPEN_CHORDS.has(c));
+    const xmas = XMAS.test(`${artist} ${s.title}`);
+    const crumbs = [['Trasteo', ''], ['Canciones', 'cancion/'], ...(artistDir ? [[artist, `cancion/${artistDir}/`]] : []), [s.title, null]];
+    const intro = chords.length
+      ? `«${s.title}» se toca con ${chords.length} acorde${chords.length === 1 ? '' : 's'}: ${chords.join(', ')}.${easy ? ' Son acordes fáciles, sin cejilla: ideal para empezar con la guitarra.' : ' Si alguno se te resiste, en Trasteo puedes pedir una versión más fácil o poner la cejilla para tocarla con acordes más sencillos.'}`
+      : '';
+    const body = PAGE(base, crumbs, `<h1 style="font-size:1.6rem;font-weight:800">${esc(s.title)} · acordes y letra</h1>
+<p>${esc(artist)}${xmas ? ` · <a href="${base}cancion/villancicos/">Villancicos</a>` : ''}</p>
+${intro ? `<p>${esc(intro)}</p>` : ''}
 <pre style="white-space:pre-wrap;font-size:15px;line-height:1.5">${esc(chordSheet(s.raw_content))}</pre>
-</main>`;
-    const jsonld = { '@context': 'https://schema.org', '@type': 'MusicComposition', name: s.title, composer: { '@type': 'Person', name: artist }, url: `${site}cancion/${dir}/`, inLanguage: 'es' };
+<p>Abre la canción en Trasteo para transponerla, ver los diagramas de cada acorde, activar el desplazamiento automático o tocarla con banda de acompañamiento.</p>`);
+    const jsonld = [{ '@context': 'https://schema.org', '@type': 'MusicComposition', name: s.title, composer: { '@type': 'Person', name: artist }, url: `${site}cancion/${dir}/`, inLanguage: 'es', ...(xmas ? { genre: 'Villancico' } : {}) }, crumbLd(site, crumbs)];
     mkdirSync(join(out, 'cancion', dir), { recursive: true });
     writeFileSync(join(out, 'cancion', dir, 'index.html'), page(built, base, site, { title, description, path: `cancion/${dir}/`, body, jsonld }));
-    links.push({ s, dir, artist });
+    links.push({ s, dir, artist, artistDir, xmas, easy });
   }
   links.sort((a, b) => a.s.title.localeCompare(b.s.title, 'es'));
-  const list = links.map(({ s, dir, artist }) => `<li><a href="${base}cancion/${esc(dir)}/">${esc(s.title)}</a> — ${esc(artist)}</li>`).join('\n');
+  const item = ({ s, dir, artist, easy }, withArtist = true) => `<li><a href="${base}cancion/${esc(dir)}/">${esc(s.title)}</a>${withArtist ? ` — ${esc(artist)}` : ''}${easy ? ' · <small>fácil, sin cejilla</small>' : ''}</li>`;
+  // Páginas de autor (cancion/<autor>/) y de villancicos: más puertas de entrada desde Google.
+  const groups = new Map();
+  for (const l of links) if (l.artistDir) { if (!groups.has(l.artistDir)) groups.set(l.artistDir, { name: l.artist, items: [] }); groups.get(l.artistDir).items.push(l); }
+  const extra = [];
+  for (const [g, { name, items }] of groups) {
+    const crumbs = [['Trasteo', ''], ['Canciones', 'cancion/'], [name, null]];
+    writeFileSync(join(out, 'cancion', g, 'index.html'), page(built, base, site, {
+      title: `${name}: canciones con acordes para guitarra | Trasteo`,
+      description: `${items.length} canción${items.length === 1 ? '' : 'es'} de ${name} con letra y acordes para guitarra: ${items.slice(0, 5).map((l) => l.s.title).join(', ')}.`,
+      path: `cancion/${g}/`, body: PAGE(base, crumbs, `<h1 style="font-size:1.6rem;font-weight:800">${esc(name)}: acordes para guitarra</h1><ul>\n${items.map((l) => item(l, false)).join('\n')}\n</ul>`), jsonld: crumbLd(site, crumbs),
+    }));
+    extra.push(`cancion/${g}/`);
+  }
+  const xmasList = links.filter((l) => l.xmas);
+  if (xmasList.length) {
+    const crumbs = [['Trasteo', ''], ['Canciones', 'cancion/'], ['Villancicos', null]];
+    mkdirSync(join(out, 'cancion', 'villancicos'), { recursive: true });
+    writeFileSync(join(out, 'cancion', 'villancicos', 'index.html'), page(built, base, site, {
+      title: 'Villancicos con acordes para guitarra (fáciles) | Trasteo',
+      description: `${xmasList.length} villancicos con letra y acordes para guitarra: ${xmasList.slice(0, 5).map((l) => l.s.title).join(', ')}. Muchos con acordes fáciles, sin cejilla.`,
+      path: 'cancion/villancicos/', body: PAGE(base, crumbs, `<h1 style="font-size:1.6rem;font-weight:800">Villancicos con acordes para guitarra</h1><p>Letras y acordes de villancicos para tocar en Navidad con la guitarra. Ábrelos en Trasteo para transponerlos a tu tono o tocarlos con banda.</p><ul>\n${xmasList.map((l) => item(l)).join('\n')}\n</ul>`), jsonld: crumbLd(site, crumbs),
+    }));
+    extra.push('cancion/villancicos/');
+  }
+  const byArtist = [...groups.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name, 'es')).map(([g, { name, items }]) => `<li><a href="${base}cancion/${esc(g)}/">${esc(name)}</a> (${items.length})</li>`).join('\n');
   writeFileSync(join(out, 'cancion', 'index.html'), page(built, base, site, {
     title: 'Canciones con acordes para guitarra | Trasteo',
     description: `${links.length} canciones con letra y acordes para guitarra en Trasteo: transposición, cejilla, diagramas y banda de acompañamiento.`,
-    path: 'cancion/', body: `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif"><p><a href="${base}">Trasteo</a></p><h1 style="font-size:1.6rem;font-weight:800">Canciones</h1><ul>\n${list}\n</ul></main>`,
+    path: 'cancion/', body: PAGE(base, [['Trasteo', ''], ['Canciones', null]], `<h1 style="font-size:1.6rem;font-weight:800">Canciones con acordes</h1>${xmasList.length ? `<p><a href="${base}cancion/villancicos/">Villancicos (${xmasList.length})</a></p>` : ''}<h2>Por autor</h2><ul>\n${byArtist}\n</ul><h2>Todas</h2><ul>\n${links.map((l) => item(l)).join('\n')}\n</ul>`),
   }));
   const day = (d) => (d ? String(d).slice(0, 10) : undefined);
-  const urls = [{ loc: site }, { loc: `${site}cancion/` }, ...links.map(({ s, dir }) => ({ loc: `${site}cancion/${dir}/`, lastmod: day(s.updated_at) }))];
+  const urls = [{ loc: site }, { loc: `${site}cancion/` }, ...extra.map((e) => ({ loc: `${site}${e}` })), ...links.map(({ s, dir }) => ({ loc: `${site}cancion/${dir}/`, lastmod: day(s.updated_at) }))];
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site}sitemap.xml\n`);
   return links.length;

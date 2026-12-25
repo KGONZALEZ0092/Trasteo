@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "메일을 열고 링크를 눌러 계정을 활성화하세요.",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "몇 분 안에 보이지 않으면 스팸함이나 프로모션함을 확인하세요.",
  "Ya lo he confirmado: iniciar sesión": "확인했어요: 로그인",
- "Entendido": "알겠어요"
+ "Entendido": "알겠어요",
+ "Privacidad": "개인정보",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "계정을 만들면 이용 약관과 다음에 동의하게 됩니다:",
+ "política de privacidad": "개인정보 처리방침",
+ "Espera un momento: estamos comprobando que no eres un robot.": "잠시만요: 로봇이 아닌지 확인하고 있어요.",
+ "¿Eliminar esta canción del listado público?": "이 곡을 공개 목록에서 삭제할까요?",
+ "Quedará en la papelera y podrás restaurarla.": "휴지통으로 이동하며 복원할 수 있어요.",
+ "¿Ocultar esta canción del listado público?": "이 곡을 공개 목록에서 숨길까요?",
+ "Canción eliminada (en la papelera)": "곡을 삭제했어요(휴지통)",
+ "Canción restaurada": "곡을 복원했어요",
+ "Papelera": "휴지통",
+ "La papelera está vacía.": "휴지통이 비어 있어요.",
+ "Restaurar": "복원",
+ "Eliminar": "삭제",
+ "Admin": "관리자"
 }

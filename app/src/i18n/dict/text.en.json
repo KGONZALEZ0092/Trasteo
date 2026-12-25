@@ -2347,5 +2347,19 @@
  "Ábrelo y pulsa el enlace para activar tu cuenta.": "Open it and tap the link to activate your account.",
  "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "If you don’t see it within a few minutes, check your spam or promotions folder.",
  "Ya lo he confirmado: iniciar sesión": "I’ve confirmed it: sign in",
- "Entendido": "Got it"
+ "Entendido": "Got it",
+ "Privacidad": "Privacy",
+ "Al crear la cuenta aceptas las condiciones de uso y la": "By creating an account you accept the terms of use and the",
+ "política de privacidad": "privacy policy",
+ "Espera un momento: estamos comprobando que no eres un robot.": "One moment: we’re checking that you’re not a robot.",
+ "¿Eliminar esta canción del listado público?": "Delete this song from the public list?",
+ "Quedará en la papelera y podrás restaurarla.": "It will go to the trash and you can restore it.",
+ "¿Ocultar esta canción del listado público?": "Hide this song from the public list?",
+ "Canción eliminada (en la papelera)": "Song deleted (in the trash)",
+ "Canción restaurada": "Song restored",
+ "Papelera": "Trash",
+ "La papelera está vacía.": "The trash is empty.",
+ "Restaurar": "Restore",
+ "Eliminar": "Delete",
+ "Admin": "Admin"
 }
