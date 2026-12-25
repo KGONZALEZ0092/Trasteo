@@ -1035,3 +1035,7 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
             50% { filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.5)) drop-shadow(0 0 11px rgb(var(--ac-500) / 0.3)); }
         }
         @media (prefers-reduced-motion: reduce) { .brand-title.brand-calm { animation: none; } }
+
+        /* «Tocar con micro»: acorde que toca (azul) y acordes ya sonados (verde) */
+        .chord-token.mic-now { background: #0284c7; color: #fff !important; border-radius: 6px; padding: 0 4px; box-shadow: 0 0 0 3px rgba(14,165,233,.35); }
+        .chord-token.mic-done { color: #059669 !important; }

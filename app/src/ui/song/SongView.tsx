@@ -13,6 +13,7 @@ import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
 import { SongSuggestions } from './SongSuggestions';
 import { VoiceRangeModal } from './VoiceRangeModal';
 import { BandPanel } from './BandPanel';
+import { MicFollowPanel } from './MicFollowPanel';
 import { FollowPanel } from './FollowPanel';
 import { prefetchBand } from '../../audio/band';
 import { tagTone } from '../tagTone';
@@ -68,6 +69,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const [transpose, setTranspose] = useState(initialTranspose);
   const [easy, setEasy] = useState(() => store.readEasyMode());
   const [bandOpen, setBandOpen] = useState(false);
+  const [micOpen, setMicOpen] = useState(false);
   // En Modo Bolo «Seguir letra» sigue abierto al pasar de canción.
   const [followOpen, setFollowOpenRaw] = useState(() => !!gig && sessionStorage.getItem('trasteo_gig_follow') === '1');
   const setFollowOpen = (v: boolean | ((o: boolean) => boolean)) => setFollowOpenRaw((o) => {
@@ -358,13 +360,17 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${easy ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
                 <i className="fa-solid fa-seedling" aria-hidden="true"></i><span>{tx('Fácil')}</span>
               </button>
-              <button type="button" id="song-band-btn" onClick={() => { prefetchBand(); setFollowOpen(false); setBandOpen((o) => !o); }} aria-pressed={bandOpen} title={tx('Tocar con la Banda: batería, bajo, guitarras, teclados y más')}
+              <button type="button" id="song-band-btn" onClick={() => { prefetchBand(); setFollowOpen(false); setMicOpen(false); setBandOpen((o) => !o); }} aria-pressed={bandOpen} title={tx('Tocar con la Banda: batería, bajo, guitarras, teclados y más')}
                 className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white">
                 <i className="fa-solid fa-drum" aria-hidden="true"></i><span>{tx('Banda')}</span>
               </button>
               <button type="button" id="song-follow-btn" onClick={() => { setBandOpen(false); setFollowOpen((o) => !o); }} aria-pressed={followOpen} title={tx('La letra avanza sola, acorde a acorde, al tempo que elijas')}
                 className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${followOpen ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
                 <i className="fa-solid fa-closed-captioning" aria-hidden="true"></i><span>{tx('Seguir letra')}</span>
+              </button>
+              <button type="button" id="song-mic-btn" onClick={() => { setBandOpen(false); setFollowOpen(false); setMicOpen((o) => !o); }} aria-pressed={micOpen} title={tx('El micro te escucha y la letra avanza cuando tocas bien cada acorde')}
+                className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${micOpen ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
+                <i className="fa-solid fa-microphone" aria-hidden="true"></i><span>{tx('Micro')}</span>
               </button>
               <button type="button" onClick={() => setVoiceOpen(true)} title={tx('Busca el tono que mejor le va a tu voz')}
                 className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border bg-white border-[#DED5C1] text-stone-700">
@@ -394,6 +400,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
           </div>
 
           {followOpen && <div className="px-2 pt-1"><FollowPanel songId={song.id} contentRef={contentRef} onClose={() => setFollowOpen(false)} /></div>}
+          {micOpen && <div className="px-2 pt-1"><MicFollowPanel contentRef={contentRef} capo={capo} onClose={() => setMicOpen(false)} /></div>}
           {bandOpen && <div className="px-2 pt-1"><BandPanel songId={song.id} capo={capo} contentRef={contentRef} onClose={() => setBandOpen(false)} /></div>}
           {(metaOpen || trainerOpen || notesOpen) && (
             <div id="song-extra-panels" className="px-2 pt-1 space-y-1">

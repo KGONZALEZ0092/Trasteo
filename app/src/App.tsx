@@ -26,6 +26,7 @@ import { AuthProvider } from './state/auth';
 import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
 import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/CreateSongModal';
 import { RequestsModal } from './ui/contrib/RequestsModal';
+import { WeekModal } from './ui/profile/WeekModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
 import { useUsageMinutes } from './features/progress/usageMinutes';
@@ -135,6 +136,10 @@ function Shell() {
   // Versión con la que se abre la canción (la recién publicada); si no, la más votada.
   const [openVersion, setOpenVersion] = useState<string | undefined>(undefined);
   const [requestsOpen, setRequestsOpen] = useState(bootVista === 'peticiones');
+  const [requestPrefill, setRequestPrefill] = useState('');
+  const [weekOpen, setWeekOpen] = useState(bootVista === 'semana');
+  useEffect(() => { const h = () => setWeekOpen(true); window.addEventListener('trasteo:open-week', h); return () => window.removeEventListener('trasteo:open-week', h); }, []);
+  useEffect(() => { if (weekOpen) track('panel', 'week'); }, [weekOpen]);
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
   const [dictTab, setDictTab] = useState<ExplorerTab | undefined>(undefined);
   const [learn, setLearn] = useState<LearnTab | null>(bootLearnFromUrl);
@@ -434,7 +439,7 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={() => setRequestsOpen(true)} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
       )}
       <BottomNav hidden={fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
@@ -445,8 +450,9 @@ function Shell() {
       <WelcomePopup />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
-      <RequestsModal open={requestsOpen} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
+      <RequestsModal open={requestsOpen} prefillTitle={requestPrefill} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
+      <WeekModal open={weekOpen} onClose={() => setWeekOpen(false)} onOpenSong={(id) => openSong(id)} />
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
       {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
       {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} onPractice={practiceClassTask} onSignIn={() => setAccountOpen(true)} />}
