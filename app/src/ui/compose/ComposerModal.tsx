@@ -12,11 +12,15 @@ import { SHARP_NOTES, formatChordDisplay, keyUsesFlats, spellPc } from '../../mu
 import { usePrefs } from '../../state/prefs';
 import { BandPanel } from '../song/BandPanel';
 import { MicLevelMeter } from '../common/MicLevelMeter';
+import { VoiceRangeModal } from '../song/VoiceRangeModal';
+import { readVoiceRange, voiceKeySuggestions } from '../../features/song/voiceRange';
 
 const CANDIDATES = SHARP_NOTES.flatMap((r) => [r, r + 'm', r + '7']).map((label) => ({ label, isChord: true }));
 
 export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong(d: { title: string; content: string; key: string }): void }) {
-  const { prefs, tr, toast } = usePrefs();
+  const { prefs, tr, toast, store } = usePrefs();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceTick, setVoiceTick] = useState(0);
   const { tx } = tr;
   const fmt = (c: string) => formatChordDisplay(c, prefs.notation);
   const [d, setD] = useState<ComposerDraft>(readDraft);
@@ -111,6 +115,32 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
               </select>
             </label>
           </div>
+          {(() => {
+            void voiceTick;
+            const vr = readVoiceRange(store.readScores());
+            const sug = vr ? voiceKeySuggestions(vr, !!md.minor) : [];
+            return (
+              <div id="composer-voice" className="rounded-xl border border-emerald-300 bg-emerald-50 p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[11px] font-extrabold text-stone-800"><i className="fa-solid fa-microphone-lines text-emerald-700 mr-1" aria-hidden="true"></i>{tx('Mi tono')}</div>
+                  <button type="button" id="composer-voice-measure" onClick={() => setVoiceOpen(true)} className="px-2 py-1 rounded-lg bg-white border border-emerald-400 text-emerald-800 text-[11px] font-bold">{tx(vr ? 'Volver a medir' : 'Mide tu voz')}</button>
+                </div>
+                {vr ? (
+                  <>
+                    <div className="text-[10px] text-stone-600 mt-1">{tx('Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:')}</div>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {sug.map((s) => (
+                        <button key={s.key} type="button" data-voice-key={s.key} onClick={() => set({ key: s.key })}
+                          className={`px-2.5 py-1 rounded-lg border text-xs font-extrabold ${d.key === s.key ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-emerald-300 text-emerald-900'}`}>
+                          {fmt(spellPc(s.pc, keyUsesFlats(s.key, !!md.minor)))}{md.minor ? 'm' : ''}{s.easy ? ' ★' : ''}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : <div className="text-[10px] text-stone-600 mt-1">{tx('Canta unos segundos y te propongo los tonos más cómodos para tu voz.')}</div>}
+              </div>
+            );
+          })()}
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[11px] font-extrabold text-stone-800"><i className="fa-solid fa-guitar text-amber-700 mr-1" aria-hidden="true"></i>{tx('Apunta lo que tocas')}</div>
@@ -150,6 +180,8 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
           <p className="text-[10px] text-stone-500">{tx('El borrador se guarda solo en este dispositivo. Los acordes se colocan a mitad de cada frase: muévelos después a la sílaba que quieras.')}</p>
         </div>
       </div>
+      <VoiceRangeModal open={voiceOpen} onClose={() => { setVoiceOpen(false); setVoiceTick((n) => n + 1); }} songTitle={d.title || tx('Tu canción')} songKey={d.key + (md.minor ? 'm' : '')} content=""
+        onApply={(t) => { set({ key: SHARP_NOTES[((SHARP_NOTES as readonly string[]).indexOf(d.key) + t + 12) % 12]! }); setVoiceOpen(false); setVoiceTick((n) => n + 1); }} />
     </div>
   );
 }
