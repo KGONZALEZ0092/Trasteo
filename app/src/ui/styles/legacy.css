@@ -1003,8 +1003,6 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
         html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         input, textarea, select, [contenteditable="true"], [contenteditable=""] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
-        /* Logo «TRASTEO» en Comfortaa (redonda, sin estrechar). Colores y brillo, los de siempre. */
-        .brand-title { font-family: 'Comfortaa', 'Syne', sans-serif; font-weight: 700; font-stretch: normal; letter-spacing: 0.06em; transform: none; padding-right: 0.06em; margin-right: 0; }
 
         /* Juegos a pantalla completa: respetan la barra de estado y la muesca del iPhone (app instalada),
            para que el botón «Volver» se pueda pulsar. */
@@ -1015,15 +1013,15 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
             padding-right: env(safe-area-inset-right, 0px);
         }
 
-        /* Logo de la cabecera: sin parpadeo ni barrido; solo un halo muy tenue detrás de las letras. */
+        /* Logo de la cabecera: letra original (Syne), sin parpadeo ni barrido, con un brillo de neón suave y fijo detrás. */
         .brand-title.brand-calm {
             animation: none;
             background-image: linear-gradient(90deg, rgb(var(--ac-500)) 0%, rgb(var(--ac-300)) 55%, rgb(var(--ac-500)) 100%);
             background-size: 100% auto;
-            filter: drop-shadow(0 0 6px rgb(var(--ac-500) / 0.28));
+            filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.55)) drop-shadow(0 0 10px rgb(var(--ac-500) / 0.35));
         }
         body:not(.dark-mode) .brand-title.brand-calm {
             background-image: linear-gradient(90deg, rgb(var(--ac-700)) 0%, rgb(var(--ac-500)) 100%);
-            filter: drop-shadow(0 0 5px rgb(var(--ac-400) / 0.22));
+            filter: drop-shadow(0 0 3px rgb(var(--ac-400) / 0.4)) drop-shadow(0 0 9px rgb(var(--ac-500) / 0.22));
         }
         @media (prefers-reduced-motion: reduce) { .brand-title.brand-calm { animation: none; } }
