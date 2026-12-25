@@ -107,6 +107,15 @@ export function parseRiff(score: string, maxFret = 12): RiffNote[] {
 }
 
 /** Tablatura en texto (cuerdas de aguda a grave), un carácter por corchea aproximada. */
+/** La tablatura por columnas: una columna por nota, con sus 6 líneas de la 1ª (e) a la 6ª (E). */
+export function riffTabColumns(notes: RiffNote[]): string[][] {
+  return notes.map((n) => {
+    const txts = Array.from({ length: 6 }, (_, s) => { const p = n.pos.find((q) => q.string === s); return p ? String(p.fret) : ''; });
+    const w = Math.max(Math.max(2, Math.round(n.dur * 2)) + 1, ...txts.map((t) => t.length + 1));
+    return txts.map((t) => t.padEnd(w, '-')).reverse();
+  });
+}
+
 export function riffTab(notes: RiffNote[]): string[] {
   const names = ['E', 'A', 'D', 'G', 'B', 'e'];
   const rows = names.map((n) => `${n}|`);
