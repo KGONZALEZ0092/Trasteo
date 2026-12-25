@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Título de la canción en la pestaña y enlace de confirmación · 25/12/2026
+- La pestaña del navegador muestra la canción abierta («La cucaracha — Tradicional · Acordes | Trasteo»), también para buscadores.
+- El enlace del correo de confirmación de cuenta vuelve siempre a la web (trasteo.app).
+- La publicación automática vuelve a estar activa (estaba desactivada) y su archivo de configuración está corregido.
+
 ## Trasteo en trasteo.app · 25/12/2026
 - La web pasa al dominio propio https://trasteo.app (raíz del dominio). Las canciones quedan en trasteo.app/cancion/<artista>/<título>/; las páginas para buscadores, el sitemap y el robots.txt usan ya trasteo.app.
 - Los enlaces antiguos de kgonzalez0092.github.io/Trasteo/… siguen funcionando: GitHub los redirige y la app los lleva a la misma canción o pantalla (también ?vista=…, /clasica/ y /v3/).

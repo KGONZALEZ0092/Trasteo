@@ -303,6 +303,13 @@ function Shell() {
     setSongId(String(id));
   }, [recordOpened]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Título de la pestaña (y para buscadores): el de la canción abierta.
+  useEffect(() => {
+    const base = 'Trasteo — Acordes, cancionero y estudio de guitarra';
+    const s = songId ? songs.find((x) => String(x.id) === songId) : undefined;
+    document.title = s ? `${s.title}${s.artist ? ` — ${s.artist}` : ''} · Acordes | Trasteo` : base;
+  }, [songId, songs]);
+
   const bootSongDone = useRef(false);
   useEffect(() => {
     if (!bootSongSlug || bootSongDone.current || !songs.length) return;
