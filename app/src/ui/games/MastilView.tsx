@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire } from './streakFire';
 import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
 const RHYTHM_CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
@@ -196,6 +197,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (game.running || game.score) {
       try {
         const rec = recordGameScore(store, 'gh', game.score, game.bestCombo, game.difficulty);
+      if (game.attempts >= 8) { const rt = routineWarmDone(store, 'mastil'); if (rt) setTimeout(() => toast(tx(rt)), 1600); }
         if (rec) {
           toast(tx('¡Nuevo récord en el Mástil!'));
           if (user) void pushUserScores(getSupabase(), user.id, user.name, store, prefs);

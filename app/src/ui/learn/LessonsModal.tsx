@@ -11,7 +11,7 @@ import { getSupabase } from '../../data/supabase';
 import {
   EAR_LEVELS, LEARN_PATH, LEVEL_OPTIONS, PATH_NODES, SUCCESS_NOTES, boardRoles, checkAchievements, earAnswer, earBest, earLabel, earNew, earNotes,
   lessonChordNotes, lessonFretboardSvg, lessonIntervalNotes, lessonPosNotes, lessonScaleNotes, lessonsFor, lessonsProgress, loadLessonTexts, markLessonDone,
-  newEarState, noteNameFromPc, pathIsDone, pathNodeUnlocked, setPathLevel, type EarMode, type EarState, type Pluck,
+  newEarState, noteNameFromPc, pathIsDone, pathNodeUnlocked, setPathLevel, takePathStart, type EarMode, type EarState, type Pluck,
 } from '../../features/learn/learn';
 import { lessonMicStep } from '../../features/learn/micDetect';
 import { syncWeeklyTasks, weeklyEvent } from '../../features/progress/weekly';
@@ -86,10 +86,11 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   }, []);
   useEffect(() => () => { stopMic(); clearTimeout(earTimer.current); }, [stopMic]);
 
+  const pendingLesson = useRef(-1); // lección que abrir al llegar a Teoría desde el Camino
   // Cambio de pestaña (setLearnTab): para el micrófono; Teoría vuelve a la lista; Arpegios abre el diccionario.
   useEffect(() => {
     stopMic();
-    if (tab === 'theory') setLessonIdx(-1);
+    if (tab === 'theory') { const i = pendingLesson.current; pendingLesson.current = -1; if (i >= 0) openLesson(i); else setLessonIdx(-1); }
     if (tab === 'arpeggios') onOpenArpeggios();
     scroll.current?.scrollTo(0, 0);
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -204,11 +205,17 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const startNode = (i: number) => {
     const n = PATH_NODES[i];
     if (!n || !pathNodeUnlocked(scores, i)) { toast(tx('Completa antes los pasos anteriores')); return; }
-    if (n.type === 'lesson') { onTab('theory'); setTimeout(() => openLesson(lessons.findIndex((l) => l.id === n.ref)), 0); return; }
+    if (n.type === 'lesson') { const li = lessons.findIndex((l) => l.id === n.ref); if (tab === 'theory') openLesson(li); else { pendingLesson.current = li; onTab('theory'); } return; }
     if (n.type === 'ear') { onTab('ear'); earSetMode(n.ref as EarMode); toast(tx('Consigue 5 aciertos seguidos')); return; }
     stopMic();
     openView(`camino-${i}`); // el Mástil ya está en la v3; el Salto se abre en la clásica
   };
+  // Desde «Tu rutina de hoy»: abre directamente el paso que toca.
+  useEffect(() => {
+    if (tab !== 'path') return;
+    const i = takePathStart();
+    if (i != null) setTimeout(() => startNode(i), 0);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!tab || tab === 'arpeggios') return null;
   const levelAsked = !!scores.pathLevelAsked && !askLevel;

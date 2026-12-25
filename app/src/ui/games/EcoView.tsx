@@ -1,5 +1,6 @@
 // Eco rítmico (llamada y respuesta): cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases (Escucha) y tú lo
 // repites en los compases siguientes (Respuesta). Al final de cada ronda se comparan tus golpes con los del patrón.
+import { routineWarmDone } from '../../features/learn/rhythms';
 import { getSupabase } from '../../data/supabase';
 import { syncWeeklyTasks } from '../../features/progress/weekly';
 import { useOptionalAuth } from '../../state/auth';
@@ -87,6 +88,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const next = () => {
     if (round >= ROUNDS) {
       const rec = saveRecord(store, 'eco', stats.current, level);
+      { const rt = routineWarmDone(store, 'eco'); if (rt) setTimeout(() => toast(tx(rt)), 1600); }
       if (rec) toast(tx('¡Nuevo récord en Eco rítmico!'));
       const msgs = percProgress(store, stats.current, ['eco:' + level], ['eco']);
       msgs.forEach((m, i) => setTimeout(() => toast(tx(m)), 1200 + i * 700));

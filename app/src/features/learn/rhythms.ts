@@ -290,6 +290,12 @@ export function changesSparkline(hist: ChangeRecord['hist'] | undefined): string
 }
 
 // ---------- Rutina del día (routineState / routineMark; el panel de inicio llega en el bloque 9) ----------
+/** Juego del calentamiento de hoy en la rutina (cambia con el día del mes). */
+export const routineWarmKind = (now = new Date()) => (['mastil', 'eco', 'dosmanos'] as const)[now.getDate() % 3]!;
+/** Al terminar una partida: si ese juego es el calentamiento de hoy, lo da por hecho. */
+export function routineWarmDone(store: LocalStore, game: 'mastil' | 'eco' | 'dosmanos', now = new Date()): string | null {
+  return routineWarmKind(now) === game ? routineMark(store, 'warm', now) : null;
+}
 export function routineMark(store: LocalStore, k: 'song' | 'warm', now = new Date()): string | null {
   const scores = store.readScores();
   const day = localDayKey(now);

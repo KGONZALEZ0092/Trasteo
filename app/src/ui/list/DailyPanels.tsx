@@ -6,8 +6,8 @@ import { setPercStart } from '../../features/games/percussion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDayKey, SCORES_EVENT } from '../../data/localStore';
 import { getSupabase } from '../../data/supabase';
-import { PATH_NODES, pathNextNodes } from '../../features/learn/learn';
-import { RHYTHM_LIBRARY, routineMark } from '../../features/learn/rhythms';
+import { PATH_NODES, pathNextNodes, setPathStart } from '../../features/learn/learn';
+import { RHYTHM_LIBRARY, routineMark, routineWarmKind } from '../../features/learn/rhythms';
 import { currentWeeklyChallenge, loadWeeklyParticipants, syncWeeklyTasks, weeklyDaysLeft, weeklyRoutineDay, weeklyState } from '../../features/progress/weekly';
 import { useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
@@ -37,7 +37,7 @@ export function routineWarmup(now = new Date()) {
 }
 
 /** Calentamiento del día: rota entre el ritmo en el Mástil, el reto del día de Eco rítmico y el ritmo del día en Dos manos. */
-const warmKind = (now = new Date()) => (['mastil', 'eco', 'dosmanos'] as const)[now.getDate() % 3]!;
+const warmKind = routineWarmKind;
 function warmLabel(now: Date, tx: (s: string) => string = (s) => s): string {
   const k = warmKind(now), r = routineWarmup(now);
   return k === 'eco' ? `${tx('Calienta')}: ${tx('Eco rítmico')}, ${tx('reto del día')}` : k === 'dosmanos' ? `${tx('Calienta')}: ${tx('Dos manos')}, ${tx(r.name)}` : `${tx('Calienta')}: ${tx(r.name)}`;
@@ -84,13 +84,17 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
   const mark = (k: 'warm' | 'song') => { const msg = routineMark(store, k); refresh(); if (msg) toast(tx(msg)); };
   const act = (k: string) => {
     if (k === 'warm') {
-      mark('warm');
+      // Se marca al terminar la partida (routineWarmDone), no al abrir el juego.
       const w = warmKind();
       if (w === 'eco') { setPercStart({ game: 'eco', ref: 'facil' }); openView('eco'); }
       else if (w === 'dosmanos') { setPercStart({ game: 'dosmanos', ref: routineWarmup().id }); openView('dosmanos'); }
       else openView(`ritmo-salto-${routineWarmup().id}`);
     }
-    else if (k === 'path') openView('aprende-path');
+    else if (k === 'path') {
+      const next = scores.pathLevelAsked ? pathNextNodes(scores, 1)[0] : undefined;
+      if (next != null) setPathStart(next);
+      openView('aprende-path');
+    }
     else {
       const fav = songs.filter((s) => favorites.has(String(s.id)));
       const pool = fav.length ? fav : songs;
