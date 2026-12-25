@@ -79,7 +79,7 @@ ${jsonld ? `    <script type="application/ld+json">${JSON.stringify(jsonld).repl
 // Acordes que se tocan sin cejilla en la primera posición (para el texto «acordes fáciles, sin cejilla»).
 const OPEN_CHORDS = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Dmaj7', 'Amaj7', 'Emaj7',
   'Asus2', 'Asus4', 'Dsus2', 'Dsus4', 'Esus4', 'Csus2', 'Gsus4', 'Cadd9', 'Gadd9', 'D/F#', 'G/B', 'C/G', 'C/E', 'Am/G', 'A/C#', 'D/A', 'E7sus4', 'A7sus4']);
-const XMAS = /villancico|navidad|christmas|jingle bells|noche de paz|silent night|deck the hall|we wish you|campana sobre campana|los peces en el r[ií]o|arre,? borriquito|hark|o come all|adeste/i;
+const XMAS = /villancico|navidad|christmas|jingle bells|noche de paz|silent night|deck the hall|we wish you|campana sobre campana|los peces en el r[ií]o|arre,? borriquito|hark|o come all|adeste|o come,? all ye|joy to the world|first noel|god rest ye|bethlehem|away in a manger|angels we have heard|wenceslas|we three kings|midnight clear|tannenbaum|christmas tree|housetop|saint nicholas|what child|go tell it|holy night|chiquirrit|pastores|nanita|tutaina|madre, en la puerta/i;
 const PAGE = (base, crumbs, inner) => `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif">
 <p>${crumbs.map(([n, h]) => (h ? `<a href="${base}${h}">${esc(n)}</a>` : esc(n))).join(' › ')}</p>
 ${inner}

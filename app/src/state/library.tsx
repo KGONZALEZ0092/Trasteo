@@ -6,7 +6,6 @@ import { loadCatalog } from '../data/songs';
 import type { Song, SongVersion } from '../data/types';
 import { setSongVote } from '../data/contrib';
 import type { Setlist, SongStats } from '../data/localStore';
-import { buildDemoSong } from '../features/library/demoSong';
 import { usePrefs } from './prefs';
 import { useOptionalAuth } from './auth';
 import { cloudPreferences, fetchProfile, saveProfilePrefs } from '../data/account';
@@ -86,7 +85,7 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
   const user = auth?.user ?? null;
   const userKey = user ? user.key : (auth ? null : store.currentUserKey());
   const sb = useMemo(() => (user ? getSupabase() : null), [user]);
-  const [rawSongs, setSongs] = useState<Song[]>(() => [buildDemoSong()]);
+  const [rawSongs, setSongs] = useState<Song[]>([]);
   const [baseMeta, setBaseMeta] = useState<BaseMeta>(() => store.readBaseMeta());
   const [notes, setNotes] = useState<Record<string, string>>(() => store.readNotes());
   // Canciones de los setlists de grupo que no están en el catálogo (sharedEnsureSongs): se guardan en el dispositivo.
@@ -107,8 +106,7 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     loader().then((res) => {
       if (cancelled) return;
       if (res.ok) {
-        // Igual que la app actual: la canción de prueba va siempre la primera.
-        setSongs([buildDemoSong(), ...res.value.songs]);
+        setSongs(res.value.songs);
         setStatus({ kind: 'ready', empty: res.value.songs.length === 0 });
       } else {
         const offline = res.error.offline || (typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -119,8 +117,8 @@ export function LibraryProvider({ children, loader = defaultLoader }: { children
     async function fallback(offline: boolean) {
       const copy = await readOfflineSongs();
       if (cancelled) return;
-      if (copy) { setSongs([buildDemoSong(), ...copy.songs]); setStatus({ kind: 'ready', empty: false, savedAt: copy.savedAt }); return; }
-      setSongs([buildDemoSong()]);
+      if (copy) { setSongs(copy.songs); setStatus({ kind: 'ready', empty: false, savedAt: copy.savedAt }); return; }
+      setSongs([]);
       setStatus({ kind: 'error', offline });
     }
     return () => { cancelled = true; };

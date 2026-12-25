@@ -65,7 +65,7 @@ export function bestVotedVersion(song: Song): SongVersion {
   return best;
 }
 
-/** isSongUnreviewed: aportada por alguien y sin votos públicos. */
+/** isSongUnreviewed: aportada por alguien, sin votos públicos y sin revisar por el administrador. */
 export function isSongUnreviewed(song: Song): boolean {
-  return !!(song && !song.isDemo && song.submittedBy && !((song.publicVotes ?? 0) > 0));
+  return !!(song && !song.isDemo && !song.reviewed && song.submittedBy && !((song.publicVotes ?? 0) > 0));
 }

@@ -2363,5 +2363,7 @@
  "Eliminar": "Supprimer",
  "Admin": "Admin",
  "No se ha encontrado ninguna canción con": "Aucune chanson trouvée pour",
- "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "La « Chanson de test » est intégrée à l’app et n’est pas dans la base de données."
+ "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "La « Chanson de test » est intégrée à l’app et n’est pas dans la base de données.",
+ "Marcar revisada": "Marquer comme vérifiée",
+ "Canción marcada como revisada": "Chanson marquée comme vérifiée"
 }

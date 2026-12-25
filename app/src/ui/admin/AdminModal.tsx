@@ -101,7 +101,7 @@ export function AdminModal({ onClose }: { onClose(): void }) {
               <button type="submit" className={`${BTN} bg-stone-900 text-white`}>{tx('Buscar')}</button>
             </form>
             {found.map(songRow)}
-            {searched && !found.length && <p className="text-xs text-stone-500">{tx('No se ha encontrado ninguna canción con')} «{searched}». {tx('La «Canción de prueba» viene incluida en la app y no está en la base de datos.')}</p>}
+            {searched && !found.length && <p className="text-xs text-stone-500">{tx('No se ha encontrado ninguna canción con')} «{searched}».</p>}
             <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 pt-2">{tx('Canciones ocultas')} ({hidden.length})</div>
             {!hidden.length && <p className="text-xs text-stone-500">{tx('No hay canciones ocultas.')}</p>}
             {hidden.map(songRow)}

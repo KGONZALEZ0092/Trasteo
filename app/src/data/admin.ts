@@ -52,6 +52,11 @@ export async function setSongHidden(songId: string, hidden: boolean, note?: stri
   try { const { error } = await getSupabase().rpc('admin_set_song_hidden', { p_song_id: songId, p_hidden: hidden, p_note: note ?? null }); return error ? msg(error) : null; } catch (e) { return msg(e); }
 }
 
+/** Marca la canción como revisada (quita «sin revisar») o le quita la marca. */
+export async function setSongReviewed(songId: string, reviewed: boolean): Promise<string | null> {
+  try { const { error } = await getSupabase().rpc('admin_set_song_reviewed', { p_song_id: songId, p_reviewed: reviewed }); return error ? msg(error) : null; } catch (e) { return msg(e); }
+}
+
 /** Elimina la canción (queda en la papelera del administrador y se puede restaurar). */
 export async function deleteSong(songId: string, note?: string): Promise<string | null> {
   try { const { error } = await getSupabase().rpc('admin_delete_song', { p_song_id: songId, p_note: note ?? null }); return error ? msg(error) : null; } catch (e) { return msg(e); }
