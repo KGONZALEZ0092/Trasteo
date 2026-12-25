@@ -1,7 +1,7 @@
 // Aviso legal, condiciones de uso y procedimiento de retirada de contenidos.
 // BORRADOR: debe revisarlo un abogado antes de abrir la web al público. Texto en español (versión que rige).
 import { useState, type ReactNode } from 'react';
-import { LEGAL, legalPending } from '../../features/legal/legalInfo';
+import { LEGAL } from '../../features/legal/legalInfo';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
 
@@ -26,11 +26,10 @@ export function LegalModal({ onClose, initial = 'aviso' }: { onClose(): void; in
           {tabs.map(([k, n]) => <button key={k} type="button" id={`legal-tab-${k}`} onClick={() => setTab(k)} className={`py-1.5 rounded-lg ${tab === k ? 'bg-white shadow text-stone-900' : 'text-stone-500'}`}>{tx(n)}</button>)}
         </div>
         {tr.lang !== 'es' && <p className="text-[11px] text-stone-500">{tx('Este texto está en español, que es la versión que rige.')}</p>}
-        {legalPending() && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">Borrador: faltan los datos del titular.</p>}
         <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-1.5">
           {tab === 'aviso' && (<>
             <H>1. Titular</H>
-            <P>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), se informa de que esta web y aplicación («Trasteo») pertenece a {L.titular}, con NIF {L.nif} y domicilio en {L.domicilio}. Contacto: {L.email}.</P>
+            <P>En cumplimiento del artículo 10 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), se informa de que esta web y aplicación («Trasteo») pertenece a {L.titular ? <>{L.titular}{L.nif ? <>, con NIF {L.nif}</> : null}{L.domicilio ? <> y domicilio en {L.domicilio}</> : null}</> : 'su titular'}. Contacto: {L.email}.</P>
             <H>2. Objeto</H>
             <P>Trasteo es una herramienta para aprender y tocar la guitarra: cancionero, acordes, ritmos, afinador, juegos y otras utilidades. Parte del contenido (canciones, versiones, correcciones) lo aportan sus usuarios.</P>
             <H>3. Propiedad intelectual</H>

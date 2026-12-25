@@ -1,3 +1,5 @@
+/** Lanzamiento gratuito: todo desbloqueado y sin ofertas de pago. Poner en false cuando se activen los pagos. */
+export const FREE_LAUNCH = true;
 // Pago del PRO (startProCheckout / openBillingPortal / handleProReturn de la clásica). El cobro lo hacen las funciones
 // del servidor de Supabase con Stripe; aquí no hay ninguna clave secreta.
 import type { SupabaseClient } from '@supabase/supabase-js';
