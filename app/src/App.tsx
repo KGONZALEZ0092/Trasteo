@@ -209,6 +209,11 @@ function Shell() {
     const v = new URLSearchParams(window.location.search).get('vista');
     return v === 'perfil' ? { tab: 'profile' } : v === 'ranking-semana' ? { tab: 'ranking', kind: 'weekly' } : null;
   });
+  // Tu propio perfil solo con la sesión iniciada: sin ella, se abre la pantalla de iniciar sesión (el ranking sigue abierto a todos).
+  useEffect(() => {
+    if (!profile || profile.userId || (profile.tab && profile.tab !== 'profile') || auth?.user) return;
+    setProfile(null); setAccountOpen(true); toast(tr.tx('Inicia sesión para ver tu perfil'));
+  }, [profile, auth?.user]); // eslint-disable-line react-hooks/exhaustive-deps
   const openMastil = useCallback((start: MastilStart | null = null) => {
     setMastil({ ...mastilSong(), start });
     openTool('mastil');
