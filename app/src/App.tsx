@@ -90,7 +90,7 @@ function bootPanelFromUrl(): Panel | null {
 
 // «Aprende» (openLessons de la app actual): se abre con su entrada en el historial (?vista=aprende-pestaña), así
 // «Atrás» la cierra.
-const NATIVE_LEARN: LearnTab[] = ['path', 'theory', 'rhythms', 'changes', 'ear', 'arpeggios'];
+const NATIVE_LEARN: LearnTab[] = ['path', 'theory', 'rhythms', 'riffs', 'changes', 'ear', 'arpeggios'];
 function learnTabFromSlug(v: string): LearnTab | null {
   if (v !== 'aprende' && !v.startsWith('aprende-')) return null;
   const t = (v.split('-')[1] || 'path') as LearnTab;

@@ -20,7 +20,7 @@ describe('Aprende · Ritmos', () => {
     expect(plain(L.run('RHYTHM_LIBRARY'))).toEqual(plain(LEGACY.map(({ progs: _p, ...r }) => r)));
     // Ritmos nuevos de la v3: sin «Practicar (Salto)» (el Salto de la app clásica no los conoce).
     const extra = RHYTHM_LIBRARY.filter((r) => r.v3);
-    expect(extra.length).toBe(27);
+    expect(extra.length).toBe(51);
     for (const r of extra) { expect(r.salto, r.id).toBeNull(); expect(r.strum.length, r.id).toBe(r.beats * r.sub); expect(r.accents.every((a) => a < r.strum.length), r.id).toBe(true); }
     expect(plain(L.run('CHANGE_PAIRS'))).toEqual(plain(CHANGE_PAIRS));
     expect(RHYTHM_LIBRARY.length).toBeGreaterThan(40);
