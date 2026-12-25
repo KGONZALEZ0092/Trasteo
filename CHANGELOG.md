@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Componer: «Mi tono» · 25/12/2026
+- En Componer, el bloque «Mi tono» mide tu voz (o usa la medida guardada) y propone los 3 tonos más cómodos para cantar, priorizando los de acordes fáciles sin cejilla (★). Al tocar uno se usa como tono de la canción.
+
 ## Banda: guitarra española más presente · 25/12/2026
 - La guitarra española de la Banda sonaba mucho más baja que las otras guitarras (sus muestras están grabadas ~9 dB más bajas): sube unos 6,6 dB.
 

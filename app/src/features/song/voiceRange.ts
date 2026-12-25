@@ -50,3 +50,23 @@ export function finishVoiceRange(store: LocalStore, notes: number[], now = new D
   store.writeScores({ ...store.readScores(), voiceRange: range });
   return { ok: true, range };
 }
+
+/** Para Componer: los tonos (mayores o menores) más cómodos para tu voz, prefiriendo los de acordes fáciles en
+ *  guitarra (sin cejilla). Usa la misma tesitura típica de melodía que bestKeyForVoice. */
+const EASY_MAJOR: Record<string, number> = { C: 1.5, G: 1.5, D: 1.5, A: 1.5, E: 1.5, F: 0.5 };
+const EASY_MINOR: Record<string, number> = { A: 1.5, E: 1.5, D: 1.5, B: 0.3 };
+export function voiceKeySuggestions(vr: VoiceRange, minor: boolean, n = 3): { pc: number; key: string; easy: boolean }[] {
+  const out: { pc: number; key: string; easy: boolean; score: number }[] = [];
+  for (let pc = 0; pc < 12; pc++) {
+    let fit = -Infinity;
+    for (let oct = 2; oct <= 5; oct++) {
+      const T = 12 * (oct + 1) + pc, lo = T - 5, hi = T + 12;
+      const overlap = Math.max(0, Math.min(hi, vr.high) - Math.max(lo, vr.low));
+      const outside = Math.max(0, vr.low - lo) + Math.max(0, hi - vr.high);
+      fit = Math.max(fit, overlap - outside * 1.5);
+    }
+    const bonus = (minor ? EASY_MINOR : EASY_MAJOR)[SHARP_NOTES[pc]!] ?? 0;
+    out.push({ pc, key: SHARP_NOTES[pc]!, easy: bonus >= 1.5, score: fit + bonus });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, n).map(({ pc, key, easy }) => ({ pc, key, easy }));
+}

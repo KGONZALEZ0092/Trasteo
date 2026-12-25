@@ -1978,5 +1978,10 @@
  "Banda (en canción)": "밴드(곡 안)",
  "Setlists": "셋리스트",
  "Subir canción": "곡 올리기",
- "Canciones abiertas": "연 곡"
+ "Canciones abiertas": "연 곡",
+ "Mide tu voz": "음역 측정",
+ "Volver a medir": "다시 측정",
+ "Tu canción": "내 노래",
+ "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "내 목소리에 편한 조(쉬운 코드 조 우선). 눌러서 사용:",
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "몇 초간 노래하면 가장 편한 조를 추천해 드려요."
 }
