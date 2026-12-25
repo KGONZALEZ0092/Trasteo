@@ -87,7 +87,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
               <button type="button" id="fav-filter-btn" onClick={() => { const on = !favoritesOnly; setFavoritesOnly(on); if (on && tab !== 'all') setTab('all'); }}
                 className={favoritesOnly ? 'w-7 h-7 rounded-lg bg-amber-500 text-zinc-950 active:scale-95 flex items-center justify-center border border-amber-300 transition text-xs' : 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-300 border border-zinc-700 transition text-xs'}
                 title={tx('Favoritas')} aria-label={tx('Favoritas')} aria-pressed={favoritesOnly}>
-                <i className="fa-solid ph-fill fa-star text-amber-400" aria-hidden="true"></i>
+                <i className="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
               </button>
               <button type="button" id="lessons-header-btn" onClick={() => openView('aprende')} className={`${HDR_BTN} text-zinc-100`} title={tx('Aprende teoría')} aria-label={tx('Aprende teoría')}>
                 <i className="fa-solid fa-graduation-cap text-sky-400" aria-hidden="true"></i>
