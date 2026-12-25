@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Reto entre amigos por enlace · 25/12/2026
+- Al terminar Notas del mástil, Eco rítmico o Dos manos: botón «Retar a un amigo». Comparte un enlace (WhatsApp, etc.) con tu puntuación y la partida exacta (ajustes, tempo y semilla).
+- Quien lo abre juega la misma partida con los ajustes bloqueados, ve «X te reta: N puntos» y al acabar si ha ganado, empatado o cuánto le faltó, con «Devolver el reto». Sin servidor: todo va en el enlace y se valida al abrirlo.
+
 ## Juego «Notas del mástil» · 25/12/2026
 - Nuevo juego en Juegos: «¿Qué nota es?» (se ilumina una posición y eliges la nota) y «Encuéntrala» (te pide una nota y la tocas en la cuerda indicada). Rondas de 60 s con puntos por racha y rapidez, récord, sonido de guitarra real y repaso de las notas falladas, que salen más a menudo.
 - Ajustes: trastes 0–5, 5–12 o todo; qué cuerdas; solo notas naturales. Respeta la notación Do/Re/Mi o C/D/E.

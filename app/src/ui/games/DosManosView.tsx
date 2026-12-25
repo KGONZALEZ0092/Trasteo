@@ -14,6 +14,8 @@ import {
   tapTime, type Grade, type PercKit, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
+import { takeChallenge, type Challenge } from '../../features/games/challenge';
+import { ChallengeBanner, ChallengeOutcome, ChallengeShare } from './ChallengeKit';
 
 interface Note { lane: 0 | 1; t: number; cycle: number; done: Grade | null; el?: HTMLDivElement | null }
 const BEATS_PER_RUN = 32; // unos 8 compases de 4/4
@@ -24,12 +26,15 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const { tr, store, toast } = usePrefs();
   const { tx } = tr;
   const start0 = useRef(takePercStart('dosmanos'));
-  const startPat = start0.current ? twoLaneFor(start0.current.ref) : undefined;
+  const challenge = useRef<Challenge | null>(takeChallenge('dosmanos'));
+  const chPid = challenge.current?.cfg.split('|')[0];
+  const startPat = chPid && TWO_LANE_ALL.some((x) => x.id === chPid) ? TWO_LANE_ALL.find((x) => x.id === chPid) : start0.current ? twoLaneFor(start0.current.ref) : undefined;
+  if (challenge.current && !startPat) challenge.current = null;
   const goal = start0.current?.goal;
   const auth = useOptionalAuth();
   const [pid, setPid] = useState(startPat?.id ?? TWO_LANE_PRESETS[0]!.id);
-  const [bpm, setBpm] = useState(() => { const b0 = (startPat ?? TWO_LANE_PRESETS[0])?.bpm; return b0 ? Math.max(50, Math.min(200, Math.round(b0 / 5) * 5)) : 80; });
-  const [ghost, setGhost] = useState(false);
+  const [bpm, setBpm] = useState(() => { if (challenge.current?.bpm) return challenge.current.bpm; const b0 = (startPat ?? TWO_LANE_PRESETS[0])?.bpm; return b0 ? Math.max(50, Math.min(200, Math.round(b0 / 5) * 5)) : 80; });
+  const [ghost, setGhost] = useState(challenge.current?.cfg.split('|')[1] === '1');
   const [guide, setGuide] = useState(true);
   const [kit, setKit] = useState<PercKit>(savedKit);
   const [state, setState] = useState<'idle' | 'run' | 'paused' | 'done'>('idle');
@@ -158,19 +163,20 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     <div id="view-dosmanos" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe">
       <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
+        {challenge.current && state !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1.5">
           <div className="flex items-center gap-2">
-            <select id="dm-pattern" value={pid} disabled={running} onChange={(e) => { const np = TWO_LANE_ALL.find((x) => x.id === e.target.value); setPid(e.target.value); if (np?.bpm) setBpm(Math.max(50, Math.min(200, Math.round(np.bpm / 5) * 5))); setState('idle'); }} aria-label={tx('Patrón')}
+            <select id="dm-pattern" value={pid} disabled={running || !!challenge.current} onChange={(e) => { const np = TWO_LANE_ALL.find((x) => x.id === e.target.value); setPid(e.target.value); if (np?.bpm) setBpm(Math.max(50, Math.min(200, Math.round(np.bpm / 5) * 5))); setState('idle'); }} aria-label={tx('Patrón')}
               className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-white rounded-lg px-2 py-1.5 text-[11px] font-bold">
               {[...new Set(TWO_LANE_ALL.map((x) => x.group!))].map((g) => <optgroup key={g} label={tx(g)}>{TWO_LANE_ALL.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{tx(x.name)}</option>)}</optgroup>)}
             </select>
-            <BpmControl bpm={bpm} setBpm={setBpm} disabled={running} tx={tx} />
+            <BpmControl bpm={bpm} setBpm={setBpm} disabled={running || !!challenge.current} tx={tx} />
           </div>
           <p className="text-[10px] leading-tight text-zinc-400 truncate" title={tx(p.desc)}>{tx(p.desc)}</p>
           <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Modo')}>
-              {([[false, 'Guiado'], [true, 'Fantasma']] as const).map(([g, n]) => <button key={n} type="button" disabled={running} aria-pressed={ghost === g} onClick={() => setGhost(g)} className={`px-2 py-1 rounded-md ${ghost === g ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`}>{tx(n)}</button>)}
+              {([[false, 'Guiado'], [true, 'Fantasma']] as const).map(([g, n]) => <button key={n} type="button" disabled={running || !!challenge.current} aria-pressed={ghost === g} onClick={() => setGhost(g)} className={`px-2 py-1 rounded-md ${ghost === g ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`}>{tx(n)}</button>)}
             </div>
             <select id="dm-kit" value={kit} aria-label={tx('Instrumento')} onChange={(e) => { const v = e.target.value as PercKit; setKit(v); saveKit(v); const c = audio(); if (c) { playKit(c, c.currentTime + 0.02, v, 0); playKit(c, c.currentTime + 0.32, v, 1); } }}
               className="px-2 py-1 rounded-md border bg-zinc-950 border-zinc-800 text-zinc-100 font-bold">
@@ -204,6 +210,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
               <div className="text-2xl font-extrabold text-emerald-400">{s.score} {tx('puntos')}</div>
               <div className="text-[12px] text-zinc-300">{tx('Precisión')} {Math.round(accuracy(s) * 100)}% · {tx('Mejor racha')} {s.best} · {tx('Desviación media')} {Math.round(meanDev(s))} ms</div>
               <div className="flex gap-2 flex-wrap justify-center text-[10px] font-bold">{(Object.keys(s.counts) as Grade[]).map((g) => <span key={g} style={{ color: GRADE_COLOR[g] }}>{tx(GRADE_LABEL[g])}: {s.counts[g]}</span>)}</div>
+              {challenge.current && <ChallengeOutcome c={challenge.current} score={s.score} tx={tx} />}
+              <div className="w-full max-w-xs mt-1"><ChallengeShare score={s.score} gameName="Dos manos" tx={tx} toast={toast} again={!!challenge.current}
+                make={(n) => ({ v: 1, g: 'dosmanos', s: s.score, n, seed: 'x', cfg: `${pid}|${ghost ? 1 : 0}`, bpm })} /></div>
             </div>
           )}
         </div>

@@ -3,6 +3,7 @@ import { track, trackVisit } from './features/analytics/usage';
 import { EcoView } from './ui/games/EcoView';
 import { DosManosView } from './ui/games/DosManosView';
 import { FretNotesView } from './ui/games/FretNotesView';
+import { bootChallengeFromUrl } from './features/games/challenge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabase } from './data/supabase';
 import { sharedName } from './features/games/scores';
@@ -58,6 +59,9 @@ function readSongFromHistory(): string | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string | number };
   return st.trasteo === 'song' && st.id != null ? String(st.id) : null;
 }
+
+// Un enlace de reto (?reto=…) abre directamente su juego.
+bootChallengeFromUrl();
 
 // Pantallas de herramientas que ya tiene la v3, con su dirección (?vista=…), igual que en la app actual.
 type Tool = 'tuner' | 'scales' | 'mastil' | 'eco' | 'dosmanos' | 'notas';

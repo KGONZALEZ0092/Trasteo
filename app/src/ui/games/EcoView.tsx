@@ -11,6 +11,8 @@ import {
   percProgress, rng, saveRecord, seedFrom, takePercStart, tapTime, todaySeed, type EcoLevel, type EcoPattern, type Grade, type ScheduledEvent, type Stats,
 } from '../../features/games/percussion';
 import { BpmControl, Calibrate, Pad, PercHeader, usePercKeys } from './PercKit';
+import { takeChallenge, type Challenge } from '../../features/games/challenge';
+import { ChallengeBanner, ChallengeOutcome, ChallengeShare } from './ChallengeKit';
 
 type Phase = 'idle' | 'count' | 'listen' | 'prep' | 'answer' | 'result' | 'done';
 const ROUNDS = 6;
@@ -21,10 +23,11 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const { tr, store, toast } = usePrefs();
   const { tx } = tr;
   const start0 = useRef(takePercStart('eco'));
-  const [level, setLevel] = useState<EcoLevel>(() => (['facil', 'medio', 'dificil'].includes(start0.current?.ref ?? '') ? start0.current!.ref as EcoLevel : 'facil'));
+  const challenge = useRef<Challenge | null>(takeChallenge('eco'));
+  const [level, setLevel] = useState<EcoLevel>(() => { const r = challenge.current?.cfg ?? start0.current?.ref ?? ''; return (['facil', 'medio', 'dificil'].includes(r) ? r : 'facil') as EcoLevel; });
   const goal = start0.current?.goal;
   const auth = useOptionalAuth();
-  const [bpm, setBpm] = useState(80);
+  const [bpm, setBpm] = useState(challenge.current?.bpm ?? 80);
   const [phase, setPhase] = useState<Phase>('idle');
   const [beat, setBeat] = useState(-1);
   const [round, setRound] = useState(0);
@@ -82,7 +85,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const newPattern = () => ecoPattern(level, R.current.rand);
   const startSession = () => {
     stats.current = newStats();
-    R.current.rand = rng(seedFrom(`eco-${level}-${todaySeed()}`)); // siempre el reto del día: los mismos patrones para todos hoy
+    R.current.rand = rng(seedFrom(`eco-${level}-${challenge.current?.seed ?? todaySeed()}`)); // siempre el reto del día: los mismos patrones para todos hoy
     setRound(1); runRound(newPattern());
   };
   const next = () => {
@@ -122,13 +125,14 @@ export function EcoView({ onBack }: { onBack(): void }) {
       <PercHeader title="Eco rítmico" sub="Escucha el patrón y repítelo" onBack={() => { stopRun(); onBack(); }} tx={tx}
         right={<span className="text-[10px] font-mono text-zinc-400">{tx('Ronda')} {Math.max(1, round)}/{ROUNDS}</span>} />
       <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
+        {challenge.current && phase !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
         {goal && <div className="bg-emerald-950 border border-emerald-700 text-emerald-200 rounded-xl px-2 py-1.5 text-[11px] font-bold"><i className="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>{tx(goal)}</div>}
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex gap-0.5 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5" role="group" aria-label={tx('Dificultad')}>
-              {LEVELS.map(([k, n]) => <button key={k} type="button" disabled={running} onClick={() => setLevel(k)} aria-pressed={level === k} className={pill(level === k)}>{tx(n)}</button>)}
+              {LEVELS.map(([k, n]) => <button key={k} type="button" disabled={running || !!challenge.current} onClick={() => setLevel(k)} aria-pressed={level === k} className={pill(level === k)}>{tx(n)}</button>)}
             </div>
-            <BpmControl bpm={bpm} setBpm={setBpm} disabled={running} tx={tx} />
+            <BpmControl bpm={bpm} setBpm={setBpm} disabled={running || !!challenge.current} tx={tx} />
           </div>
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[11px] text-zinc-300 font-bold"><i className="fa-solid fa-calendar-day text-amber-400 mr-1" aria-hidden="true"></i>{tx('Reto del día')} <span className="font-mono text-zinc-500">({todaySeed()})</span></span>
@@ -162,6 +166,9 @@ export function EcoView({ onBack }: { onBack(): void }) {
             <div className="space-y-1 text-[12px]">
               <div className="text-2xl font-extrabold text-emerald-400">{s.score} {tx('puntos')}</div>
               <div className="text-zinc-300">{tx('Precisión')} {Math.round(accuracy(s) * 100)}% · {tx('Mejor racha')} {s.best} · {tx('Desviación media')} {Math.round(meanDev(s))} ms</div>
+              {challenge.current && <ChallengeOutcome c={challenge.current} score={s.score} tx={tx} />}
+              <ChallengeShare score={s.score} gameName="Eco rítmico" tx={tx} toast={toast} again={!!challenge.current}
+                make={(n) => ({ v: 1, g: 'eco', s: s.score, n, seed: challenge.current?.seed ?? todaySeed(), cfg: level, bpm })} />
             </div>
           )}
         </div>
