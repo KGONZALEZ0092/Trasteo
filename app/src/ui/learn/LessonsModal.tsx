@@ -24,12 +24,13 @@ import { showBadgeUnlock } from '../badgeUnlock';
 import { openView } from '../nav/legacy';
 import { ChangesTab } from './ChangesTab';
 import { RhythmsTab } from './RhythmsTab';
+import { RiffsTab } from './RiffsTab';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 import { FifthsWheel } from '../tools/FifthsWheel';
 
-export type LearnTab = 'path' | 'theory' | 'rhythms' | 'changes' | 'ear' | 'arpeggios';
+export type LearnTab = 'path' | 'theory' | 'rhythms' | 'riffs' | 'changes' | 'ear' | 'arpeggios';
 const TABS: [LearnTab, string, string, string][] = [
-  ['path', 'fa-route', 'Camino', ''], ['theory', 'fa-book-open', 'Teoría', ''], ['rhythms', 'fa-drum', 'Ritmos', ''],
+  ['path', 'fa-route', 'Camino', ''], ['theory', 'fa-book-open', 'Teoría', ''], ['rhythms', 'fa-drum', 'Ritmos', ''], ['riffs', 'fa-music', 'Riffs', ''],
   ['changes', 'fa-stopwatch', 'Cambios', ''], ['ear', 'fa-ear-listen', 'Oído', ''], ['arpeggios', 'fa-hand', 'Arpegios', ''],
 ];
 const LISTEN_BTN = 'px-2.5 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold';
@@ -222,7 +223,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const prog = lessonsProgress(scores);
   const done = lessons.filter((l) => prog[l.id]).length;
   const l = tab === 'theory' && lessonIdx >= 0 ? lessons[lessonIdx] : undefined;
-  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
+  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'riffs' ? 'Riffs para puntear' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
 
   const close = () => { stopMic(); clearTimeout(earTimer.current); onClose(); };
   closeRef.current = close;
@@ -374,6 +375,7 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
           })()}
 
           {tab === 'rhythms' && <RhythmsTab key={remount} />}
+          {tab === 'riffs' && <RiffsTab />}
           {tab === 'changes' && <ChangesTab key={remount} />}
 
           {tab === 'ear' && (

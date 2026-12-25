@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Riffs de dominio público y 24 ritmos nuevos · 25/12/2026
+- Aprende › Riffs: 11 melodías de dominio público (Oda a la alegría, Estrellita, Martinillo, La cucaracha, When the Saints, Greensleeves, Para Elisa, Canon de Pachelbel, Romance anónimo, boogie de blues, cadencia andaluza) con mástil que se ilumina nota a nota, tablatura, guitarra real, velocidad, repetición y avance nota a nota. La digitación se calcula sola buscando la posición más cómoda.
+- Ritmos: salsa, cha-cha-chá, guaracha, vallenato, cueca, chamamé, candombe, baião, forró, jota, pasodoble, muiñeira, farruca, tientos, verdiales, colombianas, metal, grunge, Motown, bluegrass, gospel, calypso, afrobeat y zouk, cada uno con sus progresiones (92 en total).
+- Traducidos a los 9 idiomas.
+
 ## Tocar con micro, Mi semana y peticiones · 25/12/2026
 - Canción: botón «Micro». El micrófono escucha cada rasgueo y, si suena el acorde que toca (o el siguiente), lo marca en verde y avanza; la letra se desplaza sola. Tocar un acorde de la letra salta a ese punto; «Saltar acorde» y contador de aciertos. Lo dudoso no avanza.
 - «Mi semana»: minutos de los últimos 7 días (y comparación con la anterior), días tocando, racha, mejor precisión en juegos, oído, tempo máximo y canciones abiertas. Imagen para compartir (WhatsApp, Instagram…). Se abre desde el perfil y, domingo y lunes, desde un aviso en la portada.

@@ -1,0 +1,108 @@
+// Pestaña «Riffs» de Aprende: melodías de dominio público para aprender a puntear, con mástil iluminado nota a
+// nota, tablatura, sonido de guitarra real, velocidad y repetición.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ensureAudio } from '../../audio/synth';
+import { playStrumEvents, stopGuitar, type GuitarTone } from '../../audio/guitar';
+import { RIFFS, midiToFreq, parseRiff, riffTab, type RiffNote } from '../../features/learn/riffs';
+import { usePrefs } from '../../state/prefs';
+import { ToneSelect, savedTone, saveTone } from './guitarTones';
+import { SpeedSlider } from './SpeedToggle';
+
+function Fretboard({ notes, active }: { notes: RiffNote[]; active: number }) {
+  const frets = notes.flatMap((n) => n.pos.map((p) => p.fret));
+  const lo = Math.max(0, Math.min(...frets.filter((f) => f > 0), 99) - 1);
+  const hi = Math.max(lo + 5, ...frets);
+  const first = lo <= 1 ? 0 : lo;
+  const count = hi - first + 1;
+  const W = 340, H = 118, left = 22, top = 10, bottom = 22, fw = (W - left - 6) / count, sh = (H - top - bottom) / 5;
+  const cur = notes[active]?.pos ?? [];
+  const sy = (s: number) => top + (5 - s) * sh;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Mástil">
+      <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="3" fill="#3f2a1d" />
+      {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#f5f5f4' : '#a8a29e'} strokeWidth={i === 0 && first === 0 ? 4 : 1.2} />)}
+      {[3, 5, 7, 9, 12].filter((f) => f > first && f <= hi).map((f) => <circle key={f} cx={left + (f - first - 0.5) * fw} cy={(top + H - bottom) / 2} r="3.5" fill="#78716c" />)}
+      {Array.from({ length: 6 }, (_, s) => <line key={s} x1={left} x2={W - 6} y1={sy(s)} y2={sy(s)} stroke="#e7e5e4" strokeWidth={0.6 + (5 - s) * 0.25} />)}
+      {['E', 'A', 'D', 'G', 'B', 'e'].map((n, s) => <text key={n} x={8} y={sy(s) + 3.5} fontSize="9" fill="#78716c" fontWeight="700">{n}</text>)}
+      {Array.from({ length: count }, (_, i) => first + i + (first === 0 ? 0 : 0)).filter((f) => f > 0).map((f) => <text key={f} x={left + (f - first - 0.5) * fw} y={H - 6} fontSize="9" textAnchor="middle" fill="#a8a29e">{f}</text>)}
+      {cur.map((p) => {
+        const x = p.fret === 0 ? left - 9 : left + (p.fret - first - 0.5) * fw;
+        return <g key={`${p.string}-${p.fret}`}><circle cx={x} cy={sy(p.string)} r="8.5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5" /><text x={x} y={sy(p.string) + 3.5} fontSize="9.5" textAnchor="middle" fontWeight="800" fill="#1c1917">{p.fret}</text></g>;
+      })}
+    </svg>
+  );
+}
+
+export function RiffsTab() {
+  const { tr } = usePrefs();
+  const { tx } = tr;
+  const [id, setId] = useState(RIFFS[0]!.id);
+  const [speed, setSpeed] = useState(0.8);
+  const [loop, setLoop] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [tone, setTone] = useState<GuitarTone>(() => { const t = savedTone(); return t === 'ukulele' ? 'flamenco' : t; });
+  const timers = useRef<number[]>([]);
+  const riff = RIFFS.find((r) => r.id === id)!;
+  const notes = useMemo(() => parseRiff(riff.score), [riff]);
+  const tab = useMemo(() => riffTab(notes), [notes]);
+
+  const stop = () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; stopGuitar(); setPlaying(false); setActive(-1); };
+  useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stop(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const play = (from = 0) => {
+    stop();
+    if (!ensureAudio()) return;
+    saveTone(tone);
+    const spb = 60 / (riff.bpm * speed);
+    const start = notes[from]?.at ?? 0;
+    const evs = notes.slice(from).flatMap((n) => n.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: Math.max(0.25, n.dur * spb * 1.1), delay: 0.06 + (n.at - start) * spb, velocity: 0.75 })));
+    void playStrumEvents(evs);
+    setPlaying(true);
+    notes.slice(from).forEach((n, k) => timers.current.push(window.setTimeout(() => setActive(from + k), (0.06 + (n.at - start) * spb) * 1000)));
+    const end = notes.length ? notes[notes.length - 1]!.at + notes[notes.length - 1]!.dur : 0;
+    timers.current.push(window.setTimeout(() => { if (loop) play(0); else { setPlaying(false); setActive(-1); } }, (0.06 + (end - start) * spb) * 1000 + 250));
+  };
+
+  const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
+  return (
+    <div id="riffs-tab" className="space-y-2.5">
+      <p className="text-[11px] text-stone-500 leading-snug">{tx('Melodías de dominio público con arreglos de Trasteo para aprender a puntear. Mira el mástil: cada nota se ilumina cuando suena.')}</p>
+      <select id="riff-select" value={id} onChange={(e) => setId(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white border border-[#DED5C1] text-sm font-bold">
+        {[1, 2, 3].map((lv) => (
+          <optgroup key={lv} label={`${stars(lv)} ${tx(lv === 1 ? 'Para empezar' : lv === 2 ? 'Intermedio' : 'Avanzado')}`}>
+            {RIFFS.filter((r) => r.level === lv).map((r) => <option key={r.id} value={r.id}>{tx(r.name)}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <div className="rounded-xl bg-white border border-[#E6DEC8] p-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-sm font-extrabold text-stone-900">{tx(riff.name)} <span className="text-amber-600 text-xs">{stars(riff.level)}</span></div>
+            <div className="text-[10px] text-stone-500">{tx(riff.origin)} · {riff.bpm} BPM · {riff.beats}/4</div>
+          </div>
+        </div>
+        <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(riff.desc)}</p>
+        <div className="mt-2 rounded-lg overflow-hidden"><Fretboard notes={notes} active={active < 0 ? 0 : active} /></div>
+        <pre id="riff-tab" className="mt-2 bg-zinc-950 text-amber-200 rounded-lg p-2 text-[11px] leading-[1.25] overflow-x-auto font-mono">{tab.join('\n')}</pre>
+        <div className="flex flex-wrap items-center gap-2 mt-2">
+          <button type="button" id="riff-play" onClick={() => (playing ? stop() : play())} className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 ${playing ? 'bg-rose-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
+            <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i>{playing ? tx('Parar') : tx('Escuchar')}
+          </button>
+          <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>
+          <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); }} tx={tx} />
+        </div>
+        <div className="mt-2"><SpeedSlider speed={speed} onChange={setSpeed} tx={tx} /></div>
+        <div className="flex gap-1.5 mt-2">
+          <button type="button" id="riff-prev" disabled={active <= 0 || playing} onClick={() => { const n = Math.max(0, active - 1); setActive(n); const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 }))); }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40"><i className="fa-solid fa-backward-step mr-1" aria-hidden="true"></i>{tx('Nota anterior')}</button>
+          <button type="button" id="riff-next" disabled={playing || active >= notes.length - 1} onClick={() => {
+            const n = Math.min(notes.length - 1, active + 1); setActive(n);
+            const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 })));
+          }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40">{tx('Nota a nota')}<i className="fa-solid fa-forward-step ml-1" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <p className="text-[10px] text-stone-400 leading-snug">{tx('Solo incluimos obras de dominio público (autores fallecidos hace más de 80 años o melodías tradicionales). Los riffs de canciones con derechos no se pueden publicar sin licencia.')}</p>
+    </div>
+  );
+}
