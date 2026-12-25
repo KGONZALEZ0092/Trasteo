@@ -1,9 +1,9 @@
 name: Publicar en GitHub Pages
 
 # Publica la web en https://trasteo.app/ (dominio propio; los enlaces antiguos de github.io redirigen) cada vez que cambia main:
-#  · Trasteo 3.0 (carpeta app/, compilada) en la raíz /Trasteo/, con su service worker, manifest.json e icons/;
-#  · /Trasteo/clasica/ (Trasteo clásico, ya retirado) redirige a la raíz;
-#  · /Trasteo/v3/ redirige a la raíz; index1.html sigue como antes.
+#  · Trasteo 3.0 (carpeta app/, compilada) en la raíz /, con su service worker, manifest.json e icons/;
+#  · páginas de canciones para buscadores (cancion/…), sitemap.xml y robots.txt;
+#  · los enlaces antiguos /Trasteo/… (también /Trasteo/clasica/ y /Trasteo/v3/) llevan a la misma página en la raíz.
 # La web se monta con tools/deploy/build-site.mjs (probado con tools/qa/site-switch.js).
 # Requiere que en Settings → Pages el origen sea «GitHub Actions».
 on:
@@ -46,10 +46,10 @@ jobs:
       - name: Montar la web
         run: |
           node tools/deploy/build-site.mjs _site
+          find _site -type f -not -path '_site/assets/*' -not -path '_site/cancion/*' | sort
         env:
           SITE_BASE: /
           SITE_URL: https://trasteo.app/
-          find _site -type f -not -path '_site/assets/*' -not -path '_site/cancion/*' | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
