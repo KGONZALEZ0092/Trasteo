@@ -33,7 +33,7 @@ function drawCard(sum: WeekSummary, tx: (s: string) => string): HTMLCanvasElemen
   if (sum.earPct != null) lines.push(`👂 ${tx('Oído')}: ${sum.earPct}% ${tx('de aciertos')}`);
   if (sum.songs[0]) lines.push(`🎵 ${sum.songs[0].title}`);
   g.fillStyle = '#e7e5e4'; g.font = font(700, 42); lines.slice(0, 3).forEach((l, i) => g.fillText(l.length > 40 ? l.slice(0, 39) + '…' : l, 80, 1060 + i * 70));
-  g.fillStyle = '#78716c'; g.font = font(600, 32); g.fillText('kgonzalez0092.github.io/Trasteo', 80, H - 70);
+  g.fillStyle = '#78716c'; g.font = font(600, 32); g.fillText('trasteo.app', 80, H - 70);
   return c;
 }
 

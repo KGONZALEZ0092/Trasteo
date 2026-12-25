@@ -76,7 +76,7 @@ ${jsonld ? `    <script type="application/ld+json">${JSON.stringify(jsonld).repl
   return html.replace(/<div id="root"([^>]*)><\/div>/, `<div id="root"$1>${body}</div>`);
 }
 
-export async function buildSongPages(out, built, { base = '/Trasteo/', site = 'https://kgonzalez0092.github.io/Trasteo/' } = {}) {
+export async function buildSongPages(out, built, { base = '/', site = 'https://trasteo.app/' } = {}) {
   writeFileSync(join(out, '404.html'), withHead(built, base, ''));
   let songs;
   try { songs = await fetchSongs(); } catch (e) { console.warn('Sin páginas de canciones (no se pudo leer el catálogo):', e.message); return 0; }
