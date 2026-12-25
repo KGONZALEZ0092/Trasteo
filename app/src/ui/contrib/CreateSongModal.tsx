@@ -14,6 +14,19 @@ import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
 import { LegalModal } from '../legal/LegalModal';
+import { ChordDragEditor } from './ChordDragEditor';
+import { normalizeChordInput } from '../../features/contrib/chordEditor';
+
+/** Acordes entre corchetes que no son acordes válidos (los rótulos de solo letras, como [Estribillo], se respetan). */
+export function invalidChordTokens(content: string): string[] {
+  const bad: string[] = [];
+  for (const m of content.matchAll(/\[([^\]\n]{1,20})\]/g)) {
+    const tok = m[1]!.trim();
+    if (normalizeChordInput(tok) || /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]{4,}\d*:?$/.test(tok)) continue;
+    if (!bad.includes(tok)) bad.push(tok);
+  }
+  return bad;
+}
 
 const KEYS = ['C', 'Cm', 'D', 'Dm', 'E', 'Em', 'F', 'Fm', 'G', 'Gm', 'A', 'Am', 'B', 'Bm'];
 const INPUT = 'w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-xs';
@@ -43,6 +56,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
   const [hint, setHint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [mode, setMode] = useState<'text' | 'drag'>('text');
   const photo = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
@@ -128,6 +142,8 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
     const content = d.content.trim();
     const tags = Array.from(new Set(d.tags.split(',').map(cleanTagLabel).filter(Boolean)));
     if (!title || !content) return;
+    const badChords = invalidChordTokens(content);
+    if (badChords.length) { toast(`${tx('Revisa estos acordes, no son válidos:')} ${badChords.map((b) => `[${b}]`).join(' ')}`); return; }
     const problems = validateSongSubmission(title, artistInput, content);
     if (problems.length) { toast(tx('No se puede publicar: ') + problems.map((p) => tx(p)).join(', ')); return; }
     if (!user && store.readGuestUploadsToday() >= GUEST_DAILY_UPLOADS) { toast(tx('Sin cuenta puedes subir 3 canciones al día. Inicia sesión para subir más.')); return; }
@@ -206,7 +222,14 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           )}
         </div>
         <p className="text-[10px] text-stone-500 leading-snug -mt-1" aria-live="polite">{hint ?? tx('Pega acordes encima de la letra y los pasamos a [Am] en su sitio.')}</p>
-        <textarea ref={contentRef} id="new-song-content" rows={8} required value={d.content} onChange={(e) => set({ content: e.target.value })} onPaste={onPaste} placeholder={tx('[Am]Letra con [G]acordes')} aria-label={tx('Letra con acordes')} className="w-full bg-white border border-[#DED5C1] rounded-xl p-2.5 text-xs font-mono leading-relaxed"></textarea>
+        <div className="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]" role="tablist" aria-label={tx('Cómo editar los acordes')}>
+          <button type="button" id="editor-mode-text" role="tab" aria-selected={mode === 'text'} onClick={() => setMode('text')} className={`py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${mode === 'text' ? 'bg-amber-600 text-white' : 'text-stone-700'}`}><i className="fa-solid fa-keyboard" aria-hidden="true"></i>{tx('Texto')}</button>
+          <button type="button" id="editor-mode-drag" role="tab" aria-selected={mode === 'drag'} onClick={() => setMode('drag')} className={`py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${mode === 'drag' ? 'bg-amber-600 text-white' : 'text-stone-700'}`}><i className="fa-solid fa-hand-pointer" aria-hidden="true"></i>{tx('Arrastrar acordes')}</button>
+        </div>
+        {mode === 'text' ? <textarea ref={contentRef} id="new-song-content" rows={8} required value={d.content} onChange={(e) => set({ content: e.target.value })} onPaste={onPaste} placeholder={tx('[Am]Letra con [G]acordes')} aria-label={tx('Letra con acordes')} className="w-full bg-white border border-[#DED5C1] rounded-xl p-2.5 text-xs font-mono leading-relaxed"></textarea> : <ChordDragEditor value={d.content} onChange={(v) => set({ content: v })} />}
+        {invalidChordTokens(d.content).length > 0 && (
+          <p id="new-song-bad-chords" className="text-[10px] text-red-600 font-bold -mt-1">{tx('Revisa estos acordes, no son válidos:')} {invalidChordTokens(d.content).map((b) => `[${b}]`).join(' ')}</p>
+        )}
         <button type="submit" id="save-new-song-btn" disabled={busy} className={`w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${busy ? 'opacity-60' : ''}`}>
           <i className="fa-solid fa-floppy-disk" aria-hidden="true"></i>
           <span>{tx('Guardar canción')}</span>

@@ -1983,5 +1983,18 @@
  "Volver a medir": "أعد القياس",
  "Tu canción": "أغنيتك",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "مقامات مريحة لصوتك (أولاً ذات الأوتار السهلة). اضغط على أحدها لاستخدامه:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "غنِّ بضع ثوانٍ وسأقترح أنسب المقامات لصوتك."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "غنِّ بضع ثوانٍ وسأقترح أنسب المقامات لصوتك.",
+ "Texto": "نص",
+ "Arrastrar acordes": "اسحب الأوتار",
+ "Cómo editar los acordes": "طريقة تعديل الأوتار",
+ "Revisa estos acordes, no son válidos:": "راجع هذه الأوتار، فهي غير صالحة:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "ليس وترًا صالحًا (مثل: Am وG7 وF#m وC/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "اسحب الوتر إلى مكانه فوق الكلمات",
+ "Otro…": "غير ذلك…",
+ "Añadir un acorde a la paleta": "أضف وترًا إلى اللوحة",
+ "Añadir": "إضافة",
+ "Acorde": "وتر",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "اسحب وترًا فوق المقطع الذي يتغير عنده. اضغط على وتر لتغييره أو اكتب في الفراغ فوق كل سطر. اسحبه للخارج لإزالته.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "اكتب الكلمات أو الصقها أولاً في وضع النص؛ هنا تضع الأوتار فوقها.",
+ "Listo": "تم"
 }

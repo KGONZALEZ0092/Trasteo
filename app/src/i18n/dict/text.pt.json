@@ -1983,5 +1983,18 @@
  "Volver a medir": "Medir de novo",
  "Tu canción": "Sua música",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "Tons confortáveis para sua voz (primeiro os de acordes fáceis). Toque um para usar:",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Cante alguns segundos e eu sugiro os tons mais confortáveis para sua voz."
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "Cante alguns segundos e eu sugiro os tons mais confortáveis para sua voz.",
+ "Texto": "Texto",
+ "Arrastrar acordes": "Arrastar acordes",
+ "Cómo editar los acordes": "Como editar os acordes",
+ "Revisa estos acordes, no son válidos:": "Revise estes acordes, não são válidos:",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "não é um acorde válido (ex.: Am, G7, F#m, C/G)",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "Arraste o acorde até o lugar, acima da letra",
+ "Otro…": "Outro…",
+ "Añadir un acorde a la paleta": "Adicionar um acorde à paleta",
+ "Añadir": "Adicionar",
+ "Acorde": "Acorde",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "Arraste um acorde acima da sílaba onde ele muda. Toque num acorde para mudá-lo ou escreva no espaço acima de cada linha. Arraste para fora para removê-lo.",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "Primeiro escreva ou cole a letra no modo Texto; aqui você coloca os acordes em cima.",
+ "Listo": "Pronto"
 }

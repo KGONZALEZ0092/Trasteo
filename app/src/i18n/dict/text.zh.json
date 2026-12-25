@@ -1983,5 +1983,18 @@
  "Volver a medir": "重新测量",
  "Tu canción": "你的歌",
  "Tonos cómodos para tu voz (primero los de acordes fáciles). Toca uno para usarlo:": "适合你嗓音的调（优先简单和弦的调）。点一下即可使用：",
- "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "唱几秒钟，我会推荐最适合你嗓音的调。"
+ "Canta unos segundos y te propongo los tonos más cómodos para tu voz.": "唱几秒钟，我会推荐最适合你嗓音的调。",
+ "Texto": "文本",
+ "Arrastrar acordes": "拖动和弦",
+ "Cómo editar los acordes": "如何编辑和弦",
+ "Revisa estos acordes, no son válidos:": "请检查这些和弦，它们无效：",
+ "no es un acorde válido (ej.: Am, G7, F#m, C/G)": "不是有效的和弦（例如：Am、G7、F#m、C/G）",
+ "Arrastra el acorde hasta su sitio, encima de la letra": "把和弦拖到歌词上方的位置",
+ "Otro…": "其他…",
+ "Añadir un acorde a la paleta": "向调色板添加和弦",
+ "Añadir": "添加",
+ "Acorde": "和弦",
+ "Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.": "把和弦拖到它变化的音节上方。点击和弦可修改，或在每行上方的空白处输入。拖出去即可删除。",
+ "Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.": "请先在文本模式中输入或粘贴歌词；在这里把和弦放在上方。",
+ "Listo": "完成"
 }

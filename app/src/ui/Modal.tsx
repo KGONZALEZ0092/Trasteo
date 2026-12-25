@@ -7,6 +7,7 @@ export function Modal({ open, onClose, labelledBy, children, panelClassName, bac
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const downOnBackdrop = useRef(false);
   closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
@@ -18,7 +19,7 @@ export function Modal({ open, onClose, labelledBy, children, panelClassName, bac
   }, [open]);
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 bg-black/60 flex items-center justify-center ${backdropClassName}`} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={`fixed inset-0 z-50 bg-black/60 flex items-center justify-center ${backdropClassName}`} onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }} onClick={(e) => { if (e.target === e.currentTarget && downOnBackdrop.current) onClose(); downOnBackdrop.current = false; }}>
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={labelledBy} className={`${panelClassName} outline-none`}>
         {children}
       </div>
