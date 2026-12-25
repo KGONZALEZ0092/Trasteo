@@ -54,7 +54,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   const [quality, setQuality] = useState('Mm');
   // El arpegio se programa por duración: más velocidad, notas más juntas.
   const restartArp = useRef(0);
-  const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: number, t: GuitarTone) => arpeggioScheduleStrings(a, chord, 1 / sp, t === 'ukulele');
+  const arpNotes = (a: (typeof RHYTHM_ARPEGGIOS)[number], sp: number, t: GuitarTone) => arpeggioScheduleStrings(a, chord, 1 / sp, t === 'ukulele', headInst === 'guitar' ? headShape : null);
   const [activeArp, setActiveArp] = useState<string | null>(saved.activeArp);
   Object.assign(saved, { tab, instrument, chord, voicing, density, cat, speed, activeArp });
   useEffect(() => { if (open && openTab) setTab(openTab); }, [open, openTab]);
@@ -144,17 +144,17 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 bg-white border border-[#E6DEC8] rounded-xl p-2.5">
+        <div className="flex items-center justify-between gap-2 bg-white border border-[#E6DEC8] rounded-xl p-2.5">
           <div className="flex items-center gap-3 min-w-0">
             <div id="explorer-chord-diagram" className="shrink-0">
               <ChordDiagram key={accentKey} chord={chord} inst={headInst} shape={headShape} leftHanded={prefs.leftHanded} accentKey={accentKey} />
             </div>
             <div className="min-w-0">
               <div id="explorer-chord-title" className="text-base font-extrabold text-amber-800">{show(chord)}</div>
-              <div id="explorer-chord-notes" className="text-xs font-mono text-stone-500">{getChordNotes(chord).map(show).join(' · ')}</div>
+              <div id="explorer-chord-notes" className="text-xs font-mono text-stone-500 whitespace-nowrap">{getChordNotes(chord).map(show).join(' · ')}</div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex flex-col items-stretch gap-1.5 shrink-0">
             <button type="button" onClick={() => sound(chord, false)} className="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Golpe')}</button>
             <button type="button" id="exp-arp-btn" onClick={() => sound(chord, true)} className="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">{tx('Arpegio')}</button>
           </div>
@@ -212,11 +212,15 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                   className={`px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold shrink-0 transition ${ch === chord ? 'bg-amber-600 text-white' : 'bg-white border border-[#DED5C1] text-stone-800 hover:bg-amber-50'}`}>{show(ch)}</button>
               ))}
             </div>
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
-              {ARPEGGIO_CATS.map(([k, n]) => (
-                <button key={k} type="button" aria-pressed={k === cat} onClick={() => setCat(k)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border transition ${k === cat ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx(n)}</button>
-              ))}
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 shrink-0">{tx('Estilo')}</span>
+              <span className="relative flex-1">
+                <select id="arp-cat-select" value={cat} onChange={(e) => setCat(e.target.value as ArpeggioCat)}
+                  className="w-full appearance-none pl-3 pr-8 py-2 rounded-xl border border-[#DED5C1] bg-white text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                  {ARPEGGIO_CATS.map(([k, n]) => <option key={k} value={k}>{tx(n)}{k === 'todos' ? '' : ` (${RHYTHM_ARPEGGIOS.filter((a) => a.cat === k).length})`}</option>)}
+                </select>
+                <i className="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 text-[10px] pointer-events-none" aria-hidden="true"></i>
+              </span>
             </div>
             <div className="text-[10px] text-stone-500">{tx(`p pulgar · i índice · m medio · a anular · (i+m) a la vez. ${RHYTHM_ARPEGGIOS.length} arpegios en total.`)}</div>
             {cards.map((arp) => (
@@ -241,7 +245,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
                   <span className="font-mono font-extrabold text-amber-800 tracking-wide">{arp.fingers}</span>
                 </div>
                 {/* Tablatura generada con la misma función que la app actual: solo números y nombres de cuerda fijos. */}
-                <div dangerouslySetInnerHTML={{ __html: buildArpeggioTabHtml(arp, chord) }} />
+                <div dangerouslySetInnerHTML={{ __html: buildArpeggioTabHtml(arp, chord, headShape) }} />
               </div>
             ))}
           </div>
