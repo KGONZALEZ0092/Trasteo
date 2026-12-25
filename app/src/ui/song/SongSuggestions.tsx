@@ -91,7 +91,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const openArpeggio = () => { stop(); focusArpeggio(sug.arpeggio.id, firstChord); openView('diccionario'); };
 
   return (
-    <section id="song-suggest" aria-labelledby="song-suggest-title" className="mx-2 my-1.5 lg:mx-0 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2">
+    <section id="song-suggest" data-collapsed={collapsed ? "1" : undefined} aria-labelledby="song-suggest-title" className="mx-2 my-1.5 lg:mx-0 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2">
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} className="flex items-center gap-1.5 min-w-0 text-left">
           <i className="fa-solid fa-lightbulb text-amber-500 text-xs" aria-hidden="true"></i>

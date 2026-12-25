@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Impresión más limpia · 25/12/2026
+- Al imprimir una canción no sale la barra inferior, ni la tira de acordes o «Cómo tocarla» si están plegadas, ni sus botones.
+
 ## Vuelven los iconos originales · 25/12/2026
 - Vuelven los iconos de Font Awesome en toda la app; el afinador mantiene el icono de onda (Phosphor).
 - Font Awesome 6.4.0 se sirve desde la propia app (`app/public/vendor/fontawesome`, licencias en su LICENSE.txt), así funciona sin conexión.

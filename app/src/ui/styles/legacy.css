@@ -928,6 +928,8 @@
             #view-list, #view-tuner, #view-scales, #view-game, #view-song > header, #song-controls-bar, #song-extra-panels, #fullscreen-floating-bar, #song-chords-strip-hint, #toast-msg { display: none !important; }
             #view-song { display: block !important; background: #FFFFFF !important; color: #000000 !important; }
             #print-song-header { display: block !important; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }
+            /* Al imprimir: sin barra inferior ni botones; lo plegado (acordes, «Cómo tocarla») no sale. */
+            #bottom-nav, #chord-strip[data-collapsed], #song-suggest[data-collapsed], #chord-strip button[aria-expanded], #song-suggest button:not([aria-expanded]) { display: none !important; }
         }
 
 /* Banda: acorde que suena y su línea (index.html, .chord-token-live / .song-line-live). */
