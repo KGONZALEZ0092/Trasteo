@@ -4,7 +4,7 @@ export const LEGAL = {
   titular: '[Nombre y apellidos o razón social]',
   nif: '[NIF/CIF]',
   domicilio: '[Domicilio]',
-  email: '[Correo de contacto para avisos legales]',
+  email: 'info@trasteo.app',
   actualizado: '24/12/2026',
 };
 export const legalPending = () => Object.values(LEGAL).some((v) => v.startsWith('['));
