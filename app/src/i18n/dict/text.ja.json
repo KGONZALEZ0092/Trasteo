@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "次に一致する曲はありません:",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "「テスト曲」はアプリに組み込まれており、データベースにはありません。",
  "Marcar revisada": "確認済みにする",
- "Canción marcada como revisada": "曲を確認済みにしました"
+ "Canción marcada como revisada": "曲を確認済みにしました",
+ "Usuarios": "ユーザー",
+ "Cuentas": "アカウント",
+ "Correo confirmado": "メール確認済み",
+ "Hoy": "今日",
+ "Últimos 7 días": "過去7日間",
+ "Últimos 30 días": "過去30日間",
+ "Activos (7 días)": "アクティブ(7日)",
+ "Últimos registros": "最近の登録",
+ "Todavía no hay cuentas registradas.": "まだアカウントはありません。",
+ "Último acceso": "最終ログイン",
+ "Confirmado": "確認済み",
+ "Sin confirmar": "未確認",
+ "Ver más": "もっと見る",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "先に Supabase で 20261231120000_admin_usuarios.sql を実行してください。"
 }

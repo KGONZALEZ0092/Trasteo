@@ -79,6 +79,23 @@ export async function resolveReport(reportId: string, resolution: 'ocultada' | '
   try { const { error } = await getSupabase().rpc('admin_resolve_report', { p_report_id: reportId, p_resolution: resolution }); return error ? msg(error) : null; } catch (e) { return msg(e); }
 }
 
+export interface AdminUser { name: string; email: string | null; provider: string; confirmed: boolean; createdAt: string; lastSignIn: string | null }
+export interface AdminUserStats { total: number; confirmed: number; today: number; week: number; month: number; active7: number; recent: AdminUser[] }
+/** Resumen de cuentas registradas (solo administradores; ver 20261231120000_admin_usuarios.sql). */
+export async function userStats(limit = 50): Promise<AdminUserStats | { error: string }> {
+  try {
+    const { data, error } = await getSupabase().rpc('admin_user_stats', { p_limit: limit });
+    if (error) return { error: msg(error) };
+    const d = (data ?? {}) as Record<string, unknown>;
+    const n = (k: string) => Number(d[k]) || 0;
+    const recent = (Array.isArray(d.recent) ? d.recent : []).map((r: Record<string, unknown>) => ({
+      name: String(r.name ?? ''), email: r.email ? String(r.email) : null, provider: String(r.provider ?? 'email'),
+      confirmed: !!r.confirmed, createdAt: String(r.created_at ?? ''), lastSignIn: r.last_sign_in_at ? String(r.last_sign_in_at) : null,
+    }));
+    return { total: n('total'), confirmed: n('confirmed'), today: n('today'), week: n('week'), month: n('month'), active7: n('active7'), recent };
+  } catch (e) { return { error: msg(e) }; }
+}
+
 export interface UsageRow { day: string; event: string; key: string; count: number }
 /** Contadores de uso de los últimos `days` días (solo administradores; ver 20261225120000_estadisticas_uso.sql). */
 export async function listUsage(days: number): Promise<UsageRow[] | { error: string }> {

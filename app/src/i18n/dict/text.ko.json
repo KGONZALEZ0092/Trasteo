@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "다음과 일치하는 곡이 없어요:",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "“테스트 곡”은 앱에 내장되어 있으며 데이터베이스에는 없어요.",
  "Marcar revisada": "검토 완료로 표시",
- "Canción marcada como revisada": "곡을 검토 완료로 표시했어요"
+ "Canción marcada como revisada": "곡을 검토 완료로 표시했어요",
+ "Usuarios": "사용자",
+ "Cuentas": "계정",
+ "Correo confirmado": "이메일 확인됨",
+ "Hoy": "오늘",
+ "Últimos 7 días": "최근 7일",
+ "Últimos 30 días": "최근 30일",
+ "Activos (7 días)": "활성 (7일)",
+ "Últimos registros": "최근 가입",
+ "Todavía no hay cuentas registradas.": "아직 계정이 없어요.",
+ "Último acceso": "마지막 로그인",
+ "Confirmado": "확인됨",
+ "Sin confirmar": "미확인",
+ "Ver más": "더 보기",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "먼저 Supabase에서 20261231120000_admin_usuarios.sql을 실행하세요."
 }

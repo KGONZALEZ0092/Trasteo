@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "No song found matching",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "The “Test song” is built into the app and is not in the database.",
  "Marcar revisada": "Mark as reviewed",
- "Canción marcada como revisada": "Song marked as reviewed"
+ "Canción marcada como revisada": "Song marked as reviewed",
+ "Usuarios": "Users",
+ "Cuentas": "Accounts",
+ "Correo confirmado": "Email confirmed",
+ "Hoy": "Today",
+ "Últimos 7 días": "Last 7 days",
+ "Últimos 30 días": "Last 30 days",
+ "Activos (7 días)": "Active (7 days)",
+ "Últimos registros": "Latest sign-ups",
+ "Todavía no hay cuentas registradas.": "No accounts yet.",
+ "Último acceso": "Last sign-in",
+ "Confirmado": "Confirmed",
+ "Sin confirmar": "Unconfirmed",
+ "Ver más": "Show more",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Run 20261231120000_admin_usuarios.sql in Supabase first."
 }

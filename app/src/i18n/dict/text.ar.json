@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "لم يُعثر على أي أغنية تطابق",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "«أغنية التجربة» مضمّنة في التطبيق وليست في قاعدة البيانات.",
  "Marcar revisada": "وضع علامة «تمت المراجعة»",
- "Canción marcada como revisada": "تم وضع علامة المراجعة على الأغنية"
+ "Canción marcada como revisada": "تم وضع علامة المراجعة على الأغنية",
+ "Usuarios": "المستخدمون",
+ "Cuentas": "الحسابات",
+ "Correo confirmado": "البريد مؤكد",
+ "Hoy": "اليوم",
+ "Últimos 7 días": "آخر 7 أيام",
+ "Últimos 30 días": "آخر 30 يومًا",
+ "Activos (7 días)": "نشطون (7 أيام)",
+ "Últimos registros": "أحدث التسجيلات",
+ "Todavía no hay cuentas registradas.": "لا توجد حسابات بعد.",
+ "Último acceso": "آخر دخول",
+ "Confirmado": "مؤكد",
+ "Sin confirmar": "غير مؤكد",
+ "Ver más": "عرض المزيد",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "نفّذ أولًا الملف 20261231120000_admin_usuarios.sql في Supabase."
 }

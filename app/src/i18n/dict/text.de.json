@@ -2365,5 +2365,19 @@
  "No se ha encontrado ninguna canción con": "Kein Song gefunden für",
  "La «Canción de prueba» viene incluida en la app y no está en la base de datos.": "Der „Testsong“ ist in die App eingebaut und nicht in der Datenbank.",
  "Marcar revisada": "Als geprüft markieren",
- "Canción marcada como revisada": "Song als geprüft markiert"
+ "Canción marcada como revisada": "Song als geprüft markiert",
+ "Usuarios": "Nutzer",
+ "Cuentas": "Konten",
+ "Correo confirmado": "E-Mail bestätigt",
+ "Hoy": "Heute",
+ "Últimos 7 días": "Letzte 7 Tage",
+ "Últimos 30 días": "Letzte 30 Tage",
+ "Activos (7 días)": "Aktiv (7 Tage)",
+ "Últimos registros": "Neueste Anmeldungen",
+ "Todavía no hay cuentas registradas.": "Noch keine Konten.",
+ "Último acceso": "Letzte Anmeldung",
+ "Confirmado": "Bestätigt",
+ "Sin confirmar": "Unbestätigt",
+ "Ver más": "Mehr anzeigen",
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Führe zuerst 20261231120000_admin_usuarios.sql in Supabase aus."
 }

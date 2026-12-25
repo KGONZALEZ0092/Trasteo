@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { listHiddenSongs, listReports, resolveReport, searchSongs, setSongHidden, type AdminReport, type AdminSong, deleteSong, restoreSong, listTrash, type TrashedSong } from '../../data/admin';
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
+import { UsersTab } from './UsersTab';
 import { StatsTab } from './StatsTab';
 import { useLibrary } from '../../state/library';
 
-type Tab = 'reports' | 'songs' | 'stats';
+type Tab = 'reports' | 'songs' | 'users' | 'stats';
 const BTN = 'px-2 py-1 rounded-lg text-[11px] font-bold disabled:opacity-50';
 
 export function AdminModal({ onClose }: { onClose(): void }) {
@@ -68,14 +69,15 @@ export function AdminModal({ onClose }: { onClose(): void }) {
           <h3 id="admin-title" className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-shield-halved mr-1.5 text-amber-700" aria-hidden="true"></i>{tx('Panel de administración')}</h3>
           <button type="button" onClick={onClose} aria-label={tx('Cerrar')} className="w-7 h-7 rounded-lg bg-stone-100 text-stone-600 text-xs"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
-        <div className="grid grid-cols-3 gap-1 bg-stone-100 rounded-xl p-1 text-xs font-bold">
+        <div className="grid grid-cols-4 gap-1 bg-stone-100 rounded-xl p-1 text-[11px] sm:text-xs font-bold">
           <button type="button" id="admin-tab-reports" onClick={() => setTab('reports')} className={`py-1.5 rounded-lg ${tab === 'reports' ? 'bg-white shadow text-stone-900' : 'text-stone-500'}`}>{tx('Denuncias')} {pending.length > 0 && <span className="ml-1 px-1.5 rounded-full bg-rose-600 text-white text-[10px]">{pending.length}</span>}</button>
           <button type="button" id="admin-tab-songs" onClick={() => setTab('songs')} className={`py-1.5 rounded-lg ${tab === 'songs' ? 'bg-white shadow text-stone-900' : 'text-stone-500'}`}>{tx('Canciones')}</button>
+          <button type="button" id="admin-tab-users" onClick={() => setTab('users')} className={`py-1.5 rounded-lg ${tab === 'users' ? 'bg-white shadow text-stone-900' : 'text-stone-500'}`}>{tx('Usuarios')}</button>
           <button type="button" id="admin-tab-stats" onClick={() => setTab('stats')} className={`py-1.5 rounded-lg ${tab === 'stats' ? 'bg-white shadow text-stone-900' : 'text-stone-500'}`}>{tx('Estadísticas')}</button>
         </div>
         {err && <div className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1.5">{tx('Error')}: {err}</div>}
         <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
-          {tab === 'stats' ? <StatsTab tx={tx} songs={library} /> : tab === 'reports' ? (<>
+          {tab === 'stats' ? <StatsTab tx={tx} songs={library} /> : tab === 'users' ? <UsersTab tx={tx} /> : tab === 'reports' ? (<>
             <label className="flex items-center gap-1.5 text-[11px] text-stone-600"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />{tx('Ver también las cerradas')}</label>
             {!list.length && <p className="text-xs text-stone-500">{tx('No hay denuncias pendientes.')}</p>}
             {list.map((r) => { const s = r.song_id ? songs[r.song_id] : undefined; return (
