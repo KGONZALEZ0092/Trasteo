@@ -10,8 +10,8 @@ import { usePrefs } from '../../state/prefs';
 type Tab = 'open' | 'done';
 type ListState = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready' };
 
-export function RequestsModal({ open, onClose, onOpenSong, onOpenAccount, onFulfil }: {
-  open: boolean; onClose(): void; onOpenSong(id: string | number): void; onOpenAccount(): void;
+export function RequestsModal({ open, prefillTitle = '', onClose, onOpenSong, onOpenAccount, onFulfil }: {
+  open: boolean; prefillTitle?: string; onClose(): void; onOpenSong(id: string | number): void; onOpenAccount(): void;
   onFulfil(req: SongRequest): void;
 }) {
   const { tr, toast } = usePrefs();
@@ -24,6 +24,7 @@ export function RequestsModal({ open, onClose, onOpenSong, onOpenAccount, onFulf
   const [state, setState] = useState<ListState>({ kind: 'loading' });
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
+  useEffect(() => { if (open && prefillTitle) { setTitle(prefillTitle); setArtist(''); } }, [open, prefillTitle]);
 
   const load = useCallback(async () => {
     setState((s) => (rows.length ? s : { kind: 'loading' }));
@@ -64,7 +65,7 @@ export function RequestsModal({ open, onClose, onOpenSong, onOpenAccount, onFulf
     const same = rows.find((r) => !r.fulfilled_at && reqKey(r.title, r.artist) === reqKey(t, a));
     if (same) { await vote(same.id, true); toast(tx('Ya estaba pedida: le has sumado tu voto')); return; }
     const r = await createRequest(getSupabase(), t, a, user.id, user.name || user.key || null);
-    if (!r.ok) { toast(tx(/límite/.test(r.error.message) ? 'Has llegado al límite de 5 peticiones por día' : 'No se pudo enviar la petición')); return; }
+    if (!r.ok) { toast(tx(/límite/.test(r.error.message) ? 'Has llegado al límite de 5 peticiones por día' : 'No se pudo enviar la petición') + (r.error.offline ? '' : ` (${r.error.code ?? ''} ${r.error.message.slice(0, 90)})`)); return; }
     setTitle(''); setArtist('');
     toast(tx('Petición enviada'));
     setTab('open');

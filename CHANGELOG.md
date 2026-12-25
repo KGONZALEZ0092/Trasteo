@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Tocar con micro, Mi semana y peticiones · 25/12/2026
+- Canción: botón «Micro». El micrófono escucha cada rasgueo y, si suena el acorde que toca (o el siguiente), lo marca en verde y avanza; la letra se desplaza sola. Tocar un acorde de la letra salta a ese punto; «Saltar acorde» y contador de aciertos. Lo dudoso no avanza.
+- «Mi semana»: minutos de los últimos 7 días (y comparación con la anterior), días tocando, racha, mejor precisión en juegos, oído, tempo máximo y canciones abiertas. Imagen para compartir (WhatsApp, Instagram…). Se abre desde el perfil y, domingo y lunes, desde un aviso en la portada.
+- Peticiones: si la búsqueda no encuentra la canción, botón «Pide "…"» con el título ya escrito; el panel de administración muestra las más pedidas; el aviso de error indica el motivo.
+- SQL `20261226120000_peticiones_permisos.sql`: permisos para pedir y votar (con cuenta), ver (todos).
+
 ## Editor de acordes arrastrables y volúmenes de la Banda · 25/12/2026
 - Nueva canción: modo «Arrastrar acordes» además del modo Texto. Cada línea tiene encima su carril; los acordes se arrastran desde la paleta (acordes de la canción + básicos + «Otro…») con el dedo o el ratón, se mueven, se sacan fuera para quitarlos, y al tocar un acorde o el hueco del carril se escribe uno. Se valida que lo escrito sea un acorde (acepta también Do, Re, Mi…). Botón «Pantalla completa» y desplazamiento automático al arrastrar cerca del borde.
 - Al guardar se avisan los acordes no válidos entre corchetes (los rótulos tipo [Estribillo] se respetan).

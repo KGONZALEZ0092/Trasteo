@@ -177,6 +177,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
               {stat('Salto Rítmico', d.sc ? d.sc.rc_best_score : '—', d.sc ? `${tx('racha máx.')} ${d.sc.rc_best_streak}x` : '', 'fa-cube')}
             </div>
             {isMe && <ProgressChart history={scores.history} tx={tx} />}
+            {isMe && <button type="button" id="profile-week-btn" onClick={() => { onClose(); window.dispatchEvent(new Event('trasteo:open-week')); }} className="mt-2 w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5"><i className="fa-solid fa-chart-column" aria-hidden="true"></i>{tx('Mi semana · compartir')}</button>}
             <div className="mt-3">
               <div className="text-[11px] font-extrabold uppercase text-stone-500 mb-1">{tx('Logros')} · {shown.filter((a) => a.test(ach)).length}/{shown.length}</div>
               <div className="grid grid-cols-5 gap-1.5">

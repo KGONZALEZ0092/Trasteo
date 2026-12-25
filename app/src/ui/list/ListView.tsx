@@ -15,6 +15,7 @@ import { hasSong } from '../../features/library/setlists';
 import type { Song } from '../../data/types';
 import { tagTone } from '../tagTone';
 import { DailyRoutine, WeeklyChallenge } from './DailyPanels';
+import { isoWeekTag, shouldOfferWeek, weekSummary } from '../../features/progress/weekSummary';
 
 const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center text-zinc-100 border border-zinc-700 transition text-xs';
 const TAB_ON = 'px-2.5 py-1 rounded-full bg-amber-500 text-zinc-950 font-semibold transition';
@@ -29,7 +30,7 @@ export interface ListNav {
   favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
-export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, onOpenRequests, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; onOpenRequests(): void; nav: ListNav }) {
+export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, onOpenRequests, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; onOpenRequests(prefill?: string): void; nav: ListNav }) {
   const loggedIn = !!useOptionalAuth()?.user;
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
@@ -181,6 +182,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
         {items.length} {items.length === 1 ? t('songsFoundSingle') : t('songsFoundPlural')}
       </div>
       {/* Mientras buscas, la rutina, el reto y los accesos se ocultan para que los resultados salgan arriba (syncListExtras) */}
+      {!listBusy && <WeekBanner />}
       {!listBusy && <DailyRoutine onOpenSong={onOpenSong} />}
       {!listBusy && <WeeklyChallenge onCreateSong={onCreateSong} />}
       <div id="discover-bar" className={`mx-3 lg:mx-6 mt-2 grid grid-cols-2 gap-2${listBusy ? ' hidden' : ''}`}>
@@ -188,7 +190,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
           <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i className="fa-solid fa-unlock-keyhole" aria-hidden="true"></i></span>
           <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('¿Qué puedo tocar?')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Canciones con tus acordes')}</span></span>
         </button>
-        <button type="button" onClick={onOpenRequests} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-rose-400 text-left min-w-0">
+        <button type="button" onClick={() => onOpenRequests()} className="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-white border border-[#E6DEC8] hover:border-rose-400 text-left min-w-0">
           <span className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i className="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></span>
           <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900 truncate">{tx('Peticiones')}</span><span className="block text-[11px] text-stone-500 truncate">{tx('Pide o sube canciones')}</span></span>
         </button>
@@ -245,6 +247,11 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
           <i className="fa-solid fa-music text-2xl mb-2 text-stone-400" aria-hidden="true"></i>
           <p className="text-sm font-medium text-stone-700">{t('emptyTitle')}</p>
           <p className="text-xs text-stone-400 mt-1">{tx('Prueba con otro término o crea una canción nueva.')}</p>
+          {query.trim().length >= 2 && (
+            <button type="button" id="empty-request-btn" onClick={() => onOpenRequests(query.trim())} className="mt-3 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+              <i className="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>{tx('Pide')} «{query.trim()}»
+            </button>
+          )}
         </div>
       )}
       <button type="button" onClick={onCreateSong} id="create-song-header-btn"
@@ -252,6 +259,23 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
         title={tx('Crear canción')} aria-label={tx('Crear canción')}>
         <i className="fa-solid fa-plus" aria-hidden="true"></i>
       </button>
+    </div>
+  );
+}
+
+/** Domingo o lunes, si hubo práctica esa semana: aviso de que el resumen semanal está listo. */
+function WeekBanner() {
+  const { tr, store } = usePrefs();
+  const { tx } = tr;
+  const { songs, stats } = useLibrary();
+  const [hidden, setHidden] = useState(false);
+  const show = useMemo(() => { const sc = store.readScores(); return shouldOfferWeek(sc, weekSummary(sc, stats, songs)); }, [store, stats, songs]);
+  if (!show || hidden) return null;
+  return (
+    <div id="week-banner" className="mx-3 lg:mx-6 mt-2 flex items-center gap-2 px-3 py-2 rounded-2xl bg-stone-900 text-white">
+      <i className="fa-solid fa-chart-column text-amber-400" aria-hidden="true"></i>
+      <button type="button" onClick={() => { setHidden(true); window.dispatchEvent(new Event('trasteo:open-week')); }} className="flex-1 text-left text-xs font-bold">{tx('Tu resumen de la semana está listo')} <span className="text-amber-400">{tx('Ver y compartir')} →</span></button>
+      <button type="button" onClick={() => { setHidden(true); store.writeScores({ ...store.readScores(), weekSummarySeen: isoWeekTag() }); }} className="text-stone-400 text-xs w-6 h-6" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
   );
 }

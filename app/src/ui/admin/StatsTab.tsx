@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { listUsage, type UsageRow } from '../../data/admin';
 import type { Song } from '../../data/types';
+import { fetchRequests, type SongRequest } from '../../data/requests';
+import { getSupabase } from '../../data/supabase';
 
 const NAMES: Record<string, string> = {
   'tool:tuner': 'Afinador', 'tool:scales': 'Escalas y círculo de quintas', 'tool:mastil': 'Héroe del Mástil', 'tool:eco': 'Eco rítmico', 'tool:dosmanos': 'Dos manos',
@@ -15,6 +17,8 @@ export function StatsTab({ tx, songs }: { tx(s: string): string; songs: Song[] }
   const [days, setDays] = useState(7);
   const [rows, setRows] = useState<UsageRow[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [reqs, setReqs] = useState<SongRequest[] | null>(null);
+  useEffect(() => { void fetchRequests(getSupabase(), null).then((r) => setReqs(r.ok ? r.value.rows.filter((x) => !x.fulfilled_at).slice(0, 10) : [])); }, []);
   useEffect(() => { setRows(null); setErr(null); void listUsage(days).then((r) => { if (Array.isArray(r)) setRows(r); else setErr(r.error); }); }, [days]);
 
   const data = useMemo(() => {
@@ -60,6 +64,11 @@ export function StatsTab({ tx, songs }: { tx(s: string): string; songs: Song[] }
         <div className="bg-white border border-[#E6DEC8] rounded-xl p-2.5">
           <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 mb-1.5">{tx('Canciones más abiertas')}</div>
           {data.songs.length ? <Bars list={data.songs} name={songName} /> : <p className="text-xs text-stone-500">{tx('Todavía no hay datos.')}</p>}
+        </div>
+        <div id="admin-top-requests" className="bg-white border border-[#E6DEC8] rounded-xl p-2.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wide text-stone-500 mb-1.5">{tx('Canciones más pedidas')}</div>
+          {reqs && reqs.length ? <Bars list={reqs.map((r) => [`${r.title} · ${r.artist}`, Number(r.votes) || 1] as [string, number])} name={(k) => k} />
+            : <p className="text-xs text-stone-500">{reqs ? tx('No hay peticiones pendientes.') : tx('Cargando…')}</p>}
         </div>
         <p className="text-[10px] text-stone-400">{tx('Datos anónimos: solo se cuenta cuántas veces se usa cada parte, sin saber quién.')}</p>
       </>)}
