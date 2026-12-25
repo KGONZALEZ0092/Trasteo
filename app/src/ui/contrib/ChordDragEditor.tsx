@@ -139,7 +139,7 @@ export function ChordDragEditor({ value, onChange }: { value: string; onChange(v
         </div>
         <p className="text-[10px] text-stone-500 mt-1.5 leading-snug">{tx('Arrastra un acorde encima de la sílaba donde cambia. Toca un acorde para cambiarlo o escribe en el hueco de encima de cada línea. Sácalo fuera para quitarlo.')}</p>
       </div>
-      <div ref={scroller} id="chord-drag-scroll" className={`overflow-x-auto overflow-y-auto p-2 ${full ? 'flex-1 pb-[max(1rem,env(safe-area-inset-bottom))]' : 'max-h-[60vh]'}`}>
+      <div ref={scroller} id="chord-drag-scroll" className={`overflow-x-auto overflow-y-auto p-2 ${full ? 'flex-1 pb-[max(1rem,env(safe-area-inset-bottom))]' : 'max-h-[60vh] lg:min-h-[34vh] lg:max-h-[50vh]'}`}>
         {!hasLyrics && <p className="text-[11px] text-stone-500 p-2">{tx('Escribe o pega primero la letra en el modo Texto; aquí colocas los acordes encima.')}</p>}
         {lines.map((l, li) => (!l.text.trim() && !l.chords.length) ? <div key={li} className="h-3" /> : (
           <div key={li} data-li={li} className={`rounded-md ${hoverLi === li ? 'bg-amber-50' : ''}`}>
