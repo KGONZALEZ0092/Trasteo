@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Logo más sobrio y letras completas · 25/12/2026
+- Logo «TRASTEO» de la cabecera sin parpadeo de neón ni barrido: color fijo con un halo muy tenue detrás de las letras.
+- `supabase/seed/letras_completas.sql`: letra completa con acordes para 49 de las 50 canciones libres (solo actualiza la letra; no borra nada).
+
 ## Estadísticas de uso para administradores · 25/12/2026
 - Panel de administración › «Estadísticas»: visitas por día, lo más usado (afinador, juegos, Aprende, Banda, Seguir letra, Modo Bolo…) y canciones más abiertas, en 7, 30 o 90 días.
 - Contadores anónimos por día, sin datos personales ni identificador del dispositivo (`supabase/migrations/20261225120000_estadisticas_uso.sql`, probada en un PostgreSQL local). Mención en el aviso legal.

@@ -14,7 +14,7 @@ export function BrandMark() {
           </g>
         </svg>
       </span>
-      <h1 className="brand-title text-[19px] font-extrabold uppercase leading-none whitespace-nowrap">Trasteo</h1>
+      <h1 className="brand-title brand-calm text-[19px] font-extrabold uppercase leading-none whitespace-nowrap">Trasteo</h1>
     </span>
   );
 }
