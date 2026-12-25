@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Arpegios con la forma elegida · 25/12/2026
+- En «Arpegios por ritmo», los arpegios suenan y se escriben (tablatura) con la forma del acorde elegida en «Formas de tocar» (abierta, cejilla en La o en Mi).
+- «Golpe» y «Arpegio» van a la derecha, uno encima del otro.
+
 ## Diccionario: notas visibles y estilos en desplegable · 25/12/2026
 - Las notas del acorde (C · E · G) ya no quedan tapadas por «Golpe» y «Arpegio»: en pantallas estrechas los botones bajan a su propia fila.
 - Los estilos de los arpegios se eligen en un desplegable, como en Ritmos.
