@@ -33,7 +33,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const goal = start0.current?.goal;
   const auth = useOptionalAuth();
   const [pid, setPid] = useState(startPat?.id ?? TWO_LANE_PRESETS[0]!.id);
-  const [bpm, setBpm] = useState(() => { if (challenge.current?.bpm) return challenge.current.bpm; const b0 = (startPat ?? TWO_LANE_PRESETS[0])?.bpm; return b0 ? Math.max(50, Math.min(200, Math.round(b0 / 5) * 5)) : 80; });
+  const [bpm, setBpm] = useState(() => { if (challenge.current?.bpm) return challenge.current.bpm; if (start0.current?.bpm) return start0.current.bpm; const b0 = (startPat ?? TWO_LANE_PRESETS[0])?.bpm; return b0 ? Math.max(50, Math.min(200, Math.round(b0 / 5) * 5)) : 80; });
   const [ghost, setGhost] = useState(challenge.current?.cfg.split('|')[1] === '1');
   const [guide, setGuide] = useState(true);
   const [kit, setKit] = useState<PercKit>(savedKit);

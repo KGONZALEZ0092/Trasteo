@@ -27,7 +27,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const [level, setLevel] = useState<EcoLevel>(() => { const r = challenge.current?.cfg ?? start0.current?.ref ?? ''; return (['facil', 'medio', 'dificil'].includes(r) ? r : 'facil') as EcoLevel; });
   const goal = start0.current?.goal;
   const auth = useOptionalAuth();
-  const [bpm, setBpm] = useState(challenge.current?.bpm ?? 80);
+  const [bpm, setBpm] = useState(challenge.current?.bpm ?? start0.current?.bpm ?? 80);
   const [phase, setPhase] = useState<Phase>('idle');
   const [beat, setBeat] = useState(-1);
   const [round, setRound] = useState(0);

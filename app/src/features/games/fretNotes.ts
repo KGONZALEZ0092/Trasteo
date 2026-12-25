@@ -4,11 +4,16 @@ export const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A',
 export const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
 
 export type FretMode = 'name' | 'find';
-export type FretRange = 'low' | 'mid' | 'all';
+export type FretRange = 'open' | 'low' | 'mid' | 'all';
 export interface FretSettings { mode: FretMode; range: FretRange; strings: number[]; naturals: boolean }
 export interface Pos { string: number; fret: number }
 
-export const RANGE_FRETS: Record<FretRange, [number, number]> = { low: [0, 5], mid: [5, 12], all: [0, 12] };
+export const RANGE_FRETS: Record<FretRange, [number, number]> = { open: [0, 0], low: [0, 5], mid: [5, 12], all: [0, 12] };
+
+/** Ajustes fijos para abrir el juego desde otro sitio (p. ej. el modo niños). */
+let preset: FretSettings | null = null;
+export const setFretNotesPreset = (s: FretSettings | null): void => { preset = s; };
+export function takeFretNotesPreset(): FretSettings | null { const p = preset; preset = null; return p; }
 
 export const noteAt = (p: Pos): number => (OPEN_MIDI[p.string]! + p.fret) % 12;
 export const isNatural = (n: number): boolean => !NOTE_NAMES[n]!.includes('#');

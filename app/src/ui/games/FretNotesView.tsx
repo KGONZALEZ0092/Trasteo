@@ -7,7 +7,7 @@ import { playStrumEvents } from '../../audio/guitar';
 import { recordGameScore } from '../../features/games/scores';
 import { bumpPracticeHistory } from '../../features/learn/learn';
 import { track } from '../../features/analytics/usage';
-import { NOTE_NAMES, OPEN_MIDI, RANGE_FRETS, candidates, isNatural, nextQuestion, noteAt, pointsFor, type FretMode, type FretRange, type FretSettings, type Pos } from '../../features/games/fretNotes';
+import { NOTE_NAMES, OPEN_MIDI, RANGE_FRETS, takeFretNotesPreset, candidates, isNatural, nextQuestion, noteAt, pointsFor, type FretMode, type FretRange, type FretSettings, type Pos } from '../../features/games/fretNotes';
 import { PercHeader } from './PercKit';
 import { newSeed, takeChallenge, type Challenge } from '../../features/games/challenge';
 import { rng, seedFrom } from '../../features/games/percussion';
@@ -37,7 +37,8 @@ function playPos(p: Pos) {
 }
 
 function Board({ range, target, marks, onTap, strings, focus }: { range: FretRange; target: Pos | null; marks: { p: Pos; ok: boolean }[]; onTap?(p: Pos): void; strings: number[]; focus?: number }) {
-  const [lo, hi] = RANGE_FRETS[range];
+  const [lo, hi0] = RANGE_FRETS[range];
+  const hi = Math.max(hi0, lo + 3);
   const first = lo === 0 ? 0 : lo;
   const count = hi - first + 1;
   const W = 360, H = 170, left = 26, top = 12, bottom = 22, fw = (W - left - 6) / count, sh = (H - top - bottom) / 5;
@@ -52,7 +53,7 @@ function Board({ range, target, marks, onTap, strings, focus }: { range: FretRan
       {Array.from({ length: 6 }, (_, s) => <line key={s} x1={left} x2={W - 6} y1={sy(s)} y2={sy(s)} stroke={focus === s ? '#fbbf24' : focus == null && strings.includes(s) ? '#e7e5e4' : '#57534e'} strokeWidth={(focus === s ? 1.6 : 0.7) + (5 - s) * 0.3} />)}
       {['E', 'A', 'D', 'G', 'B', 'e'].map((n, s) => <text key={n} x={6} y={sy(s) + 4} fontSize="10" fill="#a8a29e" fontWeight="700">{n}</text>)}
       {Array.from({ length: count }, (_, i) => first + i).filter((f) => f > 0).map((f) => <text key={f} x={fx(f)} y={H - 6} fontSize="10" textAnchor="middle" fill="#a8a29e">{f}</text>)}
-      {onTap && (focus != null ? [focus] : strings).flatMap((s) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((f) => (
+      {onTap && (focus != null ? [focus] : strings).flatMap((s) => Array.from({ length: hi0 - lo + 1 }, (_, i) => lo + i).map((f) => (
         <rect key={`${s}-${f}`} data-pos={`${s}-${f}`} x={f === 0 ? 0 : fx(f) - fw / 2} y={sy(s) - sh / 2} width={f === 0 ? left : fw} height={sh} fill="transparent" onPointerDown={() => onTap({ string: s, fret: f })} style={{ cursor: 'pointer' }} />
       )))}
       {marks.map((m, i) => <circle key={i} cx={fx(m.p.fret)} cy={sy(m.p.string)} r="10" fill={m.ok ? '#10b981' : '#f43f5e'} opacity="0.9" pointerEvents="none" />)}
@@ -67,7 +68,8 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const latin = prefs.notation === 'latin';
   const nm = (n: number) => (latin ? LATIN[NOTE_NAMES[n]!]! : NOTE_NAMES[n]!);
   const challenge = useRef<Challenge | null>(takeChallenge('notas'));
-  const [set, setSet] = useState<FretSettings>(() => (challenge.current && settingsFromCfg(challenge.current.cfg)) || loadSettings());
+  const fixed = useRef(takeFretNotesPreset());
+  const [set, setSet] = useState<FretSettings>(() => fixed.current || (challenge.current && settingsFromCfg(challenge.current.cfg)) || loadSettings());
   const [phase, setPhase] = useState<Phase>('idle');
   const [q, setQ] = useState<Pos | null>(null);
   const [left, setLeft] = useState(ROUND_SEC);
@@ -81,7 +83,7 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const [record, setRecord] = useState(() => Number(store.readScores().notasScore) || 0);
   const R = useRef({ asked: 0, misses: {} as Record<number, number>, timer: 0, wait: false, rand: Math.random as () => number, seed: '' });
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* sin espacio */ } }, [set]);
+  useEffect(() => { if (fixed.current) return; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch { /* sin espacio */ } }, [set]);
   useEffect(() => () => clearInterval(R.current.timer), []);
   const pool = useMemo(() => candidates(set).length, [set]);
 
@@ -137,12 +139,12 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const chip = (on: boolean) => `px-2.5 py-1.5 rounded-lg text-[11px] font-bold border ${on ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-zinc-900 border-zinc-700 text-zinc-300'}`;
 
   return (
-    <div id="view-fretnotes" className="fixed inset-0 z-40 bg-black text-white flex flex-col select-none">
+    <div id="view-fretnotes" className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-black text-white flex flex-col select-none game-safe">
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { clearInterval(R.current.timer); onBack(); }} tx={tx}
         right={<span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">
         {challenge.current && phase !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
-        {phase !== 'play' && !challenge.current && (
+        {phase !== 'play' && !challenge.current && !fixed.current && (
           <div className="space-y-2.5">
             <div className="flex gap-1.5">
               <button type="button" id="fn-mode-name" className={`flex-1 ${chip(set.mode === 'name')}`} onClick={() => setSet({ ...set, mode: 'name' as FretMode })}><i className="fa-solid fa-circle-question mr-1" aria-hidden="true"></i>{tx('¿Qué nota es?')}</button>

@@ -40,6 +40,7 @@ function SwitchRow({ title, sub, children, extra }: { title: string; sub: string
   );
 }
 
+import { setKidsOn } from '../../features/kids/kids';
 export function SettingsModal({ open, onClose }: { open: boolean; onClose(): void }) {
   const { store, prefs, dark, tr, update, toast } = usePrefs();
   const { t, tx } = tr;
@@ -117,6 +118,12 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             </select>
           </div>
         </div>
+
+        <button type="button" id="settings-kids" onClick={() => { setKidsOn(true); onClose(); }} className="w-full flex items-center gap-3 rounded-xl bg-gradient-to-r from-amber-100 to-pink-100 border border-amber-200 px-3 py-2 text-left">
+          <span className="text-2xl" aria-hidden="true">🧒</span>
+          <span className="flex-1"><span className="block text-xs font-extrabold text-stone-800">{tx('Modo niños')}</span><span className="block text-[10px] text-stone-600">{tx('Pantalla sencilla, lecciones con dibujos, canciones infantiles y pegatinas. Para salir hay que resolver una suma.')}</span></span>
+          <i className="fa-solid fa-chevron-right text-stone-400 text-xs" aria-hidden="true"></i>
+        </button>
 
         <div className="grid grid-cols-2 gap-2">
           <div className={BOX}>

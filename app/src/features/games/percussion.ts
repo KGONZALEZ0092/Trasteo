@@ -255,7 +255,7 @@ export function rhythmToTwoLane(r: Rhythm): TwoLanePattern {
 export const TWO_LANE_ALL: TwoLanePattern[] = [...TWO_LANE_PRESETS.map((p) => ({ ...p, group: 'Patrones de percusión' })), ...RHYTHM_LIBRARY.map(rhythmToTwoLane)];
 
 // ---------- Abrir un juego con un objetivo (Camino, reto semanal, rutina) ----------
-export interface PercStart { game: 'eco' | 'dosmanos'; ref: string; goal?: string }
+export interface PercStart { game: 'eco' | 'dosmanos'; ref: string; goal?: string; bpm?: number }
 let pendingStart: PercStart | null = null;
 export const setPercStart = (p: PercStart | null): void => { pendingStart = p; };
 export function takePercStart(game: PercStart['game']): PercStart | null { const p = pendingStart; if (p?.game !== game) return null; pendingStart = null; return p; }

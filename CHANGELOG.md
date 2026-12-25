@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## Modo niños · 25/12/2026
+- Nuevo «Modo niños» en Ajustes: pantalla sencilla con 4 botones grandes (Aprende, Juega, Canciones, Afinar), sin anuncios, cuenta ni comunidad. Para salir hay que resolver una suma.
+- 10 lecciones con dibujos y palabras sencillas: partes de la guitarra, cómo cogerla, las seis cuerdas, los dedos con número y color, rasgueo, Mi menor, Do fácil, Sol7 fácil, cambiar de acorde y primera canción.
+- Acordes de 1–2 dedos con los dedos en colores, que se pueden escuchar.
+- 6 canciones infantiles tradicionales con acordes fáciles.
+- Juegos adaptados: Notas de las cuerdas (solo cuerdas al aire), Eco rítmico fácil y Dos manos despacio (70 BPM).
+- Álbum de pegatinas como premio en lugar de puntos.
+- Traducido a los 10 idiomas.
+- Notas del mástil: el botón de volver ya no queda tapado por la barra de estado en el iPhone instalado como app.
+
 ## Reto entre amigos por enlace · 25/12/2026
 - Al terminar Notas del mástil, Eco rítmico o Dos manos: botón «Retar a un amigo». Comparte un enlace (WhatsApp, etc.) con tu puntuación y la partida exacta (ajustes, tempo y semilla).
 - Quien lo abre juega la misma partida con los ajustes bloqueados, ve «X te reta: N puntos» y al acabar si ha ganado, empatado o cuánto le faltó, con «Devolver el reto». Sin servidor: todo va en el enlace y se valida al abrirlo.
