@@ -54,7 +54,8 @@ interface AuthApi {
   /** Cinco toques en el título de Ajustes: marca el dispositivo como de pruebas (como ?modo-pruebas=1). */
   markTestDevice(): void;
   signInWithPassword(email: string, password: string): Promise<boolean>;
-  signUp(name: string, email: string, password: string): Promise<boolean>;
+  /** true con sesión iniciada; 'confirm' si hay que confirmar el correo antes de entrar. */
+  signUp(name: string, email: string, password: string): Promise<boolean | 'confirm'>;
   signInWithGoogle(): Promise<void>;
   resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;
@@ -169,9 +170,8 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
     const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim() }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
     if (error) { toast(tx(authErrorMessage(error.message))); return false; }
     if (!data.session) {
-      // El servidor pide confirmar el correo: aún no hay sesión (la app actual lo trataba como si la hubiera).
-      toast(tx('Te hemos enviado un correo para confirmar la cuenta. Ábrelo y vuelve a entrar.'));
-      return true;
+      // El servidor pide confirmar el correo: aún no hay sesión. La ventana de cuenta muestra el aviso.
+      return 'confirm' as const;
     }
     apply(data.session);
     if (data.user) {

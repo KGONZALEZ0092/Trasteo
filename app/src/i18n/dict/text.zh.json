@@ -2341,5 +2341,11 @@
  "Cuando aciertes la nota iluminada, el diagrama pasa a la siguiente.": "弹对亮起的音，图表就会跳到下一个。",
  "¡Riff completo! Otra vez desde el principio": "乐句完成！从头再来",
  "No se ha podido usar el micrófono": "无法使用麦克风",
- "Inicia sesión para ver tu perfil": "登录以查看你的个人资料"
+ "Inicia sesión para ver tu perfil": "登录以查看你的个人资料",
+ "Revisa tu correo": "请查收邮件",
+ "Te hemos enviado un correo de confirmación a": "我们已向以下地址发送确认邮件：",
+ "Ábrelo y pulsa el enlace para activar tu cuenta.": "打开邮件并点击链接以激活你的账户。",
+ "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "如果几分钟内没有收到，请查看垃圾邮件或推广邮件文件夹。",
+ "Ya lo he confirmado: iniciar sesión": "我已确认：登录",
+ "Entendido": "知道了"
 }
