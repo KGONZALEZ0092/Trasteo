@@ -1,6 +1,6 @@
 name: Publicar en GitHub Pages
 
-# Publica la web en https://kgonzalez0092.github.io/Trasteo/ cada vez que cambia main:
+# Publica la web en https://trasteo.app/ (dominio propio; los enlaces antiguos de github.io redirigen) cada vez que cambia main:
 #  · Trasteo 3.0 (carpeta app/, compilada) en la raíz /Trasteo/, con su service worker, manifest.json e icons/;
 #  · /Trasteo/clasica/ (Trasteo clásico, ya retirado) redirige a la raíz;
 #  · /Trasteo/v3/ redirige a la raíz; index1.html sigue como antes.
@@ -41,11 +41,14 @@ jobs:
           npm test
           npm run build
         env:
-          TRASTEO_BASE: /Trasteo/
+          TRASTEO_BASE: /
           VITE_PUBLISHED: '1'
       - name: Montar la web
         run: |
           node tools/deploy/build-site.mjs _site
+        env:
+          SITE_BASE: /
+          SITE_URL: https://trasteo.app/
           find _site -type f -not -path '_site/assets/*' -not -path '_site/cancion/*' | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

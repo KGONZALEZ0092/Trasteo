@@ -34,7 +34,7 @@ export async function createUniquePublicSongPath(sb: SupabaseClient, artist: str
   try {
     for (let n = 1; n <= 50; n++) {
       const slug = n === 1 ? buildPublicSongPath(artist, title) : buildPublicSongPath(artist, title, `-${n}`);
-      const url = `https://www.trasteo.com/${slug}`;
+      const url = `https://trasteo.app/cancion/${slug}/`;
       const { data, error } = await sb.from('songs').select('id').eq('url', url).maybeSingle();
       if (error && error.code !== 'PGRST116') return fail(error);
       if (!data) return ok({ slug, url });

@@ -198,7 +198,7 @@ export function ContactModal({ onClose, tr, toast }: { onClose(): void; tr: Tr; 
     if (!name.trim() || !email.trim() || !message.trim()) return;
     setSending(true);
     try {
-      const endpoint = ['https://formsubmit.co/ajax/', 'kgonzalez0092', '@', 'gmail.com'].join('');
+      const endpoint = 'https://formsubmit.co/ajax/info@trasteo.app';
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ name: name.trim(), email: email.trim(), _replyto: email.trim(), _subject: `Nuevo mensaje desde Trasteo — ${name.trim()}`, message: message.trim() }) });
       const data = await res.json().catch(() => ({} as Record<string, unknown>));

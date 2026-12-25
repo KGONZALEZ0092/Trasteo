@@ -15,7 +15,10 @@ const OUT = resolve(process.argv[2] || '_site');
 const dist = process.env.APP_DIST ? resolve(process.env.APP_DIST) : join(ROOT, 'app/dist');
 if (!existsSync(join(dist, 'index.html'))) throw new Error('Falta app/dist: compila antes la app (npm run build en app/)');
 const built = readFileSync(join(dist, 'index.html'), 'utf8');
-if (!/src="\/Trasteo\/assets\//.test(built)) throw new Error('app/dist no está compilada para /Trasteo/ (TRASTEO_BASE=/Trasteo/)');
+// Ruta base de la web: «/» en trasteo.app (la de GitHub Pages era «/Trasteo/»). Debe coincidir con TRASTEO_BASE al compilar.
+const BASE = process.env.SITE_BASE || '/';
+const SITE = process.env.SITE_URL || 'https://trasteo.app/';
+if (!built.includes(`src="${BASE}assets/`)) throw new Error(`app/dist no está compilada para ${BASE} (TRASTEO_BASE=${BASE})`);
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
@@ -38,6 +41,15 @@ writeFileSync(join(OUT, 'clasica/index.html'), REDIRECT('Trasteo'));
 mkdirSync(join(OUT, 'v3'), { recursive: true });
 writeFileSync(join(OUT, 'v3/index.html'), REDIRECT('Trasteo'));
 writeFileSync(join(OUT, '.nojekyll'), '');
-const nSongs = await buildSongPages(OUT, built, { base: '/Trasteo/', site: process.env.SITE_URL || 'https://kgonzalez0092.github.io/Trasteo/' });
+const nSongs = await buildSongPages(OUT, built, { base: BASE, site: SITE });
+// Enlaces antiguos de GitHub Pages (kgonzalez0092.github.io/Trasteo/…): GitHub los redirige a trasteo.app/Trasteo/…;
+// aquí se quita el «/Trasteo» para llegar a la misma página (canción, ?vista=…, compartidos, retos).
+if (BASE === '/') {
+  const OLD = `<script>(function(){var p=location.pathname;if(p==='/Trasteo'||p.indexOf('/Trasteo/')===0){p=p.slice(8);['/clasica','/v3'].forEach(function(x){if(p.indexOf(x)===0)p=p.slice(x.length);});if(p.charAt(0)!=='/')p='/'+p;location.replace(p+location.search+location.hash);}})();</script>`;
+  for (const f of ['404.html']) writeFileSync(join(OUT, f), readFileSync(join(OUT, f), 'utf8').replace('<head>', '<head>\n    ' + OLD));
+  mkdirSync(join(OUT, 'Trasteo'), { recursive: true });
+  writeFileSync(join(OUT, 'Trasteo/index.html'), `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>Trasteo</title>${OLD}</head><body><a href="/">Trasteo</a></body></html>\n`);
+  writeFileSync(join(OUT, 'CNAME'), new URL(SITE).hostname + '\n');
+}
 console.log('Páginas de canciones:', nSongs);
 console.log('Web montada en', OUT);
