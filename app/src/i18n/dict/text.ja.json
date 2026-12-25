@@ -2341,5 +2341,11 @@
  "Cuando aciertes la nota iluminada, el diagrama pasa a la siguiente.": "光っている音を正しく弾くと、図が次の音へ進みます。",
  "¡Riff completo! Otra vez desde el principio": "リフ完成！最初からもう一度",
  "No se ha podido usar el micrófono": "マイクを使えませんでした",
- "Inicia sesión para ver tu perfil": "プロフィールを見るにはログインしてください"
+ "Inicia sesión para ver tu perfil": "プロフィールを見るにはログインしてください",
+ "Revisa tu correo": "メールを確認してください",
+ "Te hemos enviado un correo de confirmación a": "確認メールを次のアドレスに送信しました:",
+ "Ábrelo y pulsa el enlace para activar tu cuenta.": "メールを開いてリンクをタップし、アカウントを有効にしてください。",
+ "Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.": "数分たっても届かない場合は、迷惑メールやプロモーションのフォルダを確認してください。",
+ "Ya lo he confirmado: iniciar sesión": "確認しました:ログイン",
+ "Entendido": "わかりました"
 }

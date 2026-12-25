@@ -29,6 +29,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPass, setRegPass] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
   const user = auth.user;
 
   const run = async (fn: () => Promise<boolean | void>) => {
@@ -37,7 +38,11 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
     try { if (await fn()) { setLoginPass(''); setRegPass(''); onClose(); } } finally { setBusy(false); }
   };
   const login = (e: FormEvent) => { e.preventDefault(); if (loginId.trim()) void run(() => auth.signInWithPassword(loginId, loginPass)); };
-  const register = (e: FormEvent) => { e.preventDefault(); if (regName.trim() && regEmail.trim() && regPass.length >= 6) void run(() => auth.signUp(regName, regEmail, regPass)); };
+  const register = (e: FormEvent) => { e.preventDefault(); if (regName.trim() && regEmail.trim() && regPass.length >= 6) void run(async () => {
+    const r = await auth.signUp(regName, regEmail, regPass);
+    if (r === 'confirm') { setPendingEmail(regEmail.trim().toLowerCase()); setLoginId(regEmail.trim().toLowerCase()); setRegPass(''); return false; }
+    return r;
+  }); };
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="auth-modal-title" panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-xl">
@@ -67,6 +72,15 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
               <i className="fa-solid fa-user-slash mr-1" aria-hidden="true"></i>{tx('Eliminar cuenta')}
             </button>
           </div>
+        </div>
+      ) : pendingEmail ? (
+        <div id="auth-confirm-email" className="bg-emerald-50 border border-emerald-300 rounded-xl p-3 space-y-2 text-center" role="status">
+          <div className="text-2xl text-emerald-600"><i className="fa-solid fa-envelope-circle-check" aria-hidden="true"></i></div>
+          <div className="text-sm font-extrabold text-stone-900">{tx('Revisa tu correo')}</div>
+          <p className="text-xs text-stone-700 leading-snug">{tx('Te hemos enviado un correo de confirmación a')} <b className="break-all">{pendingEmail}</b>. {tx('Ábrelo y pulsa el enlace para activar tu cuenta.')}</p>
+          <p className="text-[11px] text-stone-500 leading-snug">{tx('Si no lo ves en unos minutos, mira en la carpeta de spam o promociones.')}</p>
+          <button type="button" onClick={() => { setPendingEmail(''); setTab('login'); }} className="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">{tx('Ya lo he confirmado: iniciar sesión')}</button>
+          <button type="button" onClick={onClose} className="w-full py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">{tx('Entendido')}</button>
         </div>
       ) : (
         <div className="space-y-2.5">
