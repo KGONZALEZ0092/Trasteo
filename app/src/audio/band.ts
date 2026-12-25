@@ -205,7 +205,8 @@ function pluck(ctx: AudioContext, when: number, freq: number, string: number, ve
     return;
   }
   if (gtrNow === 'nylon') {
-    const g = sampled(ctx, nylonGtr, when, fToMidi(freq), vel * 0.42, dur, m.nylon, o.mute ? 0.03 : 0.1);
+    // Las muestras de la española suenan unos 9 dB más bajas que la acústica: se compensa (≈ +6,6 dB respecto a antes).
+    const g = sampled(ctx, nylonGtr, when, fToMidi(freq), vel * 0.9, dur, m.nylon, o.mute ? 0.03 : 0.1);
     if (g) strs[string] = { gain: g, at: when };
     return;
   }

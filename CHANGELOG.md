@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Banda: guitarra española más presente · 25/12/2026
+- La guitarra española de la Banda sonaba mucho más baja que las otras guitarras (sus muestras están grabadas ~9 dB más bajas): sube unos 6,6 dB.
+
 ## Héroe del Mástil: micro en modo Notas más fiable · 25/12/2026
 - En modo Notas el micro ya no da por tocada una nota que es del acompañamiento del juego: exige un tono claro y bastante más fuerte que el fondo, y una nota que no toca ahora solo cuenta como fallo si se oye con mucha claridad.
 - El medidor de nivel del micro del juego usa la misma escala que el del afinador.
