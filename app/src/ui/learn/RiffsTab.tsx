@@ -7,6 +7,14 @@ import { RIFFS, midiToFreq, parseRiff, riffTabColumns, type RiffNote } from '../
 import { usePrefs } from '../../state/prefs';
 import { ToneSelect, savedTone, saveTone } from './guitarTones';
 import { SpeedSlider } from './SpeedToggle';
+import { micSource } from '../../audio/micInput';
+import { detectPitchMPM } from '../../features/tuner/pitch';
+import { MicLevelMeter } from '../common/MicLevelMeter';
+
+const OPEN = [40, 45, 50, 55, 59, 64];
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const LATIN = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+const midisOf = (n: RiffNote | undefined) => (n ? n.pos.map((p) => OPEN[p.string]! + p.fret) : []);
 
 function Fretboard({ notes, active }: { notes: RiffNote[]; active: number }) {
   const frets = notes.flatMap((n) => n.pos.map((p) => p.fret));
@@ -34,7 +42,7 @@ function Fretboard({ notes, active }: { notes: RiffNote[]; active: number }) {
 }
 
 export function RiffsTab() {
-  const { tr } = usePrefs();
+  const { tr, prefs, toast } = usePrefs();
   const { tx } = tr;
   const [id, setId] = useState(RIFFS[0]!.id);
   const [speed, setSpeed] = useState(0.8);
@@ -55,12 +63,66 @@ export function RiffsTab() {
     box.scrollTo({ left: Math.max(0, el.offsetLeft - box.clientWidth / 3), behavior: 'smooth' });
   }, [active]);
 
+  // ---- Tocar con mi guitarra: el micrófono escucha y, al acertar la nota, el diagrama pasa a la siguiente ----
+  const [listen, setListen] = useState(false);
+  const [heard, setHeard] = useState<number | null>(null);
+  const mic = useRef<{ stream: MediaStream; an: AnalyserNode; buf: Float32Array; raf: number } | null>(null);
+  const L = useRef({ idx: 0, hits: 0, locked: false, minRms: 1, done: 0 });
+  const nn = (m: number) => (prefs.notation === 'latin' ? LATIN : NAMES)[((m % 12) + 12) % 12]!;
+  const stopListen = () => { const m = mic.current; if (m) { cancelAnimationFrame(m.raf); m.stream.getTracks().forEach((t) => t.stop()); } mic.current = null; setListen(false); setHeard(null); };
+  useEffect(() => () => stopListen(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stopListen(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (listen) { L.current.idx = active; L.current.hits = 0; } }, [active, listen]);
+  const firstPlayable = (from: number) => { let i = from; while (i < notes.length && !notes[i]!.pos.length) i++; return i; };
+  const startListen = async () => {
+    stop();
+    const c = ensureAudio(); if (!c) return;
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+    catch { toast(tx('No se ha podido usar el micrófono')); return; }
+    const an = c.createAnalyser(); an.fftSize = 4096; micSource(c, stream).connect(an);
+    const start = firstPlayable(active > 0 ? active : 0);
+    L.current = { idx: start, hits: 0, locked: false, minRms: 1, done: 0 };
+    setActive(start); setListen(true);
+    const m = { stream, an, buf: new Float32Array(an.fftSize), raf: 0 };
+    mic.current = m;
+    const loop = () => {
+      if (mic.current !== m) return;
+      an.getFloatTimeDomainData(m.buf);
+      const det = detectPitchMPM(m.buf.subarray(m.buf.length - 2048), c.sampleRate, 70, 1100);
+      const st = L.current;
+      const ok = det && det.clarity > 0.85 && det.rms > 0.006;
+      const midi = ok ? Math.round(69 + 12 * Math.log2(det!.freq / 440)) : null;
+      setHeard(midi);
+      if (st.locked) {
+        // Tras acertar, espera a que la nota se apague o se vuelva a atacar (para notas repetidas).
+        if (!ok) st.locked = false;
+        else { st.minRms = Math.min(st.minRms, det!.rms); if (det!.rms > st.minRms * 1.8) st.locked = false; }
+        if (!st.locked) st.hits = 0;
+      }
+      if (!st.locked && midi != null) {
+        const want = midisOf(notes[st.idx]);
+        // Se acepta la misma nota o la misma nota en otra octava (los detectores fallan a veces por una octava).
+        if (want.some((w) => w === midi || (w - midi) % 12 === 0)) st.hits++; else st.hits = 0;
+        if (st.hits >= 3) {
+          st.hits = 0; st.locked = true; st.minRms = det!.rms;
+          const next = firstPlayable(st.idx + 1);
+          if (next >= notes.length) { st.done++; st.idx = firstPlayable(0); toast(tx('¡Riff completo! Otra vez desde el principio')); }
+          else st.idx = next;
+          setActive(st.idx);
+        }
+      }
+      m.raf = requestAnimationFrame(loop);
+    };
+    m.raf = requestAnimationFrame(loop);
+  };
+
   const stop = () => { timers.current.forEach((t) => clearTimeout(t)); timers.current = []; stopGuitar(); setPlaying(false); setActive(-1); };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stop(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const play = (from = 0) => {
-    stop();
+    stop(); stopListen();
     if (!ensureAudio()) return;
     saveTone(tone);
     const spb = 60 / (riff.bpm * speed);
@@ -109,6 +171,19 @@ export function RiffsTab() {
           <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>
           <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); }} tx={tx} />
         </div>
+        <button type="button" id="riff-listen" onClick={() => (listen ? stopListen() : void startListen())} className={`mt-2 w-full py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border ${listen ? 'bg-rose-600 border-rose-600 text-white' : 'bg-sky-600 border-sky-600 text-white hover:bg-sky-500'}`}>
+          <i className={`fa-solid ${listen ? 'fa-stop' : 'fa-microphone'}`} aria-hidden="true"></i>{listen ? tx('Dejar de escuchar') : tx('Tocar con mi guitarra')}
+        </button>
+        {listen && (
+          <div id="riff-listen-status" className="mt-1.5 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1.5 text-[12px] text-sky-900">
+            <div className="flex items-center justify-between gap-2">
+              <span>{tx('Toca')}: <b className="text-base">{midisOf(notes[active]).map(nn).join(' + ') || '—'}</b></span>
+              <span className="text-[11px] text-sky-700">{tx('Oigo')}: <b>{heard != null ? nn(heard) : '…'}</b></span>
+            </div>
+            <div className="text-[10px] text-sky-700 mt-0.5">{tx('Cuando aciertes la nota iluminada, el diagrama pasa a la siguiente.')}</div>
+            <MicLevelMeter tx={tx} className="mt-1" />
+          </div>
+        )}
         <div className="mt-2"><SpeedSlider speed={speed} onChange={setSpeed} tx={tx} /></div>
         <div className="flex gap-1.5 mt-2">
           <button type="button" id="riff-prev" disabled={active <= 0 || playing} onClick={() => { const n = Math.max(0, active - 1); setActive(n); const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 }))); }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40"><i className="fa-solid fa-backward-step mr-1" aria-hidden="true"></i>{tx('Nota anterior')}</button>

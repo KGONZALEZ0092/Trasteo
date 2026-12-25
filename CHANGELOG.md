@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Riffs: tocar con tu guitarra · 25/12/2026
+- Nuevo botón «Tocar con mi guitarra» en los riffs: el micrófono escucha y, cuando tocas la nota iluminada, el mástil y la tablatura pasan a la siguiente (que va corriendo hacia la derecha). Funciona también con notas repetidas.
+- Muestra la nota que hay que tocar, la que se oye y el nivel del micrófono. Al terminar el riff vuelve a empezar.
+
 ## 12 riffs nuevos de dominio público · 25/12/2026
 - Para empezar: Jingle Bells, Oh! Susanna, Noche de paz, Canción de cuna de Brahms, Amazing Grace y un lick de pentatónica en La menor.
 - Intermedio: En la gruta del rey de la montaña (Grieg), La primavera (Vivaldi), El Danubio azul (Strauss), La casa del sol naciente (arpegio) y La bamba (arpegio).
