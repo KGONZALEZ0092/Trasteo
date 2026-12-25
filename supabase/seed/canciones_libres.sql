@@ -17,7 +17,8 @@ do $d$ declare t text; begin
   end loop;
 end $d$;
 delete from public.songs;
--- 2) Inserta las 50 canciones.
+-- 2) Inserta las 50 canciones. Los disparadores de comprobación de envíos (p. ej. check_song_submission) son para las canciones que suben los usuarios desde la app: se desactivan solo durante esta carga y se vuelven a activar al final.
+alter table public.songs disable trigger user;
 insert into public.songs (slug, artist, title, url, fetched_at, raw_content, submitted_by, hidden) values ($t$tradicional/la-cucaracha$t$, $t$Tradicional$t$, $t$La cucaracha$t$, $t$https://www.trasteo.com/tradicional/la-cucaracha$t$, '2026-12-24T12:00:00+00:00', $t$C
 La cucaracha, la cucaracha,
               G7
@@ -683,4 +684,5 @@ for when I return, united we will be;
 it's not the leaving of Liverpool that grieves me,
        C               D        G
 but my darling, when I think of thee.$t$, 'Trasteo', false);
+alter table public.songs enable trigger user;
 commit;
