@@ -164,7 +164,7 @@ export function AuthProvider({ children, client }: { children: ReactNode; client
   }, [sb, apply, toast, tx]);
 
   const signUp = useCallback(async (name: string, email: string, password: string) => {
-    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim() } } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { artist_name: name.trim() }, emailRedirectTo: window.location.origin + (import.meta.env.BASE_URL || '/') } });
     if (error) { toast(tx(authErrorMessage(error.message))); return false; }
     if (!data.session) {
       // El servidor pide confirmar el correo: aún no hay sesión (la app actual lo trataba como si la hubiera).
