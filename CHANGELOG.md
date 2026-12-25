@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Modo oscuro más completo y editor de canciones más grande · 25/12/2026
+- Modo oscuro: arreglados los fondos claros que quedaban con letra blanca (pestañas del Perfil y otras barras) y las cajas de colores (avisos ámbar, verdes, azules, rosas y violetas), con su texto aclarado. Revisadas en modo oscuro todas las pantallas principales.
+- Los iconos de los menús desplegables (Juegos, Útiles, Cuenta…) mantienen sus colores en modo oscuro, como en el claro.
+- En escritorio, la ventana «Nueva canción o versión» es mucho más ancha y alta, con más espacio para la letra y para arrastrar acordes; el botón Guardar sigue a la vista.
+
 ## Arreglos: modo oscuro y rutina del día · 25/12/2026
 - Modo oscuro: la tarjeta «Modo niños» de Ajustes tenía letra blanca sobre fondo claro; ahora tiene fondo oscuro. La pantalla del modo niños conserva sus colores claros aunque el modo oscuro esté activo.
 - Rutina del día: el paso «Tu camino» se marca al abrir la lección que propone (antes solo al aprobar el test). El paso del día queda fijo y no cambia al completarlo.

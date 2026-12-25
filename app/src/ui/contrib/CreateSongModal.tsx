@@ -186,7 +186,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
 
   const keys = KEYS.includes(d.key) ? KEYS : [...KEYS, d.key];
   return (
-    <Modal open={open} onClose={close} labelledBy="create-song-title" panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-md lg:max-w-3xl p-4 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+    <Modal open={open} onClose={close} labelledBy="create-song-title" panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-md lg:max-w-6xl lg:min-h-[85vh] p-4 lg:p-6 space-y-3 shadow-xl max-h-[94vh] overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
           <h3 id="create-song-title" className="text-sm font-bold">{tx('Nueva canción o versión')}</h3>
@@ -226,7 +226,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <button type="button" id="editor-mode-text" role="tab" aria-selected={mode === 'text'} onClick={() => setMode('text')} className={`py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${mode === 'text' ? 'bg-amber-600 text-white' : 'text-stone-700'}`}><i className="fa-solid fa-keyboard" aria-hidden="true"></i>{tx('Texto')}</button>
           <button type="button" id="editor-mode-drag" role="tab" aria-selected={mode === 'drag'} onClick={() => setMode('drag')} className={`py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${mode === 'drag' ? 'bg-amber-600 text-white' : 'text-stone-700'}`}><i className="fa-solid fa-hand-pointer" aria-hidden="true"></i>{tx('Arrastrar acordes')}</button>
         </div>
-        {mode === 'text' ? <textarea ref={contentRef} id="new-song-content" rows={8} required value={d.content} onChange={(e) => set({ content: e.target.value })} onPaste={onPaste} placeholder={tx('[Am]Letra con [G]acordes')} aria-label={tx('Letra con acordes')} className="w-full bg-white border border-[#DED5C1] rounded-xl p-2.5 text-xs font-mono leading-relaxed"></textarea> : <ChordDragEditor value={d.content} onChange={(v) => set({ content: v })} />}
+        {mode === 'text' ? <textarea ref={contentRef} id="new-song-content" rows={8} required value={d.content} onChange={(e) => set({ content: e.target.value })} onPaste={onPaste} placeholder={tx('[Am]Letra con [G]acordes')} aria-label={tx('Letra con acordes')} className="w-full bg-white border border-[#DED5C1] rounded-xl p-2.5 text-xs lg:text-sm font-mono leading-relaxed lg:min-h-[38vh]"></textarea> : <ChordDragEditor value={d.content} onChange={(v) => set({ content: v })} />}
         {invalidChordTokens(d.content).length > 0 && (
           <p id="new-song-bad-chords" className="text-[10px] text-red-600 font-bold -mt-1">{tx('Revisa estos acordes, no son válidos:')} {invalidChordTokens(d.content).map((b) => `[${b}]`).join(' ')}</p>
         )}

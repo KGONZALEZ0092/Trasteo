@@ -67,7 +67,7 @@ export function BottomNav({ hidden, favoritesOnly, current, onSongs, onFavs, onS
             <div className="space-y-0.5">
               {BN_SHEETS[sheet].items.map((it) => (
                 <button key={it.label} type="button" onClick={() => run(it.target)} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-stone-100 text-left">
-                  <span className={`w-10 h-10 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] flex items-center justify-center ${it.color} shrink-0`}><i className={`fa-solid ${it.icon}`} aria-hidden="true"></i></span>
+                  <span className={`w-10 h-10 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] flex items-center justify-center shrink-0`}><i className={`fa-solid ${it.icon} ${it.color}`} aria-hidden="true"></i></span>
                   <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900">{tx(it.label)}</span><span className="block text-[11px] text-stone-500 truncate">{tx(it.sub)}</span></span>
                 </button>
               ))}

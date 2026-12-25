@@ -119,7 +119,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
                       {BN_SHEETS.games.items.map((it) => (
                         <button key={it.label} type="button" role="menuitem" onClick={() => { setGamesOpen(false); openView(it.target as LegacyView); }}
                           className="w-full flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-stone-100 text-left">
-                          <span className={`w-9 h-9 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] flex items-center justify-center ${it.color} shrink-0`}><i className={`fa-solid ${it.icon}`} aria-hidden="true"></i></span>
+                          <span className={`w-9 h-9 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] flex items-center justify-center shrink-0`}><i className={`fa-solid ${it.icon} ${it.color}`} aria-hidden="true"></i></span>
                           <span className="min-w-0"><span className="block text-sm font-extrabold text-stone-900">{tx(it.label)}</span><span className="block text-[11px] text-stone-500 truncate">{tx(it.sub)}</span></span>
                         </button>
                       ))}
