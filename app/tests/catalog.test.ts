@@ -26,3 +26,13 @@ describe.skipIf(!songs.length)('equivalencia con index.html · catálogo real', 
     }
   });
 });
+
+describe('cifrado latino en mayúsculas (fotos y cancioneros)', () => {
+  it('convierte SIm, MIm, LA, RE y FA# a cifrado americano', async () => {
+    const { convertChordsOverLyrics, importNormalizeChord } = await import('../src/music/songFormat');
+    expect(['SIm', 'MIm', 'LA', 'RE', 'FA#', 'SOL7', 'LAM', 'DO/SOL'].map((x) => importNormalizeChord(x))).toEqual(['Bm', 'Em', 'A', 'D', 'F#', 'G7', 'Am', 'C/G']);
+    const r = convertChordsOverLyrics('SIm\nYo que vivo en la luna\nLA\nmi granito de arena');
+    expect(r.text).toBe('[Bm]Yo que vivo en la luna\n[A]mi granito de arena');
+    expect(convertChordsOverLyrics('La casa\nde mi abuela').converted).toBe(0);
+  });
+});

@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Desde foto: acordes en cifrado latino en mayúsculas · 26/12/2026
+- El importador reconoce acordes latinos en MAYÚSCULAS (SIm, MIm, LA, RE, FA#, SOL7, LAM, DO/SOL), como los que salen al leer una foto o en muchos cancioneros, y los pasa a cifrado americano encima de la letra.
+
 ## Riffs y Ritmos: cambios al instante · 26/12/2026
 - Riffs: al cambiar de instrumento o de velocidad mientras suena, sigue desde la nota actual con el nuevo sonido.
 - Ritmos: al cambiar de instrumento mientras suena, el ritmo continúa con el instrumento nuevo (antes se paraba).
