@@ -45,17 +45,28 @@ export async function createUniquePublicSongPath(sb: SupabaseClient, artist: str
 
 export interface NewSong { title: string; artist: string; content: string; submittedBy: string; userId: string | null; now?: Date }
 
-/** Publica una canción nueva en public.songs (como saveNewSong, con el mismo reintento sin submitted_by). */
+/** Publica una canción nueva en public.songs (como saveNewSong, con el mismo reintento sin submitted_by).
+ *  Si la dirección ya la usa una canción que no se ve (oculta o en la papelera), prueba con -2, -3… */
 export async function publishSong(sb: SupabaseClient, s: NewSong): Promise<Result<Song>> {
   const path = await createUniquePublicSongPath(sb, s.artist, s.title);
   if (!path.ok) return path;
-  const baseRow = { slug: path.value.slug, artist: s.artist, title: s.title, url: path.value.url, fetched_at: (s.now ?? new Date()).toISOString(), raw_content: normalizeSongContent(s.content) };
+  const base = path.value.slug;
+  const m = base.match(/-(\d+)$/);
+  let n = m ? Number(m[1]) : 1;
   const baseCols = 'id, slug, artist, title, url, fetched_at, raw_content, updated_at';
+  const isTaken = (e: { code?: string; message?: string } | null) => !!e && e.code === '23505' && /url|slug/i.test(e.message ?? '');
   try {
-    let { data, error } = await sb.from('songs').insert({ ...baseRow, submitted_by: s.submittedBy, ...(s.userId ? { submitted_by_id: s.userId } : {}) }).select(baseCols + ', submitted_by').single();
-    if (error && /submitted_by/i.test(`${error.message || ''} ${error.details || ''}`)) {
-      ({ data, error } = await sb.from('songs').insert(baseRow).select(baseCols).single());
-      if (data) (data as unknown as Record<string, unknown>).submitted_by = s.submittedBy;
+    let data: unknown = null; let error: { code?: string; message?: string; details?: string } | null = null;
+    for (let tries = 0; tries < 20; tries++) {
+      const slug = n === 1 ? buildPublicSongPath(s.artist, s.title) : buildPublicSongPath(s.artist, s.title, `-${n}`);
+      const baseRow = { slug, artist: s.artist, title: s.title, url: `https://trasteo.app/cancion/${slug}/`, fetched_at: (s.now ?? new Date()).toISOString(), raw_content: normalizeSongContent(s.content) };
+      ({ data, error } = await sb.from('songs').insert({ ...baseRow, submitted_by: s.submittedBy, ...(s.userId ? { submitted_by_id: s.userId } : {}) }).select(baseCols + ', submitted_by').single());
+      if (error && /submitted_by/i.test(`${error.message || ''} ${error.details || ''}`)) {
+        ({ data, error } = await sb.from('songs').insert(baseRow).select(baseCols).single());
+        if (data) (data as Record<string, unknown>).submitted_by = s.submittedBy;
+      }
+      if (!isTaken(error)) break;
+      n++;
     }
     if (error || !data) return fail(error ?? new Error('Sin respuesta del servidor'));
     const row = data as unknown as SongRow;

@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Subir canción: dirección ocupada por una canción oculta · 26/12/2026
+- Si la dirección de la canción ya la usa una canción oculta (que no se ve en el listado), se usa la siguiente libre (-2, -3…) en vez de fallar con «songs_url_key».
+
 ## Desde foto: recortar la imagen y anotaciones en los acordes · 26/12/2026
 - Antes de leer cada foto aparece una pantalla para recortarla (mover el recuadro o sus esquinas) y quedarse solo con la letra y los acordes; también «Usar toda» o «Cancelar».
 - Las líneas de acordes con anotaciones entre paréntesis («SIm(golpe seco)», «(bis)», «(x2)») ya se reconocen como acordes.
