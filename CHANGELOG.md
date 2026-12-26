@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Riffs y Ritmos: cambios al instante · 26/12/2026
+- Riffs: al cambiar de instrumento o de velocidad mientras suena, sigue desde la nota actual con el nuevo sonido.
+- Ritmos: al cambiar de instrumento mientras suena, el ritmo continúa con el instrumento nuevo (antes se paraba).
+
 ## Editor de canciones: arrastre hasta el final, varias fotos · 26/12/2026
 - Al arrastrar un acorde, si el dedo se queda cerca del borde de arriba o de abajo, la letra sigue desplazándose sola (antes solo se movía si movías el dedo).
 - «Desde foto» permite elegir imágenes de la galería o archivos (no solo la cámara) y varias a la vez: se leen en orden y se juntan.

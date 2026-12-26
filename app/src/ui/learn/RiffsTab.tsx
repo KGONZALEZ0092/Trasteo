@@ -121,11 +121,21 @@ export function RiffsTab() {
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stop(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Velocidad e instrumento «en vivo»: al cambiarlos sonando, el riff sigue desde la nota actual con el nuevo sonido.
+  const live = useRef({ speed, tone, active: -1, playing: false });
+  live.current = { speed, tone, active, playing };
+  const restartAt = useRef(0);
+  const restartLive = (delay: number) => {
+    clearTimeout(restartAt.current);
+    if (!live.current.playing) return;
+    restartAt.current = window.setTimeout(() => { if (live.current.playing) play(Math.max(0, live.current.active)); }, delay);
+  };
   const play = (from = 0) => {
     stop(); stopListen();
     if (!ensureAudio()) return;
-    saveTone(tone);
-    const spb = 60 / (riff.bpm * speed);
+    const { speed: sp, tone: tn } = live.current;
+    saveTone(tn);
+    const spb = 60 / (riff.bpm * sp);
     const start = notes[from]?.at ?? 0;
     const evs = notes.slice(from).flatMap((n) => n.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: Math.max(0.25, n.dur * spb * 1.1), delay: 0.06 + (n.at - start) * spb, velocity: 0.75 })));
     void playStrumEvents(evs);
@@ -169,7 +179,7 @@ export function RiffsTab() {
             <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i>{playing ? tx('Parar') : tx('Escuchar')}
           </button>
           <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>
-          <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); }} tx={tx} />
+          <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); live.current.tone = t; restartLive(0); }} tx={tx} />
         </div>
         <button type="button" id="riff-listen" onClick={() => (listen ? stopListen() : void startListen())} className={`mt-2 w-full py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border ${listen ? 'bg-rose-600 border-rose-600 text-white' : 'bg-sky-600 border-sky-600 text-white hover:bg-sky-500'}`}>
           <i className={`fa-solid ${listen ? 'fa-stop' : 'fa-microphone'}`} aria-hidden="true"></i>{listen ? tx('Dejar de escuchar') : tx('Tocar con mi guitarra')}
@@ -184,7 +194,7 @@ export function RiffsTab() {
             <MicLevelMeter tx={tx} className="mt-1" />
           </div>
         )}
-        <div className="mt-2"><SpeedSlider speed={speed} onChange={setSpeed} tx={tx} /></div>
+        <div className="mt-2"><SpeedSlider speed={speed} onChange={(v) => { setSpeed(v); live.current.speed = v; restartLive(250); }} tx={tx} /></div>
         <div className="flex gap-1.5 mt-2">
           <button type="button" id="riff-prev" disabled={active <= 0 || playing} onClick={() => { const n = Math.max(0, active - 1); setActive(n); const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 }))); }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40"><i className="fa-solid fa-backward-step mr-1" aria-hidden="true"></i>{tx('Nota anterior')}</button>
           <button type="button" id="riff-next" disabled={playing || active >= notes.length - 1} onClick={() => {

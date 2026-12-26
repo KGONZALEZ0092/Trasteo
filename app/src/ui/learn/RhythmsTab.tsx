@@ -39,7 +39,8 @@ export function RhythmsTab() {
   const [cat, setCat] = useState<RhythmCatId>(lastCat);
   // Guitarra con la que suenan los ritmos (se recuerda en este dispositivo).
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
-  const chooseGtr = (t: GuitarTone) => { setGtr(t); saveTone(t); stop(); };
+  // Cambiar de instrumento sonando: sigue el mismo ritmo con el instrumento nuevo.
+  const chooseGtr = (t: GuitarTone) => { setGtr(t); saveTone(t); const p = playing; stop(); if (p) window.setTimeout(() => play(p), 30); };
   const [speed, setSpeedState] = useState<number>(lastTempo);
   const restart = useRef(0);
   const [progs, setProgs] = useState<Record<string, number>>({ ...chosenProg });
