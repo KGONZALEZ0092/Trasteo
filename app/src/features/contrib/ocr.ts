@@ -115,7 +115,8 @@ export async function readChordsFromPhoto(file: File, onHint: (msg: string) => v
 /** Corrige lo que el lector suele confundir en un acorde: «Arn»→Am, «6»→G, «0»/«O»→D, «(»→C, «l»/«|»→I… */
 export function ocrFixChordToken(tok: string): string | null {
   if (importNormalizeChord(tok)) return tok;
-  let t = tok.replace(/[.,;:'"`´]+$/, '').replace(/rn/g, 'm').replace(/^\(\s*$/, 'C').replace(/^[({]/, 'C');
+  // Letra en negrita leída dos veces: «Cc», «CC», «Gg G»… → C, G
+  let t = tok.replace(/[.,;:'"`´]+$/, '').replace(/^([A-Ga-g])\1(?=$|[m7#b\/]|sus|maj|dim|add)/i, (_m, c: string) => c.toUpperCase()).replace(/rn/g, 'm').replace(/^\(\s*$/, 'C').replace(/^[({]/, 'C');
   t = t.replace(/^6/, 'G').replace(/^0/, 'D').replace(/^8/, 'B').replace(/^O(?=$|[m7#b\/])/, 'D');
   t = t.replace(/(?<=^[A-G][#b]?)[Il|1](?=$)/, '7').replace(/(?<=^[A-G][#b]?)rn/, 'm').replace(/(?<=^[A-G][#b]?)M(?=$)/, 'm');
   t = t.replace(/^([A-G])\$/, '$1#').replace(/^([A-G])(?:\u266f)/, '$1#').replace(/^([A-G])(?:\u266d)/, '$1b');

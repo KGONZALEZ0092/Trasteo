@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Desde foto: recorte de todas las fotos y acordes en negrita · 26/12/2026
+- Al subir varias fotos, la pantalla de recorte mostraba siempre la primera imagen; ahora cada foto se ve y se recorta por separado.
+- Los acordes en negrita que el lector lee dos veces («Cc», «CC», «Gg7») se corrigen a C, G7…, así esas líneas de acordes ya no se quedan sin convertir.
+
 ## Desde foto: línea de acordes encima de la letra · 26/12/2026
 - Una línea corta que va encima de la letra y cuyas palabras parecen acordes se trata como línea de acordes: se corrigen confusiones típicas del lector («Arn»→Am, «6»→G, «O»→D, «(»→C, «Bl»→B7) sin mover las columnas.
 
