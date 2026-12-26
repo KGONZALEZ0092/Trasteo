@@ -2380,5 +2380,8 @@
  "Ver más": "もっと見る",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "先に Supabase で 20261231120000_admin_usuarios.sql を実行してください。",
  "Foto": "写真",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存すると、このコンテンツを公開する権利があることを確認したことになります。"
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存すると、このコンテンツを公開する権利があることを確認したことになります。",
+ "Recorta la foto: deja solo la letra y los acordes": "写真をトリミング:歌詞とコードだけを残してください",
+ "Usar toda": "全体を使う",
+ "Recortar y leer": "切り取って読む"
 }

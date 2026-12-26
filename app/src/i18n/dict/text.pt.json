@@ -2380,5 +2380,8 @@
  "Ver más": "Ver mais",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Falta executar no Supabase o ficheiro 20261231120000_admin_usuarios.sql.",
  "Foto": "Foto",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "Ao guardar confirmas que tens direito a publicar este conteúdo."
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "Ao guardar confirmas que tens direito a publicar este conteúdo.",
+ "Recorta la foto: deja solo la letra y los acordes": "Recorta a foto: deixa só a letra e os acordes",
+ "Usar toda": "Usar toda",
+ "Recortar y leer": "Recortar e ler"
 }

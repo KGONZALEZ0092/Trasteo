@@ -2380,5 +2380,8 @@
  "Ver más": "더 보기",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "먼저 Supabase에서 20261231120000_admin_usuarios.sql을 실행하세요.",
  "Foto": "사진",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "저장하면 이 콘텐츠를 게시할 권리가 있음을 확인하는 것입니다."
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "저장하면 이 콘텐츠를 게시할 권리가 있음을 확인하는 것입니다.",
+ "Recorta la foto: deja solo la letra y los acordes": "사진 자르기: 가사와 코드만 남기세요",
+ "Usar toda": "전체 사용",
+ "Recortar y leer": "잘라서 읽기"
 }

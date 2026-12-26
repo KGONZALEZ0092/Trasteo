@@ -2380,5 +2380,8 @@
  "Ver más": "Show more",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Run 20261231120000_admin_usuarios.sql in Supabase first.",
  "Foto": "Photo",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "By saving you confirm you have the right to publish this content."
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "By saving you confirm you have the right to publish this content.",
+ "Recorta la foto: deja solo la letra y los acordes": "Crop the photo: keep only the lyrics and chords",
+ "Usar toda": "Use whole photo",
+ "Recortar y leer": "Crop and read"
 }

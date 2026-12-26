@@ -2380,5 +2380,8 @@
  "Ver más": "Mehr anzeigen",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Führe zuerst 20261231120000_admin_usuarios.sql in Supabase aus.",
  "Foto": "Foto",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "Mit dem Speichern bestätigst du, dass du diese Inhalte veröffentlichen darfst."
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "Mit dem Speichern bestätigst du, dass du diese Inhalte veröffentlichen darfst.",
+ "Recorta la foto: deja solo la letra y los acordes": "Foto zuschneiden: nur Text und Akkorde behalten",
+ "Usar toda": "Ganzes Foto",
+ "Recortar y leer": "Zuschneiden und lesen"
 }
