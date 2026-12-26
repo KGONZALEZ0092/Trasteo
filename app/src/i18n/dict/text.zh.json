@@ -2383,5 +2383,14 @@
  "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存即表示你确认有权发布此内容。",
  "Recorta la foto: deja solo la letra y los acordes": "裁剪照片：只保留歌词和和弦",
  "Usar toda": "使用整张",
- "Recortar y leer": "裁剪并识别"
+ "Recortar y leer": "裁剪并识别",
+ "Comentarios": "评论",
+ "Escribe un comentario: un consejo, un rasgueo que te funcione, una corrección…": "写评论：技巧、适合你的扫弦、更正…",
+ "Publicar": "发布",
+ "Inicia sesión para comentar": "登录后发表评论",
+ "Todavía no hay comentarios. ¡Sé el primero!": "还没有评论，来做第一个吧！",
+ "No se pudo publicar el comentario": "无法发布评论",
+ "Comentario publicado": "评论已发布",
+ "¿Borrar este comentario?": "删除这条评论？",
+ "oculto": "已隐藏"
 }

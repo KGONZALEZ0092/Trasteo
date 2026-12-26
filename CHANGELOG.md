@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Comentarios en las canciones y sin zoom en la app instalada · 26/12/2026
+- Al final de cada canción, sección «Comentarios»: todos pueden leerlos; escribir requiere sesión. Cada usuario borra los suyos; el administrador puede ocultar o borrar cualquiera. Límite de 1000 caracteres y 10 comentarios por hora. Requiere la migración 20261231160000_comentarios_canciones.sql.
+- Instalada como app (PWA) ya no se puede hacer zoom con dos dedos ni con doble toque; en el navegador normal se mantiene.
+
 ## Subir canción: dirección ocupada por una canción oculta · 26/12/2026
 - Si la dirección de la canción ya la usa una canción oculta (que no se ve en el listado), se usa la siguiente libre (-2, -3…) en vez de fallar con «songs_url_key».
 
