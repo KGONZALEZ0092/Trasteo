@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "تعذّر نشر التعليق",
  "Comentario publicado": "تم نشر التعليق",
  "¿Borrar este comentario?": "حذف هذا التعليق؟",
- "oculto": "مخفي"
+ "oculto": "مخفي",
+ "Duración de cada acorde": "مدة كل أكورد",
+ "toca para cambiar": "اضغط للتغيير",
+ "Restablecer": "إعادة ضبط",
+ "tiempos": "نبضات",
+ "comp.": "مازورة",
+ "t": "ن"
 }

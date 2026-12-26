@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "Could not post the comment",
  "Comentario publicado": "Comment posted",
  "¿Borrar este comentario?": "Delete this comment?",
- "oculto": "hidden"
+ "oculto": "hidden",
+ "Duración de cada acorde": "Length of each chord",
+ "toca para cambiar": "tap to change",
+ "Restablecer": "Reset",
+ "tiempos": "beats",
+ "comp.": "bar",
+ "t": "b"
 }

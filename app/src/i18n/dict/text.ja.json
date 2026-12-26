@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "コメントを投稿できませんでした",
  "Comentario publicado": "コメントを投稿しました",
  "¿Borrar este comentario?": "このコメントを削除しますか?",
- "oculto": "非表示"
+ "oculto": "非表示",
+ "Duración de cada acorde": "各コードの長さ",
+ "toca para cambiar": "タップで変更",
+ "Restablecer": "リセット",
+ "tiempos": "拍",
+ "comp.": "小節",
+ "t": "拍"
 }
