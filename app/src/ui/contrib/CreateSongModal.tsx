@@ -232,7 +232,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <button type="button" onClick={convertCurrent} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>{tx('Convertir texto')}</span></button>
           <button type="button" onClick={() => photo.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-camera" aria-hidden="true"></i><span>{tx('Desde foto')}</span></button>
           <input ref={photo} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void fromPhoto(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
-          {cropping && <PhotoCropper file={cropping.file} index={cropping.index} total={cropping.total} tx={tx} onDone={cropping.done} />}
+          {cropping && <PhotoCropper key={cropping.index} file={cropping.file} index={cropping.index} total={cropping.total} tx={tx} onDone={cropping.done} />}
           {undoText !== null && (
             <button type="button" onClick={undo} className="px-2 py-1.5 rounded-lg text-stone-500 hover:text-stone-800 text-[11px] font-bold transition flex items-center gap-1"><i className="fa-solid fa-rotate-left" aria-hidden="true"></i><span>{tx('Deshacer')}</span></button>
           )}
