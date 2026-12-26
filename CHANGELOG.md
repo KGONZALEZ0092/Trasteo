@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Desde foto: capturas en modo oscuro y acordes de color · 26/12/2026
+- Antes de leer la foto, si el fondo es oscuro (capturas de apps en modo oscuro) se invierte a letra negra sobre blanco, se estira el contraste y los acordes de color (naranja, azul…) se conservan.
+
 ## Comentarios en las canciones y sin zoom en la app instalada · 26/12/2026
 - Al final de cada canción, sección «Comentarios»: todos pueden leerlos; escribir requiere sesión. Cada usuario borra los suyos; el administrador puede ocultar o borrar cualquiera. Límite de 1000 caracteres y 10 comentarios por hora. Requiere la migración 20261231160000_comentarios_canciones.sql.
 - Instalada como app (PWA) ya no se puede hacer zoom con dos dedos ni con doble toque; en el navegador normal se mantiene.
