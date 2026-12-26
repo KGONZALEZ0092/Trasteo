@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Desde foto: recortar la imagen y anotaciones en los acordes · 26/12/2026
+- Antes de leer cada foto aparece una pantalla para recortarla (mover el recuadro o sus esquinas) y quedarse solo con la letra y los acordes; también «Usar toda» o «Cancelar».
+- Las líneas de acordes con anotaciones entre paréntesis («SIm(golpe seco)», «(bis)», «(x2)») ya se reconocen como acordes.
+
 ## Desde foto: acordes en cifrado latino en mayúsculas · 26/12/2026
 - El importador reconoce acordes latinos en MAYÚSCULAS (SIm, MIm, LA, RE, FA#, SOL7, LAM, DO/SOL), como los que salen al leer una foto o en muchos cancioneros, y los pasa a cifrado americano encima de la letra.
 

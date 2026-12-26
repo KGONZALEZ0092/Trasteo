@@ -81,6 +81,10 @@ export function importNormalizeChord(tok: string): string | null {
 /** Si TODA la línea son acordes, devuelve cada acorde con su columna; si no, null. */
 function importParseChordLine(line: string | undefined): PlacedChord[] | null {
   if (!line || !line.trim()) return null;
+  // Anotaciones entre paréntesis en una línea de acordes («SIm(golpe seco)», «(bis)», «(x2)»): se cambian por
+  // espacios del mismo largo, así los acordes conservan su columna. Las digitaciones como (320001) o (add9) se quedan.
+  line = line.replace(/\((?=[^)]*[a-záéíóúñ]{3,})(?![^)]*\b(?:add|sus|maj|dim|aug)\d*\))[^)]*\)/gi, (m) => ' '.repeat(m.length));
+  if (!line.trim()) return null;
   const found: PlacedChord[] = [];
   const re = /\S+/g;
   let m: RegExpExecArray | null;

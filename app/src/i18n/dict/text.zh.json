@@ -2380,5 +2380,8 @@
  "Ver más": "查看更多",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "请先在 Supabase 中运行 20261231120000_admin_usuarios.sql。",
  "Foto": "照片",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存即表示你确认有权发布此内容。"
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存即表示你确认有权发布此内容。",
+ "Recorta la foto: deja solo la letra y los acordes": "裁剪照片：只保留歌词和和弦",
+ "Usar toda": "使用整张",
+ "Recortar y leer": "裁剪并识别"
 }

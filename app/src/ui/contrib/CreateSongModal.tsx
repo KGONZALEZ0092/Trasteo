@@ -15,6 +15,7 @@ import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
 import { LegalModal } from '../legal/LegalModal';
 import { ChordDragEditor } from './ChordDragEditor';
+import { PhotoCropper } from './PhotoCropper';
 import { normalizeChordInput } from '../../features/contrib/chordEditor';
 
 /** Acordes entre corchetes que no son acordes válidos (los rótulos de solo letras, como [Estribillo], se respetan). */
@@ -58,6 +59,9 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
   const [termsOpen, setTermsOpen] = useState(false);
   const [mode, setMode] = useState<'text' | 'drag'>('text');
   const photo = useRef<HTMLInputElement>(null);
+  // Recorte de cada foto antes de leerla (se resuelve con la foto recortada, la entera o null si se cancela).
+  const [cropping, setCropping] = useState<{ file: File; index: number; total: number; done(f: File | null): void } | null>(null);
+  const askCrop = (file: File, index: number, total: number) => new Promise<File | null>((res) => setCropping({ file, index, total, done: (f) => { setCropping(null); res(f); } }));
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => { setD(prefill); setAuthor(''); setUndoText(null); setHint(null); }, [prefill]);
@@ -112,6 +116,10 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
   const fromPhoto = async (files: File[]) => {
     if (!files.length) return;
     try {
+      const cropped: File[] = [];
+      for (let i = 0; i < files.length; i++) { const f = await askCrop(files[i]!, i, files.length); if (f) cropped.push(f); }
+      if (!cropped.length) return;
+      files = cropped;
       const parts: string[] = [];
       for (let i = 0; i < files.length; i++) {
         const prefix = files.length > 1 ? `${tx('Foto')} ${i + 1}/${files.length} · ` : '';
@@ -224,6 +232,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <button type="button" onClick={convertCurrent} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>{tx('Convertir texto')}</span></button>
           <button type="button" onClick={() => photo.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-camera" aria-hidden="true"></i><span>{tx('Desde foto')}</span></button>
           <input ref={photo} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void fromPhoto(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
+          {cropping && <PhotoCropper file={cropping.file} index={cropping.index} total={cropping.total} tx={tx} onDone={cropping.done} />}
           {undoText !== null && (
             <button type="button" onClick={undo} className="px-2 py-1.5 rounded-lg text-stone-500 hover:text-stone-800 text-[11px] font-bold transition flex items-center gap-1"><i className="fa-solid fa-rotate-left" aria-hidden="true"></i><span>{tx('Deshacer')}</span></button>
           )}

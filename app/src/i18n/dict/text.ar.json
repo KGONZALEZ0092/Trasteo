@@ -2380,5 +2380,8 @@
  "Ver más": "عرض المزيد",
  "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "نفّذ أولًا الملف 20261231120000_admin_usuarios.sql في Supabase.",
  "Foto": "صورة",
- "Al guardar confirmas que tienes derecho a publicar este contenido.": "بالحفظ تؤكد أن لديك الحق في نشر هذا المحتوى."
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "بالحفظ تؤكد أن لديك الحق في نشر هذا المحتوى.",
+ "Recorta la foto: deja solo la letra y los acordes": "اقتصّ الصورة: أبقِ الكلمات والأكوردات فقط",
+ "Usar toda": "استخدم الصورة كاملة",
+ "Recortar y leer": "اقتصاص وقراءة"
 }
