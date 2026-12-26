@@ -31,6 +31,17 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const songChords = useMemo(() => chords.filter((c, i, a) => c && c !== a[i - 1]), [chords]);
   const rhythm = useMemo(() => rhythmWithSongChords(sug.rhythm, songChords), [sug, songChords]);
   const firstChord = songChords[0] || 'C';
+  // Duración de cada acorde, en TIEMPOS (por defecto, un compás). Se guarda por canción en este dispositivo.
+  const B = sug.rhythm.beats;
+  const durKey = `trasteo_song_durs:${songChords.join('|')}`;
+  const [durs, setDurs] = useState<number[]>([]);
+  useEffect(() => { try { const v = JSON.parse(localStorage.getItem(durKey) || '[]'); setDurs(Array.isArray(v) ? v : []); } catch { setDurs([]); } }, [durKey]);
+  const durOf = (k: number) => durs[k] || B;
+  const durOptions = [...new Set([B, B * 2, ...(B % 2 === 0 ? [B / 2] : []), 1].filter((x) => x >= 1))];
+  const custom = durs.some((d, k) => d && d !== B && k < songChords.length);
+  const saveDurs = (next: number[]) => { setDurs(next); try { if (next.some((d) => d && d !== B)) localStorage.setItem(durKey, JSON.stringify(next)); else localStorage.removeItem(durKey); } catch { /* sin almacenamiento */ } };
+  const cycleDur = (k: number) => { const cur = durOf(k); const nx = durOptions[(durOptions.indexOf(cur) + 1) % durOptions.length] ?? B; const next = songChords.map((_, j) => durOf(j)); next[k] = nx; saveDurs(next); };
+  const timeline = useMemo(() => songChords.flatMap((c, k) => Array.from({ length: durs[k] || B }, () => c)), [songChords, durs, B]);
 
   const token = useRef(0);
   const stop = () => {
@@ -58,7 +69,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     // En bucle (todos los acordes de la canción, una y otra vez) hasta pulsar «Parar» o salir.
     const round = () => {
       if (my !== token.current) return;
-      const demo = rhythmDemo(rhythm, 2, true, { flamenco: usesFlamencoStrum(rhythm) });
+      const demo = rhythmDemo(rhythm, 2, true, { flamenco: usesFlamencoStrum(rhythm), timeline: timeline.length ? timeline : undefined });
       void playStrumEvents(demo.events).then(() => {
         if (my !== token.current) return;
         timers.current = [];
@@ -75,17 +86,35 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     if (playing === 'arp') { stop(); return; }
     stop();
     const arp = sug.arpeggio;
-    const perChord = (2 * arp.steps.length * arp.stepMs) / 1000; // arpeggioSchedule toca el patrón dos veces
+    // Cada acorde dura sus tiempos: un compás = una pasada del patrón (el patrón se repite o se corta).
+    const barSec = (arp.steps.length * arp.stepMs) / 1000;
     const list = songChords.length ? songChords : ['C'];
-    const notes = list.flatMap((c, k) => arpeggioScheduleStrings(arp, c, false, gtr === 'ukulele').map((p) => ({ ...p, delay: p.delay + k * perChord })));
+    let at = 0; const notes: ReturnType<typeof arpeggioScheduleStrings> = [];
+    list.forEach((c, k) => {
+      const len = (songChords.length ? durOf(k) : B) / B * barSec;
+      const one = arpeggioScheduleStrings(arp, c, false, gtr === 'ukulele'); // dos pasadas
+      const span = 2 * barSec;
+      for (let off = 0; off < len - 1e-6; off += span) for (const p of one) if (off + p.delay < len - 1e-6) notes.push({ ...p, delay: at + off + p.delay });
+      at += len;
+    });
+    const total = at;
     const my = token.current;
     setPlaying('arp');
     const round = () => {
       if (my !== token.current) return;
-      void playGuitarNotes(notes, { tone: gtr }).then(() => { if (my === token.current) { timers.current = [window.setTimeout(round, list.length * perChord * 1000)]; } });
+      void playGuitarNotes(notes, { tone: gtr }).then(() => { if (my === token.current) { timers.current = [window.setTimeout(round, total * 1000)]; } });
     };
     round();
   };
+
+  // Si suena, al cambiar una duración se vuelve a empezar con la nueva secuencia.
+  const lastPlay = useRef<null | 'rhythm' | 'arp'>(null);
+  lastPlay.current = playing;
+  const restartRef = useRef<() => void>(() => {});
+  restartRef.current = () => { const p = lastPlay.current; if (!p) return; stop(); window.setTimeout(() => (p === 'rhythm' ? playRhythmRef.current() : playArpRef.current()), 30); };
+  const playRhythmRef = useRef(playRhythm); playRhythmRef.current = playRhythm;
+  const playArpRef = useRef(playArpeggio); playArpRef.current = playArpeggio;
+  useEffect(() => { restartRef.current(); }, [timeline.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openRhythm = () => { stop(); focusRhythm(sug.rhythm.id); openView('aprende-rhythms'); };
   const openArpeggio = () => { stop(); focusArpeggio(sug.arpeggio.id, firstChord); openView('diccionario'); };
@@ -109,6 +138,21 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
       )}
       {!collapsed && (
         <div className="grid gap-2 lg:grid-cols-1 sm:grid-cols-2">
+          {songChords.length > 0 && (
+            <div id="song-chord-durs" className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0 sm:col-span-2 lg:col-span-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Duración de cada acorde')} <span className="normal-case font-normal tracking-normal">· {tx('toca para cambiar')}</span></div>
+                {custom && <button type="button" onClick={() => saveDurs([])} className="text-[10px] font-bold text-amber-800 shrink-0">{tx('Restablecer')}</button>}
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1 max-h-24 overflow-y-auto">
+                {songChords.map((c, k) => { const d = durOf(k); return (
+                  <button key={k} type="button" data-dur-chip={k} onClick={() => cycleDur(k)} title={`${d} ${tx('tiempos')}`}
+                    className={`px-1.5 py-0.5 rounded-md border text-[11px] font-mono font-bold ${d === B ? 'border-[#E6DEC8] bg-stone-50 text-stone-800' : 'border-amber-500 bg-amber-100 text-amber-900'}`}>
+                    {show(c)}<span className="ml-1 text-[9px] font-sans text-stone-500">{d === B * 2 ? `2 ${tx('comp.')}` : d === B ? `1 ${tx('comp.')}` : `${d}${tx('t')}`}</span>
+                  </button>); })}
+              </div>
+            </div>
+          )}
           <div className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0">
             <div className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Ritmo')}</div>
             <div className="text-[12px] font-extrabold text-stone-900 leading-tight">{tx(sug.rhythm.name)}</div>

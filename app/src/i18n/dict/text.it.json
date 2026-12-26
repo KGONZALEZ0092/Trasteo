@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "Impossibile pubblicare il commento",
  "Comentario publicado": "Commento pubblicato",
  "¿Borrar este comentario?": "Eliminare questo commento?",
- "oculto": "nascosto"
+ "oculto": "nascosto",
+ "Duración de cada acorde": "Durata di ogni accordo",
+ "toca para cambiar": "tocca per cambiare",
+ "Restablecer": "Ripristina",
+ "tiempos": "tempi",
+ "comp.": "batt.",
+ "t": "t"
 }

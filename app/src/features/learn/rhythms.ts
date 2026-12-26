@@ -165,7 +165,7 @@ export function humanizeStep(ev: RhythmEvent[], o: { rand: () => number; onBeat:
     : { ...e, delay: Math.max(0, e.delay + j * 0.5), velocity: e.velocity * (0.92 + o.rand() * 0.16) });
 }
 
-export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean; strums?: string[]; human?: boolean } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
+export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { tempo?: number; bars?: string[]; flamenco?: boolean; strums?: string[]; human?: boolean; timeline?: string[] } = {}): { events: RhythmEvent[]; steps: RhythmStep[]; stepSec: number; end: number } {
   const stepSec = 60 / (r.bpm * (opts.tempo ?? 1)) / r.sub;
   const cycle = r.beats * r.sub;
   const bars = opts.bars?.length ? opts.bars : r.bars;
@@ -173,6 +173,10 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
   const mixN = opts.strums?.length ?? 0;
   let nCycles = bars ? Math.max(cycles, bars.length) : cycles;
   if (mixN > 1) nCycles = Math.max(nCycles, mixN);
+  // timeline (v3): un acorde por TIEMPO de toda la canción (así un acorde puede durar medio compás o dos).
+  // Se tocan los compases justos para que la vuelta acabe al final de la secuencia (máximo 64).
+  const tl = opts.timeline?.length ? opts.timeline : null;
+  if (tl) { let n = 1; while ((n * r.beats) % tl.length !== 0 && n < 64) n++; nCycles = Math.max(cycles, n); }
   const events: RhythmEvent[] = [], steps: RhythmStep[] = [];
   const drum = (d: DrumKind, delay: number, velocity: number) => events.push({ kind: 'drum', drum: d, delay, velocity });
   const human = withStrings && opts.human !== false;
@@ -188,7 +192,7 @@ export function rhythmDemo(r: Rhythm, cycles = 2, withStrings = false, opts: { t
     } else if (r.cat === 'flamenco') { if (acc) drum('snare', when, 0.16); else if (r.beats === 12 || i % r.sub === 0) drum('hihat', when, 0.04); }
     else if (i % r.sub === 0) drum(i === 0 ? 'snare' : 'hihat', when, i === 0 ? 0.06 : 0.04);
     if (ch && ch !== '-') {
-      const chord = rhythmChordAt(r, c, i, opts.bars);
+      const chord = tl ? tl[(c * r.beats + Math.floor(i / r.sub)) % tl.length]! : rhythmChordAt(r, c, i, opts.bars);
       const plain = !(opts.flamenco && withStrings) && !(withStrings && (usesFunkStrum(r) || usesSkankStrum(r) || usesJazzComp(r)));
       const add = (ev: RhythmEvent[]) => events.push(...(human ? humanizeStep(ev, { rand, onBeat: i % r.sub === 0, downbeat: i === 0, accent: acc, light: plain && (ch === 'D' || ch === 'd') && i % r.sub !== 0 }) : ev));
       add((opts.flamenco && withStrings ? flamencoStrumAt(chord, ch, when, acc, stepSec, r.beats === 12)

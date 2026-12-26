@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "无法发布评论",
  "Comentario publicado": "评论已发布",
  "¿Borrar este comentario?": "删除这条评论？",
- "oculto": "已隐藏"
+ "oculto": "已隐藏",
+ "Duración de cada acorde": "每个和弦的时长",
+ "toca para cambiar": "点按更改",
+ "Restablecer": "重置",
+ "tiempos": "拍",
+ "comp.": "小节",
+ "t": "拍"
 }

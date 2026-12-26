@@ -2392,5 +2392,11 @@
  "No se pudo publicar el comentario": "Kommentar konnte nicht veröffentlicht werden",
  "Comentario publicado": "Kommentar veröffentlicht",
  "¿Borrar este comentario?": "Diesen Kommentar löschen?",
- "oculto": "ausgeblendet"
+ "oculto": "ausgeblendet",
+ "Duración de cada acorde": "Dauer jedes Akkords",
+ "toca para cambiar": "zum Ändern tippen",
+ "Restablecer": "Zurücksetzen",
+ "tiempos": "Schläge",
+ "comp.": "Takt",
+ "t": "S"
 }

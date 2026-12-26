@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Cómo tocarla: duración de cada acorde · 26/12/2026
+- Nueva fila «Duración de cada acorde»: cada acorde de la canción se toca para cambiar lo que dura (1 compás → 2 compases → medio compás → 1 tiempo). El ritmo y el arpegio siguen esas duraciones; «Restablecer» vuelve a un compás por acorde. Se guarda por canción en el dispositivo.
+- El arpegio pasa a tocar un compás por acorde por defecto, igual que el ritmo (antes eran dos).
+
 ## Desde foto: recorte de todas las fotos y acordes en negrita · 26/12/2026
 - Al subir varias fotos, la pantalla de recorte mostraba siempre la primera imagen; ahora cada foto se ve y se recorta por separado.
 - Los acordes en negrita que el lector lee dos veces («Cc», «CC», «Gg7») se corrigen a C, G7…, así esas líneas de acordes ya no se quedan sin convertir.
