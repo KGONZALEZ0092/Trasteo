@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Arreglo al subir canciones · 26/12/2026
+- Migración `20261231140000_arreglar_check_song_submission.sql`: el disparador de comprobación de envíos leía `new.content` y la tabla de canciones usa `raw_content` («record "new" has no field "content"»). Se conservan todas sus comprobaciones.
+
 ## Compatibilidad con iPad y iPhone antiguos · 26/12/2026
 - La app se compila para Safari 12 y navegadores de 2018 en adelante (antes solo para navegadores recientes, y en iPads antiguos se quedaba la pantalla en blanco).
 - Pequeños parches en `index.html` para funciones que faltan en iOS 12 (`matchAll`, `Object.fromEntries`, `globalThis`, `queueMicrotask`) y alternativa al `ResizeObserver` del afinador.
