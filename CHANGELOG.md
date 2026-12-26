@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Desde foto: línea de acordes encima de la letra · 26/12/2026
+- Una línea corta que va encima de la letra y cuyas palabras parecen acordes se trata como línea de acordes: se corrigen confusiones típicas del lector («Arn»→Am, «6»→G, «O»→D, «(»→C, «Bl»→B7) sin mover las columnas.
+
 ## Desde foto: capturas en modo oscuro y acordes de color · 26/12/2026
 - Antes de leer la foto, si el fondo es oscuro (capturas de apps en modo oscuro) se invierte a letra negra sobre blanco, se estira el contraste y los acordes de color (naranja, azul…) se conservan.
 

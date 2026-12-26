@@ -36,3 +36,11 @@ describe('cifrado latino en mayúsculas (fotos y cancioneros)', () => {
     expect(convertChordsOverLyrics('La casa\nde mi abuela').converted).toBe(0);
   });
 });
+
+import { ocrFixChordLines } from '../src/features/contrib/ocr';
+describe('foto: línea de acordes encima de la letra', () => {
+  it('corrige confusiones del lector solo en las líneas de acordes', () => {
+    const t = ['(      6          Arn  F', '  Camino por la orilla del mar', 'La casa de mi abuela es grande'].join('\n');
+    expect(ocrFixChordLines(t).split('\n')).toEqual(['C      G          Am   F', '  Camino por la orilla del mar', 'La casa de mi abuela es grande']);
+  });
+});
