@@ -108,10 +108,17 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
     toast(t('importDone'));
   };
 
-  const fromPhoto = async (file: File | undefined) => {
-    if (!file) return;
+  // Una o varias fotos (por ejemplo, una canción en varias páginas): se leen en orden y se juntan.
+  const fromPhoto = async (files: File[]) => {
+    if (!files.length) return;
     try {
-      const text = await readChordsFromPhoto(file, setHint);
+      const parts: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const prefix = files.length > 1 ? `${tx('Foto')} ${i + 1}/${files.length} · ` : '';
+        const t = await readChordsFromPhoto(files[i]!, (h) => setHint(prefix + h));
+        if (t.trim()) parts.push(t.trim());
+      }
+      const text = parts.join('\n\n');
       if (!text.trim()) { setHint(tx('No he encontrado texto en la foto. Prueba con más luz y la hoja recta.')); return; }
       applyImported(text, d.content);
       setHint(tx('Revisa el resultado: la lectura de fotos puede confundir alguna letra o acorde.'));
@@ -216,7 +223,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <button type="button" onClick={() => void pasteAndConvert()} className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-paste" aria-hidden="true"></i><span>{tx('Pegar y convertir')}</span></button>
           <button type="button" onClick={convertCurrent} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>{tx('Convertir texto')}</span></button>
           <button type="button" onClick={() => photo.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-camera" aria-hidden="true"></i><span>{tx('Desde foto')}</span></button>
-          <input ref={photo} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void fromPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={photo} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void fromPhoto(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
           {undoText !== null && (
             <button type="button" onClick={undo} className="px-2 py-1.5 rounded-lg text-stone-500 hover:text-stone-800 text-[11px] font-bold transition flex items-center gap-1"><i className="fa-solid fa-rotate-left" aria-hidden="true"></i><span>{tx('Deshacer')}</span></button>
           )}
@@ -235,7 +242,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <span>{tx('Guardar canción')}</span>
         </button>
         <p id="new-song-rights" className="text-[10px] text-stone-500 leading-snug text-center">
-          {tx('Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).')}{' '}
+          {tx('Al guardar confirmas que tienes derecho a publicar este contenido.')}{' '}
           <button type="button" onClick={() => setTermsOpen(true)} className="underline font-bold text-stone-600">{tx('Condiciones de uso')}</button>
         </p>
       </form>

@@ -1960,7 +1960,6 @@
  "No se pudo completar": "Could not complete",
  "Buscar": "Search",
  "Error": "Error",
- "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "By saving you confirm you have the right to publish this content (it is yours, in the public domain or you have permission).",
  "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Offline: you are viewing your favorites saved on this device",
  "Estadísticas": "Statistics",
  "Visitas por día": "Visits per day",
@@ -2379,5 +2378,7 @@
  "Confirmado": "Confirmed",
  "Sin confirmar": "Unconfirmed",
  "Ver más": "Show more",
- "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Run 20261231120000_admin_usuarios.sql in Supabase first."
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Run 20261231120000_admin_usuarios.sql in Supabase first.",
+ "Foto": "Photo",
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "By saving you confirm you have the right to publish this content."
 }

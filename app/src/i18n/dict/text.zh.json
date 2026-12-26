@@ -1960,7 +1960,6 @@
  "No se pudo completar": "无法完成",
  "Buscar": "搜索",
  "Error": "错误",
- "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "保存即表示你确认有权发布此内容（为你本人创作、属于公有领域或已获许可）。",
  "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "离线：正在查看此设备上保存的收藏",
  "Estadísticas": "统计",
  "Visitas por día": "每日访问",
@@ -2379,5 +2378,7 @@
  "Confirmado": "已确认",
  "Sin confirmar": "未确认",
  "Ver más": "查看更多",
- "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "请先在 Supabase 中运行 20261231120000_admin_usuarios.sql。"
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "请先在 Supabase 中运行 20261231120000_admin_usuarios.sql。",
+ "Foto": "照片",
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存即表示你确认有权发布此内容。"
 }

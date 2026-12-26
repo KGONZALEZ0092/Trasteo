@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Editor de canciones: arrastre hasta el final, varias fotos · 26/12/2026
+- Al arrastrar un acorde, si el dedo se queda cerca del borde de arriba o de abajo, la letra sigue desplazándose sola (antes solo se movía si movías el dedo).
+- «Desde foto» permite elegir imágenes de la galería o archivos (no solo la cámara) y varias a la vez: se leen en orden y se juntan.
+- Aviso al guardar más corto: «Al guardar confirmas que tienes derecho a publicar este contenido».
+
 ## Arreglo al subir canciones · 26/12/2026
 - Migración `20261231140000_arreglar_check_song_submission.sql`: el disparador de comprobación de envíos leía `new.content` y la tabla de canciones usa `raw_content` («record "new" has no field "content"»). Se conservan todas sus comprobaciones.
 

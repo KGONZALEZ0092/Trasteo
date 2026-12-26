@@ -1960,7 +1960,6 @@
  "No se pudo completar": "Impossible de terminer",
  "Buscar": "Rechercher",
  "Error": "Erreur",
- "Al guardar confirmas que tienes derecho a publicar este contenido (es tuyo, es de dominio público o tienes permiso).": "En enregistrant, tu confirmes avoir le droit de publier ce contenu (il est à toi, dans le domaine public ou tu as l’autorisation).",
  "Sin conexión: estás viendo tus favoritas guardadas en este dispositivo": "Hors ligne : tu vois tes favoris enregistrés sur cet appareil",
  "Estadísticas": "Statistiques",
  "Visitas por día": "Visites par jour",
@@ -2379,5 +2378,7 @@
  "Confirmado": "Confirmé",
  "Sin confirmar": "Non confirmé",
  "Ver más": "Voir plus",
- "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Exécutez d’abord 20261231120000_admin_usuarios.sql dans Supabase."
+ "Falta ejecutar en Supabase el archivo 20261231120000_admin_usuarios.sql.": "Exécutez d’abord 20261231120000_admin_usuarios.sql dans Supabase.",
+ "Foto": "Photo",
+ "Al guardar confirmas que tienes derecho a publicar este contenido.": "En enregistrant, vous confirmez avoir le droit de publier ce contenu."
 }

@@ -69,10 +69,6 @@ export function ChordDragEditor({ value, onChange }: { value: string; onChange(v
       const nd = { ...d, x: e.clientX, y: e.clientY, moved };
       dragRef.current = nd; setDrag(nd);
       setHoverLi(moved ? laneUnder(e.clientX, e.clientY)?.li ?? null : null);
-      const sc = scroller.current;
-      if (moved && sc) { const r = sc.getBoundingClientRect(); const edge = 48;
-        if (e.clientY < r.top + edge) sc.scrollTop -= Math.ceil((r.top + edge - e.clientY) / 4);
-        else if (e.clientY > r.bottom - edge) sc.scrollTop += Math.ceil((e.clientY - (r.bottom - edge)) / 4); }
       e.preventDefault();
     };
     const up = (e: PointerEvent) => {
@@ -91,10 +87,32 @@ export function ChordDragEditor({ value, onChange }: { value: string; onChange(v
         commit(removeChord(lines, d.from.li, d.from.ci)); // arrastrado fuera: se quita
       }
     };
+    // Desplazamiento automático mientras se arrastra: si el dedo se queda cerca del borde de arriba o de abajo
+    // (de la zona visible de la letra), la letra sigue moviéndose aunque el dedo esté quieto.
+    let raf = 0;
+    const tick = () => {
+      const d = dragRef.current; const sc = scroller.current;
+      if (d && d.moved && sc) {
+        const r = sc.getBoundingClientRect();
+        const top = Math.max(r.top, 0), bottom = Math.min(r.bottom, window.innerHeight);
+        const edge = Math.min(90, (bottom - top) / 4);
+        let dy = 0;
+        if (d.y < top + edge) dy = -Math.ceil((top + edge - d.y) / 5);
+        else if (d.y > bottom - edge) dy = Math.ceil((d.y - (bottom - edge)) / 5);
+        if (dy) {
+          const before = sc.scrollTop; sc.scrollTop += dy;
+          // Si la letra ya no puede moverse más, se mueve la ventana que la contiene.
+          if (sc.scrollTop === before) { const outer = sc.closest('.overflow-y-auto:not(#chord-drag-scroll)') as HTMLElement | null; if (outer) outer.scrollTop += dy; }
+          setHoverLi(laneUnder(d.x, d.y)?.li ?? null);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
-    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
   }, [drag !== null, lines]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finishEdit = (ed: Editing | null = editing) => {
