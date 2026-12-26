@@ -64,6 +64,17 @@ export function importNormalizeChord(tok: string): string | null {
     const bass = m[4] ? '/' + IMPORT_LATIN_MAP[m[4]] + (m[5] ?? '') : '';
     return IMPORT_LATIN_MAP[m[1]!] + (m[2] ?? '') + (m[3] ?? '') + bass;
   }
+  // Cifrado latino en MAYÚSCULAS (habitual en cancioneros y en lo que lee una foto): SIm, MIm, LA, RE, FA#, SOL7, LAM (= La menor).
+  const u = raw.match(/^(DO|RE|MI|FA|SOL|LA|SI)([#b]?)(.*?)(?:\/(DO|RE|MI|FA|SOL|LA|SI)([#b]?))?$/);
+  if (u) {
+    let suffix = u[3] ?? '';
+    if (/^M(?!aj|AJ)/.test(suffix)) suffix = 'm' + suffix.slice(1); // en mayúsculas, «M» suele ser menor
+    suffix = suffix.replace(/^MAJ/, 'maj').replace(/^DIM/, 'dim').replace(/^AUG/, 'aug').replace(/^SUS/, 'sus').replace(/^ADD/, 'add');
+    const root = IMPORT_LATIN_MAP[u[1]![0] + u[1]!.slice(1).toLowerCase()]!;
+    const bass = u[4] ? '/' + IMPORT_LATIN_MAP[u[4][0] + u[4].slice(1).toLowerCase()] + (u[5] ?? '') : '';
+    const out = root + (u[2] ?? '') + suffix + bass;
+    if (IMPORT_CHORD_RE.test(out)) return out;
+  }
   return null;
 }
 
@@ -77,15 +88,17 @@ function importParseChordLine(line: string | undefined): PlacedChord[] | null {
     const tok = m[0];
     const chord = importNormalizeChord(tok);
     if (chord) {
-      found.push({ chord, col: m.index + (tok.length - tok.replace(/^[|:(]+/, '').length), latin: !IMPORT_CHORD_RE.test(importCleanToken(tok)) });
+      const plain = importCleanToken(tok);
+      found.push({ chord, col: m.index + (tok.length - tok.replace(/^[|:(]+/, '').length), latin: !IMPORT_CHORD_RE.test(plain), upper: plain.length > 1 && plain === plain.toUpperCase() });
     } else if (!IMPORT_FILLER_RE.test(tok)) {
       return null;
     }
   }
   if (!found.length) return null;
-  // Do/Re/Mi/La/Si sueltos son palabras muy comunes en español: se exigen ≥2 acordes o una cualidad (Lam, Sol7...).
+  // Do/Re/Mi/La/Si sueltos son palabras muy comunes en español: se exigen ≥2 acordes, una cualidad (Lam, Sol7...)
+  // o que esté en MAYÚSCULAS (LA, RE: así se escriben los acordes en los cancioneros).
   const allLatin = found.every((f) => f.latin);
-  if (allLatin && found.length === 1 && !/[a-z0-9#°ø+\-]/.test(found[0]!.chord.slice(1))) return null;
+  if (allLatin && found.length === 1 && !found[0]!.upper && !/[a-z0-9#°ø+\-]/.test(found[0]!.chord.slice(1))) return null;
   return found;
 }
 

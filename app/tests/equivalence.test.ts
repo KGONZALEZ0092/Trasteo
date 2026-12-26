@@ -80,7 +80,9 @@ describe('equivalencia con index.html · formato de canciones', () => {
     for (const s of SONGS) expect(M.rawContentToBracketed(s), s).toBe(call(L.rawContentToBracketed, s));
   });
   it('convertChordsOverLyrics e importDetectKey', () => {
-    for (const s of SONGS) {
+    // Mejora deliberada sobre la app antigua: el cifrado latino en MAYÚSCULAS (LAM, SOL, FA…) ahora se convierte
+    // (ver «cifrado latino en mayúsculas» en catalog.test.ts), así que esas canciones ya no se comparan aquí.
+    for (const s of SONGS.filter((x) => !/^(?:\s*(?:DO|RE|MI|FA|SOL|LA|SI)[#b]?\S*)+\s*$/m.test(x))) {
       const r = M.convertChordsOverLyrics(s);
       expect(r, s).toEqual(call(L.convertChordsOverLyrics, s));
       expect(M.importDetectKey(r.chords)).toBe(call(L.importDetectKey, r.chords));
