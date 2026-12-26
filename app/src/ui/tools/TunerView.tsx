@@ -79,7 +79,7 @@ export function TunerView({ onBack }: { onBack(): void }) {
     hist.current.unshift(cur.current); if (hist.current.length > max) hist.current.length = max;
     drawGraph();
   }, [drawGraph]);
-  useEffect(() => { drawGraph(); const ro = new ResizeObserver(drawGraph); if (graph.current) ro.observe(graph.current); return () => ro.disconnect(); }, [drawGraph]);
+  useEffect(() => { drawGraph(); if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', drawGraph); return () => window.removeEventListener('resize', drawGraph); } const ro = new ResizeObserver(drawGraph); if (graph.current) ro.observe(graph.current); return () => ro.disconnect(); }, [drawGraph]);
 
   const setNeedle = useCallback((cents: number, inTune: boolean, active = true) => {
     const c = Math.max(-50, Math.min(50, Number(cents) || 0));

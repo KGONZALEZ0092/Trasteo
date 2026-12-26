@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Compatibilidad con iPad y iPhone antiguos · 26/12/2026
+- La app se compila para Safari 12 y navegadores de 2018 en adelante (antes solo para navegadores recientes, y en iPads antiguos se quedaba la pantalla en blanco).
+- Pequeños parches en `index.html` para funciones que faltan en iOS 12 (`matchAll`, `Object.fromEntries`, `globalThis`, `queueMicrotask`) y alternativa al `ResizeObserver` del afinador.
+
 ## La racha diaria solo cuenta con sesión iniciada · 26/12/2026
 - Sin cuenta ya no aparece «🔥 Racha de 1 día» al entrar, igual que la rutina y el reto semanal.
 
