@@ -1,5 +1,5 @@
 // Registra la racha diaria al abrir la v3 (y al volver a ella otro día), como la app actual:
-// sin sesión al arrancar; con sesión, tras iniciarla.
+// solo con la sesión iniciada (sin cuenta no hay racha ni aviso, igual que la rutina y el reto semanal).
 import { useEffect, useRef } from 'react';
 import { getSupabase } from '../../data/supabase';
 import { useOptionalAuth } from '../../state/auth';
@@ -14,12 +14,12 @@ export function useDailyCheckin(): void {
   const userId = user === undefined ? undefined : user?.id ?? null;
 
   useEffect(() => {
-    if (userId === undefined) return; // aún se comprueba la sesión
+    if (!userId) return; // aún se comprueba la sesión, o no hay sesión: sin racha
     const run = async () => {
       if (busy.current) return;
       busy.current = true;
       try {
-        const r = await dailyCheckin(store, userId ? getSupabase() : null, userId);
+        const r = await dailyCheckin(store, getSupabase(), userId);
         if (r) {
           // Como welcomePopupStreak: si se está dando la bienvenida, la racha va en ella; si no, aviso a los 1,8 s.
           const text = streakMessage(r);

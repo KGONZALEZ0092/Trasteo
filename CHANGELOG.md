@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## La racha diaria solo cuenta con sesión iniciada · 26/12/2026
+- Sin cuenta ya no aparece «🔥 Racha de 1 día» al entrar, igual que la rutina y el reto semanal.
+
 ## Panel de admin: pestaña Usuarios · ajustes en la cuenta · 26/12/2026
 - Nueva pestaña «Usuarios» en el Panel de administración: total de cuentas, confirmadas, altas de hoy/7/30 días, activos y lista de los últimos registros con el correo enmascarado (migración `20261231120000_admin_usuarios.sql`).
 - Ya no sale en cada inicio «No se pudieron guardar tus ajustes en tu cuenta»: faltaba la columna `profiles.preferences`. La migración `20261231130000_perfil_preferencias.sql` la añade y limita cada perfil a su dueño; mientras no se ejecute, los ajustes se quedan en el dispositivo sin avisar.
