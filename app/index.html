@@ -29,6 +29,19 @@
 </head>
 <body class="bg-[#F7F4EE] text-stone-900 min-h-screen flex justify-center">
     <div id="root" class="w-full"></div>
+    <script>
+      // Navegadores antiguos (iPad/iPhone con iOS 12): pequeñas piezas que les faltan.
+      (function () {
+        if (typeof globalThis === 'undefined') window.globalThis = window;
+        if (!Object.fromEntries) Object.fromEntries = function (it) { var o = {}; Array.from(it).forEach(function (kv) { o[kv[0]] = kv[1]; }); return o; };
+        if (!window.queueMicrotask) window.queueMicrotask = function (f) { Promise.resolve().then(f); };
+        if (!String.prototype.matchAll) String.prototype.matchAll = function (re) {
+          var r = new RegExp(re, re.flags.indexOf('g') < 0 ? re.flags + 'g' : re.flags), s = String(this), out = [], m;
+          while ((m = r.exec(s)) !== null) { out.push(m); if (m[0] === '') r.lastIndex++; }
+          return out[Symbol.iterator]();
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
