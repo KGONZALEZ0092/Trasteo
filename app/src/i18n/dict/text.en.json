@@ -2383,5 +2383,14 @@
  "Al guardar confirmas que tienes derecho a publicar este contenido.": "By saving you confirm you have the right to publish this content.",
  "Recorta la foto: deja solo la letra y los acordes": "Crop the photo: keep only the lyrics and chords",
  "Usar toda": "Use whole photo",
- "Recortar y leer": "Crop and read"
+ "Recortar y leer": "Crop and read",
+ "Comentarios": "Comments",
+ "Escribe un comentario: un consejo, un rasgueo que te funcione, una corrección…": "Write a comment: a tip, a strum that works for you, a correction…",
+ "Publicar": "Post",
+ "Inicia sesión para comentar": "Sign in to comment",
+ "Todavía no hay comentarios. ¡Sé el primero!": "No comments yet. Be the first!",
+ "No se pudo publicar el comentario": "Could not post the comment",
+ "Comentario publicado": "Comment posted",
+ "¿Borrar este comentario?": "Delete this comment?",
+ "oculto": "hidden"
 }

@@ -30,6 +30,17 @@
 <body class="bg-[#F7F4EE] text-stone-900 min-h-screen flex justify-center">
     <div id="root" class="w-full"></div>
     <script>
+      // Instalada como app (PWA): sin zoom con dos dedos ni con doble toque, como una app nativa. En el navegador
+      // normal se deja el zoom (accesibilidad).
+      (function () {
+        var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        if (!standalone) return;
+        document.documentElement.classList.add('pwa-standalone');
+        var vp = document.querySelector('meta[name=viewport]');
+        if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+        document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      })();
       // Navegadores antiguos (iPad/iPhone con iOS 12): pequeñas piezas que les faltan.
       (function () {
         if (typeof globalThis === 'undefined') window.globalThis = window;

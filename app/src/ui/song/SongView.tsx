@@ -34,6 +34,7 @@ import { ChordDiagram } from '../chords/ChordDiagram';
 import { ChordModal } from '../chords/ChordModal';
 import { setPlayingSong } from '../../features/games/songContext';
 import { SongAdminActions } from '../admin/SongAdminActions';
+import { SongComments } from './SongComments';
 
 const INSTRUMENTS: { value: Instrument; es: string }[] = [
   { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
@@ -51,8 +52,8 @@ function youtubeSearchUrl(song: Song): string {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${song.artist || ''} acordes guitarra tutorial`)}`;
 }
 
-export function SongView({ song, onBack, initialTranspose = 0, initialVersionId, gig = null, onAddToSetlist, onNewVersion, fullscreen, setFullscreen }: {
-  song: Song; onBack(): void; initialTranspose?: number; gig?: GigInfo | null; onAddToSetlist(song: Song): void;
+export function SongView({ song, onBack, initialTranspose = 0, initialVersionId, gig = null, onAddToSetlist, onNewVersion, fullscreen, setFullscreen, onOpenAccount }: {
+  song: Song; onOpenAccount?(): void; onBack(): void; initialTranspose?: number; gig?: GigInfo | null; onAddToSetlist(song: Song): void;
   /** Versión que se abre (p. ej. la recién publicada); si no, la más votada. */
   initialVersionId?: string;
   /** «+ Versión»: abre el editor con la versión activa (addNewSongVersion). */
@@ -527,6 +528,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               <button type="button" onClick={() => setReporting(true)} className="text-stone-400 hover:text-rose-600"><i className="fa-regular fa-flag mr-1" aria-hidden="true"></i>{tx('Denunciar')}</button>
             )}
           </div>
+          {!song.isDemo && !gig && <div className="print:hidden"><SongComments songId={String(song.id)} onOpenAccount={onOpenAccount} /></div>}
         </main>
       </div>
       {fullscreen && createPortal(

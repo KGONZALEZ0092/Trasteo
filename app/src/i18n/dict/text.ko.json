@@ -2383,5 +2383,14 @@
  "Al guardar confirmas que tienes derecho a publicar este contenido.": "저장하면 이 콘텐츠를 게시할 권리가 있음을 확인하는 것입니다.",
  "Recorta la foto: deja solo la letra y los acordes": "사진 자르기: 가사와 코드만 남기세요",
  "Usar toda": "전체 사용",
- "Recortar y leer": "잘라서 읽기"
+ "Recortar y leer": "잘라서 읽기",
+ "Comentarios": "댓글",
+ "Escribe un comentario: un consejo, un rasgueo que te funcione, una corrección…": "댓글 쓰기: 팁, 잘 맞는 스트로크, 수정 사항…",
+ "Publicar": "게시",
+ "Inicia sesión para comentar": "댓글을 쓰려면 로그인하세요",
+ "Todavía no hay comentarios. ¡Sé el primero!": "아직 댓글이 없어요. 첫 댓글을 남겨 보세요!",
+ "No se pudo publicar el comentario": "댓글을 게시할 수 없어요",
+ "Comentario publicado": "댓글을 게시했어요",
+ "¿Borrar este comentario?": "이 댓글을 삭제할까요?",
+ "oculto": "숨김"
 }

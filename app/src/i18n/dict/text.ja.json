@@ -2383,5 +2383,14 @@
  "Al guardar confirmas que tienes derecho a publicar este contenido.": "保存すると、このコンテンツを公開する権利があることを確認したことになります。",
  "Recorta la foto: deja solo la letra y los acordes": "写真をトリミング:歌詞とコードだけを残してください",
  "Usar toda": "全体を使う",
- "Recortar y leer": "切り取って読む"
+ "Recortar y leer": "切り取って読む",
+ "Comentarios": "コメント",
+ "Escribe un comentario: un consejo, un rasgueo que te funcione, una corrección…": "コメントを書く:コツ、うまくいくストローク、修正など…",
+ "Publicar": "投稿",
+ "Inicia sesión para comentar": "コメントするにはログイン",
+ "Todavía no hay comentarios. ¡Sé el primero!": "まだコメントはありません。最初の一人になろう!",
+ "No se pudo publicar el comentario": "コメントを投稿できませんでした",
+ "Comentario publicado": "コメントを投稿しました",
+ "¿Borrar este comentario?": "このコメントを削除しますか?",
+ "oculto": "非表示"
 }
