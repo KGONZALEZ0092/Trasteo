@@ -33,6 +33,7 @@ import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
 import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/CreateSongModal';
 import { RequestsModal } from './ui/contrib/RequestsModal';
 import { WeekModal } from './ui/profile/WeekModal';
+import { LegalModal } from './ui/legal/LegalModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
 import { useUsageMinutes } from './features/progress/usageMinutes';
@@ -139,6 +140,13 @@ function Shell() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [ctx, setCtx] = useState<{ setlistId: string; gig: boolean } | null>(null);
   const bootVista = useRef(new URLSearchParams(window.location.search).get('vista')).current;
+  // Páginas públicas de la política de privacidad y las condiciones (trasteo.app/privacidad/ y /condiciones/):
+  // abren la app con esa parte del aviso legal a la vista. También ?vista=privacidad|condiciones|aviso-legal.
+  const [legalBoot, setLegalBoot] = useState<null | 'privacidad' | 'condiciones' | 'aviso'>(() => {
+    const p = window.location.pathname.replace(/\/+$/, '').split('/').pop() || '';
+    const v = ['privacidad', 'condiciones', 'aviso-legal'].includes(p) ? p : bootVista;
+    return v === 'privacidad' ? 'privacidad' : v === 'condiciones' ? 'condiciones' : v === 'aviso-legal' ? 'aviso' : null;
+  });
   const [settingsOpen, setSettingsOpen] = useState(bootVista === 'ajustes');
   const [accountOpen, setAccountOpen] = useState(bootVista === 'cuenta');
   const [proReason, setProReason] = useState<string | null>(null);
@@ -499,6 +507,7 @@ function Shell() {
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} prefillTitle={requestPrefill} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
         onFulfil={(r) => openCreate({ ...EMPTY_DRAFT, title: r.title, artist: r.artist }, r)} />
+      {legalBoot && <LegalModal initial={legalBoot} onClose={() => { setLegalBoot(null); if (/\/(privacidad|condiciones|aviso-legal)\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', import.meta.env.BASE_URL || '/'); }} />}
       <WeekModal open={weekOpen && !!auth?.user} onClose={() => setWeekOpen(false)} onOpenSong={(id) => openSong(id)} />
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
       {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}

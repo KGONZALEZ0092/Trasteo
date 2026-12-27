@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Direcciones públicas del aviso legal · 27/12/2026
+- trasteo.app/privacidad/, trasteo.app/condiciones/ y trasteo.app/aviso-legal/ abren la app con esa parte del aviso legal (también ?vista=privacidad|condiciones|aviso-legal). Las pide Google para «Iniciar sesión con Google».
+
 ## Resumen de la semana solo con sesión iniciada · 27/12/2026
 - El aviso «Tu resumen de la semana está listo» y la ventana del resumen solo aparecen si has iniciado sesión.
 
