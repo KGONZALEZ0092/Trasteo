@@ -497,7 +497,7 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} onOpenAccount={() => setAccountOpen(true)} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
       )}
       <BottomNav hidden={kids || fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />

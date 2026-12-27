@@ -2404,5 +2404,8 @@
  "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "Many songs are still missing. Can you help? Upload one and earn {n} points.",
  "Inicia sesión antes de subirla para sumar los puntos.": "Sign in before uploading to get the points.",
  "Cada canción que subes con tu cuenta suma {n} puntos.": "Each song you upload with your account adds {n} points.",
- "Entre los 20 primeros": "Among the first 20"
+ "Entre los 20 primeros": "Among the first 20",
+ "Esta aún no la tenemos": "We don't have this one yet",
+ "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "Add it yourself and earn {n} points. You can type it or take a photo of your sheet.",
+ "No la tengo, prefiero pedirla": "I don't have it, I'd rather request it"
 }

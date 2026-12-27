@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Búsqueda sin resultados: propone añadir la canción · 27/12/2026
+- Si la canción buscada no está en el catálogo: «Esta aún no la tenemos», con un botón para añadirla (título ya puesto) y ganar 20 puntos. Pedirla queda como segunda opción.
+
 ## Aviso para subir canciones, 20 puntos por canción e insignia para los 20 primeros · 27/12/2026
 - Al entrar en la app, aviso «El cancionero está creciendo» con el botón «Subir canción». Sale como mucho una vez cada 7 días (30 si se pulsa el botón) y no aparece al abrir un enlace a una canción ni en el modo niños.
 - Cada canción subida con cuenta suma 20 puntos, también las ya subidas. Requiere la migración 20261231170000_puntos_por_cancion.sql.
