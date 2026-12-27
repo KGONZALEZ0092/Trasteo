@@ -270,8 +270,9 @@ function WeekBanner() {
   const { tx } = tr;
   const { songs, stats } = useLibrary();
   const [hidden, setHidden] = useState(false);
+  const signedIn = !!useOptionalAuth()?.user; // el resumen semanal es de tu cuenta: sin sesión no se ofrece
   const show = useMemo(() => { const sc = store.readScores(); return shouldOfferWeek(sc, weekSummary(sc, stats, songs)); }, [store, stats, songs]);
-  if (!show || hidden) return null;
+  if (!signedIn || !show || hidden) return null;
   return (
     <div id="week-banner" className="mx-3 lg:mx-6 mt-2 flex items-center gap-2 px-3 py-2 rounded-2xl bg-stone-900 text-white">
       <i className="fa-solid fa-chart-column text-amber-400" aria-hidden="true"></i>

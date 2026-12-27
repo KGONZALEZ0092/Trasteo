@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Resumen de la semana solo con sesión iniciada · 27/12/2026
+- El aviso «Tu resumen de la semana está listo» y la ventana del resumen solo aparecen si has iniciado sesión.
+
 ## Cuenta: el botón de Google solo aparece si está activado · 27/12/2026
 - «Continuar con Google» se oculta mientras el proveedor de Google no esté activado en Supabase (antes llevaba a una página de error «provider is not enabled»).
 
