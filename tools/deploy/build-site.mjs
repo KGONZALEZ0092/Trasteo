@@ -34,6 +34,11 @@ const REDIRECT = (title) => `<!DOCTYPE html><html lang="es"><head><meta charset=
 <script>location.replace('../' + location.search + location.hash);</script></head>
 <body><a href="../">Trasteo</a></body></html>
 `;
+// Direcciones públicas del aviso legal (las pide Google para «Iniciar sesión con Google»): la app abre esa parte.
+for (const [dir, title] of [['privacidad', 'Política de privacidad · Trasteo'], ['condiciones', 'Condiciones de uso · Trasteo'], ['aviso-legal', 'Aviso legal · Trasteo']]) {
+  mkdirSync(join(OUT, dir), { recursive: true });
+  writeFileSync(join(OUT, dir, 'index.html'), built.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`).replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE}${dir}/">`));
+}
 mkdirSync(join(OUT, 'clasica'), { recursive: true });
 writeFileSync(join(OUT, 'clasica/index.html'), REDIRECT('Trasteo'));
 
