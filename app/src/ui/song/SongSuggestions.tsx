@@ -35,6 +35,7 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const B = sug.rhythm.beats;
   const durKey = `trasteo_song_durs:${songChords.join('|')}`;
   const [durs, setDurs] = useState<number[]>([]);
+  const [dursOpen, setDursOpen] = useState(false); // plegado siempre; se abre al tocarlo
   useEffect(() => { try { const v = JSON.parse(localStorage.getItem(durKey) || '[]'); setDurs(Array.isArray(v) ? v : []); } catch { setDurs([]); } }, [durKey]);
   const durOf = (k: number) => durs[k] || B;
   const durOptions = [...new Set([B, B * 2, ...(B % 2 === 0 ? [B / 2] : []), 1].filter((x) => x >= 1))];
@@ -141,16 +142,20 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
           {songChords.length > 0 && (
             <div id="song-chord-durs" className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0 sm:col-span-2 lg:col-span-1">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Duración de cada acorde')} <span className="normal-case font-normal tracking-normal">· {tx('toca para cambiar')}</span></div>
-                {custom && <button type="button" onClick={() => saveDurs([])} className="text-[10px] font-bold text-amber-800 shrink-0">{tx('Restablecer')}</button>}
+                <button type="button" id="song-chord-durs-toggle" onClick={() => setDursOpen((o) => !o)} aria-expanded={dursOpen} className="flex items-center gap-1.5 min-w-0 text-left text-[9px] font-bold uppercase tracking-wider text-stone-500">
+                  <i className={`fa-solid ${dursOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-amber-700`} aria-hidden="true"></i>
+                  <span>{tx('Duración de cada acorde')}</span>
+                  {dursOpen ? <span className="normal-case font-normal tracking-normal">· {tx('toca para cambiar')}</span> : custom && <span className="normal-case font-bold tracking-normal text-amber-800">· {tx('personalizada')}</span>}
+                </button>
+                {dursOpen && custom && <button type="button" onClick={() => saveDurs([])} className="text-[10px] font-bold text-amber-800 shrink-0">{tx('Restablecer')}</button>}
               </div>
-              <div className="flex flex-wrap gap-1 mt-1 max-h-24 overflow-y-auto">
+              {dursOpen && <div className="flex flex-wrap gap-1 mt-1 max-h-24 overflow-y-auto">
                 {songChords.map((c, k) => { const d = durOf(k); return (
                   <button key={k} type="button" data-dur-chip={k} onClick={() => cycleDur(k)} title={`${d} ${tx('tiempos')}`}
                     className={`px-1.5 py-0.5 rounded-md border text-[11px] font-mono font-bold ${d === B ? 'border-[#E6DEC8] bg-stone-50 text-stone-800' : 'border-amber-500 bg-amber-100 text-amber-900'}`}>
                     {show(c)}<span className="ml-1 text-[9px] font-sans text-stone-500">{d === B * 2 ? `2 ${tx('comp.')}` : d === B ? `1 ${tx('comp.')}` : `${d}${tx('t')}`}</span>
                   </button>); })}
-              </div>
+              </div>}
             </div>
           )}
           <div className="bg-white border border-[#E6DEC8] rounded-lg p-2 min-w-0">
