@@ -8,6 +8,15 @@ import { Modal } from '../Modal';
 import { Turnstile } from './Turnstile';
 import { LegalModal } from '../legal/LegalModal';
 import { hasCaptchaToken } from '../../features/security/captcha';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../data/config';
+
+// ¿Está activado «Continuar con Google» en Supabase? Si no, el botón no se muestra (evita la página de error).
+let googleCheck: Promise<boolean> | null = null;
+function googleEnabled(): Promise<boolean> {
+  googleCheck ??= fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+    .then((r) => r.json()).then((d: { external?: Record<string, boolean> }) => !!d.external?.google).catch(() => true);
+  return googleCheck;
+}
 
 const TAB_ON_LOGIN = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition';
 const TAB_ON_REG = 'py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition';
@@ -26,6 +35,8 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
   const auth = useAuth();
   const { syncNow } = useLibrary();
   const [tab, setTab] = useState<'login' | 'register'>('login');
+  const [googleOn, setGoogleOn] = useState(false);
+  useEffect(() => { let off = false; void googleEnabled().then((v) => { if (!off) setGoogleOn(v); }); return () => { off = true; }; }, []);
   const [busy, setBusy] = useState(false);
   const [loginId, setLoginId] = useState('');
   const [loginPass, setLoginPass] = useState('');
@@ -89,10 +100,12 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
         </div>
       ) : (
         <div className="space-y-2.5">
+          {googleOn && <>
           <button type="button" onClick={() => void auth.signInWithGoogle()} className="w-full py-2 rounded-xl bg-white hover:bg-stone-50 border border-[#DED5C1] text-stone-800 text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition">
             <GoogleIcon /><span>{tx('Continuar con Google')}</span>
           </button>
           <div className="flex items-center gap-2 text-[10px] text-stone-400"><span className="flex-1 h-px bg-[#E6DEC8]"></span><span>{tx('o con tu correo')}</span><span className="flex-1 h-px bg-[#E6DEC8]"></span></div>
+          </>}
           <div className="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'login'} onClick={() => setTab('login')} className={tab === 'login' ? TAB_ON_LOGIN : TAB_OFF}>{tx('Iniciar sesión')}</button>
             <button type="button" role="tab" aria-selected={tab === 'register'} onClick={() => setTab('register')} className={tab === 'register' ? TAB_ON_REG : TAB_OFF}>{tx('Registrarse')}</button>

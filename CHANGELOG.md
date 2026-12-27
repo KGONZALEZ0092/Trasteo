@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Cuenta: el botón de Google solo aparece si está activado · 27/12/2026
+- «Continuar con Google» se oculta mientras el proveedor de Google no esté activado en Supabase (antes llevaba a una página de error «provider is not enabled»).
+
 ## Cómo tocarla: duración de cada acorde · 26/12/2026
 - Nueva fila «Duración de cada acorde»: cada acorde de la canción se toca para cambiar lo que dura (1 compás → 2 compases → medio compás → 1 tiempo). El ritmo y el arpegio siguen esas duraciones; «Restablecer» vuelve a un compás por acorde. Se guarda por canción en el dispositivo.
 - El arpegio pasa a tocar un compás por acorde por defecto, igual que el ritmo (antes eran dos).
