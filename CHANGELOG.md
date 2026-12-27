@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Cómo tocarla: «Duración de cada acorde» plegada · 27/12/2026
+- La fila de duraciones aparece siempre plegada y se abre al tocarla; si hay duraciones cambiadas, lo indica con «personalizada».
+- Historia de Instagram para promocionar Trasteo (docs/instagram/trasteo-historia.png).
+
 ## Direcciones públicas del aviso legal · 27/12/2026
 - trasteo.app/privacidad/, trasteo.app/condiciones/ y trasteo.app/aviso-legal/ abren la app con esa parte del aviso legal (también ?vista=privacidad|condiciones|aviso-legal). Las pide Google para «Iniciar sesión con Google».
 
