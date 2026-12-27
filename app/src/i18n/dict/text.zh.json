@@ -2399,5 +2399,10 @@
  "tiempos": "拍",
  "comp.": "小节",
  "t": "拍",
- "personalizada": "已自定义"
+ "personalizada": "已自定义",
+ "El cancionero está creciendo": "歌本正在成长",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "还缺很多歌曲。愿意帮忙吗？上传一首即可获得 {n} 积分。",
+ "Inicia sesión antes de subirla para sumar los puntos.": "上传前请先登录，才能获得积分。",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "用你的账号每上传一首歌曲可获得 {n} 积分。",
+ "Entre los 20 primeros": "进入前20名"
 }

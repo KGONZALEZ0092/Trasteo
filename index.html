@@ -11762,7 +11762,7 @@ Final:
             { id: 'theory', icon: 'fa-graduation-cap', name: 'Teoría básica', desc: 'Completa todas las lecciones', test: d => d.lessons >= 9 },
             { id: 'founder', icon: 'fa-seedling', name: 'Fundador', desc: 'Entre los 1.000 primeros', test: d => d.founder > 0 && d.founder <= 1000, founder: true },
             { id: 'founder100', icon: 'fa-gem', name: 'Fundador de oro', desc: 'Entre los 100 primeros', test: d => d.founder > 0 && d.founder <= 100, founder: true },
-            { id: 'founder10', icon: 'fa-crown', name: 'Miembro original', desc: 'Entre los 10 primeros', test: d => d.founder > 0 && d.founder <= 10, founder: true }
+            { id: 'founder10', icon: 'fa-crown', name: 'Miembro original', desc: 'Entre los 20 primeros', test: d => d.founder > 0 && d.founder <= 20, founder: true }
         ];
         function achievementData(sc, comm, extra = {}) {
             return {
@@ -14426,7 +14426,7 @@ Final:
                 const handTxt = pd.leftHanded === null ? '' : (pd.leftHanded ? 'Zurdo' : 'Diestro');
                 const instTxt = PROFILE_INSTRUMENTS[pd.instrument] || '';
                 const fnum = Number(sc?.founder_number || (isMe ? myScores.founderNumber : 0) || 0);
-                const founderChip = fnum ? `<span class="px-2 py-0.5 rounded-full text-white shadow-sm" style="background: linear-gradient(90deg, #B45309, #F59E0B, #B45309);"><i class="fa-solid ${fnum <= 10 ? 'fa-crown' : (fnum <= 100 ? 'fa-gem' : 'fa-seedling')} mr-1"></i>Fundador #${fnum}</span>` : '';
+                const founderChip = fnum ? `<span class="px-2 py-0.5 rounded-full text-white shadow-sm" style="background: linear-gradient(90deg, #B45309, #F59E0B, #B45309);"><i class="fa-solid ${fnum <= 20 ? 'fa-crown' : (fnum <= 100 ? 'fa-gem' : 'fa-seedling')} mr-1"></i>Fundador #${fnum}</span>` : '';
                 const chips = [founderChip, instTxt && `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"><i class="fa-solid fa-guitar mr-1"></i>${escapeHtml(instTxt)}</span>`,
                     handTxt && `<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i class="fa-solid fa-hand mr-1"></i>${handTxt}</span>`,
                     pd.joinedAt && `<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(formatMemberSince(pd.joinedAt))}</span>`,
@@ -14540,7 +14540,7 @@ Final:
             ctx.fillText(String(d.name || 'Músico').slice(0, 22), W / 2, 760);
             if (d.ig) { ctx.fillStyle = '#F472B6'; ctx.font = '700 46px Inter, sans-serif'; ctx.fillText('@' + d.ig, W / 2, 835); }
             if (d.founder) {
-                const label = `${d.founder <= 10 ? 'MIEMBRO ORIGINAL' : (d.founder <= 100 ? 'FUNDADOR DE ORO' : 'FUNDADOR')} #${d.founder}`;
+                const label = `${d.founder <= 20 ? 'MIEMBRO ORIGINAL' : (d.founder <= 100 ? 'FUNDADOR DE ORO' : 'FUNDADOR')} #${d.founder}`;
                 ctx.font = '800 34px Inter, sans-serif';
                 const tw = ctx.measureText(label).width + 60;
                 const fg = ctx.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);

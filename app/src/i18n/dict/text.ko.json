@@ -2399,5 +2399,10 @@
  "tiempos": "박",
  "comp.": "마디",
  "t": "박",
- "personalizada": "사용자 지정"
+ "personalizada": "사용자 지정",
+ "El cancionero está creciendo": "노래책이 자라고 있어요",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "아직 없는 노래가 많아요. 도와주실래요? 한 곡을 올리고 {n}포인트를 받으세요.",
+ "Inicia sesión antes de subirla para sumar los puntos.": "포인트를 받으려면 올리기 전에 로그인하세요.",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "계정으로 노래를 올릴 때마다 {n}포인트가 추가됩니다.",
+ "Entre los 20 primeros": "상위 20명 안"
 }

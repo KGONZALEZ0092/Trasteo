@@ -2399,5 +2399,10 @@
  "tiempos": "نبضات",
  "comp.": "مازورة",
  "t": "ن",
- "personalizada": "مخصّصة"
+ "personalizada": "مخصّصة",
+ "El cancionero está creciendo": "كتاب الأغاني ينمو",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "ما زالت أغانٍ كثيرة ناقصة. هل تساعدنا؟ ارفع أغنية واربح {n} نقطة.",
+ "Inicia sesión antes de subirla para sumar los puntos.": "سجّل الدخول قبل رفعها لتحصل على النقاط.",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "كل أغنية ترفعها بحسابك تضيف {n} نقطة.",
+ "Entre los 20 primeros": "ضمن أول 20"
 }

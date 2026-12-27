@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
 import { localDayKey } from '../../data/localStore';
-import { ACHIEVEMENTS, checkAchievements, lessonsProgress, type AchievementData } from '../../features/learn/learn';
+import { SONG_POINTS } from '../../features/progress/songInvite';
+import { ACHIEVEMENTS, ORIGINAL_MEMBERS, checkAchievements, lessonsProgress, type AchievementData } from '../../features/learn/learn';
 import { pushUserScores, sharedName } from '../../features/games/scores';
 import { isoWeekKey } from '../../features/progress/weekly';
 import { accentHex } from '../../music/diagram';
@@ -87,6 +88,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
         const { data: cp } = await sb.from('community_points').select('*').eq('user_id', uid).maybeSingle();
         if (cp) cur = { ...cur, comm: { songs: num(cp.songs), votes: num(cp.vote_sum), points: num(cp.points) },
           streak: { streak: num(cp.daily_streak), best: Math.max(num(cp.best_daily_streak), isMe ? cur.streak.best : 0), points: num(cp.daily_points) } };
+        if (isMe && cur.sc && num(cp?.founder_number)) cur.sc = { ...cur.sc, founder_number: num(cp.founder_number) };
         const { data: up } = await sb.from('songs').select('id, title, artist').eq('submitted_by_id', uid).limit(50);
         const ids = (up || []).map((s) => String(s.id));
         let votes: { song_id: string; value: number }[] = [];
@@ -161,7 +163,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                 {ig ? <a href={`https://www.instagram.com/${ig}/`} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-pink-600 hover:underline"><i className="fa-brands fa-instagram mr-1" aria-hidden="true"></i>@{ig}</a>
                   : isMe ? <span className="text-[11px] text-stone-400"><i className="fa-brands fa-instagram mr-1" aria-hidden="true"></i>{tx('Añade tu Instagram abajo')}</span> : null}
                 <div className="flex flex-wrap gap-1 mt-1 text-[10px] font-bold">
-                  {fnum > 0 && <span className="px-2 py-0.5 rounded-full text-white shadow-sm" style={{ background: 'linear-gradient(90deg, #B45309, #F59E0B, #B45309)' }}><i className={`fa-solid ${fnum <= 10 ? 'fa-crown' : fnum <= 100 ? 'fa-gem' : 'fa-seedling'} mr-1`} aria-hidden="true"></i>{tx('Fundador')} #{fnum}</span>}
+                  {fnum > 0 && <span className="px-2 py-0.5 rounded-full text-white shadow-sm" style={{ background: 'linear-gradient(90deg, #B45309, #F59E0B, #B45309)' }}><i className={`fa-solid ${fnum <= ORIGINAL_MEMBERS ? 'fa-crown' : fnum <= 100 ? 'fa-gem' : 'fa-seedling'} mr-1`} aria-hidden="true"></i>{tx('Fundador')} #{fnum}</span>}
                   {instTxt && <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx(instTxt)}</span>}
                   {handTxt && <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i className="fa-solid fa-hand mr-1" aria-hidden="true"></i>{tx(handTxt)}</span>}
                   {d.joinedAt && <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i className="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{tx(memberSince(d.joinedAt))}</span>}
@@ -196,7 +198,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                   <span className={`font-mono font-bold ${s.score > 0 ? 'text-emerald-700' : s.score < 0 ? 'text-rose-700' : 'text-stone-400'}`}>{s.score > 0 ? '+' : ''}{s.score}</span>
                 </button>)) : <div className="text-[11px] text-stone-400">{tx('Todavía no ha subido canciones.')}</div>}
             </div>
-            <p className="text-[10px] text-stone-500 mt-2 leading-snug">{tx('Cada día que entras sumas 5 puntos, más 1 por cada día de racha (hasta +10), con bonus a los 7 y 30 días. Cada voto positivo a tus canciones suma 10 y cada negativo resta 10; votar las tuyas no cuenta.')}</p>
+            <p className="text-[10px] text-stone-500 mt-2 leading-snug">{tx('Cada día que entras sumas 5 puntos, más 1 por cada día de racha (hasta +10), con bonus a los 7 y 30 días. Cada voto positivo a tus canciones suma 10 y cada negativo resta 10; votar las tuyas no cuenta.')} {tx(`Cada canción que subes con tu cuenta suma ${SONG_POINTS} puntos.`)}</p>
             {isMe && !me && <p className="text-[11px] text-amber-800 mt-2">{tx('Inicia sesión para que tus récords y puntos aparezcan en el ranking.')}</p>}
             <button type="button" id="profile-share" onClick={shareCard} className="mt-3 w-full py-2 rounded-xl text-white text-xs font-extrabold shadow" style={{ background: 'linear-gradient(90deg, #F58529, #DD2A7B, #8134AF)' }}><i className="fa-brands fa-instagram mr-1.5" aria-hidden="true"></i>{tx('Compartir tarjeta en historias')}</button>
             {isMe && (
@@ -325,7 +327,7 @@ async function shareProfileCard(d: CardData, tx: (s: string) => string, toast: (
   ctx.font = '800 84px Inter, sans-serif'; ctx.fillText(String(d.name || 'Músico').slice(0, 22), W / 2, 760);
   if (d.ig) { ctx.fillStyle = '#F472B6'; ctx.font = '700 46px Inter, sans-serif'; ctx.fillText('@' + d.ig, W / 2, 835); }
   if (d.founder) {
-    const label = `${tx(d.founder <= 10 ? 'MIEMBRO ORIGINAL' : d.founder <= 100 ? 'FUNDADOR DE ORO' : 'FUNDADOR')} #${d.founder}`;
+    const label = `${tx(d.founder <= ORIGINAL_MEMBERS ? 'MIEMBRO ORIGINAL' : d.founder <= 100 ? 'FUNDADOR DE ORO' : 'FUNDADOR')} #${d.founder}`;
     ctx.font = '800 34px Inter, sans-serif'; const tw = ctx.measureText(label).width + 60;
     const fg = ctx.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); fg.addColorStop(0, '#B45309'); fg.addColorStop(0.5, '#F59E0B'); fg.addColorStop(1, '#B45309');
     ctx.fillStyle = fg; rr(W / 2 - tw / 2, 1030 - 46, tw, 64, 32); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.fillText(label, W / 2, 1030);

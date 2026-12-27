@@ -2399,5 +2399,10 @@
  "tiempos": "tempos",
  "comp.": "comp.",
  "t": "t",
- "personalizada": "personalizada"
+ "personalizada": "personalizada",
+ "El cancionero está creciendo": "O cancioneiro está a crescer",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "Ainda faltam muitas músicas. Ajudas-nos? Envia uma e ganha {n} pontos.",
+ "Inicia sesión antes de subirla para sumar los puntos.": "Inicia sessão antes de a enviar para ganhar os pontos.",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "Cada música que envias com a tua conta soma {n} pontos.",
+ "Entre los 20 primeros": "Entre os 20 primeiros"
 }

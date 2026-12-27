@@ -2399,5 +2399,10 @@
  "tiempos": "拍",
  "comp.": "小節",
  "t": "拍",
- "personalizada": "カスタム"
+ "personalizada": "カスタム",
+ "El cancionero está creciendo": "ソングブックは成長中",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "まだ足りない曲がたくさんあります。1曲アップロードして{n}ポイントを獲得しませんか？",
+ "Inicia sesión antes de subirla para sumar los puntos.": "ポイントを獲得するには、アップロード前にログインしてください。",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "アカウントで曲をアップロードするたびに{n}ポイント加算されます。",
+ "Entre los 20 primeros": "上位20人入り"
 }

@@ -2399,5 +2399,10 @@
  "tiempos": "beats",
  "comp.": "bar",
  "t": "b",
- "personalizada": "customized"
+ "personalizada": "customized",
+ "El cancionero está creciendo": "The songbook is growing",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "Many songs are still missing. Can you help? Upload one and earn {n} points.",
+ "Inicia sesión antes de subirla para sumar los puntos.": "Sign in before uploading to get the points.",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "Each song you upload with your account adds {n} points.",
+ "Entre los 20 primeros": "Among the first 20"
 }
