@@ -1,6 +1,7 @@
 // Lista de canciones: traslado de #view-list y renderList() de index.html (mismo marcado y clases).
 // Solo están los controles que ya funcionan en la v3; los demás llegan en sus bloques (ver informe).
 import { useMemo, useRef, useState } from 'react';
+import { SONG_POINTS } from '../../features/progress/songInvite';
 import { availableTags, filterSongs, isSongUnreviewed, type ListTab } from '../../features/library/filterSongs';
 import { formatChordDisplay } from '../../music/notes';
 import { displaySongTitle } from '../../music/text';
@@ -30,7 +31,7 @@ export interface ListNav {
   favoritesOnly: boolean; setFavoritesOnly(on: boolean): void;
 }
 
-export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, onOpenRequests, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; onOpenRequests(prefill?: string): void; nav: ListNav }) {
+export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSong, onAddMissing, onOpenRequests, nav }: { onOpenSong(id: string | number): void; onOpenSettings(): void; onOpenAccount(): void; onCreateSong(): void; onAddMissing(title: string): void; onOpenRequests(prefill?: string): void; nav: ListNav }) {
   const loggedIn = !!useOptionalAuth()?.user;
   const { prefs, tr, toast } = usePrefs();
   const { t, tx } = tr;
@@ -39,6 +40,9 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
   const { favoritesOnly, setFavoritesOnly } = nav;
   const { tab, setTab } = nav;
   const [tag, setTag] = useState('');
+  // Búsqueda sin resultados en todo el catálogo (no en favoritas ni en otra pestaña o etiqueta, donde la canción sí puede existir).
+  const q0 = query.trim();
+  const missing = q0.length >= 2 && tab === 'all' && !favoritesOnly && !tag && songs.length > 0;
   const searchRef = useRef<HTMLInputElement>(null);
   const countRef = useRef<HTMLDivElement>(null);
   // Búsqueda por voz (startVoiceSearch de la app anterior): solo si el navegador la permite.
@@ -246,11 +250,20 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
       ) : (
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-500">
           <i className="fa-solid fa-music text-2xl mb-2 text-stone-400" aria-hidden="true"></i>
-          <p className="text-sm font-medium text-stone-700">{t('emptyTitle')}</p>
-          <p className="text-xs text-stone-400 mt-1">{tx('Prueba con otro término o crea una canción nueva.')}</p>
-          {query.trim().length >= 2 && (
-            <button type="button" id="empty-request-btn" onClick={() => onOpenRequests(query.trim())} className="mt-3 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5">
-              <i className="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>{tx('Pide')} «{query.trim()}»
+          {missing ? (<>
+            <p className="text-sm font-extrabold text-stone-800">{tx('Esta aún no la tenemos')} 🎶</p>
+            <p className="text-xs text-stone-500 mt-1 max-w-xs">{tx(`Añádela tú y gana ${SONG_POINTS} puntos. Puedes escribirla o hacer una foto a tu hoja.`)}</p>
+            {!loggedIn && <p className="text-[11px] text-stone-500 mt-1">{tx('Inicia sesión antes de subirla para sumar los puntos.')}</p>}
+            <button type="button" id="empty-add-btn" onClick={() => onAddMissing(q0.charAt(0).toUpperCase() + q0.slice(1))} className="mt-3 max-w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-extrabold flex items-center gap-1.5">
+              <i className="fa-solid fa-plus shrink-0" aria-hidden="true"></i><span className="truncate">{tx('Añadir')} «{q0}»</span>
+            </button>
+          </>) : (<>
+            <p className="text-sm font-medium text-stone-700">{t('emptyTitle')}</p>
+            <p className="text-xs text-stone-400 mt-1">{tx('Prueba con otro término o crea una canción nueva.')}</p>
+          </>)}
+          {q0.length >= 2 && (
+            <button type="button" id="empty-request-btn" onClick={() => onOpenRequests(q0)} className={'mt-2 max-w-full px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 ' + (missing ? 'text-rose-700' : 'bg-rose-600 hover:bg-rose-700 text-white')}>
+              <i className="fa-solid fa-hand-holding-heart shrink-0" aria-hidden="true"></i><span className="truncate">{missing ? tx('No la tengo, prefiero pedirla') : <>{tx('Pide')} «{q0}»</>}</span>
             </button>
           )}
         </div>

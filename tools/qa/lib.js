@@ -7,6 +7,8 @@ const FA = path.dirname(require.resolve('@fortawesome/fontawesome-free/package.j
 const type = (f) => f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.json') ? 'application/json' : f.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream';
 // supa(route, url): opcional; si devuelve una promesa, atiende esa petición a Supabase (ver supa-mock.js).
 async function routes(page, SONGS, supa) {
+  // Sin el aviso «El cancionero está creciendo», que taparía la pantalla en las pruebas.
+  await page.addInitScript(() => { try { localStorage.setItem('trasteo_song_invite_until', '9999999999999'); } catch { /* */ } });
   await page.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === 'app.local') {

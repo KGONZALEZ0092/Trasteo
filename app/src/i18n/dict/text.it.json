@@ -2399,5 +2399,13 @@
  "tiempos": "tempi",
  "comp.": "batt.",
  "t": "t",
- "personalizada": "personalizzata"
+ "personalizada": "personalizzata",
+ "El cancionero está creciendo": "Il canzoniere sta crescendo",
+ "Todavía faltan muchas canciones. ¿Nos ayudas? Sube una y gana {n} puntos.": "Mancano ancora molte canzoni. Ci aiuti? Caricane una e guadagna {n} punti.",
+ "Inicia sesión antes de subirla para sumar los puntos.": "Accedi prima di caricarla per ottenere i punti.",
+ "Cada canción que subes con tu cuenta suma {n} puntos.": "Ogni canzone che carichi con il tuo account vale {n} punti.",
+ "Entre los 20 primeros": "Tra i primi 20",
+ "Esta aún no la tenemos": "Questa non l'abbiamo ancora",
+ "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "Aggiungila tu e guadagna {n} punti. Puoi scriverla o fotografare il tuo foglio.",
+ "No la tengo, prefiero pedirla": "Non ce l'ho, preferisco richiederla"
 }

@@ -2,6 +2,16 @@
 
 ## Ajustes: color elegido visible en modo oscuro · 28/12/2026
 - En modo oscuro, el tema de color elegido se marca con borde y brillo de su propio color (antes no se distinguía de los demás).
+## Búsqueda sin resultados: propone añadir la canción · 27/12/2026
+- Si la canción buscada no está en el catálogo: «Esta aún no la tenemos», con un botón para añadirla (título ya puesto) y ganar 20 puntos. Pedirla queda como segunda opción.
+
+## Aviso para subir canciones, 20 puntos por canción e insignia para los 20 primeros · 27/12/2026
+- Al entrar en la app, aviso «El cancionero está creciendo» con el botón «Subir canción». Sale como mucho una vez cada 7 días (30 si se pulsa el botón) y no aparece al abrir un enlace a una canción ni en el modo niños.
+- Cada canción subida con cuenta suma 20 puntos, también las ya subidas. Requiere la migración 20261231170000_puntos_por_cancion.sql.
+- La insignia «Miembro original» pasa de los 10 a los 20 primeros registrados. Se celebra al entrar y ya se ve en tu propio perfil (antes la v3 no leía tu número de fundador).
+
+## Héroe del Mástil: panel del patrón legible en modo oscuro · 27/12/2026
+- El panel flotante del patrón rítmico salía con texto blanco sobre fondo claro en modo oscuro; ahora el fondo también es oscuro.
 
 ## Cómo tocarla: «Duración de cada acorde» plegada · 27/12/2026
 - La fila de duraciones aparece siempre plegada y se abre al tocarla; si hay duraciones cambiadas, lo indica con «personalizada».

@@ -436,7 +436,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           <div id="gh-fx-layer" ref={fxLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
           <div id="gh-notes-layer" ref={notesLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
           {practiced && showPattern && (
-            <div id="gh-pattern-float" role="region" aria-label={tx('Patrón rítmico')} className="absolute z-30 top-1.5 left-1.5 right-1.5 bg-[#FFFDF9]/95 text-stone-900 border-2 border-amber-400 rounded-xl shadow-2xl p-2">
+            <div id="gh-pattern-float" role="region" aria-label={tx('Patrón rítmico')} className="absolute z-30 top-1.5 left-1.5 right-1.5 bg-[#FFFDF9] text-stone-900 border-2 border-amber-400 rounded-xl shadow-2xl p-2">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-xs font-extrabold truncate"><i className="fa-solid fa-drum text-amber-600 mr-1" aria-hidden="true"></i>{tx(practiced.name)} · {practiced.compas}</span>
                 <button type="button" onClick={togglePattern} aria-label={tx('Ocultar patrón')} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs shrink-0"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>

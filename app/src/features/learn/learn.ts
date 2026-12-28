@@ -243,6 +243,8 @@ export function earLabel(mode: EarMode, v: number | string): string {
 // ---------- Logros (ACHIEVEMENTS y checkAchievements) ----------
 export interface AchievementData { bestDaily: number; songs: number; votes: number; rc: number; ghCombo: number; minutes: number; inBand: boolean; lessons: number; founder: number }
 export interface Achievement { id: string; icon: string; name: string; desc: string; test(d: AchievementData): boolean; founder?: boolean }
+/** Los primeros registrados, con la insignia «Miembro original». */
+export const ORIGINAL_MEMBERS = 20;
 export const ACHIEVEMENTS: Achievement[] = [
   { id: 'streak3', icon: 'fa-fire', name: 'En marcha', desc: '3 días seguidos', test: (d) => d.bestDaily >= 3 },
   { id: 'streak7', icon: 'fa-fire-flame-curved', name: 'Semana completa', desc: '7 días seguidos', test: (d) => d.bestDaily >= 7 },
@@ -257,8 +259,16 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'theory', icon: 'fa-graduation-cap', name: 'Teoría básica', desc: 'Completa todas las lecciones', test: (d) => d.lessons >= 9 },
   { id: 'founder', icon: 'fa-seedling', name: 'Fundador', desc: 'Entre los 1.000 primeros', test: (d) => d.founder > 0 && d.founder <= 1000, founder: true },
   { id: 'founder100', icon: 'fa-gem', name: 'Fundador de oro', desc: 'Entre los 100 primeros', test: (d) => d.founder > 0 && d.founder <= 100, founder: true },
-  { id: 'founder10', icon: 'fa-crown', name: 'Miembro original', desc: 'Entre los 10 primeros', test: (d) => d.founder > 0 && d.founder <= 10, founder: true },
+  { id: 'founder10', icon: 'fa-crown', name: 'Miembro original', desc: 'Entre los 20 primeros', test: (d) => d.founder > 0 && d.founder <= ORIGINAL_MEMBERS, founder: true },
 ];
+/** Guarda el número de fundador y devuelve los ids de las insignias de fundador nuevas. */
+export function claimFounderBadges(store: LocalStore, founderNumber: number): string[] {
+  const s = store.readScores();
+  const have = Array.isArray(s.achievements) ? s.achievements as string[] : [];
+  const fresh = ACHIEVEMENTS.filter((a) => a.founder && !have.includes(a.id) && a.test({ founder: founderNumber } as AchievementData)).map((a) => a.id);
+  store.writeScores({ ...s, founderNumber, achievements: [...have, ...fresh] });
+  return fresh;
+}
 /** checkAchievements: guarda y devuelve los logros nuevos (como la actual, con los datos del dispositivo). */
 export function checkAchievements(store: LocalStore, inBand: boolean): Achievement[] {
   const s = store.readScores();

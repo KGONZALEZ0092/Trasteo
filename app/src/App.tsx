@@ -36,6 +36,8 @@ import { WeekModal } from './ui/profile/WeekModal';
 import { LegalModal } from './ui/legal/LegalModal';
 import type { SongRequest } from './data/requests';
 import { useDailyCheckin } from './features/progress/useDailyCheckin';
+import { useFounderBadge } from './features/progress/useFounderBadge';
+import { SongInvite } from './ui/home/SongInvite';
 import { useUsageMinutes } from './features/progress/usageMinutes';
 import { useDailyReminder } from './features/progress/reminder';
 import { setNativeViews, type LegacyView } from './ui/nav/legacy';
@@ -182,6 +184,7 @@ function Shell() {
   const openCreate = useCallback((draft: SongDraft = { ...EMPTY_DRAFT }, req: SongRequest | null = null) => { setPendingRequest(req); setCreatePrefill(draft); setCreateOpen(true); }, []);
   useDailyCheckin();
   useUsageMinutes(store);
+  useFounderBadge(auth?.user?.id ?? null);
   const reminderToast = useCallback((m: string) => toast(tr.tx(m)), [toast, tr]);
   useDailyReminder(store, reminderToast);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
@@ -494,7 +497,7 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} onOpenAccount={() => setAccountOpen(true)} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
+        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
       )}
       <BottomNav hidden={kids || fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
@@ -503,6 +506,8 @@ function Shell() {
       {proReason !== null && <ProModal reason={proReason} onClose={() => setProReason(null)} onSignIn={() => { setSettingsOpen(false); setAccountOpen(true); }} tr={tr} toast={toast} />}
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
+      <SongInvite signedIn={!!auth?.user} onUpload={() => openCreate()}
+        ready={libStatus.kind !== 'loading' && !kids && !tool && !songId && !bootSongSlug && !learn && !panel && !settingsOpen && !accountOpen && !createOpen && !requestsOpen && !weekOpen && !profile && !composerOpen && !legalBoot && proReason === null && !setlistTarget} />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} prefillTitle={requestPrefill} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
