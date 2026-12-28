@@ -10,7 +10,7 @@ import { TWO_LANE_PRESETS } from './features/games/percussion';
 import { bootChallengeFromUrl } from './features/games/challenge';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabase } from './data/supabase';
-import { sharedName } from './features/games/scores';
+import { sharedName, syncCountry } from './features/games/scores';
 import { useOptionalAuth } from './state/auth';
 import type { Song } from './data/types';
 import { playableIds, songTranspose } from './features/library/setlists';
@@ -221,6 +221,7 @@ function Shell() {
   useDailyCheckin();
   useUsageMinutes(store);
   useFounderBadge(auth?.user?.id ?? null);
+  useEffect(() => { const id = auth?.user?.id; if (id) void syncCountry(getSupabase(), id, store); }, [auth?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const reminderToast = useCallback((m: string) => toast(tr.tx(m)), [toast, tr]);
   useDailyReminder(store, reminderToast);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);

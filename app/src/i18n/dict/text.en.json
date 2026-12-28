@@ -2480,5 +2480,11 @@
  "6ª mayor": "major 6th",
  "7ª menor": "minor 7th",
  "7ª mayor": "major 7th",
- "Octava": "Octave"
+ "Octava": "Octave",
+ "País (para el ranking por países)": "Country (for the country rankings)",
+ "País": "Country",
+ "Sin indicar": "Not set",
+ "País (opcional)": "Country (optional)",
+ "🌍 Todo el mundo": "🌍 Worldwide",
+ "Ver solo": "Show only"
 }

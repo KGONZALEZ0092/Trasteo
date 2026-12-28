@@ -26,8 +26,9 @@ export const sharedName = (name: string | null | undefined): string => {
 export async function pushUserScores(sb: SupabaseClient, userId: string, name: string, store: LocalStore, prefs: { instrument: string; leftHanded: boolean }): Promise<void> {
   const s = store.readScores();
   const inst = (s.instrument as string) || ({ guitar: 'guitar', ukulele: 'ukulele', piano: 'piano', bass: 'bass' } as Record<string, string>)[prefs.instrument] || 'guitar';
+  const country = typeof s.country === 'string' && /^[A-Z]{2}$/.test(s.country) ? s.country : null;
   try {
-    await sb.from('user_scores').upsert({
+    const row: Record<string, unknown> = {
       user_id: userId,
       display_name: sharedName(name),
       rc_best_score: num(s.rcScore),
@@ -40,6 +41,16 @@ export async function pushUserScores(sb: SupabaseClient, userId: string, name: s
       joined_at: (s.joinedAt as string) || null,
       minutes_used: num(s.minutes),
       updated_at: new Date().toISOString(),
-    }, { onConflict: 'user_id' });
+    };
+    let { error } = await sb.from('user_scores').upsert(country ? { ...row, country } : row, { onConflict: 'user_id' });
+    // Si la base de datos aún no tiene la columna del país, se guarda el resto igual.
+    if (error && country && /country/i.test(error.message || '')) ({ error } = await sb.from('user_scores').upsert(row, { onConflict: 'user_id' }));
   } catch { /* sin conexión: se subirá la próxima vez */ }
+}
+
+/** Sube solo el país a la fila del usuario (al iniciar sesión), sin tocar sus puntuaciones. */
+export async function syncCountry(sb: SupabaseClient, userId: string, store: LocalStore): Promise<void> {
+  const c = store.readScores().country;
+  if (typeof c !== 'string' || !/^[A-Z]{2}$/.test(c)) return;
+  try { await sb.from('user_scores').update({ country: c }).eq('user_id', userId); } catch { /* sin conexión o sin columna */ }
 }
