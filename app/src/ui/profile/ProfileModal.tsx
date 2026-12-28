@@ -2,6 +2,8 @@
 // Solo lee de Supabase las mismas tablas y columnas públicas que la clásica (user_scores, community_points,
 // weekly_challenge_ranking, songs, song_votes); lo único que se escribe es la fila del propio usuario en
 // user_scores (pushUserScores), igual que la clásica al guardar el perfil.
+import { countryName, flag, isCountry } from '../../features/profile/countries';
+import { CountrySelect } from './CountrySelect';
 import { SignInLink } from '../account/SignInLink';
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
@@ -41,7 +43,7 @@ const practice = (min: number) => (min < 60 ? `${min} min de uso` : `${Math.floo
 interface ProfileData {
   name: string; sc: { rc_best_score: number; rc_best_streak: number; gh_best_score: number; gh_best_combo: number; founder_number: number } | null;
   comm: { songs: number; votes: number; points: number }; streak: { streak: number; best: number; points: number };
-  instrument: string; leftHanded: boolean | null; instagram: string; joinedAt: string | null; minutes: number;
+  instrument: string; leftHanded: boolean | null; instagram: string; joinedAt: string | null; minutes: number; country: string;
   songs: { id: string; title: string; artist: string; score: number }[];
 }
 
@@ -51,7 +53,7 @@ function myData(s: Scores, name: string, prefInst: string, prefLeft: boolean): P
     name, sc: { rc_best_score: num(s.rcScore), rc_best_streak: num(s.rcStreak), gh_best_score: num(s.ghScore), gh_best_combo: num(s.ghStreak), founder_number: num(s.founderNumber) },
     comm: { songs: 0, votes: 0, points: streak.points }, streak,
     instrument: (s.instrument as string) || ({ guitar: 'guitar', ukulele: 'ukulele', piano: 'piano', bass: 'bass' } as Record<string, string>)[prefInst] || 'guitar',
-    leftHanded: typeof s.leftHanded === 'boolean' ? s.leftHanded : prefLeft, instagram: (s.instagram as string) || '', joinedAt: (s.joinedAt as string) || null, minutes: num(s.minutes), songs: [],
+    leftHanded: typeof s.leftHanded === 'boolean' ? s.leftHanded : prefLeft, instagram: (s.instagram as string) || '', joinedAt: (s.joinedAt as string) || null, minutes: num(s.minutes), country: isCountry(s.country) ? s.country : '', songs: [],
   };
 }
 
@@ -84,7 +86,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
         if (!isMe) {
           const { data } = await sb.from('user_scores').select('*').eq('user_id', uid).maybeSingle();
           if (data) cur = { ...cur, name: data.display_name || cur.name, sc: data, streak: { streak: num(data.daily_streak), best: num(data.best_daily_streak), points: num(data.daily_points) },
-            instrument: data.instrument || '', leftHanded: typeof data.left_handed === 'boolean' ? data.left_handed : null, instagram: data.instagram || '', joinedAt: data.joined_at || null, minutes: num(data.minutes_used) };
+            instrument: data.instrument || '', leftHanded: typeof data.left_handed === 'boolean' ? data.left_handed : null, instagram: data.instagram || '', joinedAt: data.joined_at || null, minutes: num(data.minutes_used), country: isCountry(data.country) ? data.country : '' };
         }
         const { data: cp } = await sb.from('community_points').select('*').eq('user_id', uid).maybeSingle();
         if (cp) cur = { ...cur, comm: { songs: num(cp.songs), votes: num(cp.vote_sum), points: num(cp.points) },
@@ -120,13 +122,13 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
   const instTxt = INSTRUMENTS[d.instrument] || '';
 
   // Editar mi perfil
-  const [eInst, setEInst] = useState(d.instrument); const [eHand, setEHand] = useState(d.leftHanded ? 'left' : 'right'); const [eIg, setEIg] = useState(d.instagram);
-  useEffect(() => { setEInst(d.instrument); setEHand(d.leftHanded ? 'left' : 'right'); setEIg(d.instagram); }, [d.instrument, d.leftHanded, d.instagram]);
+  const [eInst, setEInst] = useState(d.instrument); const [eHand, setEHand] = useState(d.leftHanded ? 'left' : 'right'); const [eIg, setEIg] = useState(d.instagram); const [eCountry, setECountry] = useState(d.country);
+  useEffect(() => { setEInst(d.instrument); setEHand(d.leftHanded ? 'left' : 'right'); setEIg(d.instagram); setECountry(d.country); }, [d.instrument, d.leftHanded, d.instagram, d.country]);
   const saveProfile = () => {
     const igc = cleanInstagram(eIg);
     if (eIg.trim() && !igc) { toast(tx('Ese usuario de Instagram no parece válido')); return; }
     const s = store.readScores();
-    store.writeScores({ ...s, ...(INSTRUMENTS[eInst] ? { instrument: eInst } : {}), leftHanded: eHand === 'left', instagram: igc });
+    store.writeScores({ ...s, ...(INSTRUMENTS[eInst] ? { instrument: eInst } : {}), leftHanded: eHand === 'left', instagram: igc, country: isCountry(eCountry) ? eCountry : '' });
     if (me) void pushUserScores(getSupabase(), me.id, me.name, store, prefs);
     toast(tx('Perfil guardado')); setRev((r) => r + 1);
   };
@@ -165,6 +167,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                   : isMe ? <span className="text-[11px] text-stone-400"><i className="fa-brands fa-instagram mr-1" aria-hidden="true"></i>{tx('Añade tu Instagram abajo')}</span> : null}
                 <div className="flex flex-wrap gap-1 mt-1 text-[10px] font-bold">
                   {fnum > 0 && <span className="px-2 py-0.5 rounded-full text-white shadow-sm" style={{ background: 'linear-gradient(90deg, #B45309, #F59E0B, #B45309)' }}><i className={`fa-solid ${fnum <= ORIGINAL_MEMBERS ? 'fa-crown' : fnum <= 100 ? 'fa-gem' : 'fa-seedling'} mr-1`} aria-hidden="true"></i>{tx('Fundador')} #{fnum}</span>}
+                  {d.country && <span id="profile-country" className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">{flag(d.country)} {countryName(d.country, prefs.uiLanguage)}</span>}
                   {instTxt && <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx(instTxt)}</span>}
                   {handTxt && <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i className="fa-solid fa-hand mr-1" aria-hidden="true"></i>{tx(handTxt)}</span>}
                   {d.joinedAt && <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700"><i className="fa-regular fa-calendar mr-1" aria-hidden="true"></i>{tx(memberSince(d.joinedAt))}</span>}
@@ -212,6 +215,9 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                   <label className="space-y-0.5"><span className="text-[10px] font-bold text-stone-500">{tx('Mano')}</span>
                     <select id="profile-edit-hand" value={eHand} onChange={(e) => setEHand(e.target.value)} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1"><option value="right">{tx('Diestro')}</option><option value="left">{tx('Zurdo')}</option></select>
                   </label>
+                  <label className="col-span-2 space-y-0.5"><span className="text-[10px] font-bold text-stone-500">{tx('País (para el ranking por países)')}</span>
+                    <CountrySelect id="profile-edit-country" value={eCountry} onChange={setECountry} lang={prefs.uiLanguage} tx={tx} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1" />
+                  </label>
                   <label className="col-span-2 space-y-0.5"><span className="text-[10px] font-bold text-stone-500">{tx('Usuario de Instagram (opcional)')}</span>
                     <input id="profile-edit-instagram" type="text" maxLength={60} value={eIg} onChange={(e) => setEIg(e.target.value)} placeholder={tx('@tu_usuario')} autoCapitalize="off" className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1" />
                   </label>
@@ -225,15 +231,16 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
           <ClassesTab me={me ? { id: me.id, name: me.name } : null} isPro={!!auth?.isPro} songs={songs} tx={tx} toast={toast}
             onSignIn={() => { onClose(); onSignIn(); }} onPractice={(t) => { onClose(); onPractice(t); }} onOpenProfile={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
         ) : (
-          <Ranking initial={target.kind ?? 'community'} myId={me?.id ?? null} tx={tx} onPick={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
+          <Ranking initial={target.kind ?? 'community'} myId={me?.id ?? null} tx={tx} lang={prefs.uiLanguage} myCountry={(() => { const c = store.readScores().country; return isCountry(c) ? c : ''; })()} onPick={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
         )}
       </div>
     </div>
   );
 }
 
-function Ranking({ initial, myId, tx, onPick }: { initial: RankingKind; myId: string | null; tx: (s: string) => string; onPick(id: string, name: string): void }) {
+function Ranking({ initial, myId, tx, onPick, lang, myCountry }: { initial: RankingKind; myId: string | null; tx: (s: string) => string; onPick(id: string, name: string): void; lang: string; myCountry: string }) {
   const [kind, setKind] = useState<RankingKind>(initial);
+  const [country, setCountry] = useState('');
   const [rows, setRows] = useState<{ id: string; name: string; val: number; sub: string }[] | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
@@ -241,25 +248,37 @@ function Ranking({ initial, myId, tx, onPick }: { initial: RankingKind; myId: st
     void (async () => {
       try {
         const sb = getSupabase(); let out: { id: string; name: string; val: number; sub: string }[] = [];
+        const lim = country ? 200 : 25;
         if (kind === 'weekly') {
-          const { data, error } = await sb.from('weekly_challenge_ranking').select('user_id, display_name, founder_number, tasks, points').eq('week', isoWeekKey()).order('points', { ascending: false }).order('last_done', { ascending: true }).limit(25);
+          const { data, error } = await sb.from('weekly_challenge_ranking').select('user_id, display_name, founder_number, tasks, points').eq('week', isoWeekKey()).order('points', { ascending: false }).order('last_done', { ascending: true }).limit(lim);
           if (error) throw error;
           out = (data || []).map((r) => ({ id: r.user_id, name: (r.founder_number ? '🌱 ' : '') + (r.display_name || tx('Músico')), val: r.points, sub: `${r.tasks}/3 ${tx('pruebas')}${r.tasks >= 3 ? ' 🏆' : ''}` }));
         } else if (kind === 'community') {
-          const { data, error } = await sb.from('community_points').select('user_id, display_name, points, songs, daily_streak, founder_number').order('points', { ascending: false }).limit(25);
+          const { data, error } = await sb.from('community_points').select('user_id, display_name, points, songs, daily_streak, founder_number').order('points', { ascending: false }).limit(lim);
           if (error) throw error;
           out = (data || []).map((r) => ({ id: r.user_id, name: (r.founder_number ? '🌱 ' : '') + (r.display_name || tx('Músico')), val: r.points, sub: `${r.songs} ${tx('canc.')} · 🔥${r.daily_streak || 0}` }));
         } else {
           const col = kind === 'gh' ? 'gh_best_score' : 'rc_best_score', col2 = kind === 'gh' ? 'gh_best_combo' : 'rc_best_streak';
-          const { data, error } = await sb.from('user_scores').select(`user_id, display_name, ${col}, ${col2}`).gt(col, 0).order(col, { ascending: false }).limit(25);
+          let qy = sb.from('user_scores').select(`user_id, display_name, ${col}, ${col2}`).gt(col, 0);
+          if (country) qy = qy.eq('country', country);
+          const { data, error } = await qy.order(col, { ascending: false }).limit(25);
           if (error) throw error;
           out = ((data || []) as unknown as Record<string, unknown>[]).map((r) => ({ id: String(r.user_id), name: String(r.display_name || tx('Músico')), val: num(r[col]), sub: `${tx('racha')} ${num(r[col2])}x` }));
         }
+        // País de cada uno (bandera junto al nombre) y filtro por país.
+        let cmap: Record<string, string> = {};
+        if (out.length) {
+          const { data: cs, error: ce } = await sb.from('user_scores').select('user_id, country').in('user_id', out.map((r) => r.id));
+          if (ce && country) throw ce;
+          cmap = Object.fromEntries(((cs || []) as { user_id: string; country: string | null }[]).filter((r) => isCountry(r.country)).map((r) => [r.user_id, r.country as string]));
+        }
+        if (country) out = out.filter((r) => cmap[r.id] === country);
+        out = out.slice(0, 25).map((r) => (cmap[r.id] ? { ...r, name: `${flag(cmap[r.id]!)} ${r.name}` } : r));
         if (alive) setRows(out);
       } catch { if (alive) setErr(true); }
     })();
     return () => { alive = false; };
-  }, [kind, tx]);
+  }, [kind, tx, country]);
   return (
     <div id="ranking-body">
       <select id="ranking-kind" value={kind} onChange={(e) => setKind(e.target.value as RankingKind)} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1.5 text-xs font-bold mb-2">
@@ -268,6 +287,8 @@ function Ranking({ initial, myId, tx, onPick }: { initial: RankingKind; myId: st
         <option value="gh">{tx('Héroe del Mástil')}</option>
         <option value="rc">{tx('Salto Rítmico')}</option>
       </select>
+      <CountrySelect id="ranking-country" value={country} onChange={setCountry} lang={lang} tx={tx} emptyLabel="🌍 Todo el mundo" className="w-full bg-white border border-[#DED5C1] rounded-lg px-2 py-1.5 text-xs font-bold mb-2" />
+      {myCountry && country !== myCountry && <button type="button" id="ranking-my-country" onClick={() => setCountry(myCountry)} className="mb-2 text-[11px] font-bold text-amber-700 underline">{tx('Ver solo')} {flag(myCountry)} {countryName(myCountry, lang)}</button>}
       <div id="ranking-list">
         {err ? <div className="text-[11px] text-rose-700">{tx('No se pudo cargar el ranking.')}</div>
           : rows === null ? <div className="text-[11px] text-stone-400">{tx('Cargando…')}</div>

@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## País del usuario y rankings por país
+
+- Al registrarse se puede elegir el país (se propone el del idioma del navegador) y cambiarlo en Perfil › Editar.
+- El ranking tiene un filtro por país («Todo el mundo» o un país, con atajo a «solo mi país») y muestra la bandera junto a cada nombre.
+- Necesita la migración `supabase/migrations/20261231200000_pais_usuario.sql` (columna `country` en `user_scores`). Mientras no se ejecute, las puntuaciones se siguen guardando sin el país.
+
 ## Notas del mástil: micrófono, cuatro modos nuevos y mapa de calor
 
 - Se puede responder tocando la guitarra («Con mi guitarra»): la app escucha la nota (mismo detector que el afinador) y avanza sola. Medidor de nivel y la nota oída en pantalla.

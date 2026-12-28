@@ -1,5 +1,7 @@
 // Ventana «Cuenta y Favoritos» (auth-modal de la app actual): Google, correo y contraseña, registro,
 // recuperar contraseña, sincronizar, cerrar sesión y eliminar cuenta.
+import { guessCountry, isCountry } from '../../features/profile/countries';
+import { CountrySelect } from '../profile/CountrySelect';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
@@ -30,7 +32,7 @@ function GoogleIcon() {
 }
 
 export function AuthModal({ open, onClose }: { open: boolean; onClose(): void }) {
-  const { tr, toast, dark } = usePrefs();
+  const { tr, toast, dark, store, prefs } = usePrefs();
   const { t, tx } = tr;
   const auth = useAuth();
   const { syncNow } = useLibrary();
@@ -43,6 +45,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPass, setRegPass] = useState('');
+  const [regCountry, setRegCountry] = useState(() => guessCountry() ?? '');
   const [pendingEmail, setPendingEmail] = useState('');
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const needCaptcha = () => { if (hasCaptchaToken()) return false; toast(tx('Espera un momento: estamos comprobando que no eres un robot.')); return true; };
@@ -55,6 +58,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
   };
   const login = (e: FormEvent) => { e.preventDefault(); if (needCaptcha()) return; if (loginId.trim()) void run(() => auth.signInWithPassword(loginId, loginPass)); };
   const register = (e: FormEvent) => { e.preventDefault(); if (needCaptcha()) return; if (regName.trim() && regEmail.trim() && regPass.length >= 6) void run(async () => {
+    if (isCountry(regCountry)) store.writeScores({ ...store.readScores(), country: regCountry });
     const r = await auth.signUp(regName, regEmail, regPass);
     if (r === 'confirm') { setPendingEmail(regEmail.trim().toLowerCase()); setLoginId(regEmail.trim().toLowerCase()); setRegPass(''); return false; }
     return r;
@@ -121,6 +125,7 @@ export function AuthModal({ open, onClose }: { open: boolean; onClose(): void })
             <form onSubmit={register} className="space-y-2">
               <input type="text" required autoComplete="nickname" value={regName} onChange={(e) => setRegName(e.target.value)} placeholder={tx('Nombre artístico o alias')} aria-label={tx('Nombre artístico o alias')} className={INPUT} />
               <input type="email" required autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder={tx('Correo electrónico')} aria-label={tx('Correo electrónico')} className={INPUT} />
+              <CountrySelect id="register-country" value={regCountry} onChange={setRegCountry} lang={prefs.uiLanguage} tx={tx} emptyLabel="País (opcional)" className={INPUT} />
               <input type="password" required minLength={6} autoComplete="new-password" value={regPass} onChange={(e) => setRegPass(e.target.value)} placeholder={tx('Contraseña (mín. 6 caracteres)')} aria-label={tx('Contraseña (mín. 6 caracteres)')} className={INPUT} />
               <button type="submit" disabled={busy} className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition">{tx('Crear cuenta gratis')}</button>
               <p className="text-[10px] text-stone-500 leading-snug text-center">{tx('Al crear la cuenta aceptas las condiciones de uso y la')} <button type="button" onClick={() => setPrivacyOpen(true)} className="underline font-bold text-stone-600">{tx('política de privacidad')}</button>.</p>
