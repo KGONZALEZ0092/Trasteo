@@ -26,7 +26,7 @@ function Fretboard({ notes, active }: { notes: RiffNote[]; active: number }) {
   const cur = notes[active]?.pos ?? [];
   const sy = (s: number) => top + (5 - s) * sh;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Mástil">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-w-[560px] mx-auto block" role="img" aria-label="Mástil">
       <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="3" fill="#3f2a1d" />
       {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#f5f5f4' : '#a8a29e'} strokeWidth={i === 0 && first === 0 ? 4 : 1.2} />)}
       {[3, 5, 7, 9, 12].filter((f) => f > first && f <= hi).map((f) => <circle key={f} cx={left + (f - first - 0.5) * fw} cy={(top + H - bottom) / 2} r="3.5" fill="#78716c" />)}

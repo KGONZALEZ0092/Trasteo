@@ -2407,5 +2407,10 @@
  "Entre los 20 primeros": "进入前20名",
  "Esta aún no la tenemos": "这首歌我们还没有",
  "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "由你来添加，即可获得 {n} 积分。可以手动输入，也可以拍下你的歌谱。",
- "No la tengo, prefiero pedirla": "我没有，想请求添加"
+ "No la tengo, prefiero pedirla": "我没有，想请求添加",
+ "Inicia sesión": "登录",
+ "inicia sesión": "登录",
+ " para que tus récords y puntos aparezcan en el ranking.": "后，你的纪录和积分会出现在排行榜中。",
+ " antes de subirla para sumar los puntos.": "后再上传即可获得积分。",
+ " para entrar en el ranking": "即可进入排行榜"
 }

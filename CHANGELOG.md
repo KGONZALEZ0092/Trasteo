@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## «Inicia sesión» enlazado, mástil de Riffs y Héroe del Mástil en pantallas bajas · 28/12/2026
+- Los avisos «Inicia sesión para sumar puntos / entrar en el ranking» llevan «Inicia sesión» como enlace que abre la ventana de acceso o registro.
+- Riffs: el mástil no pasa de 560 px de ancho en ordenador.
+- Héroe del Mástil en pantallas anchas y bajas (portátiles tipo Surface): controles a la izquierda y la pista a toda la altura a la derecha.
+
 ## Comentarios: lectura sin sesión · 28/12/2026
 - Migración 20261231180000_comentarios_lectura_publica.sql: los visitantes sin sesión no podían leer los comentarios (la regla de lectura llamaba a is_app_admin(), que no pueden ejecutar). Ahora hay una regla para visitantes (solo visibles) y otra para usuarios con sesión.
 

@@ -2407,5 +2407,10 @@
  "Entre los 20 primeros": "Among the first 20",
  "Esta aún no la tenemos": "We don't have this one yet",
  "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "Add it yourself and earn {n} points. You can type it or take a photo of your sheet.",
- "No la tengo, prefiero pedirla": "I don't have it, I'd rather request it"
+ "No la tengo, prefiero pedirla": "I don't have it, I'd rather request it",
+ "Inicia sesión": "Sign in",
+ "inicia sesión": "sign in",
+ " para que tus récords y puntos aparezcan en el ranking.": " so your records and points appear in the ranking.",
+ " antes de subirla para sumar los puntos.": " before uploading it to earn the points.",
+ " para entrar en el ranking": " to join the ranking"
 }

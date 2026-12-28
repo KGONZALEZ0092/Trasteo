@@ -2407,5 +2407,10 @@
  "Entre los 20 primeros": "상위 20명 안",
  "Esta aún no la tenemos": "아직 없는 곡이에요",
  "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "직접 추가하고 {n}포인트를 받으세요. 입력하거나 악보를 사진으로 찍어도 됩니다.",
- "No la tengo, prefiero pedirla": "없어요, 요청할게요"
+ "No la tengo, prefiero pedirla": "없어요, 요청할게요",
+ "Inicia sesión": "로그인",
+ "inicia sesión": "로그인",
+ " para que tus récords y puntos aparezcan en el ranking.": "하면 기록과 점수가 랭킹에 표시돼요.",
+ " antes de subirla para sumar los puntos.": "한 뒤 올리면 점수를 받아요.",
+ " para entrar en el ranking": "하고 랭킹에 참여하세요"
 }

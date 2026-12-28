@@ -163,6 +163,7 @@ function Shell() {
   const [requestsOpen, setRequestsOpen] = useState(bootVista === 'peticiones');
   const [requestPrefill, setRequestPrefill] = useState('');
   const [weekOpen, setWeekOpen] = useState(bootVista === 'semana');
+  useEffect(() => { const h = () => { setProfile(null); setSettingsOpen(false); setAccountOpen(true); }; window.addEventListener('trasteo:open-account', h); return () => window.removeEventListener('trasteo:open-account', h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const h = () => setWeekOpen(true); window.addEventListener('trasteo:open-week', h); return () => window.removeEventListener('trasteo:open-week', h); }, []);
   useEffect(() => { if (weekOpen) track('panel', 'week'); }, [weekOpen]);
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);

@@ -357,7 +357,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
         </button>
       </header>
 
-      <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
+      <div id="gh-body" className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         <div className="bg-zinc-900/95 border border-zinc-800 rounded-xl p-1.5 space-y-1 text-[10px]">
           <div className="flex items-center justify-around bg-zinc-950 border border-zinc-800 rounded-lg px-1.5 py-0.5 text-center">
             <div className="flex items-center gap-1"><span className="text-[9px] uppercase text-zinc-400 font-bold">{t('points')}</span><span id="gh-score" ref={hud.score} className="text-[11px] font-extrabold font-mono text-white">0</span></div>

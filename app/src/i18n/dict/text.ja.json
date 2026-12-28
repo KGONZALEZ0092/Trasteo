@@ -2407,5 +2407,10 @@
  "Entre los 20 primeros": "上位20人入り",
  "Esta aún no la tenemos": "この曲はまだありません",
  "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "追加して{n}ポイントを獲得しましょう。入力しても、譜面を撮影してもOKです。",
- "No la tengo, prefiero pedirla": "持っていないのでリクエストする"
+ "No la tengo, prefiero pedirla": "持っていないのでリクエストする",
+ "Inicia sesión": "ログイン",
+ "inicia sesión": "ログイン",
+ " para que tus récords y puntos aparezcan en el ranking.": "すると、記録とポイントがランキングに表示されます。",
+ " antes de subirla para sumar los puntos.": "してからアップロードするとポイントがもらえます。",
+ " para entrar en el ranking": "してランキングに参加"
 }

@@ -1,5 +1,6 @@
 // Lista de canciones: traslado de #view-list y renderList() de index.html (mismo marcado y clases).
 // Solo están los controles que ya funcionan en la v3; los demás llegan en sus bloques (ver informe).
+import { SignInLink } from '../account/SignInLink';
 import { useMemo, useRef, useState } from 'react';
 import { SONG_POINTS } from '../../features/progress/songInvite';
 import { availableTags, filterSongs, isSongUnreviewed, type ListTab } from '../../features/library/filterSongs';
@@ -253,7 +254,7 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
           {missing ? (<>
             <p className="text-sm font-extrabold text-stone-800">{tx('Esta aún no la tenemos')} 🎶</p>
             <p className="text-xs text-stone-500 mt-1 max-w-xs">{tx(`Añádela tú y gana ${SONG_POINTS} puntos. Puedes escribirla o hacer una foto a tu hoja.`)}</p>
-            {!loggedIn && <p className="text-[11px] text-stone-500 mt-1">{tx('Inicia sesión antes de subirla para sumar los puntos.')}</p>}
+            {!loggedIn && <p className="text-[11px] text-stone-500 mt-1"><SignInLink label={tx('Inicia sesión')} />{tx(' antes de subirla para sumar los puntos.')}</p>}
             <button type="button" id="empty-add-btn" onClick={() => onAddMissing(q0.charAt(0).toUpperCase() + q0.slice(1))} className="mt-3 max-w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-extrabold flex items-center gap-1.5">
               <i className="fa-solid fa-plus shrink-0" aria-hidden="true"></i><span className="truncate">{tx('Añadir')} «{q0}»</span>
             </button>

@@ -2,6 +2,7 @@
 // Solo lee de Supabase las mismas tablas y columnas públicas que la clásica (user_scores, community_points,
 // weekly_challenge_ranking, songs, song_votes); lo único que se escribe es la fila del propio usuario en
 // user_scores (pushUserScores), igual que la clásica al guardar el perfil.
+import { SignInLink } from '../account/SignInLink';
 import { useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../data/supabase';
 import { localDayKey } from '../../data/localStore';
@@ -199,7 +200,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                 </button>)) : <div className="text-[11px] text-stone-400">{tx('Todavía no ha subido canciones.')}</div>}
             </div>
             <p className="text-[10px] text-stone-500 mt-2 leading-snug">{tx('Cada día que entras sumas 5 puntos, más 1 por cada día de racha (hasta +10), con bonus a los 7 y 30 días. Cada voto positivo a tus canciones suma 10 y cada negativo resta 10; votar las tuyas no cuenta.')} {tx(`Cada canción que subes con tu cuenta suma ${SONG_POINTS} puntos.`)}</p>
-            {isMe && !me && <p className="text-[11px] text-amber-800 mt-2">{tx('Inicia sesión para que tus récords y puntos aparezcan en el ranking.')}</p>}
+            {isMe && !me && <p className="text-[11px] text-amber-800 mt-2"><SignInLink label={tx('Inicia sesión')} />{tx(' para que tus récords y puntos aparezcan en el ranking.')}</p>}
             <button type="button" id="profile-share" onClick={shareCard} className="mt-3 w-full py-2 rounded-xl text-white text-xs font-extrabold shadow" style={{ background: 'linear-gradient(90deg, #F58529, #DD2A7B, #8134AF)' }}><i className="fa-brands fa-instagram mr-1.5" aria-hidden="true"></i>{tx('Compartir tarjeta en historias')}</button>
             {isMe && (
               <details className="mt-3 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5">
