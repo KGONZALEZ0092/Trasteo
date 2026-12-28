@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire } from './streakFire';
 import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
@@ -556,6 +557,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
                   : round.best.stars > 0 && <p className="text-[11px] text-zinc-400 mt-1">{tx('Tu mejor marca')}: {'★'.repeat(round.best.stars)} {round.best.grade} · {round.best.pct}%</p>}
                 <div className="flex gap-2 mt-3">
                   <button type="button" id="gh-round-again" onClick={toggleLoop} className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs"><i className="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>{tx('Otra vez')}</button>
+                  <ShareCardButton tx={tx} toast={toast} className="px-3 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:brightness-110 text-white font-extrabold text-xs"
+                    text={`${tx('He sacado una')} ${round.res.grade} ${tx('en el Héroe del Mástil de Trasteo')} 🎸 trasteo.app`}
+                    data={{ game: tx('Héroe del Mástil'), subtitle: (() => { const rid = game.style.startsWith('ritmo-') ? game.style.slice(6) : ''; const r = RHYTHM_LIBRARY.find((x) => x.id === rid); return r ? tx(r.name) : undefined; })(), big: round.res.grade, stars: round.res.stars, stats: `${round.res.pct}% · ${round.score.toLocaleString()} ${tx('puntos')} · ${tx('racha')} ${round.combo}`, cta: tx('¿Me superas?'), footer: tx('Juega gratis en trasteo.app') }} />
                   <button type="button" id="gh-round-close" onClick={() => setRound(null)} className="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs">{tx('Cerrar')}</button>
                 </div>
               </div>

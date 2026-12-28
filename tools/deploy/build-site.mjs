@@ -9,6 +9,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildSongPages } from './build-songs.mjs';
+import { addToSitemap, buildSeoPages } from './build-seo.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = resolve(process.argv[2] || '_site');
@@ -47,6 +48,9 @@ mkdirSync(join(OUT, 'v3'), { recursive: true });
 writeFileSync(join(OUT, 'v3/index.html'), REDIRECT('Trasteo'));
 writeFileSync(join(OUT, '.nojekyll'), '');
 const nSongs = await buildSongPages(OUT, built, { base: BASE, site: SITE });
+const seoUrls = await buildSeoPages(OUT, built, { base: BASE, site: SITE });
+addToSitemap(OUT, seoUrls);
+console.log('Páginas de herramientas y acordes:', seoUrls.length);
 // Enlaces antiguos de GitHub Pages (kgonzalez0092.github.io/Trasteo/…): GitHub los redirige a trasteo.app/Trasteo/…;
 // aquí se quita el «/Trasteo» para llegar a la misma página (canción, ?vista=…, compartidos, retos).
 if (BASE === '/') {

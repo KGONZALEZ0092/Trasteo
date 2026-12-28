@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Páginas para Google (afinador, metrónomo y acordes) y tarjeta para compartir resultados
+
+- Nuevas páginas: trasteo.app/afinador/, trasteo.app/metronomo/, trasteo.app/acordes/ y una por acorde (252, p. ej. trasteo.app/acordes/a-menor/), con título, descripción, diagramas, formas, notas y canciones con ese acorde escritas en el HTML. Al abrirlas se abre la herramienta o el diccionario en ese acorde. Todas van al sitemap.xml.
+- Los diagramas salen del mismo código del diccionario (compilado al montar la web: `tools/deploy/build-seo.mjs`).
+- Metrónomo suelto en Útiles › Metrónomo.
+- Héroe del Mástil, Eco rítmico y Dos manos: botón «Compartir en historias» que crea una imagen 1080×1920 con el resultado (nota, estrellas, puntos) para subirla a Instagram.
+
 ## Aviso de transcripción en canciones de usuarios · 28/12/2026
 - Al final de las canciones subidas por usuarios (con nombre o anónimas) aparece un aviso: es la transcripción personal de un usuario, solo para uso personal y de aprendizaje, sin copia, redistribución ni uso comercial. No sale en las de Trasteo (dominio público).
 
