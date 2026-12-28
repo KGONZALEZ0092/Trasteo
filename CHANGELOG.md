@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Aviso de transcripción en canciones de usuarios · 28/12/2026
+- Al final de las canciones subidas por usuarios (con nombre o anónimas) aparece un aviso: es la transcripción personal de un usuario, solo para uso personal y de aprendizaje, sin copia, redistribución ni uso comercial. No sale en las de Trasteo (dominio público).
+
 ## Héroe del Mástil: solo los ritmos de Aprende · 28/12/2026
 - El selector de estilo muestra solo «Ritmos · …» (los mismos que en Aprende › Ritmos). Los estilos propios del juego (ajustes guardados, Camino, retos) se abren con su ritmo equivalente, y completarlo sigue contando para ese paso del Camino o del reto.
 

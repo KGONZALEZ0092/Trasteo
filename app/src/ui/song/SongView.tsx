@@ -528,6 +528,9 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               <button type="button" onClick={() => setReporting(true)} className="text-stone-400 hover:text-rose-600"><i className="fa-regular fa-flag mr-1" aria-hidden="true"></i>{tx('Denunciar')}</button>
             )}
           </div>
+          {!song.isDemo && !!verAuthor && verAuthor !== 'Trasteo' && (
+            <p id="song-transcriber-note" className="mt-2 text-[10px] leading-snug text-stone-400 italic">{tx('Esta transcripción la ha hecho un usuario de Trasteo y refleja su manera personal de entender y tocar la canción. Se comparte solo para uso personal y de aprendizaje: no está permitido copiarla, redistribuirla ni usarla con fines comerciales.')}</p>
+          )}
           {!song.isDemo && !gig && <div className="print:hidden"><SongComments songId={String(song.id)} onOpenAccount={onOpenAccount} /></div>}
         </main>
       </div>
