@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Héroe del Mástil: solo los ritmos de Aprende · 28/12/2026
+- El selector de estilo muestra solo «Ritmos · …» (los mismos que en Aprende › Ritmos). Los estilos propios del juego (ajustes guardados, Camino, retos) se abren con su ritmo equivalente, y completarlo sigue contando para ese paso del Camino o del reto.
+
 ## Héroe del Mástil: partidas con estrellas, energía, notas largas, banda que se suma y calibración · 28/12/2026
 - Cada partida dura unos 70 s (8 a 32 compases) y termina con nota (S, A, B, C, D) y de 0 a 3 estrellas; se guarda la mejor marca por ritmo o canción y se ve junto a la barra de energía. El modo práctica sigue sin final.
 - Barra de energía del público: sube al acertar y baja al fallar (lo que resta depende de cuántas notas caen por segundo; los dos primeros compases no restan; en Fácil y con micrófono resta menos). Si se vacía, se pierde la partida. Multiplicador ×2/×3/×4 con rachas de 10/20/30.

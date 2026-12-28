@@ -11,7 +11,7 @@ import { MIC_GAINS, micSource, readMicGain, writeMicGain } from '../../audio/mic
 import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick } from '../../audio/synth';
 import { getSupabase } from '../../data/supabase';
 import {
-  DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_STARS_KEY, mergeStars, readStars, type RoundResult, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
+  DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_STARS_KEY, mergeStars, readStars, type RoundResult, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame,
   practiceFromRhythm, practiceRhythm, styleRhythm, readGameSettings, registerRhythmStyle, readMicLatency, type Difficulty, type GameAudio, type ItemMode, type SongChords,
 } from '../../features/games/mastil';
 import { MastilMic } from '../../features/games/mastilMic';
@@ -226,7 +226,12 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           const w = weeklyEvent(store, 'mastil:' + game.style);
           if (w) setTimeout(() => toast(tx(w)), 1800);
           // Ritmo de Aprende: cuenta también como el paso de ritmo del Camino y del reto semanal (antes, en el Salto).
-          const ref = game.style.startsWith('ritmo-') ? RHYTHM_LIBRARY.find((r) => r.id === game.style.slice(6))?.salto : null;
+          const rr = game.style.startsWith('ritmo-') ? RHYTHM_LIBRARY.find((r) => r.id === game.style.slice(6)) : undefined;
+          if (rr?.mastil) { // el paso del Camino o del reto que pedía el estilo propio del juego equivalente
+            const p3 = pathRecord(store, 'mastil:' + rr.mastil); if (p3) setTimeout(() => toast(tx(p3)), 1300);
+            const w3 = weeklyEvent(store, 'mastil:' + rr.mastil); if (w3) setTimeout(() => toast(tx(w3)), 1900);
+          }
+          const ref = rr?.salto ?? null;
           if (ref) {
             const p2 = pathRecord(store, 'salto:' + ref); if (p2) setTimeout(() => toast(tx(p2)), 1400);
             const w2 = weeklyEvent(store, 'salto:' + ref); if (w2) setTimeout(() => toast(tx(w2)), 2000);
@@ -377,6 +382,19 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     alive.current = true;
     game.rebuildPool();
     if (start?.style && GAME_STYLES[start.style]) { game.setStyle(start.style); saveSettings(); game.rebuildPool(); }
+    // Un estilo propio del juego (ajustes guardados, Camino, retos): se toca con su ritmo equivalente de Aprende.
+    if (!game.style.startsWith('ritmo-')) {
+      const r = RHYTHM_LIBRARY.find((x) => x.mastil === game.style) ?? RHYTHM_LIBRARY.find((x) => x.cat === 'pop') ?? RHYTHM_LIBRARY[0]!;
+      const id = 'ritmo-' + r.id;
+      if (!practiceRhythm(id)) registerRhythmStyle(practiceFromRhythm(r, tx(r.name)));
+      game.setStyle(id);
+      if (!fromSong) {
+        const seq = r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']);
+        game.song = { title: tx(r.name), chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq };
+        game.scale = 'song'; game.itemMode = 'chords'; game.bpm = Math.max(45, Math.min(180, Math.round(r.bpm)));
+      }
+      saveSettings(); game.rebuildPool();
+    }
     if (start?.song) { game.song = start.song; game.scale = 'song'; game.rebuildPool(); }
     if (start?.bpm) game.bpm = Math.max(45, Math.min(180, Math.round(start.bpm)));
     if (start?.chords) { game.itemMode = 'chords'; game.rebuildPool(); }
@@ -453,15 +471,10 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
           <div id="gh-rhythm-bar" className="flex items-center gap-1">
             <select id="gh-rhythm-style" value={game.style} onChange={(e) => setStyle(e.target.value)} aria-label={tx('Estilo')} className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-amber-300 rounded-md px-1 py-1 font-bold text-[11px] truncate">
-                {/* Los mismos ritmos que en Aprende › Ritmos, en el mismo orden; después, los estilos propios del juego. */}
+                {/* Solo los ritmos de Aprende › Ritmos, en el mismo orden (los estilos propios del juego se convierten a su ritmo). */}
                 {RHYTHM_CAT_ORDER.map((c) => (
                   <optgroup key={c.id} label={`${tx('Ritmos')} · ${tx(c.name)}`}>
                     {RHYTHM_LIBRARY.filter((r) => r.cat === c.id).map((r) => <option key={r.id} value={'ritmo-' + r.id} className="bg-zinc-950">{tx(r.name)}</option>)}
-                  </optgroup>
-                ))}
-                {groupedStyles().filter(([g]) => g !== 'Ritmos de Aprende').map(([g, items]) => (
-                  <optgroup key={g} label={tx(g)}>
-                    {items.map(([k, v]) => <option key={k} value={k} className="bg-zinc-950">{tx(v.name)}</option>)}
                   </optgroup>
                 ))}
               </select>
