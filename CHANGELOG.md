@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Mapa de acordes (vistas Pasos y Árbol)
+
+- Nueva herramienta en Útiles › «Mapa de acordes» (también con el botón «Mapa» del diccionario, que abre el mapa en ese acorde, y en `?vista=mapa-acordes`).
+- Vista «Pasos»: desde el acorde actual, opciones seguras (misma tonalidad, notas en común), con tensión (dominantes) y con color (acordes prestados), con la explicación de por qué suenan bien, sus siguientes pasos y caminos conocidos (pop, ii–V–I, cadencia andaluza…).
+- Vista «Árbol»: ramas que llevan a otros acordes pasando por su séptima (dominante secundaria), con un segundo nivel de ramas.
+- «Tu camino» se escucha con la guitarra, se puede deshacer y se lleva a Componer como «Mi idea».
+
 ## País del usuario y rankings por país
 
 - Al registrarse se puede elegir el país (se propone el del idioma del navegador) y cambiarlo en Perfil › Editar.
