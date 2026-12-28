@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Ajustes: color elegido visible en modo oscuro · 28/12/2026
+- En modo oscuro, el tema de color elegido se marca con borde y brillo de su propio color (antes no se distinguía de los demás).
+
 ## Cómo tocarla: «Duración de cada acorde» plegada · 27/12/2026
 - La fila de duraciones aparece siempre plegada y se abre al tocarla; si hay duraciones cambiadas, lo indica con «personalizada».
 - Historia de Instagram para promocionar Trasteo (docs/instagram/trasteo-historia.png).
