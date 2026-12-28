@@ -45,6 +45,7 @@ import { ProfileModal, type ProfileTarget } from './ui/profile/ProfileModal';
 import type { ClassTask } from './ui/profile/ClassesTab';
 import type { Difficulty as MastilDifficulty } from './features/games/mastil';
 import { ComposerModal } from './ui/compose/ComposerModal';
+import { ChordMapModal } from './ui/tools/ChordMapModal';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
 import { ChordExplorerModal, presetDictionaryChord, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
@@ -130,8 +131,8 @@ function bootToolFromUrl(): void {
 }
 
 // Ventanas de la v3 que se abren con ?vista=… (como en la app actual: se abren y la dirección vuelve a la de inicio).
-type Panel = 'dictionary' | 'playable' | 'metronome';
-const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary', tocar: 'playable', metronomo: 'metronome' };
+type Panel = 'dictionary' | 'playable' | 'metronome' | 'chordmap';
+const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary', tocar: 'playable', metronomo: 'metronome', 'mapa-acordes': 'chordmap' };
 function bootPanelFromUrl(): Panel | null {
   const panel = SLUG_PANEL[new URLSearchParams(window.location.search).get('vista') as LegacyView];
   if (!panel) return null;
@@ -251,6 +252,7 @@ function Shell() {
     const title = `${target.title}${target.artist ? ' — ' + target.artist : ''}`;
     return { song: songChordsForGame(ver.content || '', shift, transposeChord, title, ver.key || target.key || 'Am'), fromSong: !!ps };
   }, [songs]);
+  const [composerKey, setComposerKey] = useState(0);
   const [composerOpen, setComposerOpen] = useState(() => new URLSearchParams(window.location.search).get('vista') === 'componer');
   // ?vista=perfil / ?vista=ranking-semana: se abre el perfil encima de la lista (como la clásica).
   const [profile, setProfile] = useState<ProfileTarget | null>(() => {
@@ -552,10 +554,11 @@ function Shell() {
       {legalBoot && <LegalModal initial={legalBoot} onClose={() => { setLegalBoot(null); if (/\/(privacidad|condiciones|aviso-legal)\/?$/.test(window.location.pathname)) window.history.replaceState(null, '', import.meta.env.BASE_URL || '/'); }} />}
       <WeekModal open={weekOpen && !!auth?.user} onClose={() => setWeekOpen(false)} onOpenSong={(id) => openSong(id)} />
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
-      {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
+      {composerOpen && <ComposerModal key={composerKey} onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
       {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} onPractice={practiceClassTask} onSignIn={() => setAccountOpen(true)} />}
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
       <MetronomeModal open={panel === 'metronome'} onClose={() => setPanel(null)} />
+      <ChordMapModal open={panel === 'chordmap'} onClose={() => setPanel(null)} onCompose={() => { setPanel(null); setComposerKey((k) => k + 1); setComposerOpen(true); }} />
       <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
         onOpenArpeggios={() => {
           // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).

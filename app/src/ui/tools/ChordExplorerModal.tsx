@@ -2,6 +2,8 @@
 // setExplorerInstrument, setExplorerGridDensity, selectExplorerChord, playExplorerChord, renderChordExplorerHeader,
 // renderExplorerVoicings, selectExplorerVoicing, renderChordExplorer, renderRhythmArpeggios y playRhythmArpeggio).
 // Como en la app actual, lo elegido (pestaña, instrumento, tamaño, acorde, filtro…) se conserva mientras la app esté abierta.
+import { openView } from '../nav/legacy';
+import { presetChordMap } from './ChordMapModal';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playChordAudio } from '../../audio/chordSound';
 import { SpeedSlider } from '../learn/SpeedToggle';
@@ -159,6 +161,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           <div className="flex flex-col items-stretch gap-1.5 shrink-0">
             <button type="button" onClick={() => sound(chord, false)} className="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Golpe')}</button>
             <button type="button" id="exp-arp-btn" onClick={() => sound(chord, true)} className="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">{tx('Arpegio')}</button>
+            <button type="button" id="exp-map-btn" onClick={() => { presetChordMap(chord); openView('mapa-acordes'); }} className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold" title={tx('¿A dónde voy desde aquí?')}><i className="fa-solid fa-diagram-project mr-1" aria-hidden="true"></i>{tx('Mapa')}</button>
           </div>
         </div>
 
