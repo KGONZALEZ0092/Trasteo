@@ -9,3 +9,7 @@
         .lg-c { stroke: rgb(var(--ac-100)); }
         .accent-swatch[aria-checked="true"] { border-color: rgb(var(--ac-500)); background-color: #ffffff; }
         .accent-swatch:active { transform: scale(0.96); }
+        /* Modo oscuro: el color elegido se marca con borde y anillo del propio color (las reglas oscuras de bordes y fondos lo tapaban). */
+        body.dark-mode .accent-swatch { background-color: #1c1917 !important; border-color: #3f3a36 !important; }
+        body.dark-mode .accent-swatch[aria-checked="true"] { border-color: rgb(var(--ac-400)) !important; background-color: #292524 !important; box-shadow: 0 0 0 2px rgb(var(--ac-400) / 0.35), 0 0 12px rgb(var(--ac-400) / 0.35); }
+        .accent-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px rgb(var(--ac-500) / 0.25); }

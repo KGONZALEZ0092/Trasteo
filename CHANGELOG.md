@@ -1,5 +1,7 @@
 # Registro de cambios
 
+## Ajustes: color elegido visible en modo oscuro · 28/12/2026
+- En modo oscuro, el tema de color elegido se marca con borde y brillo de su propio color (antes no se distinguía de los demás).
 ## Búsqueda sin resultados: propone añadir la canción · 27/12/2026
 - Si la canción buscada no está en el catálogo: «Esta aún no la tenemos», con un botón para añadirla (título ya puesto) y ganar 20 puntos. Pedirla queda como segunda opción.
 
