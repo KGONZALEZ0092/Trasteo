@@ -1,5 +1,8 @@
 # Registro de cambios
 
+## Comentarios: lectura sin sesión · 28/12/2026
+- Migración 20261231180000_comentarios_lectura_publica.sql: los visitantes sin sesión no podían leer los comentarios (la regla de lectura llamaba a is_app_admin(), que no pueden ejecutar). Ahora hay una regla para visitantes (solo visibles) y otra para usuarios con sesión.
+
 ## Ajustes: color elegido visible en modo oscuro · 28/12/2026
 - En modo oscuro, el tema de color elegido se marca con borde y brillo de su propio color (antes no se distinguía de los demás).
 ## Búsqueda sin resultados: propone añadir la canción · 27/12/2026
