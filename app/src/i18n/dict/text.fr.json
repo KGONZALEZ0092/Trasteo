@@ -2407,5 +2407,10 @@
  "Entre los 20 primeros": "Parmi les 20 premiers",
  "Esta aún no la tenemos": "Nous ne l'avons pas encore",
  "Añádela tú y gana {n} puntos. Puedes escribirla o hacer una foto a tu hoja.": "Ajoute-la et gagne {n} points. Tu peux l'écrire ou photographier ta feuille.",
- "No la tengo, prefiero pedirla": "Je ne l'ai pas, je préfère la demander"
+ "No la tengo, prefiero pedirla": "Je ne l'ai pas, je préfère la demander",
+ "Inicia sesión": "Connectez-vous",
+ "inicia sesión": "connectez-vous",
+ " para que tus récords y puntos aparezcan en el ranking.": " pour que vos records et points apparaissent dans le classement.",
+ " antes de subirla para sumar los puntos.": " avant de l’envoyer pour gagner les points.",
+ " para entrar en el ranking": " pour entrer dans le classement"
 }

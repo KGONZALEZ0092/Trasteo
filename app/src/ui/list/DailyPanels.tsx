@@ -2,6 +2,7 @@
 // renderWeeklyChallenge() de index.html, con el mismo marcado, las mismas clases y el mismo estado guardado
 // (trasteo_scores_v1 → routine, routineCollapsed, weekly, weeklyCollapsed), compartido con la app actual.
 // Las tareas de ritmo (antes en el Salto) se practican en Héroe del Mástil; el ranking se abre en la app clásica.
+import { SignInLink } from '../account/SignInLink';
 import { setPercStart } from '../../features/games/percussion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { localDayKey, SCORES_EVENT } from '../../data/localStore';
@@ -195,7 +196,7 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
             })}
           </div>
           <div className="flex items-center justify-between mt-2 text-[10px] text-stone-300">
-            <span>{tx(n === 3 ? `¡Completado! ${pts} puntos esta semana` : `Completa las 3 y ganas 100 puntos extra · llevas ${pts}`)}{loggedIn ? '' : tx(' · inicia sesión para entrar en el ranking')}</span>
+            <span>{tx(n === 3 ? `¡Completado! ${pts} puntos esta semana` : `Completa las 3 y ganas 100 puntos extra · llevas ${pts}`)}{loggedIn ? null : <> · <SignInLink label={tx('inicia sesión')} />{tx(' para entrar en el ranking')}</>}</span>
             <button type="button" onClick={() => openView('ranking-semana')} className="font-extrabold text-amber-400 underline shrink-0 ml-2">{tx('Ranking de la semana')}</button>
           </div>
         </>)}
