@@ -1,6 +1,7 @@
 // Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire, fireLevel } from './streakFire';
 import { getSupabase } from '../../data/supabase';
@@ -213,6 +214,8 @@ export function DosManosView({ onBack }: { onBack(): void }) {
               {challenge.current && <ChallengeOutcome c={challenge.current} score={s.score} tx={tx} />}
               <div className="w-full max-w-xs mt-1"><ChallengeShare score={s.score} gameName="Dos manos" tx={tx} toast={toast} again={!!challenge.current}
                 make={(n) => ({ v: 1, g: 'dosmanos', s: s.score, n, seed: 'x', cfg: `${pid}|${ghost ? 1 : 0}`, bpm })} /></div>
+              {s.score > 0 && <div className="w-full max-w-xs flex"><ShareCardButton tx={tx} toast={toast} text={`${s.score.toLocaleString()} ${tx('puntos en Dos manos de Trasteo')} 🥁 trasteo.app`}
+                data={{ game: tx('Dos manos'), subtitle: `${tx(p.name)} · ${bpm} BPM`, big: s.score.toLocaleString(), bigLabel: tx('puntos'), stats: `${tx('Precisión')} ${Math.round(accuracy(s) * 100)}% · ${tx('racha')} ${s.best}`, cta: tx('¿Me superas?'), footer: tx('Juega gratis en trasteo.app') }} /></div>}
             </div>
           )}
         </div>

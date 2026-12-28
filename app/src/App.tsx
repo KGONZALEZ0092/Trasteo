@@ -47,7 +47,10 @@ import type { Difficulty as MastilDifficulty } from './features/games/mastil';
 import { ComposerModal } from './ui/compose/ComposerModal';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
-import { ChordExplorerModal, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
+import { ChordExplorerModal, presetDictionaryChord, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
+import { MetronomeModal } from './ui/tools/MetronomeModal';
+import { chordFromSlug } from './music/chordSlug';
+import { EXPLORER_QUALITIES, explorerChordList } from './music/arpeggios';
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 import { PlayableModal } from './ui/discover/PlayableModal';
 import { MastilView, type MastilStart } from './ui/games/MastilView';
@@ -80,6 +83,23 @@ function readToolFromHistory(): Tool | null {
   return st.trasteo === 'view' && st.id && st.id in TOOL_SLUG ? (st.id as Tool) : null;
 }
 const basePath = () => appBase();
+// Páginas para buscadores (afinador/, metronomo/, acordes/ y acordes/<acorde>/): abren esa herramienta o ese acorde.
+(function routeSeoPaths() {
+  const p = window.location.pathname.slice(appBase().length).replace(/\/+$/, '');
+  let vista: string | null = null;
+  if (p === 'afinador') vista = 'afinador';
+  else if (p === 'metronomo') vista = 'metronomo';
+  else if (p === 'acordes') vista = 'diccionario';
+  else {
+    const m = /^acordes\/([a-z0-9-]+)$/.exec(p);
+    if (m) {
+      const c = chordFromSlug(m[1]!, EXPLORER_QUALITIES.filter(([q]) => q !== 'Mm').flatMap(([q]) => explorerChordList(q)));
+      if (c) presetDictionaryChord(c);
+      vista = 'diccionario';
+    }
+  }
+  if (vista) { try { window.history.replaceState(null, '', `${appBase()}?vista=${vista}`); } catch { /* sin historial */ } }
+})();
 // Si se entra por la dirección de una canción (cancion/…), se abre al cargar el catálogo, encima de la lista.
 const bootSongSlug = slugFromPath(window.location.pathname);
 if (bootSongSlug) { try { window.history.replaceState(null, '', appBase() + window.location.search + window.location.hash); } catch { /* */ } }
@@ -95,8 +115,8 @@ function bootToolFromUrl(): void {
 }
 
 // Ventanas de la v3 que se abren con ?vista=… (como en la app actual: se abren y la dirección vuelve a la de inicio).
-type Panel = 'dictionary' | 'playable';
-const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary', tocar: 'playable' };
+type Panel = 'dictionary' | 'playable' | 'metronome';
+const SLUG_PANEL: Partial<Record<LegacyView, Panel>> = { diccionario: 'dictionary', tocar: 'playable', metronomo: 'metronome' };
 function bootPanelFromUrl(): Panel | null {
   const panel = SLUG_PANEL[new URLSearchParams(window.location.search).get('vista') as LegacyView];
   if (!panel) return null;
@@ -519,6 +539,7 @@ function Shell() {
       {composerOpen && <ComposerModal onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
       {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} onPractice={practiceClassTask} onSignIn={() => setAccountOpen(true)} />}
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
+      <MetronomeModal open={panel === 'metronome'} onClose={() => setPanel(null)} />
       <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
         onOpenArpeggios={() => {
           // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).

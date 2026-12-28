@@ -1,5 +1,6 @@
 // Eco rítmico (llamada y respuesta): cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases (Escucha) y tú lo
 // repites en los compases siguientes (Respuesta). Al final de cada ronda se comparan tus golpes con los del patrón.
+import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { getSupabase } from '../../data/supabase';
 import { syncWeeklyTasks } from '../../features/progress/weekly';
@@ -169,6 +170,8 @@ export function EcoView({ onBack }: { onBack(): void }) {
               {challenge.current && <ChallengeOutcome c={challenge.current} score={s.score} tx={tx} />}
               <ChallengeShare score={s.score} gameName="Eco rítmico" tx={tx} toast={toast} again={!!challenge.current}
                 make={(n) => ({ v: 1, g: 'eco', s: s.score, n, seed: challenge.current?.seed ?? todaySeed(), cfg: level, bpm })} />
+              {s.score > 0 && <div className="flex"><ShareCardButton tx={tx} toast={toast} text={`${s.score.toLocaleString()} ${tx('puntos en Eco rítmico de Trasteo')} 👏 trasteo.app`}
+                data={{ game: tx('Eco rítmico'), subtitle: `${tx(LEVELS.find(([k]) => k === level)?.[1] ?? '')} · ${bpm} BPM`, big: s.score.toLocaleString(), bigLabel: tx('puntos'), stats: `${tx('Precisión')} ${Math.round(accuracy(s) * 100)}% · ${tx('racha')} ${s.best}`, cta: tx('¿Me superas?'), footer: tx('Juega gratis en trasteo.app') }} /></div>}
             </div>
           )}
         </div>

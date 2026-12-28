@@ -10,7 +10,7 @@ import { join } from 'node:path';
 const SUPABASE_URL = 'https://wgnavlpkhyquxiihfbmp.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_g2zU5bjlVbI3sv1VCJBG3A_x5XaUKcv';
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const CHORD = /\[([^\]\n]{1,12})\]/g;
 
 const CHORD_TOKEN = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M)?[0-9]*(?:(?:sus|add|maj|b|#)[0-9]+)*(?:\/[A-G][#b]?)?$/;
@@ -43,7 +43,7 @@ export function chordSheet(raw) {
   return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-async function fetchSongs() {
+export async function fetchSongs() {
   const rows = [];
   for (let from = 0; ; from += 1000) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/songs?select=id,slug,title,artist,raw_content,updated_at&order=id`, {
@@ -63,7 +63,7 @@ function withHead(html, base, head) {
   return html.replace(/<head>/, `<head>\n    <base href="${base}">`).replace(/<\/head>/, `${head}\n  </head>`);
 }
 
-function page(built, base, site, { title, description, path, body, jsonld }) {
+export function page(built, base, site, { title, description, path, body, jsonld }) {
   let html = built
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`);
@@ -80,11 +80,11 @@ ${jsonld ? `    <script type="application/ld+json">${JSON.stringify(jsonld).repl
 const OPEN_CHORDS = new Set(['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'A7', 'B7', 'C7', 'D7', 'E7', 'G7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Fmaj7', 'Gmaj7', 'Dmaj7', 'Amaj7', 'Emaj7',
   'Asus2', 'Asus4', 'Dsus2', 'Dsus4', 'Esus4', 'Csus2', 'Gsus4', 'Cadd9', 'Gadd9', 'D/F#', 'G/B', 'C/G', 'C/E', 'Am/G', 'A/C#', 'D/A', 'E7sus4', 'A7sus4']);
 const XMAS = /villancico|navidad|christmas|jingle bells|noche de paz|silent night|deck the hall|we wish you|campana sobre campana|los peces en el r[ií]o|arre,? borriquito|hark|o come all|adeste|o come,? all ye|joy to the world|first noel|god rest ye|bethlehem|away in a manger|angels we have heard|wenceslas|we three kings|midnight clear|tannenbaum|christmas tree|housetop|saint nicholas|what child|go tell it|holy night|chiquirrit|pastores|nanita|tutaina|madre, en la puerta/i;
-const PAGE = (base, crumbs, inner) => `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif">
+export const PAGE = (base, crumbs, inner) => `<main class="max-w-3xl mx-auto p-5" style="font-family:system-ui,sans-serif">
 <p>${crumbs.map(([n, h]) => (h ? `<a href="${base}${h}">${esc(n)}</a>` : esc(n))).join(' › ')}</p>
 ${inner}
 </main>`;
-const crumbLd = (site, crumbs) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h !== null ? { item: `${site}${h}` } : {}) })) });
+export const crumbLd = (site, crumbs) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, h], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(h !== null ? { item: `${site}${h}` } : {}) })) });
 
 export async function buildSongPages(out, built, { base = '/', site = 'https://trasteo.app/' } = {}) {
   writeFileSync(join(out, '404.html'), withHead(built, base, ''));
