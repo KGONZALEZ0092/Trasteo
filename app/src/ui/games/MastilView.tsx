@@ -7,11 +7,11 @@ import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
 const RHYTHM_CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { micSource } from '../../audio/micInput';
+import { MIC_GAINS, micSource, readMicGain, writeMicGain } from '../../audio/micInput';
 import { ensureAudio, playAcousticString, playBassNote, playGameDrum, playKick } from '../../audio/synth';
 import { getSupabase } from '../../data/supabase';
 import {
-  DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
+  DIFFICULTY, DIR_ICON, GAME_ROOTS, GAME_STARS_KEY, mergeStars, readStars, type RoundResult, GAME_SCALES, GAME_SETTINGS_KEY, GAME_STYLES, LANE_THEMES, MIC_LATENCY_KEY, MastilGame, groupedStyles,
   practiceFromRhythm, practiceRhythm, styleRhythm, readGameSettings, registerRhythmStyle, readMicLatency, type Difficulty, type GameAudio, type ItemMode, type SongChords,
 } from '../../features/games/mastil';
 import { MastilMic } from '../../features/games/mastilMic';
@@ -52,7 +52,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const game = useMemo(() => {
     const g = new MastilGame(AUDIO);
     const s = readGameSettings(store.readText(GAME_SETTINGS_KEY));
-    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm; g.barsPerChord = s.barsPerChord; g.practice = s.practice; g.autoTempo = s.autoTempo;
+    g.style = s.style; g.difficulty = s.difficulty; g.bpm = s.bpm; g.barsPerChord = s.barsPerChord; g.practice = s.practice; g.autoTempo = s.autoTempo; g.bandGrow = s.bandGrow !== false;
     g.song = song;
     if (fromSong) g.scale = 'song';
     return g;
@@ -67,7 +67,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const lanesBg = useRef<HTMLDivElement>(null);
   const hitLine = useRef<HTMLDivElement>(null);
   const prompt = useRef<HTMLSpanElement>(null);
-  const hud = { score: useRef<HTMLSpanElement>(null), combo: useRef<HTMLSpanElement>(null), acc: useRef<HTMLSpanElement>(null) };
+  const hud = { score: useRef<HTMLSpanElement>(null), combo: useRef<HTMLSpanElement>(null), acc: useRef<HTMLSpanElement>(null), energy: useRef<HTMLDivElement>(null), mult: useRef<HTMLSpanElement>(null), band: useRef<HTMLSpanElement>(null) };
 
   const stageRef = useRef<HTMLDivElement>(null);
   const prevCombo = useRef(0);
@@ -77,6 +77,11 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (hud.score.current) hud.score.current.textContent = String(game.score);
     if (hud.combo.current) hud.combo.current.textContent = `${game.combo}x`;
     if (hud.acc.current) hud.acc.current.textContent = game.accuracyText(t('ready'));
+    const en = hud.energy.current;
+    if (en) { en.style.width = `${Math.round(game.energy)}%`; en.style.background = game.energy < 25 ? '#f43f5e' : game.energy < 50 ? '#f59e0b' : '#10b981'; }
+    if (hud.mult.current) { const m = game.multiplier(); hud.mult.current.textContent = `×${m}`; hud.mult.current.style.color = m >= 4 ? '#f472b6' : m >= 3 ? '#fbbf24' : m >= 2 ? '#34d399' : '#71717a'; }
+    const bd = hud.band.current;
+    if (bd) Array.from(bd.children).forEach((el, i) => { (el as HTMLElement).style.opacity = game.bandLevel >= i + 1 ? '1' : '0.25'; });
   }, [game, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const spawnFx = useCallback((lane: number, isHit: boolean, labelText: string) => {
@@ -143,7 +148,12 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     const nextHtml = nx && nx.inSec <= game.barSteps() * game.stepDur() + 0.01
       ? `<div id="gh-next-chord" class="absolute top-1 inset-x-0 text-center"><span class="px-2 py-0.5 rounded-lg bg-zinc-950/80 border border-amber-400/60 text-amber-200 text-xs font-extrabold">${nextLabel} ${show(nx.chord)}</span></div>` : '';
     const holdHtml = game.hold ? `<div id="gh-hold" class="absolute inset-x-0 top-1/3 text-center"><span class="px-3 py-1 rounded-xl bg-zinc-950/85 border border-emerald-400/70 text-emerald-200 text-sm font-extrabold">${holdLabel} ${show(game.hold.chord)}</span></div>` : '';
+    const tail = (n: { lane: number }, top: number, bottom: number) => {
+      const th = LANE_THEMES[n.lane % LANE_THEMES.length]!;
+      return bottom - top > 2 ? `<div class="gh-sustain-tail absolute rounded-full" style="left:${n.lane * 20 + 8}%;width:4%;top:${top.toFixed(1)}px;height:${(bottom - top).toFixed(1)}px;background:${th.glow};box-shadow:0 0 12px ${th.glow};opacity:.85"></div>` : '';
+    };
     layer.innerHTML = grid + (game.hold ? holdHtml : nextHtml) + game.notes.map((n) => {
+      if (n.dur && n.held === 'on') return tail(n, Math.max(0, hitY - (n.t + n.dur - tt) * pxPerSec), hitY);
       if (n.result === 'perfect' || n.result === 'good') return '';
       const y = hitY - (n.t - tt) * pxPerSec;
       if (y < -30 || y > H + 20) return '';
@@ -151,7 +161,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const arrow = n.strumDir ? DIR_ICON[n.strumDir] : '';
       const inZone = Math.abs(n.t - tt) <= good;
       const missed = n.result === 'miss';
-      return `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold text-[10px] ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
+      return (n.dur && !missed ? tail(n, y - n.dur * pxPerSec, y) : '') + `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold text-[10px] ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
     }).join('') + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
   }, [game, show, nextLabel, holdLabel]);
 
@@ -168,13 +178,19 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const latencyRef = useRef(latency); latencyRef.current = latency;
   const alive = useRef(true);
   const [weak, setWeak] = useState<ReturnType<MastilGame['weakSpots']> | null>(null);
+  const [round, setRound] = useState<{ res: RoundResult; best: RoundResult; improved: boolean; score: number; combo: number } | null>(null);
+  const finishRef = useRef<(e: 'done' | 'fail') => void>(() => {});
+  const starKey = () => `${game.style}|${game.itemMode}|${game.scale === 'song' ? game.song.title : game.root + game.scale}`;
+  const bestHere = readStars(store.readText(GAME_STARS_KEY))[starKey()];
 
   // ---- Bucle de fotogramas ----
   const raf = useRef(0);
   const frame = useCallback(() => {
     if (!game.running) return;
     const r = game.frame(mic.current ? mic.current.grace() : 0);
-    if (r.missed) updateHud();
+    if (r.missed || r.sustained !== null) updateHud();
+    if (r.sustained !== null) spawnFx(r.sustained, true, 'SOSTENIDO');
+    if (r.ended) { renderNotes(); finishRef.current(r.ended); return; }
     if (r.tempoUp) { toast(tx(`Tempo: ${r.tempoUp} BPM`)); redraw(); }
     if (prompt.current) {
       const tt = game.curT;
@@ -182,7 +198,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     }
     renderNotes();
     raf.current = requestAnimationFrame(frame);
-  }, [game, renderNotes, show, updateHud, toast, tx]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game, renderNotes, show, updateHud, toast, tx, spawnFx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const hitAt = useCallback((lane: number, tt: number, fromMic = false) => {
     ensureAudio();
@@ -191,6 +207,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     updateHud();
   }, [game, spawnFx, updateHud]);
   const hitLane = useCallback((lane: number) => hitAt(lane, game.running ? game.now() : 0), [game, hitAt]);
+  const releaseLane = useCallback((lane: number) => { const r = game.releaseLane(lane); if (r) { spawnFx(r.lane, false, r.text); updateHud(); } }, [game, spawnFx, updateHud]);
 
   /** stopGuitarHeroLoop: guarda el récord, el progreso del día, el Camino y el reto semanal. */
   const stopLoop = useCallback(() => {
@@ -218,7 +235,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
         }
       } catch { /* sin almacenamiento */ }
     }
-    if (game.running) setWeak(game.weakSpots());
+    if (game.running || game.finished || game.failed) setWeak(game.weakSpots());
     game.stop();
     cancelAnimationFrame(raf.current);
     setRunning(false);
@@ -233,18 +250,31 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     updateHud();
   }, [game, stopLoop, updateHud]);
 
+  finishRef.current = (e) => {
+    const score = game.score, combo = game.bestCombo;
+    stopLoop();
+    const res = game.result();
+    const m = mergeStars(store.readText(GAME_STARS_KEY), starKey(), res);
+    if (m.improved && res.stars > 0) store.writeText(GAME_STARS_KEY, m.json);
+    setRound({ res, best: m.best, improved: m.improved && res.stars > 0, score, combo });
+    void e;
+    redraw();
+  };
   const toggleLoop = useCallback(() => {
     if (game.running) { game.pausedT = game.now(); stopLoop(); return; }
     ensureAudio();
+    if (game.finished || game.failed) { game.reset(); updateHud(); }
+    setRound(null);
     setWeak(null);
     game.start();
     setRunning(true);
     raf.current = requestAnimationFrame(frame);
-  }, [frame, game, stopLoop]);
+  }, [frame, game, stopLoop, updateHud]);
 
   const stopMic = useCallback(() => {
     mic.current?.stop();
     mic.current = null;
+    game.micOn = false;
     setMicOn(false);
     setPitchText('Mic: --');
     setMicLevel(0);
@@ -259,8 +289,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (!alive.current) { stream.getTracks().forEach((tk) => tk.stop()); return; }
       mic.current = new MastilMic(c, stream, micSource(c, stream), game, () => latencyRef.current,
-        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: setMicLevel, wrong: (h, e) => setWrongText(`${tx('Has tocado')} ${h} · ${tx('tocaba')} ${e}`) }, show);
+        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: setMicLevel, onset: (w, l) => { calibOnsets.current?.push({ t: w, l }); }, wrong: (h, e) => setWrongText(`${tx('Has tocado')} ${h} · ${tx('tocaba')} ${e}`) }, show);
       micRemember(store, true);
+      game.micOn = true;
       setMicOn(true);
       toast(tx('Micro activo: toca tu guitarra. Mejor con auriculares.'));
     } catch (e) {
@@ -269,6 +300,46 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       toast(tx('No pude acceder al micrófono: revisa el permiso'));
     }
   }, [game, hitAt, show, store, toast, tx]);
+  // Calibración: 4 clics de entrada y 8 clics; el jugador rasguea en cada uno. Con lo que tarda en oírse cada rasgueo
+  // se ajusta el retraso y, si se oye flojo, se sube la sensibilidad del micrófono.
+  const calibOnsets = useRef<{ t: number; l: number }[] | null>(null);
+  const [calibrating, setCalibrating] = useState(false);
+  const calibrate = () => {
+    if (!mic.current || calibrating) return;
+    if (game.running) { game.pausedT = game.now(); stopLoop(); }
+    ensureAudio();
+    const beat = 60 / 90, lead = 0.8, now = performance.now() / 1000, clicks: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const d = lead + i * beat;
+      AUDIO.string(i === 0 || i === 4 ? 1760 : 1320, 0.04, d, i < 4 ? 0.06 : 0.09);
+      if (i >= 4) clicks.push(now + d);
+    }
+    calibOnsets.current = [];
+    setCalibrating(true);
+    toast(tx('Escucha 4 clics y luego rasguea un acorde en cada uno de los 8 siguientes'));
+    window.setTimeout(() => {
+      const ons = calibOnsets.current || [];
+      calibOnsets.current = null;
+      setCalibrating(false);
+      if (!alive.current) return;
+      const diffs: number[] = [], levels: number[] = [];
+      clicks.forEach((c) => {
+        let best: { t: number; l: number } | null = null;
+        ons.forEach((o) => { const d = o.t - c; if (d > -0.12 && d < 0.4 && (!best || Math.abs(d) < Math.abs(best.t - c))) best = o; });
+        if (best) { diffs.push((best as { t: number }).t - c); levels.push((best as { l: number }).l); }
+      });
+      if (diffs.length < 5) { toast(tx('No te he oído bien: acerca la guitarra al micro y vuelve a probar')); return; }
+      const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]!;
+      const lat = Math.max(0, Math.min(0.3, Math.round(med(diffs) * 100) / 100));
+      setLatency(lat); store.writeText(MIC_LATENCY_KEY, String(lat));
+      const gain = readMicGain(), next = MIC_GAINS.find((g) => g.value > gain);
+      if (med(levels) < 15 && next) {
+        writeMicGain(next.value);
+        stopMic(); window.setTimeout(() => void startMic(), 250);
+        toast(tx(`Calibrado: retraso ${Math.round(lat * 1000)} ms. Te oía flojo: he subido la sensibilidad del micro.`));
+      } else toast(tx(`Calibrado: retraso ${Math.round(lat * 1000)} ms.`));
+    }, (lead + 12 * beat + 0.6) * 1000);
+  };
   const toggleMic = () => { if (mic.current) stopMic(); else void startMic(); };
   const changeLatency = (deltaMs: number) => {
     const v = Math.max(0, Math.min(0.3, latency + deltaMs / 1000));
@@ -277,7 +348,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   };
 
   // ---- Controles ----
-  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.tempoTarget || game.bpm, barsPerChord: game.barsPerChord, practice: game.practice, autoTempo: game.autoTempo }));
+  const saveSettings = () => store.writeText(GAME_SETTINGS_KEY, JSON.stringify({ style: game.style, difficulty: game.difficulty, bpm: game.tempoTarget || game.bpm, barsPerChord: game.barsPerChord, practice: game.practice, autoTempo: game.autoTempo, ...(game.bandGrow ? {} : { bandGrow: false }) }));
   const setStyle = (st: string) => {
     // Un ritmo de Aprende › Ritmos: se registra y se toca con sus acordes y su tempo, igual que con «Entrenar» desde Ritmos.
     const rid = /^ritmo-(.+)$/.exec(st)?.[1];
@@ -293,6 +364,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   };
   const setDifficulty = (d: Difficulty) => { game.difficulty = d; game.barsPerChord = 0; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const togglePractice = () => { game.practice = !game.practice; saveSettings(); stopLoop(); resetScore(); redraw(); };
+  const toggleBandGrow = () => { game.bandGrow = !game.bandGrow; saveSettings(); if (!game.running) game.bandLevel = 3; redraw(); };
   const toggleAutoTempo = () => { game.autoTempo = !game.autoTempo; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const setChordBars = (n: 1 | 2 | 4) => { game.barsPerChord = n; saveSettings(); stopLoop(); resetScore(); redraw(); };
   const changeBpm = (delta: number) => { game.bpm = Math.max(45, Math.min(180, game.bpm + Math.sign(delta) * 5)); saveSettings(); stopLoop(); resetScore(); redraw(); };
@@ -331,9 +403,14 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       if (ev.code in map) { ev.preventDefault(); hitLane(map[ev.code]!); }
       else if (ev.code === 'Space') { ev.preventDefault(); toggleLoop(); }
     };
+    const onUp = (ev: KeyboardEvent) => {
+      const map: Record<string, number> = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, KeyA: 0, KeyS: 1, KeyD: 2, KeyF: 3, KeyG: 4 };
+      if (ev.code in map) releaseLane(map[ev.code]!);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [hitLane, toggleLoop]);
+    document.addEventListener('keyup', onUp);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onUp); };
+  }, [hitLane, releaseLane, toggleLoop]);
 
   // Practicando un ritmo de Aprende: su patrón, dibujado igual que en Ritmos, en un panel flotante que se oculta.
   const practiced = styleRhythm(game.style);
@@ -364,7 +441,15 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             <span className="text-zinc-700">|</span>
             <div className="flex items-center gap-1"><span className="text-[9px] uppercase text-zinc-400 font-bold">{t('streak')}</span><span id="gh-combo" ref={hud.combo} className="text-[11px] font-extrabold font-mono text-amber-400">0x</span></div>
             <span className="text-zinc-700">|</span>
+            <span id="gh-mult" ref={hud.mult} title={tx('Multiplicador por racha')} className="text-[11px] font-extrabold font-mono text-zinc-500">×1</span>
+            <span className="text-zinc-700">|</span>
             <div className="flex items-center gap-1"><span className="sr-only">{t('accuracy')}</span><span id="gh-accuracy" ref={hud.acc} className="text-[10px] font-extrabold text-emerald-400 truncate">{t('ready')}</span></div>
+          </div>
+          <div className="flex items-center gap-1.5 px-0.5" title={tx('Energía del público: sube al acertar y baja al fallar')}>
+            <i className="fa-solid fa-bolt text-amber-400 text-[9px]" aria-hidden="true"></i>
+            <div className="flex-1 h-1.5 rounded-full bg-zinc-800 overflow-hidden" role="meter" aria-label={tx('Energía')}><div id="gh-energy" ref={hud.energy} className="h-full rounded-full transition-[width,background] duration-200" style={{ width: '60%', background: '#10b981' }}></div></div>
+            {game.bandGrow && <span id="gh-band-level" ref={hud.band} title={tx('La banda se suma cuando aciertas')} className="flex items-center gap-1 text-[10px] text-amber-300"><i className="fa-solid fa-drum"></i><i className="fa-solid fa-guitar"></i><i className="fa-solid fa-music"></i></span>}
+            {bestHere && bestHere.stars > 0 && <span id="gh-best-stars" className="text-[10px] font-extrabold text-amber-300 shrink-0" title={tx('Tu mejor marca aquí')}>{'★'.repeat(bestHere.stars)}<span className="text-zinc-600">{'★'.repeat(3 - bestHere.stars)}</span> {bestHere.grade}</span>}
           </div>
           <div id="gh-rhythm-bar" className="flex items-center gap-1">
             <select id="gh-rhythm-style" value={game.style} onChange={(e) => setStyle(e.target.value)} aria-label={tx('Estilo')} className="flex-1 min-w-0 bg-zinc-950 border border-zinc-800 text-amber-300 rounded-md px-1 py-1 font-bold text-[11px] truncate">
@@ -410,6 +495,8 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
               className={'shrink-0 w-8 h-7 rounded-md border flex items-center justify-center transition ' + (game.practice ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}><i className="fa-solid fa-hourglass-half" aria-hidden="true"></i></button>
             <button type="button" id="gh-autotempo" aria-pressed={game.autoTempo} onClick={toggleAutoTempo} title={tx('Tempo que sube solo')} aria-label={tx('Tempo que sube solo')}
               className={'shrink-0 w-8 h-7 rounded-md border flex items-center justify-center transition ' + (game.autoTempo ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}><i className="fa-solid fa-gauge-high" aria-hidden="true"></i></button>
+            <button type="button" id="gh-band-grow" aria-pressed={game.bandGrow} onClick={toggleBandGrow} title={tx('Banda que se suma con tus aciertos')} aria-label={tx('Banda que se suma con tus aciertos')}
+              className={'shrink-0 w-8 h-7 rounded-md border flex items-center justify-center transition ' + (game.bandGrow ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:bg-zinc-800')}><i className="fa-solid fa-users" aria-hidden="true"></i></button>
           </div>
         </div>
 
@@ -444,6 +531,23 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
               <div className="max-h-[30vh] overflow-auto" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(practiced, tx) }} />
             </div>
           )}
+          {round && (
+            <div id="gh-round-result" role="dialog" aria-label={tx('Resultado')} className="absolute inset-0 z-40 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+              <div className="text-center max-w-xs w-full">
+                <p className="text-sm font-extrabold text-zinc-200">{round.res.failed ? tx('¡El público se ha ido!') : tx('¡Partida terminada!')}</p>
+                <div id="gh-round-grade" className={`text-6xl font-extrabold my-1 ${round.res.grade === 'S' ? 'text-fuchsia-400' : round.res.grade === 'A' ? 'text-emerald-400' : round.res.grade === 'B' ? 'text-sky-400' : 'text-amber-400'}`} style={{ textShadow: '0 0 18px currentColor' }}>{round.res.failed ? '✕' : round.res.grade}</div>
+                <div id="gh-round-stars" className="text-3xl tracking-widest text-amber-300" aria-label={`${round.res.stars} / 3`}>{'★'.repeat(round.res.stars)}<span className="text-zinc-600">{'★'.repeat(3 - round.res.stars)}</span></div>
+                <p className="text-xs text-zinc-300 mt-1">{round.res.pct}% · {round.score} {tx('puntos')} · {tx('racha')} {round.combo}</p>
+                {round.res.failed && <p className="text-[11px] text-zinc-400 mt-1">{tx('Prueba más lento, en Fácil o con el modo práctica.')}</p>}
+                {round.improved && round.res.stars > 0 ? <p className="text-xs font-extrabold text-emerald-300 mt-1">{tx('¡Nueva mejor marca!')}</p>
+                  : round.best.stars > 0 && <p className="text-[11px] text-zinc-400 mt-1">{tx('Tu mejor marca')}: {'★'.repeat(round.best.stars)} {round.best.grade} · {round.best.pct}%</p>}
+                <div className="flex gap-2 mt-3">
+                  <button type="button" id="gh-round-again" onClick={toggleLoop} className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs"><i className="fa-solid fa-rotate-right mr-1" aria-hidden="true"></i>{tx('Otra vez')}</button>
+                  <button type="button" id="gh-round-close" onClick={() => setRound(null)} className="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs">{tx('Cerrar')}</button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {micOn && (
@@ -454,13 +558,14 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             <button type="button" onClick={() => changeLatency(-10)} aria-label={tx('Menos retraso')} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 font-bold">-</button>
             <span id="gh-mic-lat-label" className="font-mono font-extrabold text-amber-400 w-11 text-center">{Math.round(latency * 1000)} ms</span>
             <button type="button" onClick={() => changeLatency(10)} aria-label={tx('Más retraso')} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 font-bold">+</button>
+            <button type="button" id="gh-mic-calibrate" onClick={calibrate} disabled={calibrating} className="px-2 h-5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-zinc-950 font-extrabold">{calibrating ? tx('Calibrando…') : tx('Calibrar')}</button>
           </div>
         )}
         <div id="gh-lane-buttons" className="grid grid-cols-5 gap-1">
           {game.pool.map((item, idx) => {
             const th = LANE_THEMES[idx % LANE_THEMES.length]!;
             return (
-              <button key={idx} type="button" onPointerDown={() => hitLane(idx)} style={{ boxShadow: `0 6px 18px -4px ${th.glow}` }}
+              <button key={idx} type="button" onPointerDown={() => hitLane(idx)} onPointerUp={() => releaseLane(idx)} onPointerCancel={() => releaseLane(idx)} onPointerLeave={() => releaseLane(idx)} style={{ boxShadow: `0 6px 18px -4px ${th.glow}` }}
                 className={`${item.isChord ? 'py-1.5 px-1 flex flex-col items-center justify-center gap-0.5' : 'py-3'} rounded-2xl ${th.bg} border-2 ${th.border} font-extrabold text-xs active:scale-95 transition select-none touch-manipulation`}>
                 <span className="leading-none">{show(item.label)}</span>
                 {item.isChord && <span className="w-full rounded-lg bg-zinc-950/65 py-0.5 mt-0.5" dangerouslySetInnerHTML={diag(item.label)}></span>}

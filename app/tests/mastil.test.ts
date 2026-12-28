@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import vm from 'node:vm';
 import { extractLegacyCode, plain } from './legacy';
 import { DIFFICULTY, GAME_STYLES, MastilGame, readGameSettings, songChordsForGame, strumPreview, type Difficulty, type GameAudio, type ItemMode, type StrumDir } from '../src/features/games/mastil';
+import { gradeFor, mergeStars } from '../src/features/games/mastil';
 import { transposeChord } from '../src/music/notes';
 
 const NAMES = [
@@ -65,7 +66,7 @@ function setLegacy(o: { style: string; difficulty: Difficulty; mode: ItemMode; r
 }
 function makeV3(o: { style: string; difficulty: Difficulty; mode: ItemMode; root: string; scale: string; bpm?: number }) {
   const rec = recorder();
-  const g = new MastilGame(rec); g.barsPerChord = 1;
+  const g = new MastilGame(rec); g.arcade = false; g.barsPerChord = 1;
   g.style = o.style; g.difficulty = o.difficulty; g.itemMode = o.mode; g.root = o.root; g.scale = o.scale as MastilGame['scale'];
   g.bpm = o.bpm ?? GAME_STYLES[o.style]!.bpm;
   g.rebuildPool();
@@ -113,7 +114,7 @@ describe('Mástil: igual que en Trasteo clásico', () => {
       const legacySong = plain(L.run('getActiveSongChordsForGame()'));
       const song = songChordsForGame(content, shift, transposeChord, 'Mi canción — Yo', 'Am');
       expect(song).toEqual(legacySong);
-      const rec = recorder(); const g = new MastilGame(rec); g.barsPerChord = 1;
+      const rec = recorder(); const g = new MastilGame(rec); g.arcade = false; g.barsPerChord = 1;
       Object.assign(g, { style: 'pop', difficulty: 'normal', itemMode: 'chords', root: 'G', scale: 'song', bpm: 96, song });
       g.rebuildPool();
       expect(g.pool).toEqual(plain(L.run('ghPool')));
@@ -177,7 +178,7 @@ describe('Mástil: igual que en Trasteo clásico', () => {
   it('elegir estilo trae su tempo y su tónica', () => {
     for (const style of STYLES) {
       L.run(`__els['gh-root'].value = 'G'; setGameRhythmStyle(${JSON.stringify(style)})`);
-      const g = new MastilGame(recorder()); g.barsPerChord = 1; g.root = 'G'; g.setStyle(style);
+      const g = new MastilGame(recorder()); g.arcade = false; g.barsPerChord = 1; g.root = 'G'; g.setStyle(style);
       expect({ bpm: g.bpm, root: g.root }).toEqual(plain(L.run(`({ bpm: ghBpm, root: __els['gh-root'].value })`)));
     }
   });
@@ -256,5 +257,40 @@ describe('Héroe del Mástil: práctica, tempo que sube y puntos débiles', () =
     for (let i = 0; i < 4; i++) { (g as any).noteStat(n('F', 'C'), true, 0); (g as any).noteStat(n('C', 'F'), false, 0.01); }
     const w = g.weakSpots();
     expect(w.chord?.name).toBe('F'); expect(w.change).toMatchObject({ from: 'C', to: 'F' });
+  });
+});
+
+describe('Mástil: partidas con final, energía, notas largas y banda que se suma', () => {
+  const silent = { string() {}, drum() {}, kick() {}, bass() {} };
+  const mk = (clock: () => number) => { const g = new MastilGame(silent, clock); g.setStyle('rumba'); g.difficulty = 'normal'; g.itemMode = 'chords'; g.rebuildPool(); return g; };
+  it('la partida termina, da nota y estrellas; las notas largas se mantienen o se sueltan', () => {
+    let wall = 0; const g = mk(() => wall); g.start();
+    expect(g.endK).toBe(g.roundBars() * g.barSteps());
+    let longs = 0, sustained = 0, ended: string | null = null;
+    for (wall = 0; wall < 400000 && !ended; wall += 16) {
+      const t = g.now();
+      for (const n of g.notes) if (!n.result && Math.abs(n.t - t) < 0.01) { g.hitAt(n.lane, n.t); if (n.dur) longs++; }
+      const r = g.frame(); if (r.sustained !== null) sustained++; ended = r.ended;
+    }
+    expect(ended).toBe('done');
+    expect(longs).toBeGreaterThan(0); expect(sustained).toBe(longs);
+    const res = g.result(); expect(res.stars).toBe(3); expect(res.grade).toBe('S');
+    expect(g.bandLevel).toBe(3);
+  });
+  it('si fallas todo, el público se va', () => {
+    let wall = 0; const g = mk(() => wall); g.start(); let ended: string | null = null;
+    for (wall = 0; wall < 200000 && !ended; wall += 16) ended = g.frame().ended;
+    expect(ended).toBe('fail'); expect(g.result().stars).toBe(0);
+  });
+  it('con micrófono, un ataque de más (abanico) no resta ni corta la racha', () => {
+    let wall = 0; const g = mk(() => wall); g.start();
+    wall = 3000; g.frame(); const n = g.notes.find((x) => x.t > 0.5)!;
+    g.hitAt(n.lane, n.t, true); const c = g.combo, e = g.energy;
+    expect(g.hitAt(n.lane, n.t + 0.12, true)).toBeNull();
+    expect(g.combo).toBe(c); expect(g.energy).toBe(e);
+  });
+  it('mejor marca: solo se guarda si mejora', () => {
+    const a = mergeStars(null, 'k', gradeFor(80, false)); expect(a.improved).toBe(true);
+    const b = mergeStars(a.json, 'k', gradeFor(70, false)); expect(b.improved).toBe(false); expect(b.best.pct).toBe(80);
   });
 });
