@@ -77,6 +77,8 @@ export interface MicCallbacks {
   wrong?(heard: string, expected: string): void;
   pitch(text: string): void;
   level(level: number): void;
+  /** Cualquier ataque (también con el juego parado), para calibrar: instante (performance.now en s) y nivel 0-100. */
+  onset?(wallS: number, level: number): void;
 }
 
 export class MastilMic {
@@ -126,12 +128,14 @@ export class MastilMic {
     for (let i = 0; i < N; i++) sAll += buf[i]! * buf[i]!;
     const rms = Math.sqrt(sAll / N);
     this.lvl = this.lvl * 0.7 + rms * 0.3;
-    this.cb.level(Math.round(levelFromSamples(buf).level * 100)); // misma escala que el medidor del afinador
+    const lvNow = Math.round(levelFromSamples(buf).level * 100);
+    this.cb.level(lvNow); // misma escala que el medidor del afinador
     const nowS = performance.now() / 1000;
     // Nivel de fondo: baja rápido y sube despacio
     this.baseRms = rms < this.baseRms ? this.baseRms * 0.8 + rms * 0.2 : this.baseRms * 0.995 + rms * 0.005;
     const isOnset = post > Math.max(MIC_MIN_RMS, this.baseRms * 1.6) && post > pre * 1.4 && post > this.prevRms * 1.2 && nowS - this.lastOnset > 0.11;
     this.prevRms = rms;
+    if (isOnset) this.cb.onset?.(nowS, lvNow);
     if (isOnset && this.game.running) {
       this.lastOnset = nowS;
       const tOnset = this.game.now() - this.latency();

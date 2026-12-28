@@ -166,7 +166,8 @@ export const GAME_SCALES: { value: 'song' | ScaleType; label: string }[] = [
 export type ItemMode = 'notes' | 'chords';
 export type StrumDir = 'down' | 'up' | 'mute' | 'bass' | 'rasg';
 export interface PoolItem { lane: number; label: string; isChord: boolean }
-export interface GameNote { k: number; t: number; lane: number; label: string; chord: string; isChord: boolean; strumDir: StrumDir | null; accent: boolean; change?: boolean; prev?: string | null; result: null | 'perfect' | 'good' | 'miss' | 'skip' }
+export interface GameNote { k: number; t: number; lane: number; label: string; chord: string; isChord: boolean; strumDir: StrumDir | null; accent: boolean; change?: boolean; prev?: string | null; result: null | 'perfect' | 'good' | 'miss' | 'skip';
+  /** Nota larga: segundos que hay que dejar sonar (mantener pulsado). */ dur?: number; held?: 'on' | 'done' | 'broken' }
 const DIR_OF: Record<string, StrumDir> = { D: 'down', U: 'up', X: 'mute', P: 'bass', R: 'rasg' };
 export const DIR_ICON: Record<StrumDir, string> = { down: ' ↓', up: ' ↑', mute: ' ✕', bass: ' ♩', rasg: ' ≋' };
 
@@ -193,7 +194,7 @@ export const DEMO_SONG: SongChords = { title: 'Demo', chords: ['Am', 'G', 'F', '
 
 /** Compases que dura cada acorde; 0 = según la dificultad (2 en Fácil y Normal, 1 en Difícil y Maestro). */
 export type BarsPerChord = 0 | 1 | 2 | 4;
-export interface GameSettings { style: string; difficulty: Difficulty; bpm: number; barsPerChord: BarsPerChord; practice: boolean; autoTempo: boolean }
+export interface GameSettings { style: string; difficulty: Difficulty; bpm: number; barsPerChord: BarsPerChord; practice: boolean; bandGrow?: boolean; autoTempo: boolean }
 export const GAME_SETTINGS_KEY = 'trasteo_gh_settings_v1';
 export const MIC_LATENCY_KEY = 'trasteo_gh_mic_latency_v1';
 export function readGameSettings(raw: string | null): GameSettings {
@@ -205,8 +206,27 @@ export function readGameSettings(raw: string | null): GameSettings {
     if (typeof s.bpm === 'number') out.bpm = Math.max(45, Math.min(180, Math.round(s.bpm)));
     if ([0, 1, 2, 4].includes(s.barsPerChord)) out.barsPerChord = s.barsPerChord;
     out.practice = s.practice === true; out.autoTempo = s.autoTempo === true;
+    if (s.bandGrow === false) out.bandGrow = false;
   } catch { /* valores por defecto */ }
   return out;
+}
+/** Mejores marcas por canción o ritmo: estrellas (0-3), nota y porcentaje. */
+export const GAME_STARS_KEY = 'trasteo_gh_stars_v1';
+export interface RoundResult { pct: number; grade: 'S' | 'A' | 'B' | 'C' | 'D'; stars: 0 | 1 | 2 | 3; failed: boolean }
+export function gradeFor(pct: number, failed: boolean): RoundResult {
+  const grade = pct >= 95 ? 'S' : pct >= 85 ? 'A' : pct >= 70 ? 'B' : pct >= 50 ? 'C' : 'D';
+  const stars = failed ? 0 : pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 50 ? 1 : 0;
+  return { pct, grade, stars, failed };
+}
+export function readStars(raw: string | null): Record<string, RoundResult> {
+  try { const o = JSON.parse(raw || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
+}
+/** Guarda la marca si mejora la anterior (más estrellas o, con las mismas, más porcentaje). Devuelve el JSON nuevo o null. */
+export function mergeStars(raw: string | null, key: string, r: RoundResult): { json: string; improved: boolean; best: RoundResult } {
+  const all = readStars(raw), old = all[key];
+  const improved = !old || r.stars > old.stars || (r.stars === old.stars && r.pct > old.pct);
+  if (improved) all[key] = r;
+  return { json: JSON.stringify(all), improved, best: improved ? r : old! };
 }
 export function readMicLatency(raw: string | null): number { const v = Number(raw); return Number.isFinite(v) && v > 0 ? v : 0.08; }
 
@@ -236,7 +256,46 @@ export class MastilGame {
   genK = 0; schedK = -1; lastClickBeat = -99;
   notes: GameNote[] = [];
   score = 0; combo = 0; hits = 0; attempts = 0; bestCombo = 0;
+  /** Energía del público (0-100): sube al acertar y baja al fallar; a 0 se pierde la partida (no en modo práctica). */
+  energy = 60; failed = false; finished = false;
+  /** Paso en el que termina la partida (-1: sin fin, en modo práctica). */
+  endK = -1;
+  /** Banda que se suma: 0 solo clic, 1 batería, 2 + bajo, 3 + teclado. Se mueve con la energía, con margen para bajar. */
+  bandGrow = true; bandLevel = 3;
+  /** false: el juego de la versión clásica (sin final, sin notas largas, sin energía y con la puntuación de antes). */
+  arcade = true;
+  /** Con el micrófono los fallos restan menos energía (la detección no es perfecta). */
+  micOn = false;
+  /** Nota larga que se está manteniendo ahora. */
+  sustain: GameNote | null = null; sustainFromMic = false;
   perfect = 0; good = 0; missCount = 0; extra = 0; offsetSum = 0; offsetN = 0;
+
+  /** Multiplicador por racha: ×2 desde 10, ×3 desde 20, ×4 desde 30. */
+  multiplier(): number { return this.combo >= 30 ? 4 : this.combo >= 20 ? 3 : this.combo >= 10 ? 2 : 1; }
+  barDur(): number { return this.cfg().beats * this.beatDur(); }
+  /** Compases de una partida: unos 70 segundos, en múltiplos de 4, entre 8 y 32. */
+  roundBars(): number { return Math.max(8, Math.min(32, Math.round(70 / this.barDur() / 4) * 4)); }
+  /** Compás «para dejar sonar»: un golpe largo en el 1 y el resto del compás sin notas (cada 8 compases y el último). */
+  isSustainBar(bar: number): boolean {
+    if (!this.arcade || this.itemMode !== 'chords' || this.practice || bar < 1) return false;
+    return bar % 8 === 7 || (this.endK >= 0 && bar === this.endK / this.barSteps() - 1);
+  }
+  private bandTarget(): number {
+    if (!this.arcade || !this.bandGrow || this.practice) return 3;
+    const up = [0, 45, 65, 80], e = this.energy;
+    let lv = this.bandLevel;
+    while (lv < 3 && e >= up[lv + 1]!) lv++;
+    while (lv > 0 && e < up[lv]! - 12) lv--;
+    return lv;
+  }
+  /** Lo que resta un fallo: según cuántas notas caen por segundo, para que fallarlo todo vacíe la barra en unos 8 s. */
+  missPenalty(): number { return Math.max(1.5, Math.min(8, 10 * this.stepDur())); }
+  private addEnergy(d: number): void {
+    const scale = d < 0 ? (this.difficulty === 'easy' ? 0.5 : 1) * (this.micOn ? 0.6 : 1) : 1;
+    this.energy = Math.max(0, Math.min(100, this.energy + d * scale));
+  }
+  /** Resultado de la partida. */
+  result(): RoundResult { return gradeFor(this.attempts ? Math.round((this.hits / this.attempts) * 100) : 0, this.failed); }
 
   constructor(private audio: GameAudio, private clock: () => number = () => performance.now()) {}
 
@@ -350,9 +409,12 @@ export class MastilGame {
     const barSteps = this.barSteps();
     void stepDur;
     while (this.stepTime(this.genK) < untilT) {
-      const k = this.genK++;
+      const k = this.genK;
+      if (this.endK >= 0 && k >= this.endK) break;
+      this.genK++;
       const s = k % barSteps;
-      if (!this.stepPlayable(s)) continue;
+      const sus = this.isSustainBar(Math.floor(k / barSteps));
+      if (sus ? s !== 0 : !this.stepPlayable(s)) continue;
       const chord = this.chordForStep(k);
       const lane = this.laneForChord(chord, k);
       const item = this.pool[lane] || { label: chord, isChord: true };
@@ -364,9 +426,11 @@ export class MastilGame {
         chord: noteChord,
         isChord: this.itemMode === 'chords',
         strumDir: this.itemMode === 'chords' ? (DIR_OF[c.strum[s % c.strum.length]!] ?? null) : null,
-        accent: (c.accents || [0]).includes(s % c.strum.length),
+        accent: sus || (c.accents || [0]).includes(s % c.strum.length),
         result: null,
+        ...(sus ? { dur: this.barDur() * 0.75 } : {}),
       });
+      if (sus) this.notes[this.notes.length - 1]!.strumDir = 'down';
     }
   }
 
@@ -413,13 +477,23 @@ export class MastilGame {
       const delay = Math.max(0, this.stepTime(k) - t);
       const s = k % barSteps;
       const dr = c.drums[s % c.drums.length] || '';
-      if (dr.includes('k')) a.kick(delay, 0.16);
-      if (dr.includes('s')) a.drum('snare', delay, 0.12);
-      if (dr.includes('c')) a.drum('chuck', delay, 0.14);
-      if (dr.includes('h')) a.drum('hihat', delay, 0.05);
+      const lv = this.bandLevel;
+      if (lv === 0) { if (s % c.sub === 0) a.drum('hihat', delay, s === 0 ? 0.08 : 0.05); } // solo el clic
+      else {
+        if (dr.includes('k')) a.kick(delay, 0.16);
+        if (dr.includes('s')) a.drum('snare', delay, 0.12);
+        if (dr.includes('c')) a.drum('chuck', delay, 0.14);
+        if (dr.includes('h')) a.drum('hihat', delay, 0.05);
+      }
       const notes = getChordNotes(this.chordForStep(k));
-      if (s === 0) a.bass(notes[0] || 'C', stepDur * c.sub * 1.6, delay, 0.14);
-      else if (c.beats >= 4 && s === barSteps / 2) a.bass(notes[2] || notes[0] || 'C', stepDur * c.sub * 1.4, delay, 0.11);
+      if (lv >= 2) {
+        if (s === 0) a.bass(notes[0] || 'C', stepDur * c.sub * 1.6, delay, 0.14);
+        else if (c.beats >= 4 && s === barSteps / 2) a.bass(notes[2] || notes[0] || 'C', stepDur * c.sub * 1.4, delay, 0.11);
+      }
+      if (lv >= 3 && this.arcade && this.bandGrow && s === 0) { // teclado suave: el acorde entero, largo y flojo
+        const len = Math.min(2.4, this.barDur() * 0.9);
+        notes.slice(0, 3).forEach((n, i) => a.string(noteToFreq(n, i === 0 ? 3 : 4), len, delay + i * 0.004, 0.028));
+      }
     }
   }
 
@@ -450,6 +524,9 @@ export class MastilGame {
     this.attempts++;
     let out: { lane: number; ok: boolean; text: string };
     const b = best as GameNote | null, o = other as GameNote | null;
+    // Micrófono: un golpe que no cae en ninguna nota no cuenta (un abanico o un rasgueo da varios ataques seguidos,
+    // y el acompañamiento también entra por el micro). Tampoco un «otro acorde» justo después de acertar ese carril.
+    if (fromMic && !b && (!o || this.notes.some((n) => (n.result === 'perfect' || n.result === 'good') && Math.abs(t - n.t) < win.good + 0.3))) { this.attempts--; return null; }
     if (b) {
       const perfect = Math.abs(bestErr) <= win.perfect;
       b.result = perfect ? 'perfect' : 'good';
@@ -464,18 +541,22 @@ export class MastilGame {
       this.combo++;
       if (this.combo > this.bestCombo) this.bestCombo = this.combo;
       this.offsetSum += bestErr; this.offsetN++;
-      this.score += Math.round(((perfect ? 100 : 60) + Math.min(150, this.combo * 10)) * d.mult);
+      this.score += this.arcade ? Math.round((perfect ? 100 : 60) * this.multiplier() * d.mult) : Math.round(((perfect ? 100 : 60) + Math.min(150, this.combo * 10)) * d.mult);
+      this.addEnergy(Math.max(1.5, this.missPenalty() * (perfect ? 0.6 : 0.45)));
+      if (b.dur) { b.held = 'on'; this.sustain = b; this.sustainFromMic = fromMic; }
       const dirIcon = b.strumDir ? DIR_ICON[b.strumDir] : '';
       out = { lane, ok: true, text: `${perfect ? 'PERFECTO' : (bestErr < 0 ? 'PRONTO' : 'TARDE')}${dirIcon}` };
     } else if (o) {
       if (!this.hold) this.noteStat(o, true, 0);
       if (item && !fromMic) { if (item.isChord) this.playStrum(item.label, o.strumDir || 'down'); else a.string(noteToFreq(item.label, 4), 0.3, 0, 0.1); }
       this.combo = 0;
+      this.addEnergy(-this.missPenalty());
       this.score = Math.max(0, this.score - 20);
       out = { lane, ok: false, text: this.itemMode === 'chords' ? 'OTRO ACORDE' : 'OTRA NOTA' };
     } else {
       if (!fromMic) a.drum('chuck', 0, 0.08);
       this.extra++;
+      this.addEnergy(-this.missPenalty() * 0.6);
       this.combo = 0;
       this.score = Math.max(0, this.score - 25);
       out = { lane, ok: false, text: 'FUERA DE RITMO' };
@@ -483,8 +564,17 @@ export class MastilGame {
     return out;
   }
 
+  /** Se suelta un carril: si había una nota larga en él y aún no había terminado, se corta. */
+  releaseLane(lane: number): { lane: number; text: string } | null {
+    const n = this.sustain;
+    if (!n || this.sustainFromMic || n.lane !== lane || !this.running) return null;
+    if (this.now() >= n.t + n.dur! - 0.15) return null; // casi al final: cuenta entera en el siguiente fotograma
+    n.held = 'broken'; this.sustain = null;
+    return { lane, text: 'SOLTASTE' };
+  }
+
   /** Un fotograma (stepGuitarHeroFrame sin el dibujo). micGrace: margen extra antes de dar por fallada una nota. */
-  frame(micGrace = 0): { missed: number; tempoUp: number | null } {
+  frame(micGrace = 0): { missed: number; tempoUp: number | null; sustained: number | null; ended: null | 'done' | 'fail' } {
     const wall = this.clock();
     if (this.lastWall && wall - this.lastWall > 300) this.wallStart += (wall - this.lastWall) - 16; // pestaña en segundo plano
     this.lastWall = wall;
@@ -512,12 +602,25 @@ export class MastilGame {
         this.combo = 0;
         this.cycleMisses++;
         this.noteStat(n, true, 0);
+        if (n.t > this.barDur() * 2) this.addEnergy(-this.missPenalty()); // los dos primeros compases no restan
         missed++;
       }
     });
+    let sustained: number | null = null;
+    const sn = this.sustain;
+    if (sn && t >= sn.t + sn.dur!) {
+      sn.held = 'done'; this.sustain = null; sustained = sn.lane;
+      this.score += Math.round(120 * this.multiplier() * (DIFFICULTY[this.difficulty] || DIFFICULTY.normal).mult);
+      this.addEnergy(this.missPenalty());
+    }
+    this.bandLevel = this.bandTarget();
+    let ended: null | 'done' | 'fail' = null;
+    if (this.arcade && !this.practice && this.energy <= 0 && t >= 0) { this.failed = true; ended = 'fail'; }
+    else if (this.endK >= 0 && !this.sustain && t > this.stepTime(this.endK) + 0.4) { this.finished = true; ended = 'done'; }
+    if (ended) this.running = false;
     this.notes = this.notes.filter((n) => n.t > t - 0.6 || n === this.hold);
     const tempoUp = this.autoTempoStep(t);
-    return { missed, tempoUp };
+    return { missed, tempoUp, sustained, ended };
   }
 
   /** toggleGuitarHeroLoop (arrancar o reanudar). */
@@ -536,6 +639,9 @@ export class MastilGame {
       this.schedK = -1;
       this.stepOffsetK = 0; this.timeOffset = 0; this.lastGenChord = null; this.hold = null;
       this.cycleStartK = 0; this.cycleMisses = 0;
+      this.energy = 60; this.failed = false; this.finished = false; this.sustain = null;
+      this.endK = this.practice || !this.arcade ? -1 : this.roundBars() * this.barSteps();
+      this.bandLevel = this.arcade && this.bandGrow && !this.practice ? 1 : 3;
       if (this.autoTempo) { if (!this.tempoTarget) this.tempoTarget = this.bpm; this.bpm = Math.max(45, this.tempoTarget - 30); }
       this.t0 = -Math.min(4, this.cfg().beats) * this.beatDur();
     }
@@ -555,6 +661,7 @@ export class MastilGame {
     this.score = 0; this.combo = 0; this.hits = 0; this.attempts = 0;
     this.perfect = 0; this.good = 0; this.missCount = 0; this.extra = 0; this.offsetSum = 0; this.offsetN = 0;
     this.bestCombo = 0;
+    this.energy = 60; this.failed = false; this.finished = false; this.endK = -1; this.sustain = null;
     this.notes = []; this.genK = 0; this.schedK = -1; this.curT = 0;
     this.hold = null; this.stepOffsetK = 0; this.timeOffset = 0; this.lastGenChord = null;
     if (this.tempoTarget) { this.bpm = this.tempoTarget; this.tempoTarget = 0; }
