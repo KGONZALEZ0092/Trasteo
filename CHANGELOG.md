@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Tarjeta para compartir: letra del logo
+
+- La imagen para historias usa la misma letra y degradado del logo de la cabecera (Syne 800, licencia OFL, incluida en `app/public/fonts`).
+
 ## Páginas para Google (afinador, metrónomo y acordes) y tarjeta para compartir resultados
 
 - Nuevas páginas: trasteo.app/afinador/, trasteo.app/metronomo/, trasteo.app/acordes/ y una por acorde (252, p. ej. trasteo.app/acordes/a-menor/), con título, descripción, diagramas, formas, notas y canciones con ese acorde escritas en el HTML. Al abrirlas se abre la herramienta o el diccionario en ese acorde. Todas van al sitemap.xml.

@@ -20,7 +20,9 @@ export async function drawCard(d: CardData): Promise<HTMLCanvasElement> {
   const W = 1080, H = 1920, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d')!;
-  try { await Promise.all(['800 120px Syne', '800 60px Inter', '600 44px Inter'].map((f) => document.fonts.load(f))); } catch { /* fuentes del sistema */ }
+  // Letra del logo (Syne 800, licencia OFL) incluida en la app: así la imagen sale igual aunque no cargue Google Fonts.
+  try { const f = new FontFace('TrasteoLogo', `url(${appBase()}fonts/syne-800.woff2)`, { weight: '800' }); document.fonts.add(await f.load()); } catch { /* letra del sistema */ }
+  try { await Promise.all(['800 60px Inter', '600 44px Inter'].map((f) => document.fonts.load(f))); } catch { /* fuentes del sistema */ }
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0b10'); bg.addColorStop(1, '#1a1206');
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const glow = x.createRadialGradient(W / 2, 820, 40, W / 2, 820, 700); glow.addColorStop(0, 'rgba(245,158,11,0.35)'); glow.addColorStop(1, 'rgba(245,158,11,0)');
@@ -30,8 +32,10 @@ export async function drawCard(d: CardData): Promise<HTMLCanvasElement> {
   const icon = await loadImg(`${appBase()}icons/icon-512.png`);
   if (icon) { x.save(); x.shadowColor = 'rgba(251,191,36,0.55)'; x.shadowBlur = 40; x.drawImage(icon, W / 2 - 90, 150, 180, 180); x.restore(); }
   x.save(); x.translate(W / 2, 470); x.scale(0.76, 1);
-  const lg = x.createLinearGradient(-300, 0, 300, 0); lg.addColorStop(0, '#f59e0b'); lg.addColorStop(0.55, '#fcd34d'); lg.addColorStop(1, '#f59e0b');
-  x.font = '800 130px Syne, sans-serif'; (x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '-14px'; x.fillStyle = lg; x.shadowColor = 'rgba(245,158,11,0.45)'; x.shadowBlur = 24;
+  // Igual que el logo de la cabecera: Syne 800, letras juntas (-0.11em), estrechado al 76 % y degradado ámbar con brillo blanco.
+  const lg = x.createLinearGradient(-330, 0, 330, 0);
+  [[0, '#f59e0b'], [0.22, '#fde68a'], [0.36, '#ffffff'], [0.55, '#fbbf24'], [0.78, '#fcd34d'], [1, '#d97706']].forEach(([o, c]) => lg.addColorStop(o as number, c as string));
+  x.font = '800 136px TrasteoLogo, Syne, sans-serif'; (x as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '-15px'; x.fillStyle = lg; x.shadowColor = 'rgba(245,158,11,0.45)'; x.shadowBlur = 24;
   x.fillText('TRASTEO', 0, 0); x.restore();
   // Juego
   x.fillStyle = '#ffffff'; x.font = '800 72px Inter, system-ui, sans-serif'; x.fillText(d.game, W / 2, 640);
