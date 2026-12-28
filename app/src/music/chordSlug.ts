@@ -28,3 +28,9 @@ export function chordFromSlug(slug: string, list: string[]): string | null {
   const s = slug.toLowerCase().replace(/\/+$/, '');
   return list.find((c) => chordSlug(c) === s) ?? null;
 }
+
+/** Escalas: «la-pentatonica-menor», «do-sostenido-blues»… */
+export const SCALE_SLUG: Record<string, string> = { pent_minor: 'pentatonica-menor', pent_major: 'pentatonica-mayor', major: 'mayor', minor: 'menor', blues: 'blues' };
+export function scaleSlug(root: string, type: string): string {
+  return `${chordNameEs(root).replace(/ mayor$/, '').toLowerCase().replace(/ /g, '-')}-${SCALE_SLUG[type] ?? type}`;
+}

@@ -22,6 +22,9 @@ const saved = {
   fifthsRoot: 'C', fifthsMode: 'major' as FifthsMode, prog: ['C', 'G', 'Am', 'F'] as (string | null)[],
 };
 
+/** Abre Escalas en esa escala (al entrar por una página escalas/<escala>/). */
+export function presetScale(root: string, type: ScaleType): void { Object.assign(saved, { root, type }); }
+
 const ACCENT = { hex: (s: number) => accentHex(s), rgba: (s: number, a: number) => accentRgba(s, a) };
 const MODE_ON = 'px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold';
 const MODE_OFF = 'px-2 py-1 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold';

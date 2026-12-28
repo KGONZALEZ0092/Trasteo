@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## Más páginas para Google: ritmos, escalas, ukelele y canciones fáciles
+
+- trasteo.app/ritmos/ y una página por ritmo (93): patrón de rasgueo, compás, tempo, consejo, progresiones y variaciones.
+- trasteo.app/escalas/ y 60 escalas (pentatónica menor y mayor, mayor, menor y blues en los 12 tonos), con el mástil de guitarra y de ukelele.
+- trasteo.app/ukelele/acordes/ y 168 acordes de ukelele con su diagrama.
+- trasteo.app/canciones-faciles/ (por número de acordes) y trasteo.app/canciones-sin-cejilla/.
+- Al entrar, la app abre ese ritmo, esa escala o ese acorde de ukelele. Todas van al sitemap.xml (unas 1.000 direcciones).
+
 ## Tarjeta para compartir: letra del logo
 
 - La imagen para historias usa la misma letra y degradado del logo de la cabecera (Syne 800, licencia OFL, incluida en `app/public/fonts`).
