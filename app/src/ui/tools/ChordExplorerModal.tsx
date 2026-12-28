@@ -28,7 +28,7 @@ const saved = {
 // Arpegio que hay que mostrar al abrir el diccionario (las sugerencias de la canción llevan a él).
 let pendingArp: { id: string; chord: string } | null = null;
 /** Abre el diccionario en ese acorde (al entrar por una página acordes/<acorde>/). */
-export function presetDictionaryChord(chord: string): void { Object.assign(saved, { tab: 'chords', chord, voicing: 0, instrument: 'guitar' }); }
+export function presetDictionaryChord(chord: string | null, instrument: DiagramInstrument = 'guitar'): void { Object.assign(saved, { tab: 'chords', voicing: 0, instrument }, chord ? { chord } : {}); }
 export function focusArpeggio(id: string, chord: string): void { pendingArp = { id, chord }; }
 
 const TAB_ON = 'px-2.5 py-1.5 rounded-lg leading-tight text-center text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';

@@ -49,7 +49,11 @@ import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
 import { ChordExplorerModal, presetDictionaryChord, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
 import { MetronomeModal } from './ui/tools/MetronomeModal';
-import { chordFromSlug } from './music/chordSlug';
+import { chordFromSlug, scaleSlug } from './music/chordSlug';
+import { SCALE_TYPES } from './music/scales';
+import { SHARP_NOTES } from './music/notes';
+import { presetScale } from './ui/tools/ScalesView';
+import { focusRhythm } from './ui/learn/RhythmsTab';
 import { EXPLORER_QUALITIES, explorerChordList } from './music/arpeggios';
 import { LessonsModal, type LearnTab } from './ui/learn/LessonsModal';
 import { PlayableModal } from './ui/discover/PlayableModal';
@@ -90,7 +94,18 @@ const basePath = () => appBase();
   if (p === 'afinador') vista = 'afinador';
   else if (p === 'metronomo') vista = 'metronomo';
   else if (p === 'acordes') vista = 'diccionario';
-  else {
+  else if (p === 'ukelele/acordes' || p === 'ukelele') { presetDictionaryChord(null, 'ukulele'); vista = 'diccionario'; }
+  else if (p === 'ritmos') vista = 'aprende-rhythms';
+  else if (p === 'escalas') vista = 'escalas';
+  else if (/^ritmos\/[a-z0-9-]+$/.test(p)) { focusRhythm(p.slice(7)); vista = 'aprende-rhythms'; }
+  else if (/^escalas\/[a-z0-9-]+$/.test(p)) {
+    const want = p.slice(8);
+    for (const [t] of SCALE_TYPES) for (const r of SHARP_NOTES) if (scaleSlug(r, t) === want) presetScale(r, t);
+    vista = 'escalas';
+  } else if (/^ukelele\/acordes\/[a-z0-9-]+$/.test(p)) {
+    const c = chordFromSlug(p.slice(16), EXPLORER_QUALITIES.filter(([q]) => q !== 'Mm').flatMap(([q]) => explorerChordList(q)));
+    presetDictionaryChord(c, 'ukulele'); vista = 'diccionario';
+  } else {
     const m = /^acordes\/([a-z0-9-]+)$/.exec(p);
     if (m) {
       const c = chordFromSlug(m[1]!, EXPLORER_QUALITIES.filter(([q]) => q !== 'Mm').flatMap(([q]) => explorerChordList(q)));
