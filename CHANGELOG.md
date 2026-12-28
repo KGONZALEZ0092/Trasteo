@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Notas del mástil: micrófono, cuatro modos nuevos y mapa de calor
+
+- Se puede responder tocando la guitarra («Con mi guitarra»): la app escucha la nota (mismo detector que el afinador) y avanza sola. Medidor de nivel y la nota oída en pantalla.
+- Modos nuevos: Octavas (la misma nota en tres sitios), De oído (suena una nota sin nombre), A tempo (con metrónomo; sube 5 BPM cada cuatro aciertos) e Intervalos (desde la raíz marcada).
+- «Tu progreso»: mapa de calor del mástil (verde, ámbar, rojo según lo que fallas) y notas débiles, guardados en el dispositivo.
+- Botón «Terminar» durante la ronda.
+
 ## Más páginas para Google: ritmos, escalas, ukelele y canciones fáciles
 
 - trasteo.app/ritmos/ y una página por ritmo (93): patrón de rasgueo, compás, tempo, consejo, progresiones y variaciones.
