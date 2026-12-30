@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Mapa de acordes: escucha tu guitarra
+
+- Botón «Mi guitarra» en el mapa: el micrófono reconoce cada acorde que tocas, lo añade a «Tu camino» y el mapa propone las siguientes opciones desde él. Indica si el acorde era seguro, con tensión, con color o fuera de las propuestas. Mientras suena la app, el micro no escucha.
+
 ## Mapa de acordes (vistas Pasos y Árbol)
 
 - Nueva herramienta en Útiles › «Mapa de acordes» (también con el botón «Mapa» del diccionario, que abre el mapa en ese acorde, y en `?vista=mapa-acordes`).
