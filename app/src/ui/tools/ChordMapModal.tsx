@@ -1,15 +1,23 @@
 // «Mapa de acordes»: eliges un acorde y la app te enseña a cuáles puedes ir y que suene bien.
 // Dos vistas: «Pasos» (opciones seguras, con tensión y con color, más caminos conocidos) y «Árbol» (ramas con su
 // puente de séptima). Lo que vas eligiendo forma «Tu camino», que se escucha con guitarra y se puede llevar a Componer.
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
-import { ALL_KEYS, branches, keyFromChord, keyName, pathsFrom, stepOptions, type Branch, type MapKey, type StepKind, type StepOption } from '../../features/compose/chordMap';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { ALL_KEYS, branches, chordRef, nameOf, sameChord, keyFromChord, keyName, pathsFrom, stepOptions, type Branch, type MapKey, type StepKind, type StepOption } from '../../features/compose/chordMap';
 import { readDraft, saveDraft } from '../../features/compose/composer';
 import { chordNotes } from '../../audio/chordSound';
 import { playGuitarNotes, stopGuitar, type GuitarNote } from '../../audio/guitar';
 import { formatChordDisplay } from '../../music/notes';
 import { getChordVoicings } from '../../music/voicings';
 import { usePrefs } from '../../state/prefs';
+import { MicLevelMeter } from '../common/MicLevelMeter';
+import { DEFAULT_OPTIONS, spectrumToChroma } from '../../audio/ChordDetector';
+import { MIC_MIN_RMS, micSource } from '../../audio/micInput';
+import { ensureAudio } from '../../audio/synth';
+import { chordDecision } from '../../features/games/mastilMic';
+import { SHARP_NOTES } from '../../music/notes';
 import { ChordDiagram } from '../chords/ChordDiagram';
+
+const MIC_CANDIDATES = SHARP_NOTES.flatMap((r) => [r, r + 'm', r + '7']).map((label) => ({ label, isChord: true }));
 
 let preset: string | null = null;
 /** Abre el mapa empezando en este acorde (desde el diccionario). */
@@ -21,7 +29,10 @@ const MAJ = '#fbbf24', MIN = '#34d399', BR = '#c084fc';
 const treeCol = (c: string) => (/^[A-G][#b]?m(?!aj)/.test(c) ? MIN : /7$/.test(c) ? BR : MAJ);
 
 /** Toca una secuencia de acordes con la guitarra (cada uno ~1 s). */
+/** Mientras suena la propia app, el micro no escucha (para no «oírse» a sí misma). */
+let ignoreMicUntil = 0;
 function playSeq(chords: string[], gap = 1.05): void {
+  ignoreMicUntil = performance.now() + chords.length * gap * 1000 + 900;
   const all: GuitarNote[] = [];
   chords.forEach((ch, i) => {
     const shape = getChordVoicings(ch)[0]?.shape ?? null;
@@ -40,8 +51,53 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
   const [key, setKey] = useState<MapKey>({ pc: 0, minor: false });
   const [path, setPath] = useState<string[]>(['C']);
   const [sel, setSel] = useState<Sel>(null);
+  // «Escuchar mi guitarra»: cada acorde que reconoce con claridad se añade al camino y el mapa propone desde él.
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState<{ chord: string; kind: StepKind | null } | null>(null);
+  const mic = useRef<{ stream: MediaStream; raf: number } | null>(null);
+  const pathRef = useRef(path); pathRef.current = path;
+  const keyRef = useRef(key); keyRef.current = key;
+  const stopMic = () => {
+    const m = mic.current; if (!m) return;
+    cancelAnimationFrame(m.raf); m.stream.getTracks().forEach((t) => t.stop()); mic.current = null; setListening(false); setHeard(null);
+  };
+  useEffect(() => () => stopMic(), []);
+  const startMic = async () => {
+    const ctx = ensureAudio(); if (!ctx) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const an = ctx.createAnalyser(); an.fftSize = DEFAULT_OPTIONS.fftSize; an.smoothingTimeConstant = 0.2;
+      micSource(ctx, stream).connect(an);
+      const freq = new Float32Array(an.frequencyBinCount), time = new Float32Array(an.fftSize), chroma = new Float32Array(12);
+      let last = 0, cand = '', n = 0;
+      setListening(true); setHeard(null);
+      const loop = (ts: number) => {
+        if (!mic.current) return;
+        mic.current.raf = requestAnimationFrame(loop);
+        if (ts - last < 70) return; last = ts;
+        if (performance.now() < ignoreMicUntil) { n = 0; return; }
+        an.getFloatTimeDomainData(time);
+        let rms = 0; for (let i = 0; i < time.length; i++) rms += time[i]! * time[i]!;
+        if (Math.sqrt(rms / time.length) < MIC_MIN_RMS) { n = 0; return; }
+        an.getFloatFrequencyData(freq);
+        const dec = chordDecision(spectrumToChroma(freq, ctx.sampleRate, an.fftSize, chroma, DEFAULT_OPTIONS), MIC_CANDIDATES);
+        if (!dec) return;
+        if (dec.label === cand) n++; else { cand = dec.label; n = 1; }
+        if (n !== 3) return;
+        const r = chordRef(dec.label); if (!r) return;
+        const ch = nameOf(r.pc, r.q);
+        const p = pathRef.current, at = p[p.length - 1]!;
+        if (sameChord(ch, at) && (r.q === '7') === at.endsWith('7')) return;
+        // ¿Era una de las opciones que proponía el mapa?
+        const o = stepOptions(at, keyRef.current).find((x) => sameChord(x.chord, ch));
+        setHeard({ chord: ch, kind: o?.kind ?? null });
+        setPath([...p, ch].slice(-24)); setSel(null);
+      };
+      mic.current = { stream, raf: requestAnimationFrame(loop) };
+    } catch { toast(tx('No pude acceder al micrófono')); }
+  };
   useEffect(() => {
-    if (!open) { stopGuitar(); return; }
+    if (!open) { stopGuitar(); stopMic(); return; }
     const start = preset || 'C'; preset = null;
     setKey(keyFromChord(start)); setPath([start]); setSel(null);
   }, [open]);
@@ -148,6 +204,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
         {dest && <span className="flex items-center gap-1"><span className="text-stone-400 font-black">›</span><span className="px-2.5 py-1 rounded-full text-xs font-black border-2 border-dashed border-amber-500 text-amber-600">{fmt(dest)} ?</span></span>}
       </div>
       <div className="flex gap-1 ml-auto">
+        <button type="button" id="map-mic" onClick={() => (listening ? stopMic() : void startMic())} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${listening ? 'bg-rose-600 text-white' : 'bg-stone-900 text-white'}`} title={tx('Escuchar mi guitarra')}><i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'} mr-1`} aria-hidden="true"></i>{tx(listening ? 'Parar' : 'Mi guitarra')}</button>
         {path.length > 1 && <button type="button" id="map-undo" onClick={() => { setPath((p) => p.slice(0, -1)); setSel(null); }} className="px-2 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold" title={tx('Deshacer')} aria-label={tx('Deshacer')}><i className="fa-solid fa-rotate-left" aria-hidden="true"></i></button>}
         <button type="button" id="map-play" onClick={() => playSeq(path)} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Tocar')}</button>
       </div>
@@ -233,6 +290,16 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
         <div className="max-w-5xl mx-auto lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-4 p-3 space-y-3 lg:space-y-0">
           <div className={`rounded-2xl p-1.5 ${view === 'tree' ? 'map-stage-dark' : 'bg-[#FFFDF9] border border-[#E6DEC8]'}`} style={view === 'tree' ? { background: 'radial-gradient(circle at 50% 45%, #221d17, #0c0b0a 72%)' } : undefined}>
             {trail}
+            {listening && (
+              <div id="map-listening" className="px-2 pt-1.5">
+                <MicLevelMeter tx={tx} />
+                <div className={`text-[11px] mt-1 font-bold ${view === 'tree' ? 'text-stone-300' : 'text-stone-600'}`}>
+                  {heard
+                    ? <>{tx('Has tocado')} <span className="font-black">{fmt(heard.chord)}</span>{heard.kind ? <> · <span style={{ color: KIND_COL[heard.kind] }}>{tx(KIND_LABEL[heard.kind])}</span></> : <> · {tx('fuera de las propuestas')}</>}. {tx('Mira las nuevas opciones y toca la siguiente.')}</>
+                    : <>{tx('Toca un acorde de los que propone el mapa (o el que quieras): lo añadiré a tu camino.')}</>}
+                </div>
+              </div>
+            )}
             {view === 'steps' ? stepsSvg() : treeSvg()}
             {legend}
           </div>

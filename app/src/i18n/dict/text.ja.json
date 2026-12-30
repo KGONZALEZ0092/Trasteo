@@ -2549,5 +2549,9 @@
  "baladas": "バラード",
  "rumba, flamenco": "ルンバ、フラメンコ",
  "baladas, boleros": "バラード、ボレロ",
- "baladas, pop": "バラード、ポップ"
+ "baladas, pop": "バラード、ポップ",
+ "Mi guitarra": "自分のギター",
+ "fuera de las propuestas": "提案外",
+ "Mira las nuevas opciones y toca la siguiente.": "新しい候補を見て、次を弾こう。",
+ "Toca un acorde de los que propone el mapa (o el que quieras): lo añadiré a tu camino.": "マップの提案コード（または好きなコード）を弾くと、あなたの道に追加します。"
 }

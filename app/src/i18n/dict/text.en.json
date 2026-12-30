@@ -2549,5 +2549,9 @@
  "baladas": "ballads",
  "rumba, flamenco": "rumba, flamenco",
  "baladas, boleros": "ballads, boleros",
- "baladas, pop": "ballads, pop"
+ "baladas, pop": "ballads, pop",
+ "Mi guitarra": "My guitar",
+ "fuera de las propuestas": "not one of the suggestions",
+ "Mira las nuevas opciones y toca la siguiente.": "Look at the new options and play the next one.",
+ "Toca un acorde de los que propone el mapa (o el que quieras): lo añadiré a tu camino.": "Play one of the chords the map suggests (or any you like): I'll add it to your path."
 }
