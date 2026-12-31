@@ -226,6 +226,9 @@ function Shell() {
   const reminderToast = useCallback((m: string) => toast(tr.tx(m)), [toast, tr]);
   useDailyReminder(store, reminderToast);
   const [songId, setSongId] = useState<string | null>(readSongFromHistory);
+  // El aviso «El cancionero está creciendo» solo sale al volver a la lista después de haber abierto una canción.
+  const [openedSong, setOpenedSong] = useState(false);
+  useEffect(() => { if (songId) setOpenedSong(true); }, [songId]);
   const song = songId ? songs.find((s) => String(s.id) === songId) : undefined;
   const [tool, setTool] = useState<Tool | null>(() => { bootToolFromUrl(); return readToolFromHistory(); });
 
@@ -546,7 +549,7 @@ function Shell() {
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
       <SongInvite signedIn={!!auth?.user} onUpload={() => openCreate()}
-        ready={libStatus.kind !== 'loading' && !kids && !tool && !songId && !bootSongSlug && !learn && !panel && !settingsOpen && !accountOpen && !createOpen && !requestsOpen && !weekOpen && !profile && !composerOpen && !legalBoot && proReason === null && !setlistTarget} />
+        ready={openedSong && libStatus.kind !== 'loading' && !kids && !tool && !songId && !bootSongSlug && !learn && !panel && !settingsOpen && !accountOpen && !createOpen && !requestsOpen && !weekOpen && !profile && !composerOpen && !legalBoot && proReason === null && !setlistTarget} />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} prefillTitle={requestPrefill} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}

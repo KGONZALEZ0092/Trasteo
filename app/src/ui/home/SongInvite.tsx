@@ -4,7 +4,7 @@ import { SONG_POINTS, snoozeSongInvite, songInviteDue } from '../../features/pro
 import { usePrefs } from '../../state/prefs';
 import { Modal } from '../Modal';
 
-/** Aviso al entrar. `ready`: se está en la lista, sin otra ventana abierta. */
+/** Aviso para subir canciones. `ready`: se ha abierto una canción y se ha vuelto a la lista, sin otra ventana abierta. */
 export function SongInvite({ ready, signedIn, onUpload }: { ready: boolean; signedIn: boolean; onUpload(): void }) {
   const { tr } = usePrefs();
   const { tx } = tr;
