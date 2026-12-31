@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-12-31 · Héroe del Mástil: nuevo diseño
+
+- Pantalla más limpia: marcador en 4 tarjetas (puntos, racha, precisión y estrellas), barra de progreso y una sola línea de resumen con un botón «Ajustes» que reúne todos los controles de antes (ritmo, patrón, tónica, escala o canción, notas/acordes, dificultad, cambio de acorde, tempo, práctica, banda, retraso y calibración del micrófono).
+- Nuevo: velocidad 50 / 75 / 100 % sobre el tempo del ritmo y «Tramo» para repetir un grupo de compases (se marca en morado en la barra de progreso).
+- Franja «Oigo» con lo que detecta el micrófono y su nivel; la carta del acorde siguiente se marca con «SIGUIENTE».
+- En escritorio, dos columnas: el juego a la izquierda y, a la derecha, lo que oye el micrófono, el siguiente acorde con su diagrama y los ajustes.
+
 ## Subidas sin cuenta y aviso del cancionero
 - El aviso «El cancionero está creciendo» ya no sale al entrar: aparece al volver a la lista después de abrir una canción.
 - Migración `20261231210000_subidas_sin_cuenta.sql`: los invitados pueden ver y publicar versiones (autor «Anónimo»), y nadie puede firmar una canción o versión en nombre de otro usuario.

@@ -269,6 +269,8 @@ export class MastilGame {
   /** Nota larga que se está manteniendo ahora. */
   sustain: GameNote | null = null; sustainFromMic = false;
   perfect = 0; good = 0; missCount = 0; extra = 0; offsetSum = 0; offsetN = 0;
+  /** Repetir un tramo: los compases from…from+bars−1 de la progresión se repiten sin fin (la partida no termina). */
+  loop: { from: number; bars: number } | null = null;
 
   /** Multiplicador por racha: ×2 desde 10, ×3 desde 20, ×4 desde 30. */
   multiplier(): number { return this.combo >= 30 ? 4 : this.combo >= 20 ? 3 : this.combo >= 10 ? 2 : 1; }
@@ -354,8 +356,23 @@ export class MastilGame {
   }
 
   /** ghChordForStep: acorde del paso k (estilo, o la canción si está elegida). */
+  /** Compases de una vuelta completa de la progresión (para la barra de progreso y para elegir el tramo). */
+  cycleBars(): number {
+    const c = this.cfg();
+    if (this.scale === 'song' && this.songSeq.length) return this.songSeq.length * this.chordBars();
+    if (c.harm && this.simpleHarmony()) return c.harm.map((h) => h[1]).filter((x, i, a) => i === 0 || x.iv !== a[i - 1]!.iv || x.suf !== a[i - 1]!.suf).length * this.chordBars();
+    if (c.harm) return 4;
+    return Math.max(1, c.prog.length) * this.chordBars();
+  }
+  /** Compás de la progresión que suena en el paso k (con el tramo repetido, si lo hay). */
+  progBar(k: number): number {
+    const bar = Math.floor(Math.max(0, k) / this.barSteps());
+    if (!this.loop) return bar;
+    const cyc = this.cycleBars(), bars = Math.max(1, Math.min(this.loop.bars, cyc)), from = Math.min(this.loop.from, cyc - bars);
+    return from + (bar % bars);
+  }
   chordForStep(k: number): string {
-    const bar = Math.floor(k / this.barSteps());
+    const bar = this.progBar(k);
     const ci = Math.floor(bar / this.chordBars()); // acorde n.º ci: dura chordBars() compases
     if (this.scale === 'song' && this.songSeq.length) return this.songSeq[ci % this.songSeq.length]!;
     const rootIdx = Math.max(0, SHARP_NOTES.indexOf(normalizeRoot(this.root || 'G') as (typeof SHARP_NOTES)[number]));
@@ -640,7 +657,7 @@ export class MastilGame {
       this.stepOffsetK = 0; this.timeOffset = 0; this.lastGenChord = null; this.hold = null;
       this.cycleStartK = 0; this.cycleMisses = 0;
       this.energy = 60; this.failed = false; this.finished = false; this.sustain = null;
-      this.endK = this.practice || !this.arcade ? -1 : this.roundBars() * this.barSteps();
+      this.endK = this.practice || this.loop || !this.arcade ? -1 : this.roundBars() * this.barSteps();
       this.bandLevel = this.arcade && this.bandGrow && !this.practice ? 1 : 3;
       if (this.autoTempo) { if (!this.tempoTarget) this.tempoTarget = this.bpm; this.bpm = Math.max(45, this.tempoTarget - 30); }
       this.t0 = -Math.min(4, this.cfg().beats) * this.beatDur();
