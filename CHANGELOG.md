@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## App de Android para Google Play
+- Proyecto `android/`: Trusted Web Activity (`app.trasteo.twa`) que abre https://trasteo.app a pantalla completa.
+- `/.well-known/assetlinks.json` publicado con la web (verificación de la app con el dominio).
+- `docs/google-play/`: ficha de la tienda, icono 512, gráfico destacado y capturas.
+
 ## Mapa de acordes: escucha tu guitarra
 
 - Botón «Mi guitarra» en el mapa: el micrófono reconoce cada acorde que tocas, lo añade a «Tu camino» y el mapa propone las siguientes opciones desde él. Indica si el acorde era seguro, con tensión, con color o fuera de las propuestas. Mientras suena la app, el micro no escucha.

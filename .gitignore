@@ -1,0 +1,7 @@
+# Android: compilaciones y claves de firma (nunca al repositorio)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
