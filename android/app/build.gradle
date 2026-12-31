@@ -1,0 +1,51 @@
+// App de Android de Trasteo: una Trusted Web Activity que abre https://trasteo.app a pantalla completa con Chrome.
+// Cada cambio publicado en la web llega a la app sin volver a subirla. Firma: ver android/README.md.
+plugins { id 'com.android.application' }
+
+def twa = [
+  host: 'trasteo.app',
+  launchUrl: '/?utm_source=android',
+  name: 'Trasteo',
+  themeColor: '#09090B',
+  backgroundColor: '#09090B',
+]
+
+android {
+  namespace 'app.trasteo.twa'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'app.trasteo.twa'
+    minSdk 24
+    targetSdk 36
+    versionCode 1
+    versionName '1.0.0'
+    resValue 'string', 'appName', twa.name
+    resValue 'string', 'launcherName', twa.name
+    resValue 'string', 'launchUrl', "https://${twa.host}${twa.launchUrl}"
+    resValue 'string', 'hostName', twa.host
+    resValue 'string', 'providerAuthority', 'app.trasteo.twa.fileprovider'
+    resValue 'color', 'colorPrimary', twa.themeColor
+    resValue 'color', 'navigationColor', twa.themeColor
+    resValue 'color', 'backgroundColor', twa.backgroundColor
+  }
+  signingConfigs {
+    release {
+      // Los datos de la clave NO están en el repositorio: se pasan por variables de entorno al compilar.
+      def ks = System.getenv('TRASTEO_KEYSTORE')
+      if (ks) {
+        storeFile file(ks)
+        storePassword System.getenv('TRASTEO_KEYSTORE_PASSWORD')
+        keyAlias 'upload'
+        keyPassword System.getenv('TRASTEO_KEYSTORE_PASSWORD')
+      }
+    }
+  }
+  buildTypes {
+    release { minifyEnabled false; signingConfig signingConfigs.release }
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+  implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

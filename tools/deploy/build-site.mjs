@@ -26,6 +26,8 @@ mkdirSync(OUT, { recursive: true });
 cpSync(dist, OUT, { recursive: true });
 cpSync(join(ROOT, 'manifest.json'), join(OUT, 'manifest.json'));
 cpSync(join(ROOT, 'icons'), join(OUT, 'icons'), { recursive: true });
+// Verificación de la app de Android (Trusted Web Activity): Android comprueba que trasteo.app autoriza a la app.
+if (existsSync(join(ROOT, '.well-known'))) cpSync(join(ROOT, '.well-known'), join(OUT, '.well-known'), { recursive: true });
 if (existsSync(join(ROOT, 'index1.html'))) cpSync(join(ROOT, 'index1.html'), join(OUT, 'index1.html'));
 
 // Trasteo clásico está retirado: sus direcciones llevan a la v3 con sus parámetros (?vista=, ?cancion=…), que la
