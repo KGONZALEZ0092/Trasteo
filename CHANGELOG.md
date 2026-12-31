@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Subidas sin cuenta y aviso del cancionero
+- El aviso «El cancionero está creciendo» ya no sale al entrar: aparece al volver a la lista después de abrir una canción.
+- Migración `20261231210000_subidas_sin_cuenta.sql`: los invitados pueden ver y publicar versiones (autor «Anónimo»), y nadie puede firmar una canción o versión en nombre de otro usuario.
+
 ## App de Android para Google Play
 - Proyecto `android/`: Trusted Web Activity (`app.trasteo.twa`) que abre https://trasteo.app a pantalla completa.
 - `/.well-known/assetlinks.json` publicado con la web (verificación de la app con el dominio).
