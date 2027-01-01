@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## «Seguir letra» arranca solo
+
+- Al pulsar «Seguir letra» empieza directamente (con la cuenta de entrada 1-2-3-4), sin tener que darle después al play.
+
 ## Héroe del Mástil: pista 3D menos inclinada
 
 - La pista por la que bajan los acordes se inclina menos (36° en vez de 50°, con una perspectiva más suave), ocupa todo el alto y las fichas se estiran menos, así que se leen mejor.

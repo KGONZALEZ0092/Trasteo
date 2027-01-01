@@ -18,6 +18,7 @@ export function SongComments({ songId, onOpenAccount }: { songId: string; onOpen
   const [missing, setMissing] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false); // los comentarios van plegados: se abren al tocar el título
   const [admin, setAdmin] = useState(false);
 
   useEffect(() => {
@@ -47,7 +48,10 @@ export function SongComments({ songId, onOpenAccount }: { songId: string; onOpen
 
   return (
     <section id="song-comments" className="mt-6 pt-3 border-t border-[#EFE9DC]">
-      <h3 className="text-sm font-extrabold text-stone-900 mb-2"><i className="fa-regular fa-comments mr-1.5 text-amber-700" aria-hidden="true"></i>{tx('Comentarios')} {list.length > 0 && <span className="text-stone-400 font-bold">({list.filter((c) => !c.hidden).length})</span>}</h3>
+      <h3 className="text-sm font-extrabold text-stone-900 mb-2"><button type="button" id="song-comments-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="w-full flex items-center text-left min-h-[44px]">
+        <i className="fa-regular fa-comments mr-1.5 text-amber-700" aria-hidden="true"></i>{tx('Comentarios')}<span className="text-stone-400 font-bold ml-1">({list.filter((c) => !c.hidden).length})</span>
+        <i className={`fa-solid fa-chevron-down ml-auto text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true"></i></button></h3>
+      {open && <>
       {user ? (
         <div className="mb-3">
           <textarea id="song-comment-text" value={text} maxLength={MAX} rows={2} onChange={(e) => setText(e.target.value)}
@@ -80,6 +84,7 @@ export function SongComments({ songId, onOpenAccount }: { songId: string; onOpen
           </li>
         ))}
       </ul>
+      </>}
     </section>
   );
 }
