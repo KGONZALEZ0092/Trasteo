@@ -2641,5 +2641,11 @@
  "Arriba": "上",
  "Pulgar": "拇指",
  "Riffs jugables": "可玩的即兴段落",
- "Toca melodías famosas con tu guitarra": "用吉他弹奏著名旋律"
+ "Toca melodías famosas con tu guitarra": "用吉他弹奏著名旋律",
+ "Efectos 3D": "3D 效果",
+ "Plano": "平面",
+ "3D suave": "柔和 3D",
+ "3D total": "完整 3D",
+ "Tu sistema pide reducir el movimiento: se juega en plano.": "系统要求减少动态效果：游戏以平面显示。",
+ "Efectos 3D en los juegos": "游戏中的 3D 效果"
 }

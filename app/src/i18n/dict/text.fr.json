@@ -2641,5 +2641,11 @@
  "Arriba": "Haut",
  "Pulgar": "Pouce",
  "Riffs jugables": "Riffs jouables",
- "Toca melodías famosas con tu guitarra": "Jouez des mélodies célèbres à la guitare"
+ "Toca melodías famosas con tu guitarra": "Jouez des mélodies célèbres à la guitare",
+ "Efectos 3D": "Effets 3D",
+ "Plano": "Plat",
+ "3D suave": "3D doux",
+ "3D total": "3D complet",
+ "Tu sistema pide reducir el movimiento: se juega en plano.": "Votre système demande de réduire les animations : le jeu s’affiche à plat.",
+ "Efectos 3D en los juegos": "Effets 3D dans les jeux"
 }

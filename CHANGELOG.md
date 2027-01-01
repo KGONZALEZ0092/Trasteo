@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Efectos 3D en los juegos y controles con el color del tema
+
+- Nuevo ajuste «Efectos 3D en los juegos» (Ajustes › Aspecto y ajustes del Héroe): Plano, 3D suave o 3D total. Con «reducir movimiento» del sistema se juega en plano; si el móvil va lento baja un nivel durante la partida.
+- Héroe del Mástil: pista en perspectiva, fichas con grosor, discos de golpeo que se hunden (3D total) y sacudida cada 10 de racha. El nombre del acorde siempre cabe en la ficha.
+- Dos manos en perspectiva con pads que se hunden; Eco con cuadrícula inclinada y pad tipo tambor; Notas del mástil con el mástil inclinado y teclas; Riffs jugables con la tablatura inclinada.
+- «Escuchar» (Ritmos, Arpegios y Riffs) usa el color del tema, y la velocidad pasa a barras de ecualizador en ese color.
+
 ## Página Juegos solo con juegos y «Escuchar» en neón
 
 - La página Juegos ya no muestra las herramientas (y Útiles no muestra los juegos), también en escritorio.

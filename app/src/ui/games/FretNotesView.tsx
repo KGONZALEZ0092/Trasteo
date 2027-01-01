@@ -1,6 +1,7 @@
 // Juego «Notas del mástil»: aprende dónde está cada nota. Seis modos (¿Qué nota es?, Encuéntrala, Octavas, De oído,
 // A tempo e Intervalos), rondas de 60 segundos con racha y récord. Se responde tocando la pantalla o la guitarra
 // (micrófono). Guarda aciertos y fallos por posición para el mapa de calor y las notas débiles.
+import { useFx3d } from '../../features/games/fx3d';
 import { MicSwitch } from '../controls';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
@@ -288,8 +289,9 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
     return <>{small(`${tx('Desde')} ${nm(noteAt(q.pos))}, ${tx('busca la')}`)}{big(tx(intervalName(q.semis!)))}</>;
   })();
 
+  const { fx: fx3 } = useFx3d();
   return (
-    <div id="view-fretnotes" className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-zinc-950 text-white flex flex-col select-none game-safe">
+    <div id="view-fretnotes" data-fx={fx3} className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-zinc-950 text-white flex flex-col select-none game-safe">
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { stopAll(); onBack(); }} tx={tx}
         right={<><span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span><MicSwitch id="fn-input-mic" on={!!set.mic} disabled={phase === 'play' || !!challenge.current || !!fixed.current} onChange={() => setSet({ ...set, mic: !set.mic })} label={tx('Con mi guitarra')} /></>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">

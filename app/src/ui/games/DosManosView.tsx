@@ -1,6 +1,7 @@
 // Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { useFx3d } from '../../features/games/fx3d';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire, fireLevel } from './streakFire';
@@ -71,6 +72,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     fx.appendChild(pop); setTimeout(() => pop.remove(), 700);
   };
   const R = useRef({ sch: null as AudioScheduler | null, raf: 0, notes: [] as Note[], start: 0, end: 0, beatSec: 0.75, fromCycle: 0, cycleSec: 3 });
+  const plane = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const p = TWO_LANE_ALL.find((x) => x.id === pid) ?? TWO_LANE_PRESETS[0]!;
   const cycles = Math.max(2, Math.round(BEATS_PER_RUN / p.beats));
@@ -97,7 +99,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     R.current.sch = new AudioScheduler(c, ev); R.current.sch.start();
     setState('run'); setTick((n) => n + 1);
     const frame = () => {
-      const now = c.currentTime, X = R.current, h = field.current?.clientHeight ?? 300, hitY = h - 34;
+      const now = c.currentTime, X = R.current, h = plane.current?.clientHeight ?? field.current?.clientHeight ?? 300, hitY = h - 34, sy = fx3Ref.current === 'flat' ? 1 : 1.35;
       for (const n of X.notes) {
         if (!n.done && now - n.t > WINDOWS.hit / 1000) { n.done = 'miss'; addResult(stats.current, 'miss'); setLast({ g: 'miss', lane: n.lane, d: null }); spawnFx(n.lane, 'miss', null); }
         if (!n.el) continue;
@@ -108,7 +110,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
         if (vis) {
           const col = n.done ? GRADE_COLOR[n.done] : COLORS[n.lane];
           const zone = !n.done && Math.abs(dt) * 1000 <= WINDOWS.good;
-          n.el.style.transform = `translateY(${hitY - (dt / LEAD) * hitY - 12}px) scale(${zone ? 1.1 : 1})`;
+          n.el.style.transform = `translateY(${hitY - (dt / LEAD) * hitY - 12}px) scale(${zone ? 1.1 : 1}, ${(zone ? 1.1 : 1) * sy})`;
           n.el.style.opacity = hidden ? '0' : n.done === 'miss' ? '0.35' : '1';
           n.el.style.background = `linear-gradient(180deg, ${col}, ${col}aa)`;
           n.el.style.boxShadow = `0 0 ${zone ? 22 : 12}px ${col}, 0 4px 16px ${col}88, inset 0 1px 0 rgba(255,255,255,0.55)`;
@@ -160,8 +162,10 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const prevStreak = useRef(0);
   useEffect(() => { applyStreakFire(field.current, s.streak, prevStreak.current, (n) => `🔥 ×${n}`); prevStreak.current = s.streak; }, [s.streak]);
   const running = state === 'run';
+  const { fx: fx3 } = useFx3d();
+  const fx3Ref = useRef(fx3); fx3Ref.current = fx3;
   return (
-    <div id="view-dosmanos" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe">
+    <div id="view-dosmanos" data-fx={fx3} className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe">
       <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         {challenge.current && state !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
@@ -196,6 +200,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
 
         <div ref={field} id="dm-field" data-fire={fireLevel(s.streak)} className="gh-stage-shell relative flex-1 min-h-[90px] border border-zinc-800/90 rounded-2xl overflow-hidden grid grid-cols-2">
           <div className="streak-fire" aria-hidden="true"></div>
+          <div ref={plane} className="gh-plane grid grid-cols-2">
           {[0, 1].map((l) => (
             <div key={l} className={`gh-lane-col relative ${l === 0 ? 'border-r border-zinc-800/70' : ''}`}>
               <div className="absolute top-1 inset-x-0 text-center text-[10px] font-extrabold tracking-wide" style={{ color: COLORS[l], textShadow: `0 0 8px ${COLORS[l]}` }}>{tx(l === 0 ? 'A · Grave (izq.)' : 'B · Agudo (der.)')}</div>
@@ -204,8 +209,9 @@ export function DosManosView({ onBack }: { onBack(): void }) {
               ))}
             </div>
           ))}
-          <div ref={fxLayer} id="dm-fx" className="absolute inset-0 pointer-events-none z-30 overflow-visible" style={{ bottom: 0 }}></div>
           <div id="dm-hit-line" className="absolute inset-x-0 h-8 border-y-2 border-amber-400/95 bg-gradient-to-r from-sky-500/15 via-amber-400/25 to-amber-500/15 shadow-[0_0_20px_rgb(var(--ac-400)/0.35)] pointer-events-none z-10" style={{ bottom: 18 }}></div>
+          </div>
+          <div ref={fxLayer} id="dm-fx" className="absolute inset-0 pointer-events-none z-30 overflow-visible" style={{ bottom: 0 }}></div>
           {state === 'done' && (
             <div className="absolute inset-0 bg-zinc-950/90 flex flex-col items-center justify-center gap-1 text-center p-3">
               <div className="text-2xl font-extrabold text-emerald-400">{s.score} {tx('puntos')}</div>

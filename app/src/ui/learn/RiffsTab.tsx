@@ -185,7 +185,7 @@ export function RiffsTab() {
         </div>
         <div className="sd">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" id="riff-play" onClick={() => (playing ? stop() : play())} className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 ${playing ? 'bg-rose-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
+          <button type="button" id="riff-play" data-listen="" data-playing={playing || undefined} onClick={() => (playing ? stop() : play())} className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 ${playing ? 'bg-rose-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
             <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i>{playing ? tx('Parar') : tx('Escuchar')}
           </button>
           <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>

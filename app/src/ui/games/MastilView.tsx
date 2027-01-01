@@ -30,6 +30,12 @@ import { openView } from '../nav/legacy';
 import { presetChangePair } from '../learn/ChangesTab';
 import { MicPermissionPopup } from '../tools/MicPermissionPopup';
 import { Modal } from '../Modal';
+import { FX3D_OPTIONS, useFx3d, type Fx3d } from '../../features/games/fx3d';
+/** Letra de la ficha para que el nombre del acorde quepa siempre en su ancho. */
+export function gemFontPx(laneW: number, text: string): number {
+  const chars = Math.max(1, [...text].length);
+  return Math.round(Math.max(8, Math.min(16, (laneW - 8) / (chars * 0.62))) * 10) / 10;
+}
 
 const AUDIO: GameAudio = {
   string: (f, d, dl, v) => playAcousticString(f, d, dl, v),
@@ -86,9 +92,21 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const hud = { score: useRef<HTMLSpanElement>(null), combo: useRef<HTMLSpanElement>(null), acc: useRef<HTMLSpanElement>(null), energy: useRef<HTMLDivElement>(null), mult: useRef<HTMLSpanElement>(null), band: useRef<HTMLSpanElement>(null) };
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const padsRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  // Efectos 3D del Héroe: «flat» (como antes), «soft» (pista en perspectiva) o «full» (además botones que se hunden y sacudidas).
+  const { level: fx3d, fx: fxWanted, reduced: reducedMotion, set: setFx3d } = useFx3d();
+  // Si el móvil va lento se baja un nivel solo durante esta partida (no se guarda).
+  const [fxCap, setFxCap] = useState<Fx3d | null>(null);
+  const fx: Fx3d = fxWanted === 'flat' ? 'flat' : (fxCap ?? fxWanted);
+  const fxRef = useRef(fx); fxRef.current = fx;
+  const fps = useRef({ t0: 0, n: 0 });
   const prevCombo = useRef(0);
   const updateHud = useCallback(() => {
     applyStreakFire(stageRef.current, game.combo, prevCombo.current, (n) => `🔥 ×${n}`);
+    if (fxRef.current === 'full' && game.combo > prevCombo.current && game.combo % 10 === 0 && stageRef.current) {
+      const st = stageRef.current; st.classList.remove('gh-shake'); void st.offsetWidth; st.classList.add('gh-shake');
+    }
     prevCombo.current = game.combo;
     if (hud.score.current) hud.score.current.textContent = String(game.score);
     if (hud.combo.current) hud.combo.current.textContent = `${game.combo}x`;
@@ -104,8 +122,13 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     const bg = lanesBg.current, fx = fxLayer.current;
     const col = bg?.children[lane] as HTMLElement | undefined;
     if (col) { col.classList.remove('gh-lane-flash'); void col.offsetWidth; col.classList.add('gh-lane-flash'); }
+    if (fxRef.current !== 'flat' && isHit) {
+      const pad = padsRef.current?.children[lane] as HTMLElement | undefined;
+      if (pad) { pad.classList.remove('on'); void pad.offsetWidth; pad.classList.add('on'); }
+    }
     if (!fx) return;
-    const leftPct = lane * 20 + 10;
+    // En 3D la pista ocupa el 88 % central: el efecto sale sobre su carril.
+    const leftPct = fxRef.current === 'flat' ? lane * 20 + 10 : 6 + 0.88 * (lane * 20 + 10);
     const th = LANE_THEMES[((lane % LANE_THEMES.length) + LANE_THEMES.length) % LANE_THEMES.length]!;
     const ring = document.createElement('div');
     ring.className = `gh-hit-ring ${isHit ? '' : 'miss'}`;
@@ -146,6 +169,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (!layer) return;
     const H = layer.clientHeight || 340;
     const hitY = H - 60;
+    const laneW = (layer.clientWidth || 300) * 0.16;
     const pxPerSec = Math.max(hitY / 2.6, 30 / game.stepDur());
     const tt = game.curT;
     const good = game.windows().good;
@@ -168,7 +192,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const th = LANE_THEMES[n.lane % LANE_THEMES.length]!;
       return bottom - top > 2 ? `<div class="gh-sustain-tail absolute rounded-full" style="left:${n.lane * 20 + 8}%;width:4%;top:${top.toFixed(1)}px;height:${(bottom - top).toFixed(1)}px;background:${th.glow};box-shadow:0 0 12px ${th.glow};opacity:.85"></div>` : '';
     };
-    layer.innerHTML = grid + (game.hold ? holdHtml : nextHtml) + game.notes.map((n) => {
+    const overlay = (game.hold ? holdHtml : nextHtml) + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
+    if (overlayRef.current) overlayRef.current.innerHTML = overlay;
+    layer.innerHTML = grid + game.notes.map((n) => {
       if (n.dur && n.held === 'on') return tail(n, Math.max(0, hitY - (n.t + n.dur - tt) * pxPerSec), hitY);
       if (n.result === 'perfect' || n.result === 'good') return '';
       const y = hitY - (n.t - tt) * pxPerSec;
@@ -177,8 +203,9 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const arrow = n.strumDir ? DIR_ICON[n.strumDir] : '';
       const inZone = Math.abs(n.t - tt) <= good;
       const missed = n.result === 'miss';
-      return (n.dur && !missed ? tail(n, y - n.dur * pxPerSec, y) : '') + `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold text-[10px] ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
-    }).join('') + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
+      const fs = gemFontPx(laneW, show(n.label) + (arrow ? ' ' : ''));
+      return (n.dur && !missed ? tail(n, y - n.dur * pxPerSec, y) : '') + `<div style="left:${n.lane * 20 + 2}%; top:${y.toFixed(1)}px; width:16%; font-size:${fs}px; --note-glow:${th.glow}; box-shadow: 0 4px 16px ${th.glow}, inset 0 1px 0 rgba(255,255,255,0.45)" class="gh-note-gem absolute -translate-y-1/2 py-1 rounded-xl ${th.bg} border ${th.border} text-center font-extrabold whitespace-nowrap overflow-hidden leading-tight ${missed ? 'opacity-30 grayscale' : ''} ${inZone && !missed ? 'scale-110 ring-2 ring-amber-200/90 brightness-110' : ''} ${n.accent && !missed ? 'outline outline-1 outline-white/70' : ''}">${esc(show(n.label))}<span class="font-black">${arrow}</span></div>`;
+    }).join('');
   }, [game, show, nextLabel, holdLabel]);
 
   // ---- Micrófono ----
@@ -205,6 +232,11 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (!game.running) return;
     const r = game.frame(mic.current ? mic.current.grace() : 0);
     if (r.missed || r.sustained !== null) updateHud();
+    if (fxRef.current !== 'flat') {
+      // Si el móvil no llega a ~45 fps durante 3 s, baja un nivel de efectos.
+      const f = fps.current, now = performance.now();
+      if (!f.t0) { f.t0 = now; f.n = 0; } else { f.n++; if (now - f.t0 > 3000) { if (f.n / ((now - f.t0) / 1000) < 40) setFxCap(fxRef.current === 'full' ? 'soft' : 'flat'); f.t0 = now; f.n = 0; } }
+    }
     if (r.sustained !== null) spawnFx(r.sustained, true, 'SOSTENIDO');
     if (r.ended) { renderNotes(); finishRef.current(r.ended); return; }
     if (r.tempoUp) { toast(tx(`Tempo: ${r.tempoUp} BPM`)); redraw(); }
@@ -601,6 +633,15 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           </div>
         </div>
       )}
+      <div>
+        <p className={cardTitle}>{tx('Efectos 3D')}</p>
+        <div id="gh-fx3d" role="group" aria-label={tx('Efectos 3D')} className="flex gap-1">
+          {FX3D_OPTIONS.map(([v, l]) => (
+            <button key={v} type="button" data-fx3d={v} aria-pressed={fx3d === v} onClick={() => { setFxCap(null); setFx3d(v); }} className={chip(fx3d === v, 'flex-1')}>{tx(l)}</button>
+          ))}
+        </div>
+        {reducedMotion && <p className="mt-1 text-zinc-400">{tx('Tu sistema pide reducir el movimiento: se juega en plano.')}</p>}
+      </div>
     </div>
   );
 
@@ -667,16 +708,20 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
             </div>
           )}
 
-          <div ref={stageRef} className="gh-stage-shell relative flex-1 min-h-[96px] lg:min-h-[200px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
+          <div ref={stageRef} data-fx={fx} className="gh-stage-shell relative flex-1 min-h-[96px] lg:min-h-[200px] border border-zinc-800/90 rounded-2xl overflow-hidden select-none">
             <div className="streak-fire" aria-hidden="true"></div>
+            <div className="gh-plane">
             <div id="gh-lanes-bg" ref={lanesBg} className="absolute inset-0 grid grid-cols-5 pointer-events-none">
               {game.pool.map((_, i) => <div key={i} className={`gh-lane-col border-r last:border-r-0 border-zinc-800/70 ${i % 2 === 0 ? 'bg-zinc-900/25' : ''}`}></div>)}
             </div>
             <div id="gh-hit-line" ref={hitLine} className="absolute left-0 right-0 bottom-10 h-10 border-y-2 border-amber-400/95 bg-gradient-to-r from-emerald-500/15 via-amber-400/25 to-fuchsia-500/15 backdrop-blur-[1px] flex items-center justify-between px-2.5 pointer-events-none z-10 shadow-[0_0_20px_rgb(var(--ac-400)/0.35)]">
               <span id="gh-hit-prompt" ref={prompt} className="text-[9px] font-mono uppercase tracking-widest text-amber-200 font-extrabold drop-shadow">{t('hitHere')}</span>
             </div>
-            <div id="gh-fx-layer" ref={fxLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
             <div id="gh-notes-layer" ref={notesLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-20"></div>
+            {fx !== 'flat' && <div ref={padsRef} className="gh-pads" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <span key={i} style={{ ['--pc' as string]: LANE_THEMES[i % LANE_THEMES.length]!.glow }}></span>)}</div>}
+            </div>
+            <div ref={overlayRef} className="absolute inset-0 pointer-events-none z-[25]"></div>
+            <div id="gh-fx-layer" ref={fxLayer} className="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
             {practiced && showPattern && (
               <div id="gh-pattern-float" role="region" aria-label={tx('Patrón rítmico')} className="absolute z-30 top-1.5 left-1.5 right-1.5 lg:left-auto lg:w-[460px] bg-[#FFFDF9] text-stone-900 border-2 border-amber-400 rounded-xl shadow-2xl p-2">
                 <div className="flex items-center justify-between gap-2 mb-1">
