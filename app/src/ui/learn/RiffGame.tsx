@@ -1,5 +1,6 @@
 // «Riff jugable»: la tablatura corre hacia la línea de golpeo y el micrófono comprueba cada nota (afinación y tiempo).
 // Sin micrófono se puede jugar pulsando al ritmo (toque en pantalla, espacio para pausar y cualquier otra tecla para golpear).
+import { RotateHint } from '../games/RotateHint';
 import { useFx3d } from '../../features/games/fx3d';
 import { MicSwitch } from '../controls';
 import { MicLevelMeter } from '../common/MicLevelMeter';
@@ -288,6 +289,7 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
   const { fx: fx3 } = useFx3d();
   return createPortal(
     <div id="riff-game" data-fx={fx3} role="dialog" aria-label={tx('Riff jugable')} className="game-noselect fixed inset-0 z-[70] h-[100dvh] overflow-hidden flex flex-col text-white game-safe bg-zinc-950 bg-[radial-gradient(ellipse_at_50%_0%,#453B27_0%,#24272C_55%)]">
+      <RotateHint tx={tx} />
       <div className="flex-1 min-h-0 overflow-y-auto p-3 lg:px-6 space-y-2.5 max-w-5xl w-full mx-auto flex flex-col">
         <header className="flex items-start gap-2">
           <button type="button" onClick={onClose} aria-label={tx('Volver')} className="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>

@@ -1,6 +1,7 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { RotateHint } from './RotateHint';
 import { MicSwitch } from '../controls';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 import { ShareCardButton } from './ShareCard';
@@ -681,6 +682,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
 
   return (
     <div id="view-game" className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe gh-arena-enter bg-[radial-gradient(ellipse_at_50%_0%,#26443A_0%,#24272C_55%)]">
+      <RotateHint tx={tx} />
       <div className={wide ? 'flex-1 min-h-0 grid grid-cols-[1fr_320px] gap-3 px-4 py-3 max-w-[1400px] w-full mx-auto' : 'flex-1 min-h-0 flex flex-col'}>
         <div id="gh-body" className={(wide ? '' : 'p-2 ') + 'space-y-1.5 flex-1 flex flex-col min-h-0 overflow-y-auto'}>
           <header className="flex items-center gap-2">

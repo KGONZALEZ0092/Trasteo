@@ -1,5 +1,6 @@
 // Eco rítmico (llamada y respuesta): cuenta 1-2-3-4, la app toca un patrón de 1 o 2 compases (Escucha) y tú lo
 // repites en los compases siguientes (Respuesta). Al final de cada ronda se comparan tus golpes con los del patrón.
+import { RotateHint } from './RotateHint';
 import { useFx3d } from '../../features/games/fx3d';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
@@ -125,6 +126,7 @@ export function EcoView({ onBack }: { onBack(): void }) {
   const { fx: fx3 } = useFx3d();
   return (
     <div id="view-eco" data-fx={fx3} className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe">
+      <RotateHint tx={tx} />
       <PercHeader title="Eco rítmico" sub="Escucha el patrón y repítelo" onBack={() => { stopRun(); onBack(); }} tx={tx}
         right={<span className="text-[10px] font-mono text-zinc-400">{tx('Ronda')} {Math.max(1, round)}/{ROUNDS}</span>} />
       <div className="p-2 lg:p-4 space-y-2 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">

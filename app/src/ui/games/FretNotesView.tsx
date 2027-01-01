@@ -1,6 +1,7 @@
 // Juego «Notas del mástil»: aprende dónde está cada nota. Seis modos (¿Qué nota es?, Encuéntrala, Octavas, De oído,
 // A tempo e Intervalos), rondas de 60 segundos con racha y récord. Se responde tocando la pantalla o la guitarra
 // (micrófono). Guarda aciertos y fallos por posición para el mapa de calor y las notas débiles.
+import { RotateHint } from './RotateHint';
 import { useFx3d } from '../../features/games/fx3d';
 import { MicSwitch } from '../controls';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -56,7 +57,7 @@ function Board({ range, target, marks, onTap, strings, focus, heat, targetLabel 
   const sy = (s: number) => top + (5 - s) * sh;
   const fx = (f: number) => (f === 0 ? left - 12 : left + (f - first - 0.5) * fw);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="fb w-full h-auto select-none touch-manipulation" role="img" aria-label="Mástil">
+    <div className="fb-3d"><svg viewBox={`0 0 ${W} ${H}`} className="fb w-full h-auto select-none touch-manipulation" role="img" aria-label="Mástil">
       <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="6" fill="#30343C" />
       {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#F3F4F6' : '#6B727E'} strokeWidth={i === 0 && first === 0 ? 4 : 1.3} />)}
       {[3, 5, 7, 9].filter((f) => f >= first + (first ? 0 : 1) && f <= hi).map((f) => <circle key={f} cx={fx(f)} cy={(top + H - bottom) / 2} r="4.5" className="fb-in" />)}
@@ -75,7 +76,7 @@ function Board({ range, target, marks, onTap, strings, focus, heat, targetLabel 
       )))}
       {marks.map((m, i) => <circle key={i} cx={fx(m.p.fret)} cy={sy(m.p.string)} r="10" fill={m.ok ? '#10b981' : '#f43f5e'} opacity="0.9" pointerEvents="none" />)}
       {target && <g pointerEvents="none"><circle cx={fx(target.fret)} cy={sy(target.string)} r="15" className="fb-h1" /><circle cx={fx(target.fret)} cy={sy(target.string)} r="11" className="fb-nt fretnote-pulse" /><text x={fx(target.fret)} y={sy(target.string) + 4} fontSize="11" textAnchor="middle" fontWeight="900" fill="#1c1917">{targetLabel ?? '?'}</text></g>}
-    </svg>
+    </svg></div>
   );
 }
 
@@ -292,6 +293,7 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   const { fx: fx3 } = useFx3d();
   return (
     <div id="view-fretnotes" data-fx={fx3} className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-zinc-950 text-white flex flex-col select-none game-safe">
+      <RotateHint tx={tx} />
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { stopAll(); onBack(); }} tx={tx}
         right={<><span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span><MicSwitch id="fn-input-mic" on={!!set.mic} disabled={phase === 'play' || !!challenge.current || !!fixed.current} onChange={() => setSet({ ...set, mic: !set.mic })} label={tx('Con mi guitarra')} /></>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">

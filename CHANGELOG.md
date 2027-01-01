@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Juegos solo en vertical, 3D en todos los juegos del iPhone y comentarios plegados
+
+- Juegos: donde el navegador lo permite (Android instalada o a pantalla completa) se bloquea el giro a horizontal. En iPhone la web no puede bloquearlo, así que al girar el móvil se tapa el juego con el aviso «Gira el móvil».
+- Notas del mástil: el 3D se aplica a un contenedor del mástil (Safari no inclina el propio SVG). Dos manos y Eco ya usan la perspectiva dentro del transform.
+- Canción: los comentarios van plegados; el título muestra «Comentarios (N)» y se despliegan al tocarlo (publicado con «Seguir letra arranca solo»).
+
 ## «Seguir letra» arranca solo
 
 - Al pulsar «Seguir letra» empieza directamente (con la cuenta de entrada 1-2-3-4), sin tener que darle después al play.
