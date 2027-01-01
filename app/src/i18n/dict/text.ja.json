@@ -2578,5 +2578,22 @@
  "Tramo": "区間",
  "dentro de": "あと",
  "desde": "から",
- "práctica": "練習"
+ "práctica": "練習",
+ "Acomp.": "伴奏",
+ "Activa el micrófono para que compruebe cada nota": "マイクをオンにすると一音ずつ判定します",
+ "Afinada": "音程OK",
+ "Jugar este riff": "このリフで遊ぶ",
+ "La guitarra toca el riff contigo": "ギターが一緒にリフを弾きます",
+ "Nivel": "レベル",
+ "Pulsa Empezar": "スタートを押して",
+ "Reiniciar": "リセット",
+ "Riff jugable": "プレイできるリフ",
+ "Sin micrófono: pulsa la pantalla al llegar cada nota a la línea": "マイクなし: 音符が線に来たら画面をタップ",
+ "Toca cada nota cuando llegue a la línea amarilla": "黄色の線に来たら弾いてね",
+ "Un poco alta": "少し高い",
+ "Un poco baja": "少し低い",
+ "a tiempo": "タイミングOK",
+ "pronto": "早い",
+ "tarde": "遅い",
+ "¡Riff terminado!": "リフ完了！"
 }

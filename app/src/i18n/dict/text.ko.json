@@ -2578,5 +2578,22 @@
  "Tramo": "구간",
  "dentro de": "후",
  "desde": "부터",
- "práctica": "연습"
+ "práctica": "연습",
+ "Acomp.": "반주",
+ "Activa el micrófono para que compruebe cada nota": "마이크를 켜면 음을 하나씩 확인합니다",
+ "Afinada": "정확한 음정",
+ "Jugar este riff": "이 리프 게임하기",
+ "La guitarra toca el riff contigo": "기타가 함께 리프를 연주합니다",
+ "Nivel": "레벨",
+ "Pulsa Empezar": "시작을 누르세요",
+ "Reiniciar": "다시 시작",
+ "Riff jugable": "플레이 리프",
+ "Sin micrófono: pulsa la pantalla al llegar cada nota a la línea": "마이크 없이: 음표가 선에 닿으면 화면을 탭",
+ "Toca cada nota cuando llegue a la línea amarilla": "노란 선에 닿으면 연주하세요",
+ "Un poco alta": "약간 높음",
+ "Un poco baja": "약간 낮음",
+ "a tiempo": "정박",
+ "pronto": "빠름",
+ "tarde": "늦음",
+ "¡Riff terminado!": "리프 완료!"
 }

@@ -2578,5 +2578,22 @@
  "Tramo": "片段",
  "dentro de": "还有",
  "desde": "从",
- "práctica": "练习"
+ "práctica": "练习",
+ "Acomp.": "伴奏",
+ "Activa el micrófono para que compruebe cada nota": "打开麦克风来检查每个音",
+ "Afinada": "音准",
+ "Jugar este riff": "玩这段即兴",
+ "La guitarra toca el riff contigo": "吉他和你一起弹",
+ "Nivel": "等级",
+ "Pulsa Empezar": "点击开始",
+ "Reiniciar": "重新开始",
+ "Riff jugable": "可玩即兴",
+ "Sin micrófono: pulsa la pantalla al llegar cada nota a la línea": "无麦克风：音符到线时点击屏幕",
+ "Toca cada nota cuando llegue a la línea amarilla": "音符到黄线时弹奏",
+ "Un poco alta": "有点高",
+ "Un poco baja": "有点低",
+ "a tiempo": "准时",
+ "pronto": "早了",
+ "tarde": "晚了",
+ "¡Riff terminado!": "即兴完成！"
 }
