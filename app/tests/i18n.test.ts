@@ -30,8 +30,20 @@ const spanishTexts = [...new Set([...Object.keys(L.UI_EN), ...Object.values(L.UI
     'Cuenta — Ajustes', 'Ajustes: Cuenta', '· Ajustes', 'Llevas 12 días', 'Texto que no existe', '  Ajustes  ', '', '3 de 5', 'Nivel 2 · 30 min',
   ]);
 
-// Claves corregidas a propósito respecto a la app clásica (allí estaban en español).
-const FIXED: Record<string, Record<string, string>> = { it: { proFreeLabel: 'GRATUITO' } };
+// Claves corregidas a propósito respecto a la app clásica (allí «Gratuito» estaba en español, y el
+// diccionario incluía los arpegios, que ahora tienen su pestaña en Aprende).
+const FIXED: Record<string, Record<string, string>> = {
+  es: { dictSub: "Todos los acordes y sus formas, de un vistazo" },
+  en: { dictSub: "All chords and their shapes at a glance" },
+  pt: { dictSub: "Todos os acordes e suas formas num relance" },
+  fr: { dictSub: "Tous les accords et leurs formes en un coup d'œil" },
+  de: { dictSub: "Alle Akkorde und ihre Griffe auf einen Blick" },
+  it: { proFreeLabel: 'GRATUITO', dictSub: "Tutti gli accordi e le loro forme a colpo d'occhio" },
+  ja: { dictSub: "すべてのコードと押さえ方を一覧で" },
+  ko: { dictSub: "모든 코드와 운지를 한눈에" },
+  zh: { dictSub: "一览所有和弦及其按法" },
+  ar: { dictSub: "كل الكوردات وأشكالها في لمحة" },
+};
 
 describe('idiomas · equivalencia con index.html (o mejor)', () => {
   for (const { code } of LANGUAGES) {

@@ -16,7 +16,7 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
   ] },
   tools: { title: 'Herramientas', items: [
     { icon: 'fa-waveform', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },
-    { icon: 'fa-book-open', color: 'text-amber-500', label: 'Diccionario de acordes', sub: 'Acordes, formas y arpegios', target: 'diccionario' },
+    { icon: 'fa-book-open', color: 'text-amber-500', label: 'Diccionario de acordes', sub: 'Acordes y sus formas', target: 'diccionario' },
     { icon: 'fa-stopwatch-20', color: 'text-violet-500', label: 'Metrónomo', sub: 'Tempo, compás y «Tap»', target: 'metronomo' },
     { icon: 'fa-diagram-project', color: 'text-emerald-500', label: 'Mapa de acordes', sub: 'A qué acordes ir desde uno', target: 'mapa-acordes' },
     { icon: 'fa-layer-group', color: 'text-emerald-500', label: 'Escalas y quintas', sub: 'Escalas, círculo de quintas y looper', target: 'escalas' },

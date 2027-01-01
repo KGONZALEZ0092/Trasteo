@@ -1,6 +1,7 @@
 // Juego «Notas del mástil»: aprende dónde está cada nota. Seis modos (¿Qué nota es?, Encuéntrala, Octavas, De oído,
 // A tempo e Intervalos), rondas de 60 segundos con racha y récord. Se responde tocando la pantalla o la guitarra
 // (micrófono). Guarda aciertos y fallos por posición para el mapa de calor y las notas débiles.
+import { MicSwitch } from '../controls';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePrefs } from '../../state/prefs';
 import { ensureAudio } from '../../audio/synth';
@@ -290,7 +291,7 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   return (
     <div id="view-fretnotes" className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-black text-white flex flex-col select-none game-safe">
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { stopAll(); onBack(); }} tx={tx}
-        right={<span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span>} />
+        right={<><span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span><MicSwitch id="fn-input-mic" on={!!set.mic} disabled={phase === 'play' || !!challenge.current || !!fixed.current} onChange={() => setSet({ ...set, mic: !set.mic })} label={tx('Con mi guitarra')} /></>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">
         {challenge.current && phase !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
         {phase !== 'play' && !challenge.current && !fixed.current && (
@@ -311,11 +312,7 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
               {[0, 1, 2, 3, 4, 5].map((s0) => <button key={s0} type="button" aria-pressed={set.strings.includes(s0)} className={chip(set.strings.includes(s0))} onClick={() => setSet({ ...set, strings: set.strings.includes(s0) ? set.strings.filter((x) => x !== s0) : [...set.strings, s0].sort() })}>{STR(s0)}</button>)}
             </div>
             <label className="flex items-center gap-2 text-[11px] text-zinc-300"><input type="checkbox" checked={set.naturals} onChange={(e) => setSet({ ...set, naturals: e.target.checked })} />{tx('Solo notas naturales (sin sostenidos)')}</label>
-            <div id="fn-input" className="flex gap-1.5">
-              <button type="button" id="fn-input-tap" aria-pressed={!set.mic} className={`flex-1 ${chip(!set.mic)}`} onClick={() => setSet({ ...set, mic: false })}><i className="fa-solid fa-hand-pointer mr-1" aria-hidden="true"></i>{tx('Tocando la pantalla')}</button>
-              <button type="button" id="fn-input-mic" aria-pressed={!!set.mic} className={`flex-1 ${chip(!!set.mic)}`} onClick={() => setSet({ ...set, mic: true })}><i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i>{tx('Con mi guitarra')}</button>
-            </div>
-            {set.mic && <p className="text-[11px] text-zinc-400 -mt-1">{tx('La app escucha tu guitarra: toca la nota y avanza sola. Funciona mejor en un sitio sin ruido y con la guitarra cerca del micrófono.')}</p>}
+            <p id="fn-input" className="text-[11px] text-zinc-400">{set.mic ? tx('La app escucha tu guitarra: toca la nota y avanza sola. Funciona mejor en un sitio sin ruido y con la guitarra cerca del micrófono.') : tx('Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.')}</p>
           </div>
         )}
         {phase === 'play' && (

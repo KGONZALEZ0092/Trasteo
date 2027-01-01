@@ -81,7 +81,7 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
 
   return (
     <>
-    <PageLayer open={open} onClose={onClose} labelledBy="settings-title">
+    <PageLayer className="lt-mid" open={open} onClose={onClose} labelledBy="settings-title">
       <header className="lt-head">
         <button type="button" onClick={onClose} className="lt-ib" title={tx('Volver')} aria-label={tx('Volver')}><i className="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i></button>
         <h2 id="settings-title" className="select-none" onClick={titleTap}>{tx('Ajustes')}</h2>

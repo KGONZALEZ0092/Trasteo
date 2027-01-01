@@ -12,7 +12,7 @@ import { SHARP_NOTES, formatChordDisplay, keyUsesFlats, spellPc } from '../../mu
 import { usePrefs } from '../../state/prefs';
 import { BandPanel } from '../song/BandPanel';
 import { WinPage } from '../WinPage';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 import { VoiceRangeModal } from '../song/VoiceRangeModal';
 import { readVoiceRange, voiceKeySuggestions } from '../../features/song/voiceRange';
 
@@ -97,6 +97,7 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
   return (
     <>
     <WinPage id="composer-modal" titleId="composer-h" title={tx('Rincón de composición')} onClose={close}>
+      <HeadMic id="transcribe-btn" on={listening} onChange={() => (listening ? stopMic() : void startMic())} label={tx('Escuchar lo que toco')} tx={tx} />
       <div className="lt-comp">
         <div className="space-y-3">
           <input id="composer-title" type="text" maxLength={80} value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder={tx('Título de tu canción')} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-sm font-bold" />
@@ -142,11 +143,7 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[11px] font-extrabold text-stone-800"><i className="fa-solid fa-guitar text-amber-700 mr-1" aria-hidden="true"></i>{tx('Apunta lo que tocas')}</div>
-              <button type="button" id="transcribe-btn" onClick={() => (listening ? stopMic() : void startMic())} className="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] font-bold">
-                <i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'} mr-1`} aria-hidden="true"></i>{tx(listening ? 'Parar' : 'Escuchar lo que toco')}
-              </button>
             </div>
-            {listening && <MicLevelMeter tx={tx} className="mt-1.5" />}
             <div id="transcribe-result" className="mt-1.5">
               {heard.length ? <>
                 <div className="flex flex-wrap gap-1">{heard.map((c, i) => <span key={i} className="px-2 py-0.5 rounded-lg bg-white border border-amber-300 font-mono text-xs font-extrabold text-amber-800">{fmt(c)}</span>)}</div>
@@ -154,7 +151,7 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
                   <button type="button" onClick={useHeard} className="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">{tx('Usar en mi canción')}</button>
                   <button type="button" onClick={() => setHeard([])} className="px-3 py-1.5 rounded-lg bg-white border border-[#DED5C1] text-stone-700 text-[11px] font-bold">{tx('Borrar')}</button>
                 </div>}
-              </> : <span className="text-[11px] text-stone-500">{tx(listening ? 'Toca tus acordes: cada uno que reconozca aparecerá aquí…' : 'Toca con tu guitarra y la app irá apuntando los acordes.')}</span>}
+              </> : <span className="text-[11px] text-stone-500">{tx(listening ? 'Toca tus acordes: cada uno que reconozca aparecerá aquí…' : 'Toca con tu guitarra y la app irá apuntando los acordes.')}{!listening && <> {tx('Enciende el micrófono arriba, junto al título.')}</>}</span>}
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ import {
   SCALE_TYPES, type FifthsMode, type ScaleInstrument, type ScaleType,
 } from '../../music/scales';
 import { usePrefs } from '../../state/prefs';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 import { BandPanel } from '../song/BandPanel';
 import { Looper } from './Looper';
 
@@ -264,15 +264,12 @@ export function ScalesView({ onBack }: { onBack(): void }) {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3 id="fifths-title" className="text-xs font-extrabold text-stone-900">{t('fifthsTitle')}</h3>
             <div className="flex items-center gap-1">
-              <button type="button" id="fifths-mic-btn" onClick={() => void toggleMic()} aria-pressed={micOn} className="lt-bt">
-                <i className="fa-solid fa-microphone" aria-hidden="true"></i><span id="fifths-mic-label">{micOn ? 'ON' : tx('Oír acorde')}</span>
-              </button>
               <button type="button" id="fifths-mode-major" aria-pressed={fMode === 'major'} onClick={() => setFifthsMode('major')} className="lt-bt">{t('majorShort')}</button>
               <button type="button" id="fifths-mode-minor" aria-pressed={fMode === 'minor'} onClick={() => setFifthsMode('minor')} className="lt-bt">{t('minorShort')}</button>
             </div>
           </div>
           {micOn && <div id="fifths-mic-status" aria-live="polite" className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-center">{tx(micStatus)}</div>}
-          <MicLevelMeter tx={tx} />
+          <HeadMic id="fifths-mic-btn" on={micOn} onChange={() => void toggleMic()} label={tx('Oír acorde')} tx={tx} />
           <div id="fifths-wheel-svg" className="w-full max-w-[330px] mx-auto" onClick={onWheelClick} dangerouslySetInnerHTML={wheelSvg}></div>
           <div id="fifths-key-summary" className="flex items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl px-3 py-1.5 text-[11px]">
             <span className="font-extrabold text-amber-800">{tx('Tónica')}: {show(info.root)}</span>

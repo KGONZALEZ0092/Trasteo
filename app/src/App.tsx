@@ -49,7 +49,7 @@ import { ComposerModal } from './ui/compose/ComposerModal';
 import { ChordMapModal } from './ui/tools/ChordMapModal';
 import { TunerView } from './ui/tools/TunerView';
 import { ScalesView } from './ui/tools/ScalesView';
-import { ChordExplorerModal, presetDictionaryChord, type Tab as ExplorerTab } from './ui/tools/ChordExplorerModal';
+import { ChordExplorerModal, presetDictionaryChord } from './ui/tools/ChordExplorerModal';
 import { MetronomeModal } from './ui/tools/MetronomeModal';
 import { chordFromSlug, scaleSlug } from './music/chordSlug';
 import { SCALE_TYPES } from './music/scales';
@@ -234,10 +234,10 @@ function Shell() {
   useEffect(() => { const h = () => setWeekOpen(true); window.addEventListener('trasteo:open-week', h); return () => window.removeEventListener('trasteo:open-week', h); }, []);
   useEffect(() => { if (weekOpen) track('panel', 'week'); }, [weekOpen]);
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
-  const [dictTab, setDictTab] = useState<ExplorerTab | undefined>(undefined);
   const [learn, setLearn] = useState<LearnTab | null>(bootLearnFromUrl);
   const [hub, setHub] = useState<Hub | null>(bootHubFromUrl);
   const openLearn = useCallback((t: LearnTab) => {
+    setSettingsOpen(false); // Ajustes se pinta encima de Aprende
     const url = `${basePath()}?vista=aprende-${t}`;
     try {
       // Del Camino a un área se añade una entrada, así «Atrás» vuelve al Camino; entre áreas, se sustituye.
@@ -338,7 +338,7 @@ function Shell() {
     setNativeViews((v) => {
       if (v !== 'metronomo') closeWins();
       const p = SLUG_PANEL[v];
-      if (p) { setDictTab(undefined); setPanel(p); return true; }
+      if (p) { setPanel(p); return true; }
       const lt = learnTabFromSlug(v);
       if (lt) { openLearn(lt); return true; }
       if (v === 'perfil') { setProfile({ tab: 'profile' }); return true; }
@@ -636,19 +636,10 @@ function Shell() {
       <PlayableModal open={panel === 'playable'} onClose={() => setPanel(null)} onOpenSong={openSong} />
       {composerOpen && <ComposerModal key={composerKey} onClose={() => setComposerOpen(false)} onToSong={(x) => { setComposerOpen(false); openCreate({ ...EMPTY_DRAFT, title: x.title, content: x.content, key: x.key }); }} />}
       {profile && <ProfileModal target={profile} onClose={() => setProfile(null)} onOpenSong={(id) => openSong(id)} onPractice={practiceClassTask} onSignIn={() => setAccountOpen(true)} />}
-      <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
+      <ChordExplorerModal open={panel === 'dictionary'} onClose={() => setPanel(null)} />
       <MetronomeModal open={panel === 'metronome'} onClose={() => setPanel(null)} />
       <ChordMapModal open={panel === 'chordmap'} onClose={() => setPanel(null)} onCompose={() => { setPanel(null); setComposerKey((k) => k + 1); setComposerOpen(true); }} />
-      <LessonsModal tab={learn} nested={!!song || !!hub} onTab={openLearn} onClose={closeLearn}
-        onOpenArpeggios={() => {
-          // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).
-          // Desde los botones de Aprende, el diccionario se abre encima y al cerrarlo se sigue donde se estaba.
-          if (learn === 'arpeggios') {
-            setTimeout(() => { if (readLearnFromHistory()) replaceView({ trasteo: 'list', m: 'win' }, basePath()); setLearn(null); setDictTab('arpeggios'); setPanel('dictionary'); }, 0);
-            return;
-          }
-          setDictTab('arpeggios'); setPanel('dictionary');
-        }} />
+      <LessonsModal tab={learn} nested={!!song || !!hub} onTab={openLearn} onClose={closeLearn} />
       <Toast />
     </div>
   );

@@ -2622,5 +2622,20 @@
  "Pantalla sencilla, canciones y pegatinas": "Simple screen, songs and stickers",
  "Rasgueos": "Strumming",
  "Punteo": "Picking",
- "Un minuto": "One minute"
+ "Un minuto": "One minute",
+ "Aprende cada arpegio: escúchalo, mira qué dedo toca cada cuerda y practícalo con el acorde que quieras.": "Learn each arpeggio: listen to it, see which finger plays each string and practise it with any chord you like.",
+ "Practica con este acorde": "Practise with this chord",
+ "Ver en Arpegios": "See in Arpeggios",
+ "Forma": "Shape",
+ "Acordes y sus formas": "Chords and their shapes",
+ "Pegar foto": "Paste photo",
+ "No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».": "No copied photo found. Copy the image and press Ctrl+V (⌘V on Mac) or tap “Paste photo” again.",
+ "Enciende el micrófono arriba, junto al título.": "Turn on the microphone at the top, next to the title.",
+ "Con micrófono: escucho tu guitarra y cuento los cambios.": "With microphone: I listen to your guitar and count the changes.",
+ "Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.": "Without microphone: tap the button on every change. Turn it on at the top and I'll listen to you.",
+ "No pude acceder al micrófono: toca el botón en cada cambio.": "I couldn't access the microphone: tap the button on every change.",
+ "enciende el micrófono arriba.": "turn on the microphone at the top.",
+ "Enciende el micrófono para seguir donde lo dejaste.": "Turn on the microphone to pick up where you left off.",
+ "Enciende el micrófono para empezar.": "Turn on the microphone to start.",
+ "Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.": "You play by tapping the screen. Turn on the microphone at the top to answer with your guitar."
 }

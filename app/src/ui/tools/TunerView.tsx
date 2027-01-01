@@ -14,7 +14,7 @@ import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { MicPermissionPopup } from './MicPermissionPopup';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 
 const TUNING_OPTIONS: [string, string][] = [
   ['standard', 'Estándar (Mi La Re Sol Si Mi)'], ['dropD', 'Drop D (Re La Re Sol Si Mi)'], ['halfDown', 'Medio tono abajo (Mib)'],
@@ -222,10 +222,9 @@ export function TunerView({ onBack }: { onBack(): void }) {
       <header className="lt-head">
         <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="lt-ib"><i className="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i></button>
         <div className="lt-g"><h2 id="tuner-title">{t('tunerTitle')}</h2><p id="tuner-subtitle" className="lt-small">{tx(`Referencia ${refA} Hz · Micrófono en vivo`)}</p></div>
-        <button type="button" onClick={toggleMic} id="tuner-mic-btn" aria-pressed={micOn} className={`lt-bt ${micOn ? 'go' : 'pr'}`}><i className="fa-solid fa-microphone" aria-hidden="true"></i><span id="tuner-mic-label">{micOn ? 'ON' : 'Mic'}</span></button>
       </header>
       <div className="lt-win lt-tv flex-1">
-        <MicLevelMeter tx={tx} />
+        <HeadMic id="tuner-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micrófono')} tx={tx} />
         <div className="lt-seg" role="group" aria-label={tx('Instrumento')}>
           {(['guitar', 'ukulele', 'chromatic'] as const).map((m) => (
             <button key={m} type="button" id={'tmode-' + m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m)}</button>

@@ -10,7 +10,7 @@ import { chordTemplateScore, micChroma } from '../../features/learn/micDetect';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { ChordDiagram } from '../chords/ChordDiagram';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 
 type Mode = 'mic' | 'tap';
 // Como el objeto chg de la app actual: pareja, modo y último resultado se mantienen al cambiar de pestaña.
@@ -97,7 +97,7 @@ export function ChangesTab() {
         const an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; src.connect(an);
         Object.assign(r, { stream, src, an });
       } catch {
-        toast(tx('No pude acceder al micrófono: usa el modo «Toque»'));
+        toast(tx('No pude acceder al micrófono: toca el botón en cada cambio.'));
         keep.mode = 'tap'; setMode('tap');
         return;
       }
@@ -196,13 +196,11 @@ export function ChangesTab() {
       </>
     );
   }
-  const modeBtn = (k: Mode, icon: string, label: string) => (
-    <button type="button" onClick={() => { if (busy) return; keep.mode = k; setMode(k); }} className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border ${mode === k ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className={`fa-solid ${icon} mr-1`} aria-hidden="true"></i>{tx(label)}</button>
-  );
   return (
     <>
       <p className="text-xs text-stone-600 mb-2">{tx('Cambia entre dos acordes tantas veces como puedas en un minuto. Es el ejercicio que más rápido hace que las canciones te salgan fluidas: un minuto al día con cada pareja.')}</p>
-      <div className={`flex gap-1 mb-2 ${busy ? 'opacity-50 pointer-events-none' : ''}`}>{modeBtn('mic', 'fa-microphone', 'Me escucha')}{modeBtn('tap', 'fa-hand-pointer', 'Toque')}</div>
+      <HeadMic id="chg-mic" on={mode === 'mic'} disabled={busy} onChange={() => { const m: Mode = mode === 'mic' ? 'tap' : 'mic'; keep.mode = m; setMode(m); }} label={tx('Me escucha')} tx={tx} />
+      {!busy && <p id="chg-mode" className="text-xs font-bold text-stone-800 mb-2"><i className={`fa-solid ${mode === 'mic' ? 'fa-microphone' : 'fa-hand-pointer'} mr-1.5`} aria-hidden="true"></i>{tx(mode === 'mic' ? 'Con micrófono: escucho tu guitarra y cuento los cambios.' : 'Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.')}</p>}
       <div className={`flex gap-1 overflow-x-auto no-scrollbar mb-2 ${busy ? 'opacity-50 pointer-events-none' : ''}`}>{CHANGE_PAIRS.map((p, i) => {
         const pd = chgData(store.readScores(), p.join('-'));
         const pb = Math.max(pd.best || 0, pd.bestTap || 0);
@@ -210,7 +208,6 @@ export function ChangesTab() {
       })}</div>
       <div className="flex gap-2 mb-2">{dia(a, 0)}{dia(b, 1)}</div>
       {main}
-      <MicLevelMeter tx={tx} className="mt-2" />
       <div className="mt-3 rounded-xl bg-[#F7F4EE] border border-[#E6DEC8] p-2.5">
         <div className="flex justify-between text-[11px] font-bold text-stone-700"><span>{tx(`Récord ${fmt(a)} ↔ ${fmt(b)}`)}</span><span>{tx(`${d.best || 0} escuchando · ${d.bestTap || 0} con toque`)}</span></div>
         {changesSparkline(d.hist)

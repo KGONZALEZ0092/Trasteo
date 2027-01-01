@@ -113,8 +113,10 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
   };
 
   // Una o varias fotos (por ejemplo, una canción en varias páginas): se leen en orden y se juntan.
+  const reading = useRef(false); // recortando o leyendo: no se acepta otra foto hasta acabar
   const fromPhoto = async (files: File[]) => {
-    if (!files.length) return;
+    if (!files.length || reading.current) return;
+    reading.current = true;
     try {
       const cropped: File[] = [];
       for (let i = 0; i < files.length; i++) { const f = await askCrop(files[i]!, i, files.length); if (f) cropped.push(f); }
@@ -133,7 +135,34 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
     } catch (e) {
       setHint(tx('No se pudo leer la foto: ') + ((e as Error)?.message || 'error'));
       toast(tx('No se pudo leer la foto'));
-    }
+    } finally { reading.current = false; }
+  };
+
+  // Foto copiada: Ctrl+V en cualquier parte de la ventana, o el botón «Pegar foto». Si lo copiado trae también
+  // texto (por ejemplo, desde un procesador de textos), se pega el texto como siempre.
+  const fromPhotoRef = useRef(fromPhoto); fromPhotoRef.current = fromPhoto;
+  useEffect(() => {
+    if (!open) return;
+    const h = (ev: globalThis.ClipboardEvent) => {
+      const dt = ev.clipboardData;
+      const imgs = Array.from(dt?.files ?? []).filter((f) => f.type.startsWith('image/'));
+      if (!dt || !imgs.length || dt.getData('text/plain').trim()) return;
+      ev.preventDefault();
+      void fromPhotoRef.current(imgs);
+    };
+    document.addEventListener('paste', h);
+    return () => document.removeEventListener('paste', h);
+  }, [open]);
+  const pastePhoto = async () => {
+    const files: File[] = [];
+    try {
+      for (const it of await navigator.clipboard.read()) {
+        const type = it.types.find((x) => x.startsWith('image/'));
+        if (type) files.push(new File([await it.getType(type)], 'foto', { type }));
+      }
+    } catch { /* sin permiso o navegador sin esta función: queda Ctrl+V */ }
+    if (files.length) void fromPhoto(files);
+    else setHint(tx('No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».'));
   };
 
   const hasDraft = () => [d.title, d.artist, d.content].some((x) => x.trim());
@@ -231,6 +260,7 @@ export function CreateSongModal({ open, prefill, onClose, onReopen, onPublished,
           <button type="button" onClick={() => void pasteAndConvert()} className="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-paste" aria-hidden="true"></i><span>{tx('Pegar y convertir')}</span></button>
           <button type="button" onClick={convertCurrent} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>{tx('Convertir texto')}</span></button>
           <button type="button" onClick={() => photo.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-camera" aria-hidden="true"></i><span>{tx('Desde foto')}</span></button>
+          <button type="button" id="paste-photo-btn" onClick={() => void pastePhoto()} title="Ctrl+V" className="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-bold transition flex items-center gap-1.5"><i className="fa-solid fa-image" aria-hidden="true"></i><span>{tx('Pegar foto')}</span></button>
           <input ref={photo} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void fromPhoto(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
           {cropping && <PhotoCropper key={cropping.index} file={cropping.file} index={cropping.index} total={cropping.total} tx={tx} onDone={cropping.done} />}
           {undoText !== null && (

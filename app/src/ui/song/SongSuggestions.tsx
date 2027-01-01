@@ -10,7 +10,7 @@ import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { openView } from '../nav/legacy';
 import { focusRhythm } from '../learn/RhythmsTab';
-import { focusArpeggio } from '../tools/ChordExplorerModal';
+import { focusArpeggio } from '../learn/ArpeggiosTab';
 
 const COLLAPSED_KEY = 'trasteo_v3_suggest_collapsed';
 // Por defecto, plegada en el móvil (para no apartar la letra) y desplegada en escritorio (columna lateral).
@@ -115,7 +115,7 @@ export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags:
   useEffect(() => { restartRef.current(); }, [timeline.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openRhythm = () => { stop(); focusRhythm(sug.rhythm.id); openView('aprende-rhythms'); };
-  const openArpeggio = () => { stop(); focusArpeggio(sug.arpeggio.id, firstChord); openView('diccionario'); };
+  const openArpeggio = () => { stop(); focusArpeggio(sug.arpeggio.id, firstChord); openView('aprende-arpeggios'); };
 
   return (
     <section id="song-suggest" data-collapsed={collapsed ? "1" : undefined} aria-labelledby="song-suggest-title" className="lt-card lt-how">
@@ -178,7 +178,7 @@ export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags:
               <button type="button" onClick={playArpeggio} aria-pressed={playing === 'arp'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
                 <i className={`fa-solid ${playing === 'arp' ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{playing === 'arp' ? tx('Parar') : tx('Escuchar con sus acordes')}
               </button>
-              <button type="button" onClick={openArpeggio} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold">{tx('Ver en el diccionario')}</button>
+              <button type="button" onClick={openArpeggio} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold">{tx('Ver en Arpegios')}</button>
             </div>
           </div>
           {!sug.tag && (

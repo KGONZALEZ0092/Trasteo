@@ -1,5 +1,7 @@
 // «Tocar con micro» dentro de la canción: el micrófono escucha y el acorde que toca se ilumina; al sonar, se marca en
 // verde y se pasa al siguiente (la letra se desplaza sola). Tocar un acorde de la letra salta a ese punto.
+import { MicSwitch } from '../controls';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { ensureAudio } from '../../audio/synth';
 import { micSource } from '../../audio/micInput';
@@ -16,7 +18,6 @@ export function MicFollowPanel({ contentRef, capo, onClose }: { contentRef: RefO
   const [running, setRunning] = useState(false);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState<Set<number>>(new Set());
-  const [level, setLevel] = useState(0);
   const [heard, setHeard] = useState<{ label: string; ok: boolean } | null>(null);
   const [total, setTotal] = useState(0);
   const follower = useRef<SongFollower | null>(null);
@@ -33,7 +34,7 @@ export function MicFollowPanel({ contentRef, capo, onClose }: { contentRef: RefO
     if (follower.current) follower.current.chords = chordsRef.current;
   }, [contentRef, capo]);
 
-  const stop = useCallback(() => { follower.current?.stop(); follower.current = null; setRunning(false); setLevel(0); }, []);
+  const stop = useCallback(() => { follower.current?.stop(); follower.current = null; setRunning(false); }, []);
   useEffect(() => () => stop(), [stop]);
 
   // Marcas en la letra (se repiten en cada render: la letra se vuelve a pintar al transponer).
@@ -82,7 +83,7 @@ export function MicFollowPanel({ contentRef, capo, onClose }: { contentRef: RefO
       follower.current = new SongFollower(c, stream, micSource(c, stream), chordsRef.current, {
         matched: (i) => advance(i),
         heard: (label, ok) => setHeard({ label, ok }),
-        level: setLevel,
+        level: () => {},
       });
       follower.current.idx = startIdx;
       setRunning(true); track('tool', 'micsong');
@@ -94,19 +95,18 @@ export function MicFollowPanel({ contentRef, capo, onClose }: { contentRef: RefO
   const pct = total ? Math.round(done.size / total * 100) : 0;
 
   return (
-    <div id="mic-follow-panel" className="rounded-xl border border-sky-300 bg-sky-50 p-2.5 text-stone-800">
+    <div id="mic-follow-panel" data-running={running ? '1' : undefined} className="rounded-xl border border-sky-300 bg-sky-50 p-2.5 text-stone-800">
       <div className="flex items-center gap-2">
         <i className="fa-solid fa-microphone text-sky-600" aria-hidden="true"></i>
         <span className="text-xs font-extrabold flex-1">{tx('Tocar con micro')}</span>
+        <MicSwitch id="mic-follow-start" on={running} onChange={() => (running ? stop() : void start())} label={tx('Tocar con micro')} />
         <button type="button" onClick={() => { stop(); onClose(); }} className="w-6 h-6 rounded-lg bg-white text-stone-600 text-[11px]" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
       {!running ? (
         <div className="mt-2 space-y-2">
           <p className="text-[11px] text-stone-600 leading-snug">{tx('Toca la canción: cada acorde que suene bien se marca en verde y la letra avanza sola. Si te pierdes, toca un acorde de la letra para seguir desde ahí.')}</p>
           <p className="text-[10px] text-stone-500 leading-snug">{tx('Mejor sin la Banda ni música sonando: el micro solo debe oír tu guitarra.')}</p>
-          <button type="button" id="mic-follow-start" onClick={() => void start()} className="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
-            <i className="fa-solid fa-play" aria-hidden="true"></i>{done.size && idx < total ? tx('Seguir') : tx('Empezar')}
-          </button>
+          <p className="text-xs font-bold">{done.size > 0 && idx < total ? tx('Enciende el micrófono para seguir donde lo dejaste.') : tx('Enciende el micrófono para empezar.')}</p>
         </div>
       ) : (
         <div className="mt-2">
@@ -117,14 +117,13 @@ export function MicFollowPanel({ contentRef, capo, onClose }: { contentRef: RefO
             </div>
             {next && <div className="text-center opacity-60"><div className="text-[10px] uppercase font-bold text-stone-500">{tx('Después')}</div><div className="text-lg font-extrabold font-mono">{show(next)}</div></div>}
             <div className="flex-1 min-w-0">
-              <div className="h-1.5 rounded bg-white overflow-hidden" aria-label={tx('Nivel del micrófono')}><div className={`h-full ${level > 85 ? 'bg-rose-500' : 'bg-sky-500'}`} style={{ width: `${Math.min(100, level)}%` }} /></div>
+              <MicLevelMeter tx={tx} bare />
               <div className="text-[10px] text-stone-500 mt-1 truncate">{heard ? <>{tx('Oído')}: <b className={heard.ok ? 'text-emerald-700' : 'text-rose-600'}>{show(heard.label)}</b></> : tx('Escuchando…')}</div>
               <div className="text-[10px] text-stone-500">{done.size}/{total} · {pct}%</div>
             </div>
           </div>
           <div className="flex gap-1.5 mt-2">
             <button type="button" id="mic-follow-skip" onClick={() => advance(idx, false)} className="flex-1 py-1.5 rounded-lg bg-white border border-sky-200 text-sky-800 text-[11px] font-bold"><i className="fa-solid fa-forward mr-1" aria-hidden="true"></i>{tx('Saltar acorde')}</button>
-            <button type="button" onClick={stop} className="flex-1 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold"><i className="fa-solid fa-stop mr-1" aria-hidden="true"></i>{tx('Parar')}</button>
           </div>
         </div>
       )}

@@ -2622,5 +2622,20 @@
  "Pantalla sencilla, canciones y pegatinas": "简洁界面、儿歌和贴纸",
  "Rasgueos": "扫弦",
  "Punteo": "单音旋律",
- "Un minuto": "一分钟"
+ "Un minuto": "一分钟",
+ "Aprende cada arpegio: escúchalo, mira qué dedo toca cada cuerda y practícalo con el acorde que quieras.": "逐个学习分解和弦：先听，看清每根弦用哪个手指弹，再用你喜欢的和弦练习。",
+ "Practica con este acorde": "用这个和弦练习",
+ "Ver en Arpegios": "在分解和弦中查看",
+ "Forma": "按法",
+ "Acordes y sus formas": "和弦及其按法",
+ "Pegar foto": "粘贴照片",
+ "No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».": "没有找到已复制的照片。请复制图片后按 Ctrl+V(Mac 为 ⌘V),或再次点按“粘贴照片”。",
+ "Enciende el micrófono arriba, junto al título.": "请在上方标题旁打开麦克风。",
+ "Con micrófono: escucho tu guitarra y cuento los cambios.": "使用麦克风：我会听你的吉他并计算转换次数。",
+ "Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.": "不用麦克风：每次转换时点按按钮。在上方打开后我会听你弹。",
+ "No pude acceder al micrófono: toca el botón en cada cambio.": "无法使用麦克风：请在每次转换时点按按钮。",
+ "enciende el micrófono arriba.": "请在上方打开麦克风。",
+ "Enciende el micrófono para seguir donde lo dejaste.": "打开麦克风，从上次停下的地方继续。",
+ "Enciende el micrófono para empezar.": "打开麦克风即可开始。",
+ "Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.": "点按屏幕来玩。在上方打开麦克风即可用吉他作答。"
 }

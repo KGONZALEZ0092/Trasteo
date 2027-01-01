@@ -2622,5 +2622,20 @@
  "Pantalla sencilla, canciones y pegatinas": "シンプルな画面、歌、シール",
  "Rasgueos": "ストローク",
  "Punteo": "単音弾き",
- "Un minuto": "1分間"
+ "Un minuto": "1分間",
+ "Aprende cada arpegio: escúchalo, mira qué dedo toca cada cuerda y practícalo con el acorde que quieras.": "アルペジオを1つずつ学ぼう。音を聴き、どの指がどの弦を弾くかを見て、好きなコードで練習できます。",
+ "Practica con este acorde": "このコードで練習",
+ "Ver en Arpegios": "アルペジオで見る",
+ "Forma": "フォーム",
+ "Acordes y sus formas": "コードと押さえ方",
+ "Pegar foto": "写真を貼り付け",
+ "No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».": "コピーされた写真が見つかりません。画像をコピーして Ctrl+V(Mac は ⌘V)を押すか、もう一度「写真を貼り付け」をタップしてください。",
+ "Enciende el micrófono arriba, junto al título.": "上のタイトル横でマイクをオンにしてください。",
+ "Con micrófono: escucho tu guitarra y cuento los cambios.": "マイクあり：ギターの音を聴いてチェンジを数えます。",
+ "Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.": "マイクなし：チェンジのたびにボタンをタップ。上でオンにすると音を聴き取ります。",
+ "No pude acceder al micrófono: toca el botón en cada cambio.": "マイクを使えませんでした。チェンジのたびにボタンをタップしてください。",
+ "enciende el micrófono arriba.": "上でマイクをオンにしてください。",
+ "Enciende el micrófono para seguir donde lo dejaste.": "マイクをオンにすると続きから再開します。",
+ "Enciende el micrófono para empezar.": "マイクをオンにすると始まります。",
+ "Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.": "画面をタップして遊びます。上でマイクをオンにするとギターで答えられます。"
 }

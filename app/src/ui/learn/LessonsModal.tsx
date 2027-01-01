@@ -1,5 +1,5 @@
 // Página «Aprende»: el Camino con «Seguir» arriba, y las áreas Teoría, Ritmos, Riffs, Cambios y Oído.
-// «Arpegios» abre el diccionario en esa pestaña. Los pasos del camino que son juegos abren su juego.
+// «Arpegios» tiene su propia pestaña (ArpeggiosTab). Los pasos del camino que son juegos abren su juego.
 import { micSource } from '../../audio/micInput';
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ensureAudio } from '../../audio/synth';
@@ -25,9 +25,10 @@ import { openView } from '../nav/legacy';
 import { PageHead } from '../nav/MainNav';
 import { PageLayer } from '../PageLayer';
 import { ChangesTab } from './ChangesTab';
+import { ArpeggiosTab } from './ArpeggiosTab';
 import { RhythmsTab } from './RhythmsTab';
 import { RiffsTab } from './RiffsTab';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 import { FifthsWheel } from '../tools/FifthsWheel';
 
 export type LearnTab = 'path' | 'theory' | 'rhythms' | 'riffs' | 'changes' | 'ear' | 'arpeggios';
@@ -49,8 +50,8 @@ const play = (list: Pluck[]) => { ensureAudio(); void playGuitarNotes(list.map((
 type MicState = { stream: MediaStream; src: AudioNode; raf: number; hits: number; last: number };
 type MicStatus = { kind: 'none' } | { kind: 'text'; text: string } | { kind: 'success' };
 
-export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
-  tab: LearnTab | null; /** Abierta encima de una canción o de otra página: enseña la flecha para volver. */ nested: boolean; onTab(t: LearnTab): void; onClose(): void; onOpenArpeggios(): void;
+export function LessonsModal({ tab, nested, onTab, onClose }: {
+  tab: LearnTab | null; /** Abierta encima de una canción o de otra página: enseña la flecha para volver. */ nested: boolean; onTab(t: LearnTab): void; onClose(): void;
 }) {
   const { store, prefs, tr, toast } = usePrefs();
   const { tx } = tr;
@@ -90,11 +91,10 @@ export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
   useEffect(() => () => { stopMic(); clearTimeout(earTimer.current); }, [stopMic]);
 
   const pendingLesson = useRef(-1); // lección que abrir al llegar a Teoría desde el Camino
-  // Cambio de pestaña (setLearnTab): para el micrófono; Teoría vuelve a la lista; Arpegios abre el diccionario.
+  // Cambio de pestaña (setLearnTab): para el micrófono; Teoría vuelve a la lista.
   useEffect(() => {
     stopMic();
     if (tab === 'theory') { const i = pendingLesson.current; pendingLesson.current = -1; if (i >= 0) openLesson(i); else setLessonIdx(-1); }
-    if (tab === 'arpeggios') onOpenArpeggios();
     scroll.current?.scrollTo(0, 0);
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -102,7 +102,6 @@ export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
     // Pulsar otra vez Ritmos o Cambios los vuelve a pintar: para la demostración o cancela el minuto, como setLearnTab.
     if (t === tab && (t === 'rhythms' || t === 'changes')) { setRemount((x) => x + 1); return; }
     if (t === tab && t === 'theory') { setLessonIdx(-1); return; }
-    if (t === 'arpeggios') { stopMic(); onOpenArpeggios(); return; }
     onTab(t);
   };
 
@@ -215,12 +214,12 @@ export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
     if (i != null) setTimeout(() => startNode(i), 0);
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!tab || tab === 'arpeggios') return null;
+  if (!tab) return null;
   const levelAsked = !!scores.pathLevelAsked && !askLevel;
   const prog = lessonsProgress(scores);
   const done = lessons.filter((l) => prog[l.id]).length;
   const l = tab === 'theory' && lessonIdx >= 0 ? lessons[lessonIdx] : undefined;
-  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'riffs' ? 'Riffs para puntear' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
+  const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'arpeggios' ? 'Arpegios' : tab === 'riffs' ? 'Riffs para puntear' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
 
   const close = () => { stopMic(); clearTimeout(earTimer.current); onClose(); };
   const nextIdx = tab === 'path' && levelAsked ? pathNextNodes(scores, 1)[0] : undefined;
@@ -358,13 +357,10 @@ export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
                 <div className={`mt-4 rounded-2xl border-2 ${isDone ? 'border-emerald-400 bg-emerald-50' : 'border-amber-300 bg-amber-50'} p-3`}>
                   <div className={`text-[11px] font-extrabold uppercase ${isDone ? 'text-emerald-800' : 'text-amber-900'} mb-1`}><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx(isDone ? 'Ejercicio · completado' : 'Ejercicio')}</div>
                   <div className="text-sm font-bold text-stone-900 mb-2">{l.mic.label}</div>
-                  <button type="button" id="lesson-mic-btn" onClick={() => void toggleMic(lessonIdx)} className="w-full py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">
-                    {micOn ? <><i className="fa-solid fa-stop mr-1" aria-hidden="true"></i>{tx('Dejar de escuchar')}</> : <><i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i>{tx('Escuchar mi guitarra')}</>}
-                  </button>
+                  <HeadMic id="lesson-mic-btn" on={micOn} onChange={() => void toggleMic(lessonIdx)} label={tx('Escuchar mi guitarra')} tx={tx} />
                   <div id="lesson-mic-status" className="text-[11px] text-stone-600 mt-1.5 min-h-[1rem]" aria-live="polite">
-                    {micStatus.kind === 'text' ? tx(micStatus.text) : micStatus.kind === 'success' ? <span className="text-emerald-700 font-extrabold">{tx('¡Perfecto, lo has clavado! 🎸')}</span> : null}
+                    {micStatus.kind === 'text' ? tx(micStatus.text) : micStatus.kind === 'success' ? <span className="text-emerald-700 font-extrabold">{tx('¡Perfecto, lo has clavado! 🎸')}</span> : tx('Enciende el micrófono arriba, junto al título.')}
                   </div>
-                  <MicLevelMeter tx={tx} className="mt-1.5" />
                   <details className="mt-2">
                     <summary className="text-[11px] font-bold text-stone-600 cursor-pointer">{tx('No tengo la guitarra a mano: responder una pregunta')}</summary>
                     <div className="mt-2">
@@ -392,6 +388,7 @@ export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
             );
           })()}
 
+          {tab === 'arpeggios' && <ArpeggiosTab />}
           {tab === 'rhythms' && <RhythmsTab key={remount} />}
           {tab === 'riffs' && <RiffsTab />}
           {tab === 'changes' && <ChangesTab key={remount} />}

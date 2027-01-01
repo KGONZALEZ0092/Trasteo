@@ -2622,5 +2622,20 @@
  "Pantalla sencilla, canciones y pegatinas": "간단한 화면, 노래, 스티커",
  "Rasgueos": "스트로크",
  "Punteo": "멜로디",
- "Un minuto": "1분"
+ "Un minuto": "1분",
+ "Aprende cada arpegio: escúchalo, mira qué dedo toca cada cuerda y practícalo con el acorde que quieras.": "아르페지오를 하나씩 배워 보세요. 들어 보고, 어떤 손가락이 어떤 줄을 치는지 확인하고, 원하는 코드로 연습하세요.",
+ "Practica con este acorde": "이 코드로 연습",
+ "Ver en Arpegios": "아르페지오에서 보기",
+ "Forma": "운지",
+ "Acordes y sus formas": "코드와 운지",
+ "Pegar foto": "사진 붙여넣기",
+ "No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».": "복사한 사진을 찾을 수 없어요. 이미지를 복사한 뒤 Ctrl+V(Mac은 ⌘V)를 누르거나 ‘사진 붙여넣기’를 다시 누르세요.",
+ "Enciende el micrófono arriba, junto al título.": "위쪽 제목 옆에서 마이크를 켜세요.",
+ "Con micrófono: escucho tu guitarra y cuento los cambios.": "마이크 사용: 기타 소리를 듣고 전환 횟수를 셉니다.",
+ "Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.": "마이크 없이: 바꿀 때마다 버튼을 누르세요. 위에서 켜면 소리를 들을게요.",
+ "No pude acceder al micrófono: toca el botón en cada cambio.": "마이크를 사용할 수 없어요. 바꿀 때마다 버튼을 누르세요.",
+ "enciende el micrófono arriba.": "위에서 마이크를 켜세요.",
+ "Enciende el micrófono para seguir donde lo dejaste.": "마이크를 켜면 멈춘 곳부터 이어집니다.",
+ "Enciende el micrófono para empezar.": "마이크를 켜면 시작합니다.",
+ "Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.": "화면을 눌러 플레이합니다. 위에서 마이크를 켜면 기타로 답할 수 있어요."
 }

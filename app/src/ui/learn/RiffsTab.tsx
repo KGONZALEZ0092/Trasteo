@@ -9,7 +9,7 @@ import { ToneSelect, savedTone, saveTone } from './guitarTones';
 import { SpeedSlider } from './SpeedToggle';
 import { micSource } from '../../audio/micInput';
 import { detectPitchMPM } from '../../features/tuner/pitch';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 import { RiffGame } from './RiffGame';
 
 const OPEN = [40, 45, 50, 55, 59, 64];
@@ -150,6 +150,7 @@ export function RiffsTab() {
   const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
   return (
     <div id="riffs-tab" className="space-y-2.5">
+      <HeadMic id="riff-listen" on={listen} onChange={() => (listen ? stopListen() : void startListen())} label={tx('Tocar con mi guitarra')} tx={tx} />
       <p className="text-[11px] text-stone-500 leading-snug">{tx('Melodías de dominio público con arreglos de Trasteo para aprender a puntear. Mira el mástil: cada nota se ilumina cuando suena.')}</p>
       <select id="riff-select" value={id} onChange={(e) => setId(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white border border-[#DED5C1] text-sm font-bold">
         {[1, 2, 3].map((lv) => (
@@ -158,7 +159,8 @@ export function RiffsTab() {
           </optgroup>
         ))}
       </select>
-      <div className="rounded-xl bg-white border border-[#E6DEC8] p-2.5">
+      <div className="lt-rf rounded-2xl bg-white border border-[#E6DEC8] p-3">
+        <div className="mn">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="text-sm font-extrabold text-stone-900">{tx(riff.name)} <span className="text-amber-600 text-xs">{stars(riff.level)}</span></div>
@@ -176,36 +178,37 @@ export function RiffsTab() {
           <span>{'|\n|\n|\n|\n|\n|'}</span>
         </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 mt-2">
+        </div>
+        <div className="sd">
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" id="riff-play" onClick={() => (playing ? stop() : play())} className={`px-4 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 ${playing ? 'bg-rose-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
             <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'}`} aria-hidden="true"></i>{playing ? tx('Parar') : tx('Escuchar')}
           </button>
           <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>
-          <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); live.current.tone = t; restartLive(0); }} tx={tx} />
         </div>
-        <button type="button" id="riff-play-game" onClick={() => { stop(); stopListen(); setGame(true); }} className="mt-2 w-full py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 hover:brightness-110 shadow-md">
-          <i className="fa-solid fa-gamepad" aria-hidden="true"></i>{tx('Jugar este riff')}
-        </button>
-        <button type="button" id="riff-listen" onClick={() => (listen ? stopListen() : void startListen())} className={`mt-2 w-full py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border ${listen ? 'bg-rose-600 border-rose-600 text-white' : 'bg-sky-600 border-sky-600 text-white hover:bg-sky-500'}`}>
-          <i className={`fa-solid ${listen ? 'fa-stop' : 'fa-microphone'}`} aria-hidden="true"></i>{listen ? tx('Dejar de escuchar') : tx('Tocar con mi guitarra')}
-        </button>
-        {listen && (
-          <div id="riff-listen-status" className="mt-1.5 rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1.5 text-[12px] text-sky-900">
-            <div className="flex items-center justify-between gap-2">
-              <span>{tx('Toca')}: <b className="text-base">{midisOf(notes[active]).map(nn).join(' + ') || '—'}</b></span>
-              <span className="text-[11px] text-sky-700">{tx('Oigo')}: <b>{heard != null ? nn(heard) : '…'}</b></span>
-            </div>
-            <div className="text-[10px] text-sky-700 mt-0.5">{tx('Cuando aciertes la nota iluminada, el diagrama pasa a la siguiente.')}</div>
-            <MicLevelMeter tx={tx} className="mt-1" />
-          </div>
-        )}
-        <div className="mt-2"><SpeedSlider speed={speed} onChange={(v) => { setSpeed(v); live.current.speed = v; restartLive(250); }} tx={tx} /></div>
-        <div className="flex gap-1.5 mt-2">
+        <div><SpeedSlider speed={speed} onChange={(v) => { setSpeed(v); live.current.speed = v; restartLive(250); }} tx={tx} /></div>
+        <div><ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); live.current.tone = t; restartLive(0); }} tx={tx} /></div>
+        <div className="flex gap-1.5">
           <button type="button" id="riff-prev" disabled={active <= 0 || playing} onClick={() => { const n = Math.max(0, active - 1); setActive(n); const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 }))); }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40"><i className="fa-solid fa-backward-step mr-1" aria-hidden="true"></i>{tx('Nota anterior')}</button>
           <button type="button" id="riff-next" disabled={playing || active >= notes.length - 1} onClick={() => {
             const n = Math.min(notes.length - 1, active + 1); setActive(n);
             const c = ensureAudio(); if (c) void playStrumEvents(notes[n]!.pos.map((p) => ({ kind: 'string' as const, freq: midiToFreq(40 + [0, 5, 10, 15, 19, 24][p.string]! + p.fret), string: p.string, duration: 0.8, delay: 0.03, velocity: 0.75 })));
           }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40">{tx('Nota a nota')}<i className="fa-solid fa-forward-step ml-1" aria-hidden="true"></i></button>
+        </div>
+        {listen && (
+          <div id="riff-listen-status" className="rounded-lg bg-sky-50 border border-sky-200 px-2.5 py-1.5 text-[12px] text-sky-900">
+            <div className="flex items-center justify-between gap-2">
+              <span>{tx('Toca')}: <b className="text-base">{midisOf(notes[active]).map(nn).join(' + ') || '—'}</b></span>
+              <span className="text-[11px] text-sky-700">{tx('Oigo')}: <b>{heard != null ? nn(heard) : '…'}</b></span>
+            </div>
+            <div className="text-[10px] text-sky-700 mt-0.5">{tx('Cuando aciertes la nota iluminada, el diagrama pasa a la siguiente.')}</div>
+          </div>
+        )}
+        <div className="ft">
+        <button type="button" id="riff-play-game" onClick={() => { stop(); stopListen(); setGame(true); }} className="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 hover:brightness-110">
+          <i className="fa-solid fa-gamepad" aria-hidden="true"></i>{tx('Jugar este riff')}
+        </button>
+        </div>
         </div>
       </div>
       {game && <RiffGame riff={riff} onClose={() => setGame(false)} />}

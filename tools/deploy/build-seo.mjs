@@ -87,7 +87,7 @@ export async function buildSeoPages(out, built, { base = '/', site = 'https://tr
 ${withIt.length ? `<h2>Canciones con ${esc(p.chord)}</h2><ul>${withIt.map(({ s }) => `<li><a href="${base}cancion/${esc(s.slug || `id-${s.id}`)}/">${esc(s.title)}</a> — ${esc(s.artist || '')}</li>`).join('')}</ul>` : ''}
 <h2>Otros acordes de ${esc(nameEs(rootOf(p.chord)).replace(/ mayor$/, ''))}</h2><p>${sameRoot.map((o) => `<a href="${base}acordes/${o.slug}/">${esc(o.chord)}</a>`).join(' · ')}</p>
 <h2>Otros acordes ${esc(qualityEs[p.quality] || p.quality)}</h2><p>${sameQ.map((o) => `<a href="${base}acordes/${o.slug}/">${esc(o.chord)}</a>`).join(' · ')}</p>
-<p>Abre ${esc(p.chord)} en el diccionario de Trasteo para oírlo, ver sus arpegios y verlo en ukelele, piano o bajo.</p>`),
+<p>Abre ${esc(p.chord)} en el diccionario de Trasteo para oírlo, ver sus formas y verlo en ukelele, piano o bajo.</p>`),
     });
   }
   void byKey;

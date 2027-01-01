@@ -10,7 +10,7 @@ import { formatChordDisplay } from '../../music/notes';
 import { getChordVoicings } from '../../music/voicings';
 import { usePrefs } from '../../state/prefs';
 import { WinPage } from '../WinPage';
-import { MicLevelMeter } from '../common/MicLevelMeter';
+import { HeadMic } from '../common/HeadMic';
 import { DEFAULT_OPTIONS, spectrumToChroma } from '../../audio/ChordDetector';
 import { MIC_MIN_RMS, micSource } from '../../audio/micInput';
 import { ensureAudio } from '../../audio/synth';
@@ -205,7 +205,6 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
         {dest && <span className="flex items-center gap-1"><span className="text-stone-400 font-black">›</span><span className={`px-2.5 py-1 rounded-full text-xs font-black border-2 border-dashed border-amber-500 ${view === 'tree' ? 'text-amber-300' : 'text-amber-800'}`}>{fmt(dest)} ?</span></span>}
       </div>
       <div className="flex gap-1 ml-auto">
-        <button type="button" id="map-mic" onClick={() => (listening ? stopMic() : void startMic())} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${listening ? 'bg-rose-600 text-white' : 'bg-stone-900 text-white'}`} title={tx('Escuchar mi guitarra')}><i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'} mr-1`} aria-hidden="true"></i>{tx(listening ? 'Parar' : 'Mi guitarra')}</button>
         {path.length > 1 && <button type="button" id="map-undo" onClick={() => { setPath((p) => p.slice(0, -1)); setSel(null); }} className="px-2 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold" title={tx('Deshacer')} aria-label={tx('Deshacer')}><i className="fa-solid fa-rotate-left" aria-hidden="true"></i></button>}
         <button type="button" id="map-play" onClick={() => playSeq(path)} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Tocar')}</button>
       </div>
@@ -280,6 +279,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
       actions={<select id="map-key" value={ALL_KEYS.findIndex((k) => k.pc === key.pc && k.minor === key.minor)} onChange={(e) => changeKey(e.target.value)} className="lt-sel shrink-0" aria-label={tx('Tonalidad')}>
         {ALL_KEYS.map((k, i) => <option key={i} value={i}>{fmt(keyName(k))}</option>)}
       </select>}>
+      <HeadMic id="map-mic" on={listening} onChange={() => (listening ? stopMic() : void startMic())} label={tx('Escuchar mi guitarra')} tx={tx} />
       <div className="lt-seg sm:self-start">
         {(['steps', 'tree'] as const).map((v) => <button key={v} type="button" id={`map-view-${v}`} aria-pressed={view === v} onClick={() => { setView(v); setSel(null); }} className="sm:px-8">{tx(v === 'steps' ? 'Pasos' : 'Árbol')}</button>)}
       </div>
@@ -288,7 +288,6 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
             {trail}
             {listening && (
               <div id="map-listening" className="px-2 pt-1.5">
-                <MicLevelMeter tx={tx} />
                 <div className={`text-[11px] mt-1 font-bold ${view === 'tree' ? 'text-stone-300' : 'text-stone-600'}`}>
                   {heard
                     ? <>{tx('Has tocado')} <span className="font-black">{fmt(heard.chord)}</span>{heard.kind ? <> · <span style={{ color: KIND_COL[heard.kind] }}>{tx(KIND_LABEL[heard.kind])}</span></> : <> · {tx('fuera de las propuestas')}</>}. {tx('Mira las nuevas opciones y toca la siguiente.')}</>

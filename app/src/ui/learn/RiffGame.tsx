@@ -1,5 +1,7 @@
 // «Riff jugable»: la tablatura corre hacia la línea de golpeo y el micrófono comprueba cada nota (afinación y tiempo).
 // Sin micrófono se puede jugar pulsando al ritmo (toque en pantalla, espacio para pausar y cualquier otra tecla para golpear).
+import { MicSwitch } from '../controls';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ensureAudio, playGameDrum, playKick } from '../../audio/synth';
@@ -38,7 +40,6 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
   const [running, setRunning] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [heard, setHeard] = useState<{ midi: number; cents: number } | null>(null);
-  const [level, setLevel] = useState(0);
   const [lastOff, setLastOff] = useState<number | null>(null);
   const [next, setNext] = useState<GNote | null>(null);
   const [round, setRound] = useState<{ res: RoundResult; best: RoundResult; improved: boolean; score: number; combo: number } | null>(null);
@@ -211,7 +212,7 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
 
   // ---- Micrófono: detecta la nota, su afinación y el ataque (para notas repetidas) ----
   const mic = useRef<{ stream: MediaStream; an: AnalyserNode; buf: Float32Array; raf: number } | null>(null);
-  const stopMic = () => { const m = mic.current; if (m) { cancelAnimationFrame(m.raf); m.stream.getTracks().forEach((tk) => tk.stop()); } mic.current = null; setMicOn(false); setHeard(null); setLevel(0); };
+  const stopMic = () => { const m = mic.current; if (m) { cancelAnimationFrame(m.raf); m.stream.getTracks().forEach((tk) => tk.stop()); } mic.current = null; setMicOn(false); setHeard(null); };
   const startMic = async () => {
     const c = ensureAudio(); if (!c) return;
     let stream: MediaStream;
@@ -230,7 +231,7 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
       const f = ok ? 69 + 12 * Math.log2(det!.freq / 440) : null;
       const midi = f == null ? null : Math.round(f);
       const nowT = performance.now();
-      if (nowT - lvlT > 80) { lvlT = nowT; setLevel(Math.min(100, Math.round(Math.sqrt(rms) * 260))); setHeard(midi == null ? null : { midi, cents: Math.round((f! - midi) * 100) }); }
+      if (nowT - lvlT > 80) { lvlT = nowT; setHeard(midi == null ? null : { midi, cents: Math.round((f! - midi) * 100) }); }
       // Un ataque nuevo: tras silencio, al cambiar de nota o si el volumen vuelve a subir claramente.
       if (!ok) { armed = true; minRms = 1; hits = 0; cand = null; }
       else {
@@ -292,9 +293,7 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
             <h2 className="text-base font-extrabold truncate">{tx(riff.name)}</h2>
             <p className="text-[11px] text-zinc-400 truncate">{tx('Riff jugable')} · {tx('Nivel')} {riff.level} · {Math.round(riff.bpm * speed)} BPM · {tx(riff.origin.split(' · ').pop() || '')}</p>
           </div>
-          <button type="button" id="riff-game-mic" onClick={() => (micOn ? stopMic() : void startMic())} aria-pressed={micOn} className={'px-3 py-2 rounded-xl font-extrabold text-[12px] shrink-0 ' + (micOn ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-900 border border-zinc-700 text-amber-300')}>
-            <i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i>{micOn ? tx('Te escucho') : tx('Micro')}
-          </button>
+          <MicSwitch id="riff-game-mic" on={micOn} onChange={() => (micOn ? stopMic() : void startMic())} label={tx('Micro')} />
         </header>
 
         <div className="grid grid-cols-4 gap-1.5 text-center">
@@ -353,9 +352,9 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
                 </div>
               </div>
             ) : (
-              <button type="button" onClick={() => void startMic()} className="text-left text-[11px] text-zinc-300 leading-snug"><i className="fa-solid fa-microphone text-amber-400 mr-1" aria-hidden="true"></i>{tx('Activa el micrófono para que compruebe cada nota')}</button>
+              <p className="text-[11px] text-zinc-300 leading-snug">{tx('Activa el micrófono para que compruebe cada nota')}</p>
             )}
-            {micOn && <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden mt-2"><div className="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-[width] duration-75" style={{ width: `${level}%` }}></div></div>}
+            {micOn && <MicLevelMeter tx={tx} bare className="mt-2" />}
           </div>
           <div id="riff-next" className={card}>
             <p className={cardTitle}>{tx('Siguiente')}{next ? `: ${next.midis.map(nn).join(' + ')} (${tx('cuerda')} ${6 - next.pos[0]!.string})` : ''}</p>

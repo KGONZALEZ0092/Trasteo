@@ -1,6 +1,8 @@
 // «Héroe del Mástil» (#view-game de Trasteo clásico): el juego tipo Guitar Hero, con su banda, sus 23 estilos,
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
+import { MicSwitch } from '../controls';
+import { MicLevelMeter } from '../common/MicLevelMeter';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire } from './streakFire';
@@ -184,7 +186,6 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const progressRef = useRef<() => void>(() => {});
   const [micOn, setMicOn] = useState(false);
   const [askMic, setAskMic] = useState(false);
-  const [micLevel, setMicLevel] = useState(0);
   const [pitchText, setPitchText] = useState('Mic: --');
   // Último acorde fallado con el micrófono: se ve unos segundos.
   const [wrongText, setWrongText] = useState('');
@@ -298,7 +299,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     game.micOn = false;
     setMicOn(false);
     setPitchText('Mic: --');
-    setMicLevel(0);
+
   }, []);
   const startMic = useCallback(async () => {
     if (mic.current) return;
@@ -310,7 +311,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       if (!alive.current) { stream.getTracks().forEach((tk) => tk.stop()); return; }
       mic.current = new MastilMic(c, stream, micSource(c, stream), game, () => latencyRef.current,
-        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: setMicLevel, onset: (w, l) => { calibOnsets.current?.push({ t: w, l }); }, wrong: (h, e) => setWrongText(`${tx('Has tocado')} ${h} · ${tx('tocaba')} ${e}`) }, show);
+        { hit: (lane, tt) => hitAt(lane, tt, true), pitch: setPitchText, level: () => {}, onset: (w, l) => { calibOnsets.current?.push({ t: w, l }); }, wrong: (h, e) => setWrongText(`${tx('Has tocado')} ${h} · ${tx('tocaba')} ${e}`) }, show);
       micRemember(store, true);
       game.micOn = true;
       setMicOn(true);
@@ -612,11 +613,11 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
           <span id="gh-live-pitch" className={`${big ? 'text-3xl' : 'text-lg'} font-mono font-extrabold text-emerald-400 [text-shadow:0_0_12px_rgba(52,211,153,.6)] shrink-0`}>{heard || '--'}</span>
           <div className="flex-1 min-w-0">
             {wrongText ? <p id="gh-mic-wrong" role="status" className="text-[11px] font-bold text-rose-300 truncate">{wrongText}</p> : big && <p className="text-[11px] text-zinc-400">{tx('Toca tu guitarra')}</p>}
-            <div className="h-1.5 rounded-full bg-zinc-800 overflow-hidden mt-1"><div id="gh-mic-meter" className="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-[width] duration-75" style={{ width: `${micLevel}%` }}></div></div>
+            <MicLevelMeter tx={tx} bare className="mt-1" />
           </div>
         </div>
       ) : (
-        <button type="button" onClick={toggleMic} className="w-full flex items-center gap-2 text-left text-[11px] text-zinc-300 py-0.5"><i className="fa-solid fa-microphone text-amber-400" aria-hidden="true"></i><span className={big ? 'flex-1' : 'flex-1 min-w-0 truncate'}>{tx('Activa el micrófono para que el juego escuche tu guitarra')}</span><span className="px-2 py-0.5 rounded-lg bg-amber-400 text-zinc-950 font-extrabold">{tx('Activar')}</span></button>
+        <p className={`text-[11px] text-zinc-300 ${big ? '' : 'truncate'}`}>{tx('Activa el micrófono para que el juego escuche tu guitarra')}</p>
       )}
     </div>
   );
@@ -633,9 +634,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
                 {isSong ? <><span id="gh-song-banner-title">{game.song.title}</span> · <span id="gh-song-banner-chords">{chordsLine}</span></> : <>{styleName} · {t('gameSub')}</>} · {game.bpm} BPM
               </p>
             </div>
-            <button type="button" id="gh-mic-btn" onClick={toggleMic} aria-pressed={micOn} className={'px-2.5 py-1.5 rounded-lg font-extrabold text-[11px] transition shrink-0 ' + (micOn ? 'bg-amber-400 text-zinc-950' : 'bg-zinc-900 border border-zinc-700 text-emerald-300 hover:bg-zinc-800')}>
-              <i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i><span id="gh-mic-label">{micOn ? tx('Te escucho') : 'Mic'}</span>
-            </button>
+            <MicSwitch id="gh-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micro')} />
           </header>
 
           <div className="grid grid-cols-4 gap-1.5 text-center">

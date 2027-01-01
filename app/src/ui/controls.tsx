@@ -5,6 +5,15 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange(): void;
   return <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className="lt-sw"><span></span></button>;
 }
 
+/** Interruptor del micrófono: el icono va en el botón que se desliza y, encendido, brilla. */
+export function MicSwitch({ on, onChange, label, id, disabled }: { on: boolean; onChange(): void; label: string; id?: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} title={label} id={id} disabled={disabled} onClick={onChange} className="lt-msw">
+      <span className="tr"><i className={`fa-solid ${on ? 'fa-microphone' : 'fa-microphone-slash'}`} aria-hidden="true"></i></span>
+    </button>
+  );
+}
+
 /** Fila con título, detalle y su control a la derecha. Con onClick, toda la fila es un botón. */
 export function Row({ id, icon, label, sub, htmlFor, onClick, children }: {
   id?: string; icon?: string; label: ReactNode; sub?: ReactNode; htmlFor?: string; onClick?(): void; children?: ReactNode;

@@ -2622,5 +2622,20 @@
  "Pantalla sencilla, canciones y pegatinas": "Einfacher Bildschirm, Lieder und Sticker",
  "Rasgueos": "Anschlag",
  "Punteo": "Melodiespiel",
- "Un minuto": "Eine Minute"
+ "Un minuto": "Eine Minute",
+ "Aprende cada arpegio: escúchalo, mira qué dedo toca cada cuerda y practícalo con el acorde que quieras.": "Lerne jedes Arpeggio: Hör es dir an, sieh, welcher Finger welche Saite spielt, und übe es mit jedem Akkord, den du möchtest.",
+ "Practica con este acorde": "Übe mit diesem Akkord",
+ "Ver en Arpegios": "In Arpeggien ansehen",
+ "Forma": "Griff",
+ "Acordes y sus formas": "Akkorde und ihre Griffe",
+ "Pegar foto": "Foto einfügen",
+ "No encuentro ninguna foto copiada. Copia la imagen y pulsa Ctrl+V (⌘V en Mac) o toca otra vez «Pegar foto».": "Kein kopiertes Foto gefunden. Kopiere das Bild und drücke Strg+V (⌘V am Mac) oder tippe noch einmal auf „Foto einfügen“.",
+ "Enciende el micrófono arriba, junto al título.": "Schalte das Mikrofon oben neben dem Titel ein.",
+ "Con micrófono: escucho tu guitarra y cuento los cambios.": "Mit Mikrofon: Ich höre deiner Gitarre zu und zähle die Wechsel.",
+ "Sin micrófono: toca el botón en cada cambio. Enciéndelo arriba para que te escuche.": "Ohne Mikrofon: Tippe bei jedem Wechsel auf den Knopf. Schalte es oben ein, damit ich dir zuhöre.",
+ "No pude acceder al micrófono: toca el botón en cada cambio.": "Kein Zugriff auf das Mikrofon: Tippe bei jedem Wechsel auf den Knopf.",
+ "enciende el micrófono arriba.": "Schalte oben das Mikrofon ein.",
+ "Enciende el micrófono para seguir donde lo dejaste.": "Schalte das Mikrofon ein, um dort weiterzumachen, wo du aufgehört hast.",
+ "Enciende el micrófono para empezar.": "Schalte das Mikrofon ein, um anzufangen.",
+ "Juegas tocando la pantalla. Enciende el micrófono arriba para responder con tu guitarra.": "Du spielst durch Tippen auf den Bildschirm. Schalte oben das Mikrofon ein, um mit deiner Gitarre zu antworten."
 }

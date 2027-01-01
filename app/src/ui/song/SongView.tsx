@@ -340,7 +340,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
         {bt('fa-solid fa-closed-captioning', 'Seguir letra', () => showPanel('follow'), { id: 'song-follow-btn', on: followOpen, tip: 'La letra avanza sola, acorde a acorde, al tempo que elijas' })}
         {bt('fa-solid fa-microphone', 'Micro', () => showPanel('mic'), { id: 'song-mic-btn', on: micOpen, tip: 'El micro te escucha y la letra avanza cuando tocas bien cada acorde' })}
         {bt('fa-solid fa-stopwatch', 'Entrenador', () => { setTrainerOpen((v) => !v); if (trainerOpen) setTrainerAuto(false); }, { open: trainerOpen })}
-        {desktop && bt('fa-solid fa-book-open', 'Diccionario', () => openView('diccionario'), { id: 'song-chords-dict-btn', tip: 'Diccionario de acordes y arpegios' })}
+        {desktop && bt('fa-solid fa-book-open', 'Diccionario', () => openView('diccionario'), { id: 'song-chords-dict-btn', tip: 'Diccionario de acordes' })}
       </div>
       {trainerPanel}
       {!desktop && <Metronome tx={tx} />}
@@ -362,7 +362,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
         {bt('fa-solid fa-align-left', 'Solo acordes', () => setChordsOnly((v) => !v), { on: chordsOnly })}
         <button type="button" onClick={toggleLeftHanded} aria-pressed={prefs.leftHanded} className="lt-bt"><i className="fa-solid fa-hand" aria-hidden="true"></i><span>{t('leftHandTitle')}</span></button>
       </div>
-      {!desktop && bt('fa-solid fa-book-open', 'Diccionario de acordes', () => openView('diccionario'), { id: 'song-chords-dict-btn', cls: 'w-full', tip: 'Diccionario de acordes y arpegios' })}
+      {!desktop && bt('fa-solid fa-book-open', 'Diccionario de acordes', () => openView('diccionario'), { id: 'song-chords-dict-btn', cls: 'w-full', tip: 'Diccionario de acordes' })}
     </section>
   );
   const groupSong = (

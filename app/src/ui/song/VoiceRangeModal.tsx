@@ -8,6 +8,7 @@ import { bestKeyForVoice, finishVoiceRange, midiName, readVoiceRange, voiceMidi 
 import { bestEasyCapo } from '../../music/easy';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
+import { MicSwitch } from '../controls';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 
 export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, onApply }: {
@@ -19,13 +20,14 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
   const { tx } = tr;
   const [msg, setMsg] = useState('');
   const [, setTick] = useState(0);
+  const [measuring, setMeasuring] = useState(false);
   const cap = useRef<{ stream: MediaStream; raf: number; timer: number } | null>(null);
 
   const stop = () => {
     const c = cap.current; if (!c) return;
     cancelAnimationFrame(c.raf); clearTimeout(c.timer);
     c.stream.getTracks().forEach((t) => t.stop());
-    cap.current = null;
+    cap.current = null; setMeasuring(false);
   };
   useEffect(() => { if (!open) { stop(); setMsg(''); } }, [open]);
   useEffect(() => stop, []);
@@ -46,7 +48,7 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
       const an = ctx.createAnalyser(); an.fftSize = 4096; src.connect(an);
       const buf = new Float32Array(an.fftSize);
       const notes: number[] = [];
-      cap.current = { stream, raf: 0, timer: 0 };
+      cap.current = { stream, raf: 0, timer: 0 }; setMeasuring(true);
       const t0 = performance.now();
       const loop = () => {
         if (!cap.current) return;
@@ -70,13 +72,14 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
     <div id="voice-range-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
       <div role="dialog" aria-modal="true" aria-labelledby="voice-range-title" className="lt-win lt-dlg bg-[#FFFDF9] rounded-2xl w-full max-w-sm p-4 shadow-2xl border border-[#E6DEC8]">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2 mb-2">
           <h3 id="voice-range-title" className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-microphone-lines text-emerald-600 mr-1.5" aria-hidden="true"></i>{tx('El tono para tu voz')}</h3>
+          <span className="flex-1"></span><MicSwitch id="voice-range-btn" on={measuring} onChange={() => { if (measuring) { stop(); setMsg(''); } else void start(); }} label={tx('Medir mi voz')} />
           <button type="button" onClick={close} autoFocus className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div id="voice-range-body">
           <p className="text-xs text-stone-600">{tx('Canta un «aaa» deslizando la voz desde tu nota más grave cómoda hasta la más aguda cómoda, sin forzar. Tienes 8 segundos.')}</p>
-          <button type="button" onClick={start} id="voice-range-btn" className="mt-2 w-full py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold"><i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i>{vr ? tx('Volver a medir mi voz') : tx('Medir mi voz')}</button>
+          <p className="text-xs font-bold text-stone-800 mt-1.5">{measuring ? tx('Escuchando…') : <>{vr ? tx('Volver a medir mi voz') : tx('Medir mi voz')}: {tx('enciende el micrófono arriba.')}</>}</p>
           <div id="voice-range-status" className="text-[11px] text-stone-600 mt-1.5 min-h-[1rem]" aria-live="polite">{msg}</div>
           <MicLevelMeter tx={tx} className="mt-1.5" />
           {vr && <div className="mt-2 text-xs text-stone-800">{tx('Tu tesitura cómoda:')} <b>{midiName(vr.low, prefs.notation)}</b> {tx('a')} <b>{midiName(vr.high, prefs.notation)}</b> ({vr.high - vr.low} {tx('semitonos')}).</div>}
