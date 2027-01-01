@@ -162,7 +162,7 @@ export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags:
             {/* Rejilla: mismo HTML que en Aprende › Ritmos; solo datos de la biblioteca. */}
             <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridIcons(sug.rhythm, tx).replace(/ id="rhy-grid-/, ' data-grid="') }} />
             <div className="flex gap-1.5 mt-1.5">
-              <button type="button" onClick={playRhythm} aria-pressed={playing === 'rhythm'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+              <button type="button" data-listen="" data-playing={playing === 'rhythm' || undefined} onClick={playRhythm} aria-pressed={playing === 'rhythm'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
                 <i className={`fa-solid ${playing === 'rhythm' ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{playing === 'rhythm' ? tx('Parar') : tx('Escuchar con sus acordes')}
               </button>
               <button type="button" onClick={openRhythm} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold">{tx('Ver en Ritmos')}</button>
@@ -175,7 +175,7 @@ export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags:
             {/* Tablatura sobre el primer acorde de la canción: solo datos del diccionario. */}
             <div className="mt-1" dangerouslySetInnerHTML={{ __html: buildArpeggioTabHtml(sug.arpeggio, firstChord) }} />
             <div className="flex gap-1.5 mt-1.5">
-              <button type="button" onClick={playArpeggio} aria-pressed={playing === 'arp'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+              <button type="button" data-listen="" data-playing={playing === 'arp' || undefined} onClick={playArpeggio} aria-pressed={playing === 'arp'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
                 <i className={`fa-solid ${playing === 'arp' ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{playing === 'arp' ? tx('Parar') : tx('Escuchar con sus acordes')}
               </button>
               <button type="button" onClick={openArpeggio} className="px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-bold">{tx('Ver en Arpegios')}</button>

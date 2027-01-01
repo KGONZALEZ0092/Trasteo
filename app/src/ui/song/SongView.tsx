@@ -1,5 +1,6 @@
 // Vista de canción. Los controles van en cuatro grupos (Tono, Practicar, Ver y Canción): en el móvil, en una hoja que
 // sale de la barra inferior; en escritorio, en el panel de la derecha. Los mismos botones, pintados una sola vez.
+import { SideResizer } from './SideResizer';
 import { track } from '../../features/analytics/usage';
 import { Metronome } from './Metronome';
 import { openView } from '../nav/legacy';
@@ -470,6 +471,7 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
 
       <div className="lt-sv">
         <div className="lt-sv-side">
+          {desktop && <SideResizer tx={tx} />}
           {desktop ? (<>
             {panels}
             <div className="lt-seg" role="tablist" aria-label={tx('Controles')}>{tabBtn('tono', 'Tocar')}{tabBtn('ver', 'Ver')}{tabBtn('cancion', 'Esta canción')}</div>

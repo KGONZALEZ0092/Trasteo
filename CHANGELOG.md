@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Panel de la canción con ancho ajustable
+
+- En escritorio, un tirador entre la letra y el panel derecho permite arrastrar para ensanchar uno u otro (se guarda; doble clic vuelve al ancho normal; también con las flechas).
+- Los botones «Escuchar con sus acordes» de «Cómo tocarla» usan el estilo neón con el color del tema.
+
 ## Efectos 3D en los juegos y controles con el color del tema
 
 - Nuevo ajuste «Efectos 3D en los juegos» (Ajustes › Aspecto y ajustes del Héroe): Plano, 3D suave o 3D total. Con «reducir movimiento» del sistema se juega en plano; si el móvil va lento baja un nivel durante la partida.
