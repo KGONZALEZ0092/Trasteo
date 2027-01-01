@@ -34,6 +34,9 @@ export function FollowPanel({ songId, contentRef, onClose }: { songId: string | 
     return () => { window.removeEventListener('wheel', mark); window.removeEventListener('touchmove', mark); stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Al abrir el panel (botón «Seguir letra») arranca solo, con la cuenta de entrada.
+  useEffect(() => { const t = window.setTimeout(() => { if (timer.current == null) start(); }, 150); return () => window.clearTimeout(t); }, [seq]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Resalta el acorde y su línea; la letra le sigue si no has movido tú la pantalla.
   useEffect(() => {
     const root = contentRef.current; if (!root) return;
