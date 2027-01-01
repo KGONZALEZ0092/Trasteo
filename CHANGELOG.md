@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Pellizcar la letra para ampliarla y micro con el color del tema
+
+- En la canción, pellizcar con dos dedos (o Ctrl + rueda / pellizco del panel táctil en el ordenador) amplía o reduce la letra, y se guarda como el tamaño de letra de siempre.
+- El interruptor del micrófono usa el color del tema cuando está encendido.
+
 ## Efecto al sostener una nota en el Héroe del Mástil
 
 - Mientras mantienes una nota o acorde largo, la estela se ilumina y vibra y salen chispas continuas con el color del carril en la línea de golpeo. Con «reducir movimiento» queda solo el brillo.
