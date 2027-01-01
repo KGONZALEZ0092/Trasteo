@@ -288,7 +288,9 @@ export class MastilGame {
     let lv = this.bandLevel;
     while (lv < 3 && e >= up[lv + 1]!) lv++;
     while (lv > 0 && e < up[lv]! - 12) lv--;
-    return lv;
+    // La racha también enciende la banda: batería con 4 seguidas, bajo con 10 y teclado con 20.
+    const byStreak = this.combo >= 20 ? 3 : this.combo >= 10 ? 2 : this.combo >= 4 ? 1 : 0;
+    return Math.max(lv, byStreak);
   }
   /** Lo que resta un fallo: según cuántas notas caen por segundo, para que fallarlo todo vacíe la barra en unos 8 s. */
   missPenalty(): number { return Math.max(1.5, Math.min(8, 10 * this.stepDur())); }

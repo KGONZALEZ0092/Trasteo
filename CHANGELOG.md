@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## La racha enciende la banda en el Héroe del Mástil
+
+- Además de la barra de energía, la racha suma instrumentos: batería con 4 aciertos seguidos, bajo con 10 y teclado con 20. Al fallar, la banda vuelve a lo que marque la energía.
+
 ## Arreglo: el 3D del Héroe ya no pasa a plano solo
 
 - El tiempo en pausa se contaba como si el equipo fuera lento y, tras pausar y reanudar, el juego bajaba a plano. Ahora se mide frame a frame ignorando pausas; solo si va de verdad lento (<30 fps dos tandas seguidas) pasa de 3D total a 3D suave durante esa partida, con aviso. Nunca pasa a plano solo.
