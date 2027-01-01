@@ -23,7 +23,7 @@ export async function drawCard(d: CardData): Promise<HTMLCanvasElement> {
   // Letra del logo (Syne 800, licencia OFL) incluida en la app: así la imagen sale igual aunque no cargue Google Fonts.
   try { const f = new FontFace('TrasteoLogo', `url(${appBase()}fonts/syne-800.woff2)`, { weight: '800' }); document.fonts.add(await f.load()); } catch { /* letra del sistema */ }
   try { await Promise.all(['800 60px Inter', '600 44px Inter'].map((f) => document.fonts.load(f))); } catch { /* fuentes del sistema */ }
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0b10'); bg.addColorStop(1, '#1a1206');
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2E3238'); bg.addColorStop(1, '#22252A');
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const glow = x.createRadialGradient(W / 2, 820, 40, W / 2, 820, 700); glow.addColorStop(0, 'rgba(245,158,11,0.35)'); glow.addColorStop(1, 'rgba(245,158,11,0)');
   x.fillStyle = glow; x.fillRect(0, 0, W, H);

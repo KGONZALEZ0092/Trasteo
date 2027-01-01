@@ -289,7 +289,7 @@ export function FretNotesView({ onBack }: { onBack(): void }) {
   })();
 
   return (
-    <div id="view-fretnotes" className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-black text-white flex flex-col select-none game-safe">
+    <div id="view-fretnotes" className="game-noselect fixed inset-0 z-40 h-[100dvh] overflow-hidden bg-zinc-950 text-white flex flex-col select-none game-safe">
       <PercHeader title="Notas del mástil" sub="Aprende dónde está cada nota" onBack={() => { stopAll(); onBack(); }} tx={tx}
         right={<><span className="text-[10px] text-zinc-400 whitespace-nowrap">{tx('Récord')}: <b className="text-amber-400">{record}</b></span><MicSwitch id="fn-input-mic" on={!!set.mic} disabled={phase === 'play' || !!challenge.current || !!fixed.current} onChange={() => setSet({ ...set, mic: !set.mic })} label={tx('Con mi guitarra')} /></>} />
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto flex flex-col gap-3">

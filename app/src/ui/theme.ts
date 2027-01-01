@@ -3,7 +3,17 @@
 import type { AccentTheme, FontFamilyKey, Prefs } from '../data/localStore';
 
 export const FONT_FAMILY_MAP: Record<FontFamilyKey, string> = {
-  sans: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  sans: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  sora: "'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  urbanist: "'Urbanist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  manrope: "'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  jakarta: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  figtree: "'Figtree', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  grotesk: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  lexend: "'Lexend', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  nunito: "'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  dmsans: "'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+  inter: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
   mono: "'JetBrains Mono', monospace",
   serif: "'Merriweather', Georgia, serif",
   system: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -38,7 +48,7 @@ export function applyAppearance(prefs: Prefs, dark: boolean, doc: Document = doc
   const root = doc.documentElement;
   // Modo oscuro (applyDarkMode)
   doc.body.classList.toggle('dark-mode', dark);
-  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090B' : '#FFFDF9');
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#24272C' : '#FFFDF9');
   // Tema de color (applyAccentTheme)
   root.setAttribute('data-accent', ACCENT_THEMES.includes(prefs.accentTheme) ? prefs.accentTheme : 'amber');
   // Escala de la interfaz (applyUiScale)

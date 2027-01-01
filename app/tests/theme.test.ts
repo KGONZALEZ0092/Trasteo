@@ -17,8 +17,17 @@ describe('aspecto (theme.ts)', () => {
     expect(resolveDark({ darkMode: true, followSystemDark: true }, false)).toBe(false);
     expect(resolveDark({ darkMode: false, followSystemDark: true }, true)).toBe(true);
   });
-  it('mismas fuentes que FONT_FAMILY_MAP de index.html', () => {
+  it('las cuatro fuentes de siempre, iguales que en FONT_FAMILY_MAP de index.html', () => {
     const src = readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
-    for (const [k, v] of Object.entries(FONT_FAMILY_MAP)) expect(src).toContain(`${k}: "${v}"`);
+    for (const [k, v] of [['sans', FONT_FAMILY_MAP.inter], ['mono', FONT_FAMILY_MAP.mono], ['serif', FONT_FAMILY_MAP.serif], ['system', FONT_FAMILY_MAP.system]] as const) expect(src).toContain(`${k}: "${v}"`);
   });
-});
+
+  it('cada letra nueva tiene sus archivos y su licencia', () => {
+    const css = readFileSync(fileURLToPath(new URL('../src/ui/styles/fonts.css', import.meta.url)), 'utf8');
+    for (const [k, v] of Object.entries(FONT_FAMILY_MAP)) {
+      if (['inter', 'mono', 'serif', 'system'].includes(k)) continue;
+      const name = v.split("'")[1]!;
+      expect(css.split(`font-family: '${name}'`).length - 1, name).toBe(2);
+      expect(readFileSync(fileURLToPath(new URL(`../public/fonts/LICENSE-${name.replace(/ /g, '')}-OFL.txt`, import.meta.url)), 'utf8')).toContain('SIL Open Font License');
+    }
+  });});

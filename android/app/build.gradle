@@ -6,8 +6,8 @@ def twa = [
   host: 'trasteo.app',
   launchUrl: '/?utm_source=android',
   name: 'Trasteo',
-  themeColor: '#09090B',
-  backgroundColor: '#09090B',
+  themeColor: '#24272C',
+  backgroundColor: '#24272C',
 ]
 
 android {

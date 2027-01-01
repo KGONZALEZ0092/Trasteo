@@ -160,8 +160,8 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
     const c = treeCol(t);
     return (<g opacity={opts2.dim ? 0.3 : 1}>
       {opts2.on && <rect x={x - w / 2 - 5} y={y - h / 2 - 5} width={w + 10} height={h + 10} rx={h / 2 + 5} fill={c} opacity={0.25} />}
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={opts2.filled ? c : '#141210'} stroke={c} strokeWidth={2} />
-      <text x={x} y={y + (opts2.fs ?? 13) * 0.36} textAnchor="middle" fontSize={opts2.fs ?? 13} fontWeight={900} fill={opts2.filled ? '#141210' : c}>{fmt(t)}</text></g>);
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={opts2.filled ? c : '#2A2D33'} stroke={c} strokeWidth={2} />
+      <text x={x} y={y + (opts2.fs ?? 13) * 0.36} textAnchor="middle" fontSize={opts2.fs ?? 13} fontWeight={900} fill={opts2.filled ? '#2A2D33' : c}>{fmt(t)}</text></g>);
   };
   const bridgeTag = (x: number, y: number, t: string, dim: boolean, big: boolean) => {
     const w = 10 + fmt(t).length * (big ? 8.2 : 7), h = big ? 18 : 15;
@@ -195,7 +195,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
     );
   };
 
-  const chipCls = () => `px-2.5 py-1 rounded-full text-xs font-black border-[1.5px] ${view === 'tree' ? 'bg-[#141210]' : 'bg-white'}`;
+  const chipCls = () => `px-2.5 py-1 rounded-full text-xs font-black border-[1.5px] ${view === 'tree' ? 'bg-[#2A2D33]' : 'bg-white'}`;
   const trail = (
     <div className="flex items-center gap-1.5 flex-wrap px-2 pt-1">
       <div className={`w-full text-[10px] font-extrabold uppercase tracking-wider ${view === 'tree' ? 'text-stone-400' : 'text-stone-500'}`}>{tx('Tu camino')}</div>
@@ -213,7 +213,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
 
   const legend = view === 'steps'
     ? <div className="flex gap-1.5 justify-center flex-wrap py-1">{(['seguro', 'tension', 'color'] as StepKind[]).map((k) => <span key={k} className="text-[10.5px] font-extrabold px-2 py-1 rounded-full bg-white border border-[#E6DEC8] flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full" style={{ background: KIND_COL[k] }}></span>{tx(KIND_LABEL[k])}</span>)}</div>
-    : <div className="flex gap-1.5 justify-center flex-wrap py-1">{[[MAJ, 'Mayor'], [MIN, 'Menor'], [BR, 'Puente (séptima)']].map(([c, l]) => <span key={l} className="text-[10.5px] font-extrabold px-2 py-1 rounded-full bg-[#141210] border border-[#2e2a25] text-stone-300 flex items-center gap-1"><span className="w-3.5 h-2 rounded border-2" style={{ borderColor: c }}></span>{tx(l!)}</span>)}</div>;
+    : <div className="flex gap-1.5 justify-center flex-wrap py-1">{[[MAJ, 'Mayor'], [MIN, 'Menor'], [BR, 'Puente (séptima)']].map(([c, l]) => <span key={l} className="text-[10.5px] font-extrabold px-2 py-1 rounded-full bg-[#2A2D33] border border-[#2e2a25] text-stone-300 flex items-center gap-1"><span className="w-3.5 h-2 rounded border-2" style={{ borderColor: c }}></span>{tx(l!)}</span>)}</div>;
 
   const diag = (c: string, label: string) => (
     <div className="w-[70px] shrink-0 text-center"><div className="[&_svg]:w-full [&_svg]:h-auto"><ChordDiagram chord={c} inst="guitar" compact leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} /></div>
@@ -284,7 +284,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
         {(['steps', 'tree'] as const).map((v) => <button key={v} type="button" id={`map-view-${v}`} aria-pressed={view === v} onClick={() => { setView(v); setSel(null); }} className="sm:px-8">{tx(v === 'steps' ? 'Pasos' : 'Árbol')}</button>)}
       </div>
         <div className="lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 space-y-3 lg:space-y-0">
-          <div className={`rounded-2xl p-1.5 ${view === 'tree' ? 'map-stage-dark' : 'bg-[#FFFDF9] border border-[#E6DEC8]'}`} style={view === 'tree' ? { background: 'radial-gradient(circle at 50% 45%, #221d17, #0c0b0a 72%)' } : undefined}>
+          <div className={`rounded-2xl p-1.5 ${view === 'tree' ? 'map-stage-dark' : 'bg-[#FFFDF9] border border-[#E6DEC8]'}`} style={view === 'tree' ? { background: 'radial-gradient(circle at 50% 45%, #221d17, #24272C 72%)' } : undefined}>
             {trail}
             {listening && (
               <div id="map-listening" className="px-2 pt-1.5">

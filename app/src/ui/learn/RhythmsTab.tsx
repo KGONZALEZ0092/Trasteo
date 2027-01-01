@@ -5,8 +5,8 @@
 // «Entrenar este ritmo» abre el Mástil con el ritmo elegido (variación, acordes y velocidad).
 import { useEffect, useRef, useState } from 'react';
 import { playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
-import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridIcons, rhythmLegendIcons, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
-import { accentHex } from '../../music/diagram';
+import { animatePick, pickAnimSvg, resetPicks } from './pickAnim';
+import { RHYTHM_CATS, RHYTHM_LIBRARY, rhythmDemo, rhythmGridIcons, rhythmLegendIcons, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { SpeedSlider } from './SpeedToggle';
@@ -58,7 +58,7 @@ export function RhythmsTab() {
     token.current++; stopGuitar(); setLiveVar({});
     timers.current.forEach(clearTimeout); timers.current = [];
     document.querySelectorAll('.rhy-step-live').forEach((e) => e.classList.remove('rhy-step-live'));
-    setPlaying(null);
+    resetPicks(); setPlaying(null);
   };
   // Al cambiar de pestaña o cerrar Aprende se para la demostración (setLearnTab / closeLessons).
   useEffect(() => stop, []);
@@ -98,7 +98,7 @@ export function RhythmsTab() {
         demo.steps.forEach((s, k) => timers.current.push(window.setTimeout(() => {
           if (strums && k % cycleLen === 0) setLiveVar((o) => ({ ...o, [id]: Math.floor(k / cycleLen) % strums.length }));
           document.querySelectorAll(`#rhy-grid-${id} .rhy-step`).forEach((el, k) => el.classList.toggle('rhy-step-live', k === s.i));
-          if (s.ch && s.ch !== '-') animateHandStep(id, s.ch, demo.stepSec, s.finger, tx);
+          if (s.ch && s.ch !== '-') animatePick(id, s.ch, demo.stepSec, s.finger, tx);
         }, s.at)));
         timers.current.push(window.setTimeout(() => round(false), period));
       };
@@ -177,7 +177,7 @@ export function RhythmsTab() {
             </div>
           )}
           <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridIcons(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id]), tx) }} />
-          <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s), tx) }} />
+          <div className="mt-2" dangerouslySetInnerHTML={{ __html: pickAnimSvg(r.id, tx) }} />
           </div>
           <div className="sd">
           {r.progs && r.progs.length > 0 && (

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <!-- Icono de Trasteo: la boca de la guitarra y sus seis cuerdas, de la más gruesa a la más fina, en neón. -->
+  <defs>
+    <radialGradient id="b"><stop offset="0" stop-color="#383D46"/><stop offset="1" stop-color="#22252A"/></radialGradient>
+    <filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+    <g id="s" fill="none" stroke="#FBBF24" stroke-linecap="round"><circle cx="256" cy="256" r="144" stroke-width="24"/><path d="M176 72V440" stroke-width="14"/><path d="M208 72V440" stroke-width="12"/><path d="M240 72V440" stroke-width="10"/><path d="M272 72V440" stroke-width="8"/><path d="M304 72V440" stroke-width="6.5"/><path d="M336 72V440" stroke-width="5"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#b)"/>
+  <g id="dibujo"><use xlink:href="#s" filter="url(#f)" opacity=".75"/><use xlink:href="#s" filter="url(#g)" opacity=".8"/><use xlink:href="#s"/>
+    <g fill="none" stroke="#FFF3D0" stroke-linecap="round"><circle cx="256" cy="256" r="144" stroke-width="8"/><path d="M176 72V440M208 72V440M240 72V440M272 72V440M304 72V440M336 72V440" stroke-width="3"/></g></g>
+</svg>

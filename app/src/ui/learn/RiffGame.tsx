@@ -285,7 +285,7 @@ export function RiffGame({ riff, onClose }: { riff: Riff; onClose(): void }) {
   })();
 
   return createPortal(
-    <div id="riff-game" role="dialog" aria-label={tx('Riff jugable')} className="game-noselect fixed inset-0 z-[70] h-[100dvh] overflow-hidden flex flex-col text-white game-safe bg-zinc-950 bg-[radial-gradient(ellipse_at_50%_0%,#2a1d05_0%,#09090b_55%)]">
+    <div id="riff-game" role="dialog" aria-label={tx('Riff jugable')} className="game-noselect fixed inset-0 z-[70] h-[100dvh] overflow-hidden flex flex-col text-white game-safe bg-zinc-950 bg-[radial-gradient(ellipse_at_50%_0%,#453B27_0%,#24272C_55%)]">
       <div className="flex-1 min-h-0 overflow-y-auto p-3 lg:px-6 space-y-2.5 max-w-5xl w-full mx-auto flex flex-col">
         <header className="flex items-start gap-2">
           <button type="button" onClick={onClose} aria-label={tx('Volver')} className="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>

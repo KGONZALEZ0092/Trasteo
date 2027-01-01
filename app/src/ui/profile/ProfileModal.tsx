@@ -334,7 +334,7 @@ async function shareProfileCard(d: CardData, tx: (s: string) => string, toast: (
   const ctx = cv.getContext('2d'); if (!ctx) return;
   const a3 = accentHex(300), a5 = accentHex(500), a7 = accentHex(700);
   const rr = (x: number, y: number, w: number, h: number, r: number) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
-  const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#09090B'); bg.addColorStop(1, '#18181B'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#24272C'); bg.addColorStop(1, '#2E3238'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, 520, 40, W / 2, 520, 620); glow.addColorStop(0, a5 + '59'); glow.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.fillStyle = a3; ctx.font = '800 64px Syne, Inter, sans-serif'; ctx.fillText('TRASTEO', W / 2, 170);
   const av = ctx.createLinearGradient(W / 2 - 150, 330, W / 2 + 150, 630); av.addColorStop(0, a3); av.addColorStop(1, a7);

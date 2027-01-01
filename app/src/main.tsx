@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { aliasLegacyVista } from './ui/nav/legacy';
 import { registerOffline } from './offline';
+import './ui/styles/fonts.css';
 import './ui/styles/index.css';
 import './ui/styles/luthier.css';
 import './ui/styles/icons.css';

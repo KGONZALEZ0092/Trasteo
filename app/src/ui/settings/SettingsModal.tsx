@@ -1,7 +1,7 @@
 // Ajustes: página completa con cuatro grupos (Tu guitarra, Aspecto, Práctica, App y datos).
 // «App y datos» (instalar la app, plan PRO y pagos, copia de seguridad y contacto) está en MoreOptions.tsx.
 import { FREE_LAUNCH } from '../../features/pro/checkout';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
 import { LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import { normalizeReminderTime, readReminder, saveReminder, toggleReminder } from '../../features/progress/reminder';
@@ -10,7 +10,7 @@ import { ContactModal, MoreOptions } from './MoreOptions';
 import { setKidsOn } from '../../features/kids/kids';
 import { useOptionalAuth } from '../../state/auth';
 import { MIC_GAINS, readMicGain, writeMicGain } from '../../audio/micInput';
-import { ACCENT_THEMES, clampSongFontSize, clampUiScale } from '../theme';
+import { ACCENT_THEMES, FONT_FAMILY_MAP, clampSongFontSize, clampUiScale } from '../theme';
 import { PageLayer } from '../PageLayer';
 import { LegalModal } from '../legal/LegalModal';
 import { AdminModal } from '../admin/AdminModal';
@@ -21,8 +21,17 @@ const INSTRUMENTS: { value: Instrument; es: string }[] = [
   { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
 ];
 const FONTS: { value: FontFamilyKey; es: string }[] = [
-  { value: 'sans', es: 'Sans (Inter)' }, { value: 'mono', es: 'Monoespaciada (JetBrains Mono)' },
-  { value: 'serif', es: 'Clásica (Merriweather)' }, { value: 'system', es: 'Sistema' },
+  { value: 'sans', es: 'Outfit' },
+  { value: 'sora', es: 'Sora' },
+  { value: 'urbanist', es: 'Urbanist' },
+  { value: 'manrope', es: 'Manrope' },
+  { value: 'jakarta', es: 'Plus Jakarta Sans' },
+  { value: 'figtree', es: 'Figtree' },
+  { value: 'grotesk', es: 'Space Grotesk' },
+  { value: 'lexend', es: 'Lexend' },
+  { value: 'nunito', es: 'Nunito' },
+  { value: 'dmsans', es: 'DM Sans' },
+  { value: 'inter', es: 'Inter' }, { value: 'mono', es: 'JetBrains Mono' }, { value: 'serif', es: 'Merriweather' }, { value: 'system', es: 'Sistema' },
 ];
 const ACCENT_KEYS = { amber: 'themeAmber', coral: 'themeCoral', ocean: 'themeOcean', violet: 'themeViolet', lime: 'themeLime' } as const;
 
@@ -152,11 +161,17 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             <Row label={tx('Solo canciones')}>
               <Stepper label={tx('Solo canciones')} hideLabel value={`${prefs.fontSizePx}px`} lessLabel={tx('Reducir letra')} moreLabel={tx('Aumentar letra')} onLess={() => changeFontSize(-1)} onMore={() => changeFontSize(1)} />
             </Row>
-            <Row label={t('fontFamilyLabel')} htmlFor="settings-font-family">
-              <select id="settings-font-family" className="lt-sel" style={{ width: 170 }} value={prefs.fontFamilyKey} onChange={(e) => { const k = e.target.value as FontFamilyKey; update({ fontFamilyKey: k }); toast(`${t('fontFamilyLabel')}: ${tx(FONTS.find((f) => f.value === k)!.es)}`); }}>
-                {FONTS.map((f) => <option key={f.value} value={f.value}>{tx(f.es)}</option>)}
-              </select>
-            </Row>
+            <div className="lt-rw col">
+              <b>{t('fontFamilyLabel')}</b>
+              <div id="settings-font-family" className="lt-fonts" role="radiogroup" aria-label={t('fontFamilyLabel')}>
+                {FONTS.map((f) => (
+                  <button key={f.value} type="button" role="radio" data-font={f.value} aria-checked={prefs.fontFamilyKey === f.value} style={{ '--f': FONT_FAMILY_MAP[f.value] } as CSSProperties}
+                    onClick={() => { update({ fontFamilyKey: f.value }); toast(`${t('fontFamilyLabel')}: ${tx(f.es)}`); }}>
+                    <span aria-hidden="true">Aa</span><span>{tx(f.es)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <Row label={t('language')} htmlFor="ui-lang-select">
               <select id="ui-lang-select" className="lt-sel" style={{ width: 170 }} value={prefs.uiLanguage} onChange={(e) => { update({ uiLanguage: e.target.value as LanguageCode }); }}>
                 {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}

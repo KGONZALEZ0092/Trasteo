@@ -22,7 +22,7 @@
             animation: trasteoGifSweep 1.35s steps(12, end) infinite, trasteoNeonFlicker 1.9s infinite;
         }
         /* Modo oscuro: la tarjeta de la rutina diaria con fondo oscuro para que se lea */
-        body.dark-mode #daily-routine > div { background: linear-gradient(90deg, #1c1917, #0c0a09) !important; border-color: rgb(var(--ac-500) / 0.55) !important; }
+        body.dark-mode #daily-routine > div { background: linear-gradient(90deg, #2E3238, #24272C) !important; border-color: rgb(var(--ac-500) / 0.55) !important; }
         body.dark-mode #daily-routine > div > button span { color: #F5F5F4 !important; }
         body.dark-mode #daily-routine .bg-emerald-50 { background-color: rgb(6 78 59 / 0.45) !important; border-color: #10b981 !important; }
         /* Escritorio: iconos de la cabecera más grandes */
@@ -83,34 +83,34 @@
         @keyframes badgeConf { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) rotate(var(--r)); } }
         @keyframes badgeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { #badge-unlock-overlay * { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
-        body.dark-mode #discover-bar > button { background-color: #1c1917 !important; border-color: #3f3f46 !important; }
+        body.dark-mode #discover-bar > button { background-color: #1c1917 !important; border-color: #484E58 !important; }
         body.dark-mode #discover-bar .text-stone-900 { color: #F5F5F4 !important; }
         #welcome-popup { transform: translate(-50%, 140%); opacity: 0; transition: transform .35s cubic-bezier(.2,1.2,.4,1), opacity .25s ease; }
         #welcome-popup.welcome-in { transform: translate(-50%, 0); opacity: 1; }
         /* iPhone como app: la barra de estado no tapa el contenido */
         :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
-        body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: #000; z-index: 95; pointer-events: none; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: #24272C; z-index: 95; pointer-events: none; }
         #app-shell { padding-top: var(--sat); }
         #view-song header.sticky { top: var(--sat); }
         /* Barra de navegación inferior en el móvil */
-        #bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(9,9,11,0.96); backdrop-filter: blur(8px); border-top: 1px solid #27272a; padding: 4px 4px calc(6px + max(var(--sab), 0px)); }
-        #bottom-nav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 56px; color: #a1a1aa; }
-        #bottom-nav .bn-tile { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; background: #18181b; border: 1px solid #3f3f46; transition: transform .15s, box-shadow .2s, border-color .2s, background-color .2s; }
-        #bottom-nav .bn-tile-main { background: rgb(var(--ac-400)); border-color: rgb(var(--ac-300)); color: #09090b; }
+        #bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: none; background: rgba(9,9,11,0.96); backdrop-filter: blur(8px); border-top: 1px solid #3A3F47; padding: 4px 4px calc(6px + max(var(--sab), 0px)); }
+        #bottom-nav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 56px; color: #B4BAC4; }
+        #bottom-nav .bn-tile { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; background: #2E3238; border: 1px solid #484E58; transition: transform .15s, box-shadow .2s, border-color .2s, background-color .2s; }
+        #bottom-nav .bn-tile-main { background: rgb(var(--ac-400)); border-color: rgb(var(--ac-300)); color: #2A2D33; }
         #bottom-nav .bn-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 700; }
         #bottom-nav button:active .bn-tile { transform: scale(.92); }
         @media (max-width: 359px) { #bottom-nav .bn-lbl { font-size: 8.5px; letter-spacing: -0.02em; } #bottom-nav .bn-tile { width: 34px; height: 34px; } }
-        #bottom-nav button.bn-on .bn-tile { border-color: rgb(var(--ac-400)); box-shadow: 0 0 12px rgb(var(--ac-400) / 0.45); background: #27272a; }
+        #bottom-nav button.bn-on .bn-tile { border-color: rgb(var(--ac-400)); box-shadow: 0 0 12px rgb(var(--ac-400) / 0.45); background: #3A3F47; }
         #bottom-nav button.bn-on .bn-tile-main { background: rgb(var(--ac-300)); }
         #bottom-nav button.bn-on .bn-lbl { color: rgb(var(--ac-300)); }
-        #bottom-nav button.bn-fav-on .bn-tile { background: rgb(var(--ac-500)); border-color: rgb(var(--ac-300)); color: #09090b; }
+        #bottom-nav button.bn-fav-on .bn-tile { background: rgb(var(--ac-500)); border-color: rgb(var(--ac-300)); color: #2A2D33; }
         #bn-sheet { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; opacity: 0; transition: opacity .2s; }
         #bn-sheet.bn-open { opacity: 1; }
         #bn-sheet .bn-panel { width: 100%; background: #FFFDF9; border-radius: 20px 20px 0 0; padding: 12px 10px calc(74px + env(safe-area-inset-bottom)); transform: translateY(30px); transition: transform .22s cubic-bezier(.2,1,.4,1); }
         #bn-sheet.bn-open .bn-panel { transform: none; }
-        body.dark-mode #bn-sheet .bn-panel { background: #18181b; }
+        body.dark-mode #bn-sheet .bn-panel { background: #2E3238; }
         body.dark-mode #bn-sheet .text-stone-900 { color: #F5F5F4 !important; }
-        body.dark-mode #bn-sheet .bg-\[\#F7F4EE\] { background-color: #27272a !important; border-color: #3f3f46 !important; }
+        body.dark-mode #bn-sheet .bg-\[\#F7F4EE\] { background-color: #3A3F47 !important; border-color: #484E58 !important; }
         @media (max-width: 1023px) {
             #bottom-nav { display: flex; }
             #bn-sheet:not(.hidden) { display: flex; }
@@ -295,8 +295,8 @@
         }
         #trasteo-intro-overlay.pro-intro {
             background:
-                radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.24) 0%, rgb(var(--ac-400)/0.08) 38%, rgba(0, 0, 0, 0.96) 76%),
-                #000000;
+                radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.24) 0%, rgb(var(--ac-400)/0.08) 38%, rgba(36, 39, 44, 0.96) 76%),
+                #24272C;
         }
         #trasteo-intro-overlay.pro-intro #trasteo-intro-pulse-ring {
             border-color: rgba(52, 211, 153, 0.78);
@@ -341,8 +341,8 @@
             justify-content: center;
             padding: 1.5rem;
             background:
-                radial-gradient(circle at 50% 48%, rgb(var(--ac-400)/0.18) 0%, rgb(var(--ac-500)/0.06) 40%, rgba(0, 0, 0, 0.96) 78%),
-                #000000;
+                radial-gradient(circle at 50% 48%, rgb(var(--ac-400)/0.18) 0%, rgb(var(--ac-500)/0.06) 40%, rgba(36, 39, 44, 0.96) 78%),
+                #24272C;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -418,8 +418,8 @@
             align-items: center;
             justify-content: center;
             background:
-                radial-gradient(circle at 50% 48%, rgb(var(--ac-400)/0.16) 0%, rgb(var(--ac-500)/0.05) 38%, rgba(0, 0, 0, 0.96) 76%),
-                #000000;
+                radial-gradient(circle at 50% 48%, rgb(var(--ac-400)/0.16) 0%, rgb(var(--ac-500)/0.05) 38%, rgba(36, 39, 44, 0.96) 76%),
+                #24272C;
             transition: opacity 0.12s ease-out;
             overflow: hidden;
         }
@@ -477,7 +477,7 @@
             width: 3rem;
             height: 3rem;
             border-radius: 0.85rem;
-            background: #09090B;
+            background: #2A2D33;
             border: 1px solid rgb(var(--ac-400)/0.75);
             box-shadow: 0 0 22px rgb(var(--ac-400)/0.75), 0 0 38px rgb(var(--ac-500)/0.45);
             display: flex;
@@ -617,10 +617,10 @@
             background:
                 radial-gradient(circle at 50% 18%, rgb(var(--ac-400)/0.14), transparent 58%),
                 radial-gradient(circle at 20% 82%, rgba(16, 185, 129, 0.12), transparent 55%),
-                linear-gradient(180deg, #060608 0%, #0C0D12 52%, #050507 100%);
+                linear-gradient(180deg, #24272C 0%, #2A2D33 52%, #22252A 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.08),
-                inset 0 -18px 32px rgba(0, 0, 0, 0.75),
+                inset 0 -18px 32px rgba(0, 0, 0, 0.3),
                 0 14px 34px rgba(0, 0, 0, 0.55);
         }
         .gh-lane-col {
@@ -726,13 +726,13 @@
         .tuner-neon-card {
             background:
                 radial-gradient(circle at 50% 18%, rgb(var(--ac-400)/0.16), transparent 62%),
-                linear-gradient(180deg, #09090B 0%, #050507 100%);
+                linear-gradient(180deg, #2A2D33 0%, #22252A 100%);
             box-shadow: 0 0 28px rgb(var(--ac-500)/0.14), inset 0 1px 0 rgb(var(--ac-200)/0.16);
         }
         .tuner-neon-card.in-tune {
             background:
                 radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.22), transparent 64%),
-                linear-gradient(180deg, #07120E 0%, #050507 100%);
+                linear-gradient(180deg, #26352F 0%, #22252A 100%);
             border-color: rgba(52, 211, 153, 0.65) !important;
             box-shadow: 0 0 34px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(110, 231, 183, 0.28);
         }
@@ -829,7 +829,7 @@
         .rhy-step-live div { color: #FFFFFF !important; }
         .chord-token-live {
             background-color: rgb(var(--ac-400));
-            color: #09090B !important;
+            color: #2A2D33 !important;
             box-shadow: 0 0 0 2px rgb(var(--ac-300) / 0.7), 0 0 14px rgb(var(--ac-400) / 0.7);
             transition: background-color 0.15s ease;
         }
@@ -856,7 +856,7 @@
         body.custom-font-active #app-shell .font-mono {
             font-family: 'JetBrains Mono', monospace !important;
         }
-        body.dark-mode { background-color: #000000 !important; color: #FFFFFF !important; }
+        body.dark-mode { background-color: #24272C !important; color: #FFFFFF !important; }
         body.dark-mode #app-shell,
         body.dark-mode #view-list,
         body.dark-mode #view-song,
@@ -869,9 +869,9 @@
         body.dark-mode #song-count-header,
         body.dark-mode #tuner-strings-box,
         body.dark-mode #scale-diagram-container {
-            background-color: #000000 !important;
+            background-color: #24272C !important;
             color: #FFFFFF !important;
-            border-color: #27272A !important;
+            border-color: #3A3F47 !important;
         }
         body.dark-mode #song-versions-bar,
         body.dark-mode #live-performance-bar,
@@ -880,46 +880,46 @@
         body.dark-mode #fifths-triangle-container,
         body.dark-mode #prog-builder-box,
         body.dark-mode #explorer-chords-grid > div {
-            background-color: #09090B !important;
-            border-color: #27272A !important;
+            background-color: #2A2D33 !important;
+            border-color: #3A3F47 !important;
             color: #FFFFFF !important;
         }
         body.dark-mode #song-list > div {
-            background-color: #000000 !important;
-            border-color: #1F1F23 !important;
+            background-color: #24272C !important;
+            border-color: #3A3F47 !important;
             color: #FFFFFF !important;
         }
-        body.dark-mode #song-list > div:hover { background-color: #121215 !important; }
+        body.dark-mode #song-list > div:hover { background-color: #2E3238 !important; }
         body.dark-mode .text-stone-900,
         body.dark-mode .text-stone-800,
         body.dark-mode .text-stone-700,
         body.dark-mode .text-stone-600 { color: #FFFFFF !important; }
         body.dark-mode .text-stone-500,
-        body.dark-mode .text-stone-400 { color: #A1A1AA !important; }
+        body.dark-mode .text-stone-400 { color: #B4BAC4 !important; }
         body.dark-mode .lyric-line { color: #FFFFFF !important; }
         body.dark-mode .chord-line { color: rgb(var(--ac-400)) !important; }
         body.dark-mode input,
         body.dark-mode select,
         body.dark-mode textarea {
-            background-color: #121215 !important;
+            background-color: #2E3238 !important;
             color: #FFFFFF !important;
-            border-color: #3F3F46 !important;
+            border-color: #484E58 !important;
         }
         body.dark-mode .bg-white,
         body.dark-mode .bg-\[\#FFFDF9\],
         body.dark-mode .bg-\[\#F7F4EE\],
         body.dark-mode .bg-\[\#FAF7F2\] {
-            background-color: #09090B !important;
+            background-color: #2A2D33 !important;
             color: #FFFFFF !important;
-            border-color: #27272A !important;
+            border-color: #3A3F47 !important;
         }
         body.dark-mode .bg-stone-100 {
-            background-color: #27272A !important;
+            background-color: #3A3F47 !important;
             color: #F4F4F5 !important;
-            border: 1px solid #3F3F46 !important;
+            border: 1px solid #484E58 !important;
         }
         body.dark-mode .bg-stone-100:hover {
-            background-color: #3F3F46 !important;
+            background-color: #484E58 !important;
             color: #FFFFFF !important;
         }
         @media print {
@@ -935,7 +935,7 @@
 /* Banda: acorde que suena y su línea (index.html, .chord-token-live / .song-line-live). */
 .chord-token-live {
   background-color: rgb(var(--ac-400));
-  color: #09090B !important;
+  color: #2A2D33 !important;
   box-shadow: 0 0 0 2px rgb(var(--ac-300) / 0.7), 0 0 14px rgb(var(--ac-400) / 0.7);
   transition: background-color 0.15s ease;
 }
@@ -1054,8 +1054,8 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
 
         /* Modo oscuro: fondos claros que faltaban (barras de pestañas, cajas tintadas) y su texto de color, para que
            nunca quede letra blanca sobre fondo claro ni letra oscura sobre fondo oscuro. */
-        body.dark-mode .bg-\[\#F2EEE4\], body.dark-mode .bg-\[\#EFE9DC\], body.dark-mode .bg-stone-50 { background-color: #18181B !important; color: #FFFFFF !important; border-color: #27272A !important; }
-        body.dark-mode .bg-\[\#E6DEC8\], body.dark-mode .bg-stone-200 { background-color: #27272A !important; color: #F4F4F5 !important; border-color: #3F3F46 !important; }
+        body.dark-mode .bg-\[\#F2EEE4\], body.dark-mode .bg-\[\#EFE9DC\], body.dark-mode .bg-stone-50 { background-color: #2E3238 !important; color: #FFFFFF !important; border-color: #3A3F47 !important; }
+        body.dark-mode .bg-\[\#E6DEC8\], body.dark-mode .bg-stone-200 { background-color: #3A3F47 !important; color: #F4F4F5 !important; border-color: #484E58 !important; }
         body.dark-mode .bg-amber-50, body.dark-mode .bg-amber-100 { background-color: rgb(120 53 15 / 0.35) !important; border-color: rgb(217 119 6 / 0.5) !important; }
         body.dark-mode .bg-emerald-50 { background-color: rgb(6 78 59 / 0.4) !important; border-color: rgb(16 185 129 / 0.5) !important; }
         body.dark-mode .bg-sky-50 { background-color: rgb(12 74 110 / 0.4) !important; border-color: rgb(14 165 233 / 0.5) !important; }

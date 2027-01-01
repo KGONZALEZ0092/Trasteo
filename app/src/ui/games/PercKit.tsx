@@ -5,7 +5,7 @@ import { AudioScheduler, audio, readLatency, tapTime, writeLatency } from '../..
 
 export function PercHeader({ title, sub, onBack, tx, right }: { title: string; sub: string; onBack(): void; tx: (s: string) => string; right?: React.ReactNode }) {
   return (
-    <header className="bg-black text-white border-b border-zinc-800 px-2.5 lg:px-6 py-1.5 flex items-center justify-between gap-2">
+    <header className="bg-zinc-900 text-white border-b border-zinc-800 px-2.5 lg:px-6 py-1.5 flex items-center justify-between gap-2">
       <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 shrink-0">
         <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
       </button>
@@ -41,7 +41,7 @@ export function Pad({ label, keys, color, onHit, flash, id }: { label: string; k
   return (
     <button type="button" id={id} onPointerDown={(e) => { e.preventDefault(); onHit(e); }}
       className="flex-1 min-h-[64px] rounded-2xl border-2 font-extrabold text-white select-none touch-none active:scale-[0.98] transition flex flex-col items-center justify-center gap-1"
-      style={{ borderColor: color, background: flash ? `radial-gradient(circle at 50% 40%, ${flash}99, ${flash}33 70%)` : `radial-gradient(circle at 50% 35%, ${color}22, #18181b 70%)`,
+      style={{ borderColor: color, background: flash ? `radial-gradient(circle at 50% 40%, ${flash}99, ${flash}33 70%)` : `radial-gradient(circle at 50% 35%, ${color}22, #2E3238 70%)`,
         boxShadow: flash ? `0 0 28px ${flash}, inset 0 0 24px ${flash}66` : `0 0 14px ${color}55, inset 0 1px 0 rgba(255,255,255,0.08)` }}>
       <span className="text-sm" style={{ textShadow: `0 0 10px ${color}` }}>{label}</span>
       <span className="text-[10px] font-mono text-zinc-400">{keys}</span>

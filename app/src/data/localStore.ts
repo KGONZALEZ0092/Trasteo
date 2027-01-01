@@ -258,7 +258,9 @@ export interface SongStats {
 }
 
 export type Instrument = 'guitar' | 'ukulele' | 'bass' | 'piano';
-export type FontFamilyKey = 'sans' | 'mono' | 'serif' | 'system';
+/** 'sans' es la letra de la app (Outfit); 'inter', la que usaba antes. */
+export const FONT_KEYS = ['sans', 'sora', 'urbanist', 'manrope', 'jakarta', 'figtree', 'grotesk', 'lexend', 'nunito', 'dmsans', 'inter', 'mono', 'serif', 'system'] as const;
+export type FontFamilyKey = (typeof FONT_KEYS)[number];
 export type AccentTheme = 'amber' | 'coral' | 'ocean' | 'violet' | 'lime';
 export const UI_LANGUAGES = ['es', 'en', 'pt', 'fr', 'de', 'it', 'zh', 'ja', 'ko', 'ar'] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
@@ -284,7 +286,6 @@ export const DEFAULT_PREFS: Prefs = {
   scrollSpeedMultiplier: 1, uiLanguage: 'es', darkMode: false, accentTheme: 'amber', handsFreeEnabled: true, followSystemDark: false,
 };
 
-const FONT_KEYS: readonly string[] = ['sans', 'mono', 'serif', 'system'];
 const ACCENTS: readonly string[] = ['amber', 'coral', 'ocean', 'violet', 'lime'];
 
 /**
@@ -298,7 +299,7 @@ export function parsePrefs(p: Record<string, unknown>): Prefs {
   if (typeof p.leftHanded === 'boolean') out.leftHanded = p.leftHanded;
   if (p.fontSizePx) out.fontSizePx = Number(p.fontSizePx) || DEFAULT_PREFS.fontSizePx;
   if (p.uiScale) out.uiScale = Number(p.uiScale) || DEFAULT_PREFS.uiScale;
-  if (typeof p.fontFamilyKey === 'string' && FONT_KEYS.includes(p.fontFamilyKey)) out.fontFamilyKey = p.fontFamilyKey as FontFamilyKey;
+  if (typeof p.fontFamilyKey === 'string' && (FONT_KEYS as readonly string[]).includes(p.fontFamilyKey)) out.fontFamilyKey = p.fontFamilyKey as FontFamilyKey;
   if (p.scrollSpeedMultiplier) out.scrollSpeedMultiplier = Number(p.scrollSpeedMultiplier) || DEFAULT_PREFS.scrollSpeedMultiplier;
   if (typeof p.uiLanguage === 'string' && (UI_LANGUAGES as readonly string[]).includes(p.uiLanguage)) out.uiLanguage = p.uiLanguage as UiLanguage;
   if (typeof p.darkMode === 'boolean') out.darkMode = p.darkMode;

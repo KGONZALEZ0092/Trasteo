@@ -329,7 +329,7 @@ export function LessonsModal({ tab, nested, onTab, onClose }: {
                 <div className="space-y-2 text-[13px] leading-relaxed text-stone-700">{l.body.map((p, k) => <p key={k} dangerouslySetInnerHTML={{ __html: p }} />)}</div>
                 {l.board && roles && (
                   <>
-                    <div className="mt-3 rounded-xl overflow-hidden border border-[#E6DEC8] bg-[#1C1410] p-1.5" onClick={onBoardClick}
+                    <div className="mt-3 rounded-xl overflow-hidden border border-[#E6DEC8] bg-[#2A2D33] p-1.5" onClick={onBoardClick}
                       dangerouslySetInnerHTML={{ __html: lessonFretboardSvg(l.board, { leftHanded: prefs.leftHanded, notation: prefs.notation, accent: (s) => accentHex(s) }) }} />
                     <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-stone-500 mt-1">
                       <span><span className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1" style={{ background: accentHex(600) }}></span>{tx('Raíz')}</span>

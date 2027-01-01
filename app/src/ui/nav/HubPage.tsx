@@ -25,7 +25,7 @@ function HeroArt() {
         <g key={x}>
           <path d={`M${x} ${16 + s * 20}h34`} stroke={STRINGS[s]} strokeWidth="7" opacity=".5" strokeLinecap="round" />
           <circle cx={x} cy={16 + s * 20} r="12" fill={STRINGS[s]} />
-          <text x={x} y={20.5 + s * 20} textAnchor="middle" fontSize="13" fontWeight="800" fill="#14121B">{t}</text>
+          <text x={x} y={20.5 + s * 20} textAnchor="middle" fontSize="13" fontWeight="800" fill="#24272C">{t}</text>
         </g>
       ))}
     </svg>
