@@ -474,3 +474,19 @@ body.lt-resizing { cursor: col-resize; user-select: none; }
 @keyframes ghHoldSpark { 0% { transform: rotate(var(--a)) translateY(-6px) scaleY(.6); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-44px) scaleY(.2); opacity: 0; } }
 @keyframes ghHoldGlow { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.15); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .gh-held, .gh-hold-fx b, .gh-hold-fx i { animation: none !important; } .gh-hold-fx i { display: none; } }
+
+/* ---------- Juegos con el color del tema: botones neón, título, patrón semitransparente y barras ---------- */
+:is(#view-game, #view-dosmanos, #view-eco, #view-fretnotes, #riff-game) button:is(.bg-emerald-500, .bg-emerald-400, .bg-emerald-600, [class*="from-emerald-500"]):not(#gh-lane-buttons *) {
+  background: #1B1D21 !important; background-image: none !important; color: rgb(var(--ac-300)) !important; border: 1.5px solid rgb(var(--ac-400)) !important;
+  box-shadow: 0 0 0 1px rgb(var(--ac-400) / .15), 0 0 16px -2px rgb(var(--ac-400) / .6), inset 0 0 12px rgb(var(--ac-400) / .14) !important;
+  text-shadow: 0 0 8px rgb(var(--ac-400) / .65);
+}
+:is(#view-game, #view-dosmanos, #view-eco, #view-fretnotes, #riff-game) button:is(.bg-emerald-500, .bg-emerald-400, .bg-emerald-600, [class*="from-emerald-500"]):not(#gh-lane-buttons *) i { color: inherit !important; }
+:is(#view-game, #view-dosmanos, #view-eco, #view-fretnotes, #riff-game) h2 { color: rgb(var(--ac-300)) !important; text-shadow: 0 0 10px rgb(var(--ac-400) / .55); }
+#gh-pattern-float { background: rgb(10 11 14 / .4) !important; color: #EEF0F3 !important; backdrop-filter: blur(3px); border-color: rgb(var(--ac-400) / .85) !important; box-shadow: 0 0 18px rgb(var(--ac-400) / .25) !important; }
+#gh-pattern-float button { background: rgb(255 255 255 / .1) !important; color: #EEF0F3 !important; }
+#gh-pattern-float > div:last-child > * > * { background-color: rgb(0 0 0 / .25) !important; border-color: rgb(255 255 255 / .14) !important; color: #EEF0F3 !important; }
+#gh-pattern-float > div:last-child > * > * * { color: inherit; }
+#gh-pattern-float > div:last-child > * > [class*="amber"], #gh-pattern-float > div:last-child > * > [class*="border-amber"] { border-color: rgb(var(--ac-400)) !important; background-color: rgb(var(--ac-400) / .18) !important; }
+#gh-energy { box-shadow: 0 0 8px rgb(var(--ac-400) / .6); }
+#gh-progress > div[class*="from-emerald"] { background: linear-gradient(90deg, rgb(var(--ac-500)), rgb(var(--ac-300))) !important; box-shadow: 0 0 8px rgb(var(--ac-400) / .6); }

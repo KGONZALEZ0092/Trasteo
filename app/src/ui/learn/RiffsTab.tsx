@@ -216,7 +216,6 @@ export function RiffsTab() {
         </div>
       </div>
       {game && <RiffGame riff={riff} onClose={() => setGame(false)} />}
-      <p className="text-[10px] text-stone-400 leading-snug">{tx('Solo incluimos obras de dominio público (autores fallecidos hace más de 80 años o melodías tradicionales). Los riffs de canciones con derechos no se pueden publicar sin licencia.')}</p>
     </div>
   );
 }

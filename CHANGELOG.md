@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Juegos con el color del tema, reinicio en «Seguir letra» y Riffs sin nota de derechos
+
+- Juegos (Héroe, Dos manos, Eco, Notas del mástil, Riffs jugables): los botones verdes pasan a neón con el color del tema, el nombre del juego en la cabecera también, y la barra de energía (en verde) y la de progreso usan el color del tema. Las fichas de los cinco carriles mantienen sus colores.
+- El patrón rítmico flotante del Héroe es ahora un cristal oscuro semitransparente que deja ver la pista.
+- «Seguir letra» tiene un botón para volver a empezar desde el principio.
+- Riffs: se quita el texto final sobre derechos.
+
 ## Héroe del Mástil: 3D en iPhone y acordes del ritmo guardado
 
 - La perspectiva 3D va ahora dentro del propio transform de la pista (Héroe, Dos manos y Eco), porque Safari en iPhone no aplicaba la del contenedor y la pista se veía plana.

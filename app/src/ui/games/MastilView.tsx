@@ -112,7 +112,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (hud.combo.current) hud.combo.current.textContent = `${game.combo}x`;
     if (hud.acc.current) hud.acc.current.textContent = game.accuracyText(t('ready'));
     const en = hud.energy.current;
-    if (en) { en.style.width = `${Math.round(game.energy)}%`; en.style.background = game.energy < 25 ? '#f43f5e' : game.energy < 50 ? '#f59e0b' : '#10b981'; }
+    if (en) { en.style.width = `${Math.round(game.energy)}%`; en.style.background = game.energy < 25 ? '#f43f5e' : game.energy < 50 ? '#f59e0b' : 'rgb(var(--ac-400))'; }
     if (hud.mult.current) { const m = game.multiplier(); hud.mult.current.textContent = `×${m}`; hud.mult.current.style.color = m >= 4 ? '#f472b6' : m >= 3 ? '#fbbf24' : m >= 2 ? '#34d399' : '#71717a'; }
     const bd = hud.band.current;
     if (bd) Array.from(bd.children).forEach((el, i) => { (el as HTMLElement).style.opacity = game.bandLevel >= i + 1 ? '1' : '0.25'; });
