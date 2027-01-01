@@ -1,4 +1,4 @@
-// Accesos de la barra inferior (BN_SHEETS de la app actual), la cabecera y el menú «Más».
+// Accesos de las páginas Útiles, Juegos y Tú, y del menú lateral de escritorio.
 import type { LegacyView } from './legacy';
 
 /** 'settings' es nativo de la v3; el resto abre la app actual. */

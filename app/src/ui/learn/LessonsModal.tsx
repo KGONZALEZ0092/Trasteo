@@ -1,6 +1,5 @@
-// Ventana «Aprende» (lessons-modal de la app actual): Camino, Teoría, Ritmos, Cambios y Oído en la v3.
-// «Arpegios» abre el diccionario en esa pestaña, como la app actual. Los pasos del camino que son juegos
-// (Salto y Mástil) y los botones de práctica de Ritmos aún abren esos juegos en la app actual (bloque 9).
+// Página «Aprende»: el Camino con «Seguir» arriba, y las áreas Teoría, Ritmos, Riffs, Cambios y Oído.
+// «Arpegios» abre el diccionario en esa pestaña. Los pasos del camino que son juegos abren su juego.
 import { micSource } from '../../audio/micInput';
 import { Fragment, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ensureAudio } from '../../audio/synth';
@@ -11,7 +10,7 @@ import { getSupabase } from '../../data/supabase';
 import {
   EAR_LEVELS, LEARN_PATH, LEVEL_OPTIONS, PATH_NODES, SUCCESS_NOTES, boardRoles, checkAchievements, earAnswer, earBest, earLabel, earNew, earNotes,
   lessonChordNotes, lessonFretboardSvg, lessonIntervalNotes, lessonPosNotes, lessonScaleNotes, lessonsFor, lessonsProgress, loadLessonTexts, markLessonDone,
-  newEarState, noteNameFromPc, pathIsDone, pathNodeUnlocked, setPathLevel, takePathStart, type EarMode, type EarState, type Pluck,
+  newEarState, noteNameFromPc, pathIsDone, pathNextNodes, pathNodeUnlocked, setPathLevel, takePathStart, type EarMode, type EarState, type Pluck,
 } from '../../features/learn/learn';
 import { lessonMicStep } from '../../features/learn/micDetect';
 import { syncWeeklyTasks, weeklyEvent } from '../../features/progress/weekly';
@@ -23,6 +22,8 @@ import { routinePathTouched } from '../../features/learn/rhythms';
 import { usePrefs } from '../../state/prefs';
 import { showBadgeUnlock } from '../badgeUnlock';
 import { openView } from '../nav/legacy';
+import { PageHead } from '../nav/MainNav';
+import { PageLayer } from '../PageLayer';
 import { ChangesTab } from './ChangesTab';
 import { RhythmsTab } from './RhythmsTab';
 import { RiffsTab } from './RiffsTab';
@@ -30,9 +31,9 @@ import { MicLevelMeter } from '../common/MicLevelMeter';
 import { FifthsWheel } from '../tools/FifthsWheel';
 
 export type LearnTab = 'path' | 'theory' | 'rhythms' | 'riffs' | 'changes' | 'ear' | 'arpeggios';
-const TABS: [LearnTab, string, string, string][] = [
-  ['path', 'fa-route', 'Camino', ''], ['theory', 'fa-book-open', 'Teoría', ''], ['rhythms', 'fa-drum', 'Ritmos', ''], ['riffs', 'fa-music', 'Riffs', ''],
-  ['changes', 'fa-stopwatch', 'Cambios', ''], ['ear', 'fa-ear-listen', 'Oído', ''], ['arpeggios', 'fa-hand', 'Arpegios', ''],
+const AREAS: [LearnTab, string, string, string][] = [
+  ['theory', 'fa-book-open', 'Teoría', ''], ['rhythms', 'fa-drum', 'Ritmos', 'Rasgueos'], ['riffs', 'fa-music', 'Riffs', 'Punteo'],
+  ['changes', 'fa-stopwatch', 'Cambios', 'Un minuto'], ['ear', 'fa-ear-listen', 'Oído', 'Intervalos'], ['arpeggios', 'fa-hand', 'Arpegios', 'Mano derecha'],
 ];
 const LISTEN_BTN = 'px-2.5 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold';
 const OPT_BASE = 'lesson-opt w-full text-left px-2.5 py-1.5 rounded-lg bg-white border border-[#E6DEC8] text-xs font-semibold';
@@ -48,8 +49,8 @@ const play = (list: Pluck[]) => { ensureAudio(); void playGuitarNotes(list.map((
 type MicState = { stream: MediaStream; src: AudioNode; raf: number; hits: number; last: number };
 type MicStatus = { kind: 'none' } | { kind: 'text'; text: string } | { kind: 'success' };
 
-export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
-  tab: LearnTab | null; onTab(t: LearnTab): void; onClose(): void; onOpenArpeggios(): void;
+export function LessonsModal({ tab, nested, onTab, onClose, onOpenArpeggios }: {
+  tab: LearnTab | null; /** Abierta encima de una canción o de otra página: enseña la flecha para volver. */ nested: boolean; onTab(t: LearnTab): void; onClose(): void; onOpenArpeggios(): void;
 }) {
   const { store, prefs, tr, toast } = usePrefs();
   const { tx } = tr;
@@ -97,19 +98,11 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
     scroll.current?.scrollTo(0, 0);
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Escape cierra Aprende (como closeLessons en la app actual).
-  const closeRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    if (!tab || tab === 'arpeggios') return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) closeRef.current(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [tab]);
-
   const goTab = (t: LearnTab) => {
     // Pulsar otra vez Ritmos o Cambios los vuelve a pintar: para la demostración o cancela el minuto, como setLearnTab.
     if (t === tab && (t === 'rhythms' || t === 'changes')) { setRemount((x) => x + 1); return; }
     if (t === tab && t === 'theory') { setLessonIdx(-1); return; }
+    if (t === 'arpeggios') { stopMic(); onOpenArpeggios(); return; }
     onTab(t);
   };
 
@@ -230,24 +223,43 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
   const title = tab === 'path' ? 'Tu camino' : tab === 'ear' ? 'Entrenador de oído' : tab === 'rhythms' ? 'Ritmos' : tab === 'riffs' ? 'Riffs para puntear' : tab === 'changes' ? 'Cambios en un minuto' : l ? `Lección ${lessonIdx + 1} de ${lessons.length}` : 'Aprende teoría';
 
   const close = () => { stopMic(); clearTimeout(earTimer.current); onClose(); };
-  closeRef.current = close;
+  const nextIdx = tab === 'path' && levelAsked ? pathNextNodes(scores, 1)[0] : undefined;
+  const nextNode = nextIdx != null ? PATH_NODES[nextIdx] : undefined;
+  const pathDone = PATH_NODES.filter((n) => pathIsDone(scores, n)).length;
+  const nextUnit = nextNode ? LEARN_PATH[nextNode.unit]! : undefined;
+  const nextStep = nextNode && nextUnit ? nextIdx! - PATH_NODES.findIndex((n) => n.unit === nextNode.unit) + 1 : 0;
+  const isPath = tab === 'path';
 
   return (
-    <div id="lessons-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="lessons-title" className="bg-[#FFFDF9] rounded-2xl w-full max-w-lg lg:max-w-5xl max-h-[90vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
-          <h3 className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-graduation-cap text-sky-600 mr-1.5" aria-hidden="true"></i><span id="lessons-title">{tx(title)}</span></h3>
-          <button type="button" onClick={close} aria-label={tx('Cerrar')} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        <div id="learn-tabs" className="shrink-0 flex gap-0.5 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-0.5 mx-4 mt-2 overflow-x-auto no-scrollbar">
-          {TABS.map(([k, icon, label, extra]) => (
-            <button key={k} type="button" id={`learn-tab-${k}`} onClick={() => goTab(k)}
-              className={'flex-1 py-1 rounded-lg text-[11px] font-bold transition ' + (k === tab ? 'bg-amber-500 text-zinc-950' : 'text-stone-600') + extra}>
-              <i className={`fa-solid ${icon} mr-1`} aria-hidden="true"></i>{tx(label)}
+    <PageLayer open onClose={close} labelledBy="lessons-title" id="lessons-modal" scrollRef={scroll}>
+      {isPath && !nested && <PageHead title="Aprende" />}
+      <header className={`lt-head${isPath && !nested ? ' lt-desk' : ''}`}>
+        {(!isPath || nested) && <button type="button" onClick={close} className="lt-ib" title={tx('Volver')} aria-label={tx('Volver')}><i className="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i></button>}
+        <h2 id="lessons-title">{tx(isPath ? 'Aprende' : title)}</h2>
+      </header>
+      <div className="lt-body">
+        <div className="lt-ltop">
+          {isPath && nextNode && (
+            <button type="button" id="learn-continue" onClick={() => startNode(nextIdx!)} className="lt-card lt-cont">
+              <span className="lt-g">
+                <small>{tx(`Nivel ${nextNode.unit + 1} · ${nextUnit!.title}`)} · {nextStep}/{nextUnit!.nodes.length}</small>
+                <b>{tx(nextNode.label)}</b>
+                <span className="pg" aria-hidden="true"><span style={{ width: `${Math.round((pathDone / PATH_NODES.length) * 100)}%` }}></span></span>
+                <small>{tx(`${pathDone} de ${PATH_NODES.length} pasos superados`)}</small>
+              </span>
+              <span className="lt-bt pr"><i className="fa-solid fa-play" aria-hidden="true"></i>{tx('Seguir')}</span>
             </button>
-          ))}
+          )}
+          {/* En el móvil las áreas solo salen en la página principal de Aprende; dentro de un área se vuelve con la flecha. */}
+          <div id="learn-tabs" className={`lt-ar${isPath ? '' : ' sub'}`}>
+            {AREAS.map(([k, icon, label, sub]) => (
+              <button key={k} type="button" id={`learn-tab-${k}`} onClick={() => goTab(k)} aria-current={k === tab ? 'page' : undefined} className="lt-card">
+                <i className={`fa-solid ${icon}`} aria-hidden="true"></i><b>{tx(label)}</b><small>{k === 'theory' ? `${done}/${lessons.length}` : tx(sub)}</small>
+              </button>
+            ))}
+          </div>
         </div>
-        <div id="lessons-scroll" ref={scroll} className="overflow-y-auto px-4 py-3"><div id="lessons-body">
+        <div id="lessons-body">
           {tab === 'path' && (!levelAsked ? (
             <>
               <div className="text-center py-2">
@@ -263,31 +275,33 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
             </>
           ) : (
             <>
-              <div className="flex items-center justify-between mb-2"><span className="text-xs text-stone-600">{tx(`${PATH_NODES.filter((n) => pathIsDone(scores, n)).length} de ${PATH_NODES.length} pasos superados`)}</span><button type="button" onClick={() => setAskLevel(true)} className="text-[11px] text-stone-500 underline">{tx('Cambiar nivel')}</button></div>
-              {LEARN_PATH.map((u, ui) => {
-                const skipped = ui < (Number(scores.pathStart) || 0);
-                const base = PATH_NODES.findIndex((n) => n.unit === ui);
-                return (
-                  <div key={ui}>
-                    <div className="mt-3 mb-1.5 flex items-center gap-2"><span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs ${skipped ? 'bg-stone-200 text-stone-500' : 'bg-amber-100 text-amber-800'}`}><i className={`fa-solid ${u.icon}`} aria-hidden="true"></i></span><span className="text-xs font-extrabold uppercase text-stone-700">{tx(`Nivel ${ui + 1} · ${u.title}`)}</span>{skipped && <span className="text-[10px] text-stone-400">{tx('(opcional)')}</span>}</div>
-                    <div className="relative pl-6">
-                      {u.nodes.map((n, k) => {
-                        const i = base + k;
-                        const isDone = pathIsDone(scores, n), open = pathNodeUnlocked(scores, i);
-                        return [
-                          <div key={`l${k}`} className="absolute left-2.5 w-0.5 bg-[#E6DEC8]" style={{ top: `${k * 52}px`, height: '52px' }}></div>,
-                          <button key={`b${k}`} type="button" data-path-node={i} onClick={() => startNode(i)} className={`relative w-full flex items-center gap-2 mb-1.5 text-left rounded-xl px-2.5 py-2 border ${isDone ? 'bg-emerald-50 border-emerald-300' : open ? 'bg-white border-amber-300 shadow-sm' : 'bg-stone-50 border-[#E6DEC8] opacity-60'}`}>
-                            <span className={`absolute -left-5 w-4 h-4 rounded-full border-2 ${isDone ? 'bg-emerald-500 border-emerald-500' : open ? 'bg-amber-400 border-amber-500' : 'bg-white border-stone-300'}`}></span>
-                            <i className={`fa-solid ${isDone ? 'fa-check text-emerald-600' : open ? NODE_ICON[n.type] + ' text-amber-700' : 'fa-lock text-stone-400'} w-4 text-center text-xs`} aria-hidden="true"></i>
-                            <span className="min-w-0 flex-1"><span className="block text-[10px] font-bold text-stone-500">{tx(NODE_KIND[n.type])}</span><span className="block text-xs font-extrabold text-stone-900 truncate">{tx(n.label)}</span></span>
-                            {open && !isDone && <span className="text-[10px] font-extrabold text-amber-700">{tx('Empezar')}</span>}
-                          </button>,
-                        ];
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+              <div className="lt-cnt"><h3>{tx('Tu camino')}</h3><span className="lt-sp"></span><button type="button" onClick={() => setAskLevel(true)} className="lt-bt tx">{tx('Cambiar nivel')}</button></div>
+              <div className="lt-path">
+                {LEARN_PATH.map((u, ui) => {
+                  const skipped = ui < (Number(scores.pathStart) || 0);
+                  const base = PATH_NODES.findIndex((n) => n.unit === ui);
+                  return (
+                    <section key={ui}>
+                      <h4><i className={`fa-solid ${u.icon}`} aria-hidden="true"></i>{tx(`Nivel ${ui + 1} · ${u.title}`)}{skipped && <small> {tx('(opcional)')}</small>}</h4>
+                      <ol>
+                        {u.nodes.map((n, k) => {
+                          const i = base + k;
+                          const isDone = pathIsDone(scores, n), open = pathNodeUnlocked(scores, i);
+                          return (
+                            <li key={k}>
+                              <button type="button" data-path-node={i} onClick={() => startNode(i)} className={isDone ? 'dn' : i === nextIdx ? 'nw' : open ? 'op' : 'lo'}>
+                                <span className="nd"><i className={`fa-solid ${isDone ? 'fa-check' : open ? NODE_ICON[n.type] : 'fa-lock'}`} aria-hidden="true"></i></span>
+                                <span className="lt-g"><small>{tx(NODE_KIND[n.type])}</small><b>{tx(n.label)}</b></span>
+                                {open && !isDone && <span className="lt-em">{tx('Empezar')}</span>}
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </section>
+                  );
+                })}
+              </div>
             </>
           ))}
 
@@ -417,8 +431,8 @@ export function LessonsModal({ tab, onTab, onClose, onOpenArpeggios }: {
               )}
             </>
           )}
-        </div></div>
+        </div>
       </div>
-    </div>
+    </PageLayer>
   );
 }

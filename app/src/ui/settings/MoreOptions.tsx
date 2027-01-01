@@ -8,8 +8,8 @@ import { canPromptInstall, isIos, isStandalone, onInstallChange, promptInstall }
 import { useOptionalAuth } from '../../state/auth';
 import { useLibrary } from '../../state/library';
 import { Modal } from '../Modal';
+import { Row } from '../controls';
 
-const BOX = 'bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2.5';
 const GROUP_SONGS_KEY = 'trasteo_v3_group_songs';
 /** Abre la ventana del PRO desde cualquier parte (App la escucha). */
 export const OPEN_PRO_EVENT = 'trasteo-open-pro';
@@ -81,40 +81,22 @@ export function MoreOptions({ store, tr, toast, onOpenContact }: { store: LocalS
   return (
     <>
       {showInstall && (
-        <div id="pwa-install-card" className="flex items-center justify-between gap-2.5 bg-emerald-50 border border-emerald-300 rounded-xl p-2.5">
-          <div className="min-w-0">
-            <div className="text-xs font-extrabold text-emerald-950">{tx('Instalar Trasteo como App')}</div>
-            <div className="text-[11px] text-emerald-800">{canPromptInstall() ? tx('Acceso directo en móvil o escritorio sin navegador') : tx('En Safari: botón Compartir y «Añadir a pantalla de inicio»')}</div>
-          </div>
-          {canPromptInstall() && <button type="button" id="pwa-install-btn" onClick={() => void promptInstall()} className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0 transition">{tx('Instalar')}</button>}
-        </div>
+        <Row id="pwa-install-card" icon="fa-download" label={tx('Instalar Trasteo como App')} sub={canPromptInstall() ? tx('Acceso directo en móvil o escritorio sin navegador') : tx('En Safari: botón Compartir y «Añadir a pantalla de inicio»')}>
+          {canPromptInstall() && <button type="button" id="pwa-install-btn" onClick={() => void promptInstall()} className="lt-bt go">{tx('Instalar')}</button>}
+        </Row>
       )}
-
-      {!FREE_LAUNCH && <button type="button" id="settings-pro-btn" onClick={() => openProModal()} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
-        <span className="min-w-0">
-          <span className="flex items-center gap-1.5"><span className="text-xs font-bold text-stone-900">Trasteo PRO</span>
-            <span className={auth?.isPro ? 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-400/70' : 'px-1.5 py-0.5 rounded text-[9px] font-mono font-extrabold bg-stone-200 text-stone-700'}>{auth?.isPro ? 'PRO' : t('proFreeLabel')}</span></span>
-          <span className="block text-[11px] text-stone-500">{auth?.isPro ? tx('Gestionar o cancelar suscripción') : `${tx('Hazte PRO')} · ${proPrice('monthly', lang, tx)} · ${proPrice('yearly', lang, tx)}`}</span>
-        </span>
-        <i className="fa-solid fa-chevron-right text-stone-400 text-xs shrink-0" aria-hidden="true"></i>
-      </button>}
-
-      <div className={`flex items-center justify-between gap-3 ${BOX}`}>
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-stone-900">{t('backupTitle')}</div>
-          <div className="text-[11px] text-stone-500">{t('backupSub')}</div>
-        </div>
-        <div className="flex gap-1.5 shrink-0">
-          <button type="button" id="backup-export-btn" onClick={exportBackup} className="px-2.5 py-1.5 rounded-lg bg-stone-900 text-white text-[11px] font-bold">{t('exportBtn')}</button>
-          <button type="button" id="backup-import-btn" onClick={() => file.current?.click()} className="px-2.5 py-1.5 rounded-lg bg-white border border-[#DED5C1] text-stone-800 text-[11px] font-bold">{t('importBtn')}</button>
+      {!FREE_LAUNCH && (
+        <Row id="settings-pro-btn" icon="fa-star" label={<>Trasteo PRO · <span className="lt-em">{auth?.isPro ? 'PRO' : t('proFreeLabel')}</span></>} onClick={() => openProModal()}
+          sub={auth?.isPro ? tx('Gestionar o cancelar suscripción') : `${tx('Hazte PRO')} · ${proPrice('monthly', lang, tx)} · ${proPrice('yearly', lang, tx)}`} />
+      )}
+      <Row icon="fa-floppy-disk" label={t('backupTitle')} sub={t('backupSub')}>
+        <span className="flex flex-col sm:flex-row gap-1.5 shrink-0">
+          <button type="button" id="backup-export-btn" onClick={exportBackup} className="lt-bt">{t('exportBtn')}</button>
+          <button type="button" id="backup-import-btn" onClick={() => file.current?.click()} className="lt-bt">{t('importBtn')}</button>
           <input ref={file} id="backup-file-input" type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ''; }} />
-        </div>
-      </div>
-
-      <button type="button" id="settings-contact-btn" onClick={onOpenContact} className={`w-full flex items-center justify-between gap-3 text-left ${BOX}`}>
-        <span className="min-w-0"><span className="block text-xs font-bold text-stone-900">{t('contactTitle')}</span><span className="block text-[11px] text-stone-500">{t('contactSub')}</span></span>
-        <i className="fa-regular fa-envelope text-stone-500 text-xs shrink-0" aria-hidden="true"></i>
-      </button>
+        </span>
+      </Row>
+      <Row id="settings-contact-btn" icon="fa-envelope" label={t('contactTitle')} sub={t('contactSub')} onClick={onOpenContact} />
     </>
   );
 }

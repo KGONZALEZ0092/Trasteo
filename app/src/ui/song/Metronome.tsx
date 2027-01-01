@@ -39,19 +39,17 @@ export function Metronome({ tx, compact = false }: { tx: (s: string) => string; 
       if (bpm >= 40 && bpm <= 220) setCfg((v) => ({ ...v, bpm }));
     }
   };
-  const B = 'rounded-md bg-white border border-[#DED5C1] font-bold';
   return (
-    <div id="metronome" className="flex items-center gap-0.5 shrink-0 text-[10px]" role="group" aria-label={tx('Metrónomo')}>
-      <button type="button" id="metro-btn" onClick={() => (on ? stop() : start())} aria-pressed={on} title={tx('Metrónomo')}
-        className={`px-1.5 py-0.5 rounded-md border font-semibold flex items-center gap-1 ${on ? 'border-amber-500 bg-amber-50 text-stone-900' : 'bg-white border-[#DED5C1] text-stone-800'}`}>
-        <span className={`rounded-full inline-block shrink-0 transition-transform ${beat === 0 ? 'w-2 h-2 bg-amber-500 scale-125' : beat > 0 ? 'w-2 h-2 bg-emerald-500' : 'w-1.5 h-1.5 bg-stone-400'}`}></span>
-        {!compact && <i className="fa-solid fa-stopwatch text-[9px] text-stone-500" aria-hidden="true"></i>}
-        <span id="metro-bpm-label">{cfg.bpm}</span>
+    <div id="metronome" className={`lt-met${compact ? ' sm' : ''}`} role="group" aria-label={tx('Metrónomo')}>
+      <button type="button" id="metro-btn" onClick={() => (on ? stop() : start())} aria-pressed={on} title={tx('Metrónomo')} aria-label={`${tx('Metrónomo')} ${cfg.bpm}`}>
+        <span className={`dot${beat === 0 ? ' b1' : beat > 0 ? ' b2' : ''}`}></span>
+        {!compact && <i className="fa-solid fa-stopwatch" aria-hidden="true"></i>}
+        <b id="metro-bpm-label">{cfg.bpm}</b>
       </button>
-      <button type="button" id="metro-sig-btn" onClick={() => setCfg((v) => ({ ...v, beats: v.beats === 4 ? 3 : 4 }))} title={tx('Compás')} className={`px-1 py-0.5 ${B} text-stone-700 font-mono text-[9px]`}>{cfg.beats}/4</button>
-      <button type="button" onClick={() => setCfg((v) => ({ ...v, bpm: Math.max(40, v.bpm - 5) }))} aria-label={tx('Más lento')} className={`w-4 h-5 ${B}`}>-</button>
-      <button type="button" onClick={() => setCfg((v) => ({ ...v, bpm: Math.min(220, v.bpm + 5) }))} aria-label={tx('Más rápido')} className={`w-4 h-5 ${B}`}>+</button>
-      <button type="button" id="metro-tap" onClick={tap} title={tx('Toca varias veces al ritmo para fijar el tempo')} className={`px-1 py-0.5 ${B} text-stone-700 font-semibold`}>Tap</button>
+      <button type="button" onClick={() => setCfg((v) => ({ ...v, bpm: Math.max(40, v.bpm - 5) }))} aria-label={tx('Más lento')}>−</button>
+      <button type="button" onClick={() => setCfg((v) => ({ ...v, bpm: Math.min(220, v.bpm + 5) }))} aria-label={tx('Más rápido')}>+</button>
+      <button type="button" id="metro-sig-btn" onClick={() => setCfg((v) => ({ ...v, beats: v.beats === 4 ? 3 : 4 }))} title={tx('Compás')}>{cfg.beats}/4</button>
+      <button type="button" id="metro-tap" onClick={tap} title={tx('Toca varias veces al ritmo para fijar el tempo')}>Tap</button>
     </div>
   );
 }

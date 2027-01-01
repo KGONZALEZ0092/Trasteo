@@ -1,7 +1,5 @@
-// Paneles de la lista: «Tu rutina de hoy» y «Reto semanal». Traslado de renderDailyRoutine() y
-// renderWeeklyChallenge() de index.html, con el mismo marcado, las mismas clases y el mismo estado guardado
-// (trasteo_scores_v1 → routine, routineCollapsed, weekly, weeklyCollapsed), compartido con la app actual.
-// Las tareas de ritmo (antes en el Salto) se practican en Héroe del Mástil; el ranking se abre en la app clásica.
+// «Tu rutina de hoy» y «Reto semanal», con el estado guardado de siempre (trasteo_scores_v1 → routine,
+// routineCollapsed, weekly, weeklyCollapsed). En el móvil salen plegados: la rutina enseña solo lo que toca ahora.
 import { SignInLink } from '../account/SignInLink';
 import { setPercStart } from '../../features/games/percussion';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +12,7 @@ import { useLibrary } from '../../state/library';
 import { useOptionalAuth } from '../../state/auth';
 import { usePrefs } from '../../state/prefs';
 import { openView } from '../nav/legacy';
+import { useDesktop } from '../useDesktop';
 
 type Scores = Record<string, unknown>;
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
@@ -70,7 +69,9 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
   const loggedIn = !!useOptionalAuth()?.user;
   const [scores, refresh] = useScores();
   const { items, doneN } = routineItems(scores, new Date(), tr.tx);
-  const collapsed = !!scores.routineCollapsed;
+  const desktop = useDesktop();
+  const collapsed = scores.routineCollapsed == null ? !desktop : !!scores.routineCollapsed;
+  const next = items.find((x) => !x.done);
 
   // Con las tres hechas, el día cuenta para el reto «Completa la rutina 3 días».
   useEffect(() => {
@@ -111,26 +112,22 @@ export function DailyRoutine({ onOpenSong }: { onOpenSong(id: string | number): 
   const toggle = () => { store.writeScores({ ...store.readScores(), routineCollapsed: !collapsed }); refresh(); };
 
   return (
-    <div id="daily-routine">
-      <div className="mx-3 lg:mx-6 mt-2 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-white p-2.5">
-        <button type="button" onClick={toggle} aria-expanded={!collapsed} className="w-full flex items-center justify-between gap-2 text-left">
-          <span className="text-xs font-extrabold text-stone-900"><i className="fa-solid fa-calendar-check text-amber-600 mr-1.5" aria-hidden="true"></i>{tx('Tu rutina de hoy · 10 min')}</span>
-          <span className="text-[11px] font-bold text-stone-600">{doneN}/3 {doneN === 3 ? '🎉' : ''} <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'} ml-1 text-[10px]`} aria-hidden="true"></i></span>
+    <section id="daily-routine" className="lt-day">
+      <button type="button" onClick={toggle} aria-expanded={!collapsed} className="tl">
+        <span className="lt-g lt-cut"><b>{tx('Tu rutina de hoy')}</b><small>{doneN}/3 · 10 min{doneN === 3 ? ' 🎉' : ''}</small></span>
+        <span className="lt-bars" aria-hidden="true">{items.map((it, i) => <span key={it.k} className={i < doneN ? 'f' : undefined}></span>)}</span>
+        <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'}`} aria-hidden="true"></i>
+      </button>
+      {collapsed ? next && (
+        <button type="button" data-routine={next.k} onClick={() => act(next.k)} className="tk nx">
+          <i className="fa-solid fa-play" aria-hidden="true"></i><span className="lt-g">{tx(next.label)}</span><small>{next.mins} min</small>
         </button>
-        {!collapsed && (
-          <div className="grid gap-1.5 mt-2 lg:grid-cols-3">
-            {items.map((it) => (
-              <button key={it.k} type="button" data-routine={it.k} onClick={() => act(it.k)}
-                className={`min-w-0 flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left ${it.done ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-[#E6DEC8] hover:border-amber-400'}`}>
-                <i className={`fa-solid ${it.done ? 'fa-circle-check text-emerald-600' : it.icon + ' text-amber-700'} w-4 text-center`} aria-hidden="true"></i>
-                <span className="min-w-0 flex-1 text-xs font-bold text-stone-800 truncate">{tx(it.label)}</span>
-                <span className="text-[10px] text-stone-400 shrink-0">{it.mins} min</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      ) : items.map((it) => (
+        <button key={it.k} type="button" data-routine={it.k} onClick={() => act(it.k)} className={`tk${it.done ? ' dn' : ''}`}>
+          <i className={`fa-solid ${it.done ? 'fa-circle-check' : it.icon}`} aria-hidden="true"></i><span className="lt-g">{tx(it.label)}</span><small>{it.mins} min</small>
+        </button>
+      ))}
+    </section>
   );
 }
 
@@ -153,7 +150,8 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
   const left = weeklyDaysLeft();
   const pts = n * 50 + (n === 3 ? 100 : 0);
   const peopleTxt = people ? `${people} ${people === 1 ? 'músico participa' : 'músicos participan'}` : 'Reto de la comunidad';
-  const collapsed = !!scores.weeklyCollapsed;
+  const desktop = useDesktop();
+  const collapsed = scores.weeklyCollapsed == null ? !desktop : !!scores.weeklyCollapsed;
   const toggle = () => { store.writeScores({ ...store.readScores(), weeklyCollapsed: !collapsed }); refresh(); };
 
   const start = (k: string) => {
@@ -166,41 +164,33 @@ export function WeeklyChallenge({ onCreateSong }: { onCreateSong(): void }) {
     else if (k === 'upload') { onCreateSong(); toast(tx('Sube una canción nueva o tu versión de una que ya exista')); }
     else if (k === 'routine3') {
       const cur = store.readScores();
-      if (cur.routineCollapsed) store.writeScores({ ...cur, routineCollapsed: false });
+      if (cur.routineCollapsed !== false) store.writeScores({ ...cur, routineCollapsed: false });
       document.getElementById('daily-routine')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast(tx(`Completa la rutina de hoy (${s.routineDays.length}/3 días esta semana)`));
     }
   };
 
   return (
-    <div id="weekly-challenge">
-      <div className="mx-3 lg:mx-6 mt-2 rounded-2xl p-2.5" style={{ background: 'linear-gradient(90deg, #1c1917, #292524)', border: '1px solid rgb(var(--ac-500) / 0.5)', color: '#fff' }}>
-        <button type="button" onClick={toggle} aria-expanded={!collapsed} className="w-full flex items-center justify-between gap-2 text-left">
-          <span className="min-w-0"><span className="block text-xs font-extrabold truncate"><i className={`fa-solid ${ch.icon} text-amber-400 mr-1.5`} aria-hidden="true"></i>{tx(`Reto semanal: ${ch.title}`)}</span>
-            <span className="block text-[10px] text-stone-300">{tx(peopleTxt)} · {tx(left === 1 ? 'termina hoy' : `quedan ${left} días`)}</span></span>
-          <span className="text-[11px] font-bold text-stone-200 shrink-0">{n}/3 {n === 3 ? '🏆' : ''} <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'} ml-1 text-[10px]`} aria-hidden="true"></i></span>
-        </button>
-        {!collapsed && (<>
-          <div className="grid gap-1.5 mt-2 lg:grid-cols-3">
-            {ch.tasks.map((t) => {
-              const done = !!s.done[t.k];
-              const extra = t.k === 'routine3' && !done ? ` (${s.routineDays.length}/3)` : '';
-              return (
-                <button key={t.k} type="button" data-weekly={t.k} onClick={() => start(t.k)}
-                  className={`min-w-0 flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left ${done ? 'bg-emerald-900/40 border-emerald-500' : 'bg-white/5 border-white/15 hover:border-amber-400'}`}>
-                  <i className={`fa-solid ${done ? 'fa-circle-check text-emerald-400' : 'fa-flag-checkered text-amber-400'} w-4 text-center`} aria-hidden="true"></i>
-                  <span className="min-w-0 flex-1 text-xs font-bold truncate">{tx(t.label) + extra}</span>
-                  <span className="text-[10px] text-stone-400 shrink-0">+50</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex items-center justify-between mt-2 text-[10px] text-stone-300">
-            <span>{tx(n === 3 ? `¡Completado! ${pts} puntos esta semana` : `Completa las 3 y ganas 100 puntos extra · llevas ${pts}`)}{loggedIn ? null : <> · <SignInLink label={tx('inicia sesión')} />{tx(' para entrar en el ranking')}</>}</span>
-            <button type="button" onClick={() => openView('ranking-semana')} className="font-extrabold text-amber-400 underline shrink-0 ml-2">{tx('Ranking de la semana')}</button>
-          </div>
-        </>)}
-      </div>
-    </div>
+    <section id="weekly-challenge" className="lt-day">
+      <button type="button" onClick={toggle} aria-expanded={!collapsed} className="tl">
+        <i className={`tr fa-solid ${ch.icon}`} aria-hidden="true"></i>
+        <span className="lt-g lt-cut"><b>{tx(`Reto semanal: ${ch.title}`)}</b><small>{tx(left === 1 ? 'termina hoy' : `quedan ${left} días`)} · {tx(peopleTxt)}</small></span>
+        <b>{n}/3{n === 3 ? ' 🏆' : ''}</b>
+        <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'}`} aria-hidden="true"></i>
+      </button>
+      {!collapsed && (<>
+        {ch.tasks.map((t) => {
+          const done = !!s.done[t.k];
+          const extra = t.k === 'routine3' && !done ? ` (${s.routineDays.length}/3)` : '';
+          return (
+            <button key={t.k} type="button" data-weekly={t.k} onClick={() => start(t.k)} className={`tk${done ? ' dn' : ''}`} title={tx(t.label)}>
+              <i className={`fa-solid ${done ? 'fa-circle-check' : 'fa-flag-checkered'}`} aria-hidden="true"></i><span className="lt-g">{tx(t.label) + extra}</span><small>+50</small>
+            </button>
+          );
+        })}
+        <p className="lt-small pt-2" style={{ borderTop: '1px solid var(--lt-ln)' }}>{tx(n === 3 ? `¡Completado! ${pts} puntos esta semana` : `Completa las 3 y ganas 100 puntos extra · llevas ${pts}`)}{loggedIn ? null : <> · <SignInLink label={tx('inicia sesión')} />{tx(' para entrar en el ranking')}</>}</p>
+        <button type="button" onClick={() => openView('ranking-semana')} className="lt-bt tx">{tx('Ranking de la semana')}<i className="fa-solid fa-arrow-right rtl:rotate-180" aria-hidden="true"></i></button>
+      </>)}
+    </section>
   );
 }

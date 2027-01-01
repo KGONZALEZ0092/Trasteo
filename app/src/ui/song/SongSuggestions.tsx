@@ -14,16 +14,17 @@ import { focusArpeggio } from '../tools/ChordExplorerModal';
 
 const COLLAPSED_KEY = 'trasteo_v3_suggest_collapsed';
 // Por defecto, plegada en el móvil (para no apartar la letra) y desplegada en escritorio (columna lateral).
-const readCollapsed = (): boolean => {
+export const readSuggestCollapsed = (): boolean => {
   try { const v = localStorage.getItem(COLLAPSED_KEY); if (v === '1' || v === '0') return v === '1'; } catch { /* sin almacenamiento */ }
   return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1023px)').matches;
 };
 
-export function SongSuggestions({ tags, chords }: { tags: readonly string[]; chords: readonly string[] }) {
+export const saveSuggestCollapsed = (v: boolean): void => { try { localStorage.setItem(COLLAPSED_KEY, v ? '1' : '0'); } catch { /* sin almacenamiento */ } };
+
+export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags: readonly string[]; chords: readonly string[]; collapsed: boolean; onCollapse(v: boolean): void }) {
   const { prefs, tr } = usePrefs();
   const { tx } = tr;
   const show = (c: string) => formatChordDisplay(c, prefs.notation);
-  const [collapsed, setCollapsed] = useState(readCollapsed);
   const [playing, setPlaying] = useState<'rhythm' | 'arp' | null>(null);
   const [gtr, setGtr] = useState<GuitarTone>(savedTone);
   const timers = useRef<number[]>([]);
@@ -52,14 +53,10 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
     setPlaying(null);
   };
   useEffect(() => () => { token.current++; stopGuitar(); timers.current.forEach(clearTimeout); timers.current = []; }, []);
-  useEffect(() => { if (!collapsed) prefetchGuitar(); }, [collapsed]);
+  useEffect(() => { if (!collapsed) prefetchGuitar(); else stop(); }, [collapsed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stop(); }, [sug.rhythm.id, sug.arpeggio.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleCollapsed = () => {
-    const v = !collapsed; setCollapsed(v);
-    try { localStorage.setItem(COLLAPSED_KEY, v ? '1' : '0'); } catch { /* sin almacenamiento */ }
-    if (v) stop();
-  };
+  const toggleCollapsed = () => onCollapse(!collapsed);
 
   const playRhythm = () => {
     if (playing === 'rhythm') { stop(); return; }
@@ -121,12 +118,12 @@ export function SongSuggestions({ tags, chords }: { tags: readonly string[]; cho
   const openArpeggio = () => { stop(); focusArpeggio(sug.arpeggio.id, firstChord); openView('diccionario'); };
 
   return (
-    <section id="song-suggest" data-collapsed={collapsed ? "1" : undefined} aria-labelledby="song-suggest-title" className="mx-2 my-1.5 lg:mx-0 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-2">
+    <section id="song-suggest" data-collapsed={collapsed ? "1" : undefined} aria-labelledby="song-suggest-title" className="lt-card lt-how">
       <div className="flex items-center justify-between gap-2">
-        <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} className="flex items-center gap-1.5 min-w-0 text-left">
+        <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} className="lt-g flex items-center gap-1.5 min-h-[44px]">
           <i className="fa-solid fa-lightbulb text-amber-500 text-xs" aria-hidden="true"></i>
-          <span id="song-suggest-title" className="text-[11px] font-extrabold text-stone-900">{tx('Cómo tocarla')}</span>
-          <span className="text-[10px] text-stone-500 truncate">
+          <span id="song-suggest-title" className="font-bold">{tx('Cómo tocarla')}</span>
+          <span className="lt-small truncate">
             {sug.tag ? `· ${tx('por la etiqueta')} #${sug.tag}` : `· ${tx('sugerencia general')}`}
           </span>
         </button>

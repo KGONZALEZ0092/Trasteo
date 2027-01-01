@@ -1,22 +1,22 @@
-// Vista de canción: traslado de #view-song y renderSongView() de index.html (mismo marcado y clases).
-// Incluye lo que ya funciona en la v3: transposición, cejilla, versión fácil, notación, tamaño de letra,
-// «Solo acordes», versiones y favorita. El resto de controles llega en sus bloques (ver informe).
+// Vista de canción. Los controles van en cuatro grupos (Tono, Practicar, Ver y Canción): en el móvil, en una hoja que
+// sale de la barra inferior; en escritorio, en el panel de la derecha. Los mismos botones, pintados una sola vez.
 import { track } from '../../features/analytics/usage';
 import { Metronome } from './Metronome';
 import { openView } from '../nav/legacy';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { playChordAudio } from '../../audio/chordSound';
 import { songCopyText } from '../../features/song/copyText';
 import { shareSong, type SharePayload } from '../../features/song/share';
 import { addTag, cleanTagLabel, removeTag } from '../../features/song/tags';
-import { SongSuggestions } from './SongSuggestions';
+import { SongSuggestions, readSuggestCollapsed, saveSuggestCollapsed } from './SongSuggestions';
+import { Stepper } from '../controls';
+import { useDesktop } from '../useDesktop';
 import { VoiceRangeModal } from './VoiceRangeModal';
 import { BandPanel } from './BandPanel';
 import { MicFollowPanel } from './MicFollowPanel';
 import { FollowPanel } from './FollowPanel';
 import { prefetchBand } from '../../audio/band';
-import { tagTone } from '../tagTone';
 import type { SongDraft } from '../contrib/CreateSongModal';
 import { ShareModal } from '../share/ShareModal';
 import { ReportModal } from './ReportModal';
@@ -40,8 +40,9 @@ const INSTRUMENTS: { value: Instrument; es: string }[] = [
   { value: 'guitar', es: 'Guitarra' }, { value: 'piano', es: 'Piano' }, { value: 'ukulele', es: 'Ukelele' }, { value: 'bass', es: 'Bajo' },
 ];
 
-const HDR_BTN = 'w-7 h-7 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 transition text-[11px]';
-const SMALL = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-stone-800 border border-[#DED5C1] hover:bg-stone-100';
+type Pane = 'tono' | 'practicar' | 'ver' | 'cancion';
+/** Espacio que ocupan en escritorio la cabecera, la barra inferior y los márgenes de la letra. */
+const DESK_CHROME = 200;
 
 export interface GigInfo { name: string; pos: number; total: number; step(delta: number): void; exit(): void; group?: { follow: boolean; toggle(): void } }
 
@@ -88,7 +89,6 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   const [modalChord, setModalChord] = useState<string | null>(null);
   const [share, setShare] = useState<SharePayload | null>(null);
   const [reporting, setReporting] = useState(false);
-  const [metaOpen, setMetaOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [trainerOpen, setTrainerOpen] = useState(false);
   const [tagInput, setTagInput] = useState('');
@@ -159,15 +159,21 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
     return () => document.removeEventListener('keydown', onKey);
   }, [prefs.handsFreeEnabled, toast, tx, update]);
 
-  // En el móvil los controles van plegados bajo «Controles» (preferencia compartida con la app actual).
-  const [collapsed, setCollapsed] = useState(() => {
-    try { const v = window.localStorage.getItem('trasteo_song_controls_collapsed'); return v === null ? true : v === '1'; } catch { return true; }
-  });
-  const toggleCollapsed = () => {
-    const next = !collapsed;
-    setCollapsed(next);
-    try { window.localStorage.setItem('trasteo_song_controls_collapsed', next ? '1' : '0'); } catch { /* sin almacenamiento */ }
-  };
+  const desktop = useDesktop();
+  // Móvil: hoja de controles. Escritorio: pestaña del panel (Tono y Practicar van juntos en «Tocar»).
+  const [sheet, setSheet] = useState(false);
+  const [pane, setPane] = useState<Pane>('tono');
+  const openSheet = (p: Pane) => { setPane(p); setSheet(true); };
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog][aria-modal=true]')) setSheet(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [sheet]);
+  const [howShut, setHowShutRaw] = useState(readSuggestCollapsed);
+  const setHowShut = (v: boolean) => { setHowShutRaw(v); saveSuggestCollapsed(v); };
+  const panelsRef = useRef<HTMLDivElement | null>(null);
+  const lyricsRef = useRef<HTMLDivElement | null>(null);
 
   const shift = transpose - capo;
   // El Mástil («Canción») toca esta canción con la versión y el tono que hay en pantalla.
@@ -241,54 +247,204 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
   };
   const onFav = () => { if (!toggleFavorite(song.id)) toast(tx(`Límite de ${FREE_FAVORITES_LIMIT} favoritos alcanzado en la versión gratis. Activa PRO para ilimitados.`)); };
 
+  // Escritorio: dos columnas solo si así la canción entera cabe en la pantalla. Si no cabe, una columna, para que el
+  // autoscroll, la Banda y «Seguir letra» bajen siempre en línea recta.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = lyricsRef.current; if (!el) return;
+      el.style.columnCount = '';
+      const room = window.innerHeight - DESK_CHROME;
+      if (!desktop || el.clientWidth < 620 || el.offsetHeight <= room) return;
+      el.style.columnCount = '2';
+      if (el.offsetHeight > room || el.scrollWidth > el.clientWidth + 1) el.style.columnCount = '';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    void document.fonts?.ready.then(fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [desktop, layout, fsL, fsC, chordsOnly, prefs.notation, fullscreen]);
+
   const verAuthor = version.submittedBy || song.submittedBy || '';
   const chordToken = (ch: string, shown: string, key: string | number) => (
     <span key={key} className="chord-token" data-ch={ch} role="button" tabIndex={0} onClick={() => setModalChord(ch)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setModalChord(ch); } }}>{shown}</span>
   );
+  // Banda, Seguir letra y Micro: solo uno abierto a la vez. En el móvil se lleva la vista hasta su panel.
+  const showPanel = (which: 'band' | 'follow' | 'mic') => {
+    const on = which === 'band' ? !bandOpen : which === 'follow' ? !followOpen : !micOpen;
+    if (which === 'band') prefetchBand();
+    setBandOpen(which === 'band' && on); setFollowOpen(which === 'follow' && on); setMicOpen(which === 'mic' && on);
+    setSheet(false);
+    if (on && desktop) panelsRef.current?.parentElement?.scrollTo?.({ top: 0 });
+    if (on && !desktop) setTimeout(() => window.scrollTo({ top: Math.max(0, (panelsRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 64), behavior: 'smooth' }), 60);
+  };
   const toggleLeftHanded = () => { const on = !prefs.leftHanded; update({ leftHanded: on }); toast(t(on ? 'leftHandOn' : 'leftHandOff')); };
+
+  const ib = (icon: string, label: string, run: () => void, cls = '', pressed?: boolean) => (
+    <button type="button" onClick={run} title={tx(label)} aria-label={tx(label)} aria-pressed={pressed} className={`lt-ib ${cls}`}><i className={icon} aria-hidden="true"></i></button>
+  );
+  const bt = (icon: string, label: string, run: () => void, o: { id?: string; cls?: string; on?: boolean; open?: boolean; tip?: string } = {}) => (
+    <button type="button" id={o.id} onClick={run} title={o.tip ? tx(o.tip) : undefined} aria-pressed={o.on} aria-expanded={o.open} className={`lt-bt ${o.cls ?? ''}`}><i className={icon} aria-hidden="true"></i><span>{tx(label)}</span></button>
+  );
+  const tutorial = <a href={youtubeSearchUrl(song)} target="_blank" rel="noopener noreferrer" className="lt-bt" title={tx('Tutorial en YouTube')}><i className="fa-brands fa-youtube" aria-hidden="true"></i><span>{tx('Tutorial')}</span></a>;
+  const speedText = `${speed.toFixed(2).replace(/0$/, '')}x`;
+  const toneText = capo ? `${tx('Suena en')} ${show(targetKey(version.key || song.key || 'C', transpose).key)} · ${tx('Cejilla')} ${capo} (${tx('formas de')} ${show(tk.key)})` : `${tx('Tono')} ${show(tk.key)}`;
+  const panels = (
+    <div ref={panelsRef} className="lt-panels">
+      {followOpen && <FollowPanel songId={song.id} contentRef={contentRef} onClose={() => setFollowOpen(false)} />}
+      {micOpen && <MicFollowPanel contentRef={contentRef} capo={capo} onClose={() => setMicOpen(false)} />}
+      {bandOpen && <BandPanel songId={song.id} capo={capo} contentRef={contentRef} onClose={() => setBandOpen(false)} />}
+    </div>
+  );
+  const strip = (
+    <section id="chord-strip" data-collapsed={hideStrip ? '1' : undefined}>
+      <div className="lt-cnt"><span>{tx('Acordes')} <small>· {tx('Toca para oír')}</small></span><span className="lt-sp"></span>
+        <button type="button" onClick={() => setHideStrip((v) => !v)} aria-expanded={!hideStrip} className="lt-bt tx" title={tx('Mostrar u ocultar diagramas')}><i className={`fa-solid ${hideStrip ? 'fa-eye' : 'fa-eye-slash'}`} aria-hidden="true"></i>{hideStrip ? tx('Mostrar') : tx('Ocultar')}</button>
+      </div>
+      {!hideStrip && (
+        <div className="lt-chs no-scrollbar">
+          {layout.uniqueChords.map((ch) => (
+            <button key={ch} type="button" onClick={() => setModalChord(ch)} aria-label={show(ch)} className="lt-card">
+              <b>{show(ch)}</b><ChordDiagram chord={ch} inst={instrument} compact leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+  const suggestions = <SongSuggestions tags={song.tags} chords={layout.chordSequence} collapsed={howShut} onCollapse={setHowShut} />;
+  const trainerPanel = trainerOpen && (
+    <div className="lt-card flex items-center gap-2 py-1.5 pr-1.5 pl-3.5">
+      <b className="lt-g lt-em" aria-live="polite">{trainerIdx >= 0 && trainerChords[trainerIdx % trainerChords.length] ? show(trainerChords[trainerIdx % trainerChords.length]!) : tx('Entrenador listo')}</b>
+      <button type="button" onClick={stepTrainer} className="lt-bt">{tx('Siguiente')}</button>
+      <button type="button" onClick={() => setTrainerAuto((v) => !v)} aria-pressed={trainerAuto} className="lt-bt">{tx('Auto 4s')}</button>
+    </div>
+  );
+  const groupTono = (
+    <section className="lt-grp">
+      <h3>{tx('Tono y cejilla')}</h3>
+      <div className="lt-two">
+        <Stepper label={tx('Tono')} value={show(tk.key)} less="−½" more="+½" lessLabel={tx('Bajar medio tono')} moreLabel={tx('Subir medio tono')} onLess={() => setTranspose((n) => n - 1)} onMore={() => setTranspose((n) => n + 1)} />
+        <Stepper label={tx('Cejilla')} value={capo} lessLabel={tx('Bajar cejilla')} moreLabel={tx('Subir cejilla')} onLess={() => changeCapo(-1)} onMore={() => changeCapo(1)} />
+        {bt('fa-solid fa-seedling', 'Fácil', toggleEasy, { on: easy, tip: 'Versión fácil: acordes sencillos y cejilla sugerida' })}
+        {bt('fa-solid fa-microphone-lines', 'Mi tono', () => setVoiceOpen(true), { tip: 'Busca el tono que mejor le va a tu voz' })}
+      </div>
+      {capo > 0 && <p className="lt-small">{toneText}</p>}
+    </section>
+  );
+  const groupPrac = (
+    <section className="lt-grp">
+      <h3>{tx('Practicar')}</h3>
+      <div className="lt-two">
+        {!desktop && bt('fa-solid fa-drum', 'Banda', () => showPanel('band'), { cls: 'go', tip: 'Tocar con la Banda: batería, bajo, guitarras, teclados y más' })}
+        {bt('fa-solid fa-closed-captioning', 'Seguir letra', () => showPanel('follow'), { id: 'song-follow-btn', on: followOpen, tip: 'La letra avanza sola, acorde a acorde, al tempo que elijas' })}
+        {bt('fa-solid fa-microphone', 'Micro', () => showPanel('mic'), { id: 'song-mic-btn', on: micOpen, tip: 'El micro te escucha y la letra avanza cuando tocas bien cada acorde' })}
+        {bt('fa-solid fa-stopwatch', 'Entrenador', () => { setTrainerOpen((v) => !v); if (trainerOpen) setTrainerAuto(false); }, { open: trainerOpen })}
+        {desktop && bt('fa-solid fa-book-open', 'Diccionario', () => openView('diccionario'), { id: 'song-chords-dict-btn', tip: 'Diccionario de acordes y arpegios' })}
+      </div>
+      {trainerPanel}
+      {!desktop && <Metronome tx={tx} />}
+    </section>
+  );
+  const groupVer = (
+    <section className="lt-grp">
+      <div id="instrument-tabs" className="lt-seg" role="group" aria-label={t('defaultInstrument')}>
+        {INSTRUMENTS.map((i) => <button key={i.value} type="button" onClick={() => setInstrument(i.value)} aria-pressed={instrument === i.value}>{t(i.value) !== i.value ? t(i.value) : tx(i.es)}</button>)}
+      </div>
+      <div className="lt-two">
+        <Stepper label={tx('Letra')} value={prefs.fontSizePx} less="A−" more="A+" lessLabel={tx('Reducir letra')} moreLabel={tx('Aumentar letra')} onLess={() => changeFontSize(-1)} onMore={() => changeFontSize(1)} />
+        <div className="lt-stp"><span className="lb">{t('notationLabel')}</span>
+          <div className="lt-seg" role="group" aria-label={tx('Cambiar notación')}>
+            <button type="button" aria-pressed={prefs.notation === 'english'} onClick={() => update({ notation: 'english' })}>C D E</button>
+            <button type="button" aria-pressed={prefs.notation !== 'english'} onClick={() => update({ notation: 'latin' })}>Do Re</button>
+          </div>
+        </div>
+        {bt('fa-solid fa-align-left', 'Solo acordes', () => setChordsOnly((v) => !v), { on: chordsOnly })}
+        <button type="button" onClick={toggleLeftHanded} aria-pressed={prefs.leftHanded} className="lt-bt"><i className="fa-solid fa-hand" aria-hidden="true"></i><span>{t('leftHandTitle')}</span></button>
+      </div>
+      {!desktop && bt('fa-solid fa-book-open', 'Diccionario de acordes', () => openView('diccionario'), { id: 'song-chords-dict-btn', cls: 'w-full', tip: 'Diccionario de acordes y arpegios' })}
+    </section>
+  );
+  const groupSong = (
+    <section className="lt-grp">
+      <div className="flex items-center gap-1">
+        <select value={version.id} onChange={(e) => setVersionId(e.target.value)} aria-label={tx('Versiones')} className="lt-sel flex-1 min-w-0">
+          {song.versions.map((v, idx) => {
+            const sc = versionVoteScore(v);
+            return <option key={v.id} value={v.id}>{`${v.label || `${t('versionWord')} ${idx + 1}`} (${sc >= 0 ? '+' + sc : sc})`}</option>;
+          })}
+        </select>
+        {ib(`fa-${myVote === 1 ? 'solid' : 'regular'} fa-thumbs-up`, 'Pulgar arriba', () => voteVersion(song.id, version.id, 1), myVote === 1 ? 'act' : 'q', myVote === 1)}
+        <span data-testid="version-score" className="lt-small tabular-nums font-bold">{verScore > 0 ? '+' + verScore : verScore}</span>
+        {ib(`fa-${myVote === -1 ? 'solid' : 'regular'} fa-thumbs-down`, 'Pulgar abajo', () => voteVersion(song.id, version.id, -1), myVote === -1 ? 'act' : 'q', myVote === -1)}
+        <button type="button" onClick={() => onNewVersion({ title: song.title || '', artist: song.artist || '', key: version.key || song.key || 'Am', tags: song.tags.join(', '), content: version.content || '', versionLabel: '' })} className="lt-bt shrink-0" title={tx('Nueva versión')}><i className="fa-solid fa-plus" aria-hidden="true"></i>{t('versionWord')}</button>
+      </div>
+      <div className="lt-tags">
+        {song.tags.map((tg) => (
+          <span key={tg} className="tg" style={{ paddingInlineEnd: 0 }}>#{tg}<button type="button" onClick={() => setSongTags(song.id, removeTag(song.tags, tg))} className="lt-ib q" aria-label={tx(`Quitar etiqueta ${tg}`)}><i className="fa-solid fa-xmark text-xs" aria-hidden="true"></i></button></span>
+        ))}
+        <form className="lt-addtag" onSubmit={(e) => { e.preventDefault(); addSongTag(); }}>
+          <input type="text" value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder={tx('+ Tag...')} aria-label={tx('Nueva etiqueta')} className="lt-sel" />
+          <button type="submit" className="lt-ib act" aria-label={tx('Añadir etiqueta')}><i className="fa-solid fa-plus" aria-hidden="true"></i></button>
+        </form>
+      </div>
+      <div className="lt-thr">
+        {!desktop && bt('fa-solid fa-list-ul', 'Setlist', () => { setSheet(false); onAddToSetlist(song); }, { tip: 'Añadir a setlist' })}
+        {!desktop && bt('fa-solid fa-share-nodes', 'Compartir', () => setShare(shareSong(song, version)))}
+        {bt('fa-solid fa-note-sticky', 'Notas', () => setNotesOpen((v) => !v), { open: notesOpen })}
+        {bt('fa-solid fa-copy', 'Copiar', () => void copySong())}
+        {bt('fa-solid fa-print', 'Imprimir', () => { setSheet(false); setTimeout(() => window.print(), 50); })}
+        {!desktop && tutorial}
+      </div>
+      {notesOpen && (
+        <div>
+          <label htmlFor="song-notes-input" className="lt-small block mb-1">{tx('Notas personales')}</label>
+          <textarea id="song-notes-input" rows={3} value={notes[String(song.id)] ?? ''} onChange={(e) => setNote(song.id, e.target.value)} placeholder={tx('Ej. Rasgueo ab-ab-ar-ar-ab...')} className="lt-sel w-full p-2.5"></textarea>
+        </div>
+      )}
+      {!song.isDemo && bt('fa-regular fa-flag', 'Denunciar', () => { setSheet(false); setReporting(true); }, { cls: 'tx' })}
+    </section>
+  );
+  const tabBtn = (k: Pane, label: string) => <button key={k} type="button" role="tab" aria-selected={desktop && k === 'tono' ? pane === 'tono' || pane === 'practicar' : pane === k} onClick={() => setPane(k)}>{tx(label)}</button>;
+  const onPlay = desktop && (pane === 'tono' || pane === 'practicar');
+  // Los grupos que no se ven siguen montados (el metrónomo no se corta) y los diagramas salen siempre al imprimir.
+  const slot = (key: string, on: boolean, body: ReactNode, print = false) => <div key={key} className={on ? undefined : print ? 'lt-off lt-onprint' : 'lt-off'}>{body}</div>;
+  const scrollCtl = (big: boolean) => (
+    <div id="header-scroll-group" className="lt-asx" role="group" aria-label={tx('Velocidad del auto-scroll')}>
+      {big && <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className="lt-bt pr"><i className={`fa-solid ${scrolling ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>Autoscroll</button>}
+      <div>
+        <button type="button" onClick={() => changeScrollSpeed(-0.25)} disabled={speed <= 0.25} title={tx('Reducir velocidad scroll')} aria-label={tx('Reducir velocidad scroll')}>−</button>
+        {big ? <output>{speedText}</output> : <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className="pl" title="Auto-Scroll" aria-label={tx('Desplazamiento automático')}><i className={`fa-solid ${scrolling ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i></button>}
+        <button type="button" onClick={() => changeScrollSpeed(0.25)} disabled={speed >= 3} title={tx('Aumentar velocidad scroll')} aria-label={tx('Aumentar velocidad scroll')}>+</button>
+      </div>
+      {!big && <small>Autoscroll {speedText}</small>}
+    </div>
+  );
+  const dockBtn = (icon: string, label: string, run: () => void, on?: boolean) => <button type="button" onClick={run} aria-pressed={on} className="dk"><i className={`fa-solid ${icon}`} aria-hidden="true"></i><span>{tx(label)}</span></button>;
 
   return (
     <div id="view-song" className="flex-1 flex flex-col">
-      <header className="app-bar sticky top-0 z-20 bg-black text-white border-b border-zinc-800 px-2 lg:px-6 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
-        <button type="button" onClick={onBack} className={`${HDR_BTN} text-zinc-100 shrink-0`} title={tx('Volver')} aria-label={tx('Volver')}>
-          <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
-        </button>
-        <div className="min-w-0 order-last w-full lg:order-none lg:w-auto lg:flex-1 px-1 pt-0.5 lg:pt-0">
-          <div className="flex items-baseline gap-1.5 truncate">
-            <h2 className="text-[13px] lg:text-base font-bold truncate leading-none">{displaySongTitle(song)}</h2>
-            <span className="text-[11px] text-zinc-400 truncate leading-none">{(song.artist || '') + (song.submittedBy ? ` · ${t('sentBy')} ${song.submittedBy}` : '')}</span>
-          </div>
+      <header className="lt-sh">
+        {ib('fa-solid fa-arrow-left rtl:rotate-180', 'Volver', onBack)}
+        <div className="lt-g lt-cut">
+          <h2>{displaySongTitle(song)}</h2>
+          <small className="block">{(song.artist || '') + (song.submittedBy ? ` · ${t('sentBy')} ${song.submittedBy}` : '')}</small>
         </div>
-        <div className="flex items-center gap-1 shrink-0 ml-auto lg:ml-0">
-          <button type="button" onClick={() => setShare(shareSong(song, version))} className={`${HDR_BTN} text-emerald-400`} title={tx('Compartir')} aria-label={tx('Compartir')}>
-            <i className="fa-solid fa-share-nodes" aria-hidden="true"></i>
-          </button>
-          <button type="button" onClick={() => onAddToSetlist(song)} className={`${HDR_BTN} text-zinc-200`} title={tx('Añadir a setlist')} aria-label={tx('Añadir a setlist')}>
-            <i className="fa-solid fa-list-ul" aria-hidden="true"></i>
-          </button>
-          <button type="button" onClick={onFav} className={`${HDR_BTN} text-zinc-300`} title={tx('Favorita')} aria-label={tx('Favorita')} aria-pressed={isFav}>
-            <i className={`fa-${isFav ? 'solid' : 'regular'} fa-star ${isFav ? 'text-amber-400' : ''}`} aria-hidden="true"></i>
-          </button>
-          <div className="flex items-center bg-zinc-900 border border-zinc-700 rounded-lg overflow-hidden">
-            <button type="button" onClick={() => changeScrollSpeed(-0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Reducir velocidad scroll')} aria-label={tx('Reducir velocidad scroll')}>-</button>
-            <button type="button" onClick={() => setScrolling((v) => !v)} aria-pressed={scrolling} className={`h-7 px-1.5 hover:bg-zinc-800 active:scale-95 flex items-center justify-center gap-1 text-zinc-100 transition text-[11px] ${scrolling ? 'bg-amber-500/25' : ''}`} title="Auto-Scroll" aria-label={tx('Desplazamiento automático')}>
-              <i className="fa-solid fa-angles-down text-amber-400 text-[10px]" aria-hidden="true"></i>
-              <span className="font-bold text-[11px] text-amber-300 tabular-nums">{speed.toFixed(1)}x</span>
-            </button>
-            <button type="button" onClick={() => changeScrollSpeed(0.25)} className="w-5 h-7 hover:bg-zinc-800 text-zinc-300 font-bold text-[11px] flex items-center justify-center" title={tx('Aumentar velocidad scroll')} aria-label={tx('Aumentar velocidad scroll')}>+</button>
-          </div>
-          <a href={youtubeSearchUrl(song)} target="_blank" rel="noopener noreferrer" className="w-7 h-7 rounded-lg bg-red-600 hover:bg-red-700 active:scale-95 text-white flex items-center justify-center transition text-[11px]" title={tx('Tutorial en YouTube')} aria-label={tx('Tutorial en YouTube')}>
-            <i className="fa-brands fa-youtube" aria-hidden="true"></i>
-          </a>
-          <button type="button" onClick={() => setFullscreen(true)} className={`${HDR_BTN} text-amber-400`} title={tx('Pantalla completa')} aria-label={tx('Pantalla completa')}>
-            <i className="fa-solid fa-expand" aria-hidden="true"></i>
-          </button>
-        </div>
+        {desktop ? (<>
+          {bt(`fa-${isFav ? 'solid' : 'regular'} fa-star`, 'Favorita', onFav, { on: isFav })}
+          {bt('fa-solid fa-list-ul', 'Setlist', () => onAddToSetlist(song), { tip: 'Añadir a setlist' })}
+          {bt('fa-solid fa-share-nodes', 'Compartir', () => setShare(shareSong(song, version)))}
+          {tutorial}
+          {bt('fa-solid fa-expand', 'Modo escenario', () => setFullscreen(true), { cls: 'pr', tip: 'Pantalla completa' })}
+        </>) : (<>
+          {ib(`fa-${isFav ? 'solid' : 'regular'} fa-star`, 'Favorita', onFav, isFav ? 'act' : '', isFav)}
+          {ib('fa-solid fa-expand', 'Pantalla completa', () => setFullscreen(true))}
+          {ib('fa-solid fa-ellipsis-vertical', 'Más opciones', () => openSheet('cancion'))}
+        </>)}
       </header>
 
       {gig && (
-        <div className="bg-amber-500 text-zinc-950 px-3 lg:px-6 py-1.5 flex items-center justify-between gap-2 border-b border-amber-600">
+        <div className="lt-gig">
           <button type="button" onClick={() => gig.step(-1)} disabled={gig.pos <= 0} className="px-2 py-0.5 rounded-lg bg-zinc-950 text-amber-300 disabled:opacity-40 text-[11px] font-extrabold flex items-center gap-1 transition">
             <i className="fa-solid fa-chevron-left" aria-hidden="true"></i><span>{tx('Ant.')}</span>
           </button>
@@ -312,190 +468,32 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
         </div>
       )}
 
-      <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:items-start">
-        <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-10 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto lg:border-l lg:border-[#E6DEC8] bg-[#FAF7F2]/60">
-          <div id="song-controls-bar" className={`bg-[#F7F4EE] border-b border-[#E6DEC8] px-2 py-1 space-y-1 ${collapsed ? 'ctl-collapsed' : ''}`}>
-            <div id="song-controls-mini" className="flex items-center gap-1.5">
-              <button type="button" onClick={toggleCollapsed} aria-expanded={!collapsed} className="flex items-center gap-1.5 px-2.5 rounded-lg bg-white border border-[#DED5C1] text-stone-800 font-bold">
-                <i className="fa-solid fa-sliders text-amber-700" aria-hidden="true"></i><span>{tx('Controles')}</span>
-                <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'} text-[10px] text-stone-500`} aria-hidden="true"></i>
-              </button>
-              <span className="flex-1 min-w-0 truncate text-stone-600 font-semibold">{capo ? `${tx('Suena en')} ${show(targetKey(version.key || song.key || 'C', transpose).key)} · ${tx('Cejilla')} ${capo} (${tx('formas de')} ${show(tk.key)})` : `${tx('Tono')} ${show(tk.key)}`}</span>
+      <div className="lt-sv">
+        <div className="lt-sv-side">
+          {desktop ? (<>
+            {panels}
+            <div className="lt-seg" role="tablist" aria-label={tx('Controles')}>{tabBtn('tono', 'Tocar')}{tabBtn('ver', 'Ver')}{tabBtn('cancion', 'Esta canción')}</div>
+            {slot('tocar', onPlay, <>{strip}{groupTono}{groupPrac}{suggestions}</>, true)}
+            {slot('ver', pane === 'ver', groupVer)}
+            {slot('cancion', pane === 'cancion', groupSong)}
+          </>) : (<>
+            <div className="lt-qk no-scrollbar">
+              <button type="button" onClick={() => openSheet('tono')}>{tx('Tono')} <b>{show(tk.key)}</b></button>
+              <button type="button" onClick={() => openSheet('tono')}>{tx('Cejilla')} <b>{capo}</b></button>
+              <button type="button" onClick={toggleEasy} aria-pressed={easy}><i className="fa-solid fa-seedling" aria-hidden="true"></i>{tx('Fácil')}</button>
+              <button type="button" onClick={() => setHowShut(!howShut)} aria-expanded={!howShut}><i className="fa-solid fa-lightbulb" aria-hidden="true"></i>{tx('Cómo tocarla')}</button>
             </div>
-            <div id="song-ctl-flow" className="space-y-1">
-            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1">
-              <div id="instrument-tabs" className="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" role="group" aria-label={t('defaultInstrument')}>
-                {INSTRUMENTS.map((i) => (
-                  <button key={i.value} type="button" onClick={() => setInstrument(i.value)} aria-pressed={instrument === i.value}
-                    className={instrument === i.value ? 'inst-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-600 text-white shrink-0' : 'inst-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-stone-700 border border-[#DED5C1] shrink-0'}>
-                    {t(i.value) !== i.value ? t(i.value) : tx(i.es)}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button type="button" onClick={() => openView('diccionario')} id="song-chords-dict-btn" title={tx('Diccionario de acordes y arpegios')}
-                  className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200">
-                  <i className="fa-solid fa-book-open mr-0.5" aria-hidden="true"></i><span id="song-chords-dict-label">{t('chords')}</span>
-                </button>
-                <button type="button" onClick={() => update({ notation: prefs.notation === 'english' ? 'latin' : 'english' })} className={SMALL} title={tx('Cambiar notación')}>
-                  {prefs.notation === 'english' ? 'C D E' : 'Do Re Mi'}
-                </button>
-                <button type="button" onClick={toggleLeftHanded} aria-pressed={prefs.leftHanded} title={t('leftHandTitle')} aria-label={t('leftHandTitle')}
-                  className={prefs.leftHanded ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white border border-amber-700' : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white text-stone-700 border border-[#DED5C1] hover:bg-stone-100'}>
-                  <i className="fa-solid fa-hand" aria-hidden="true"></i>
-                </button>
-              </div>
-            </div>
-            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-between gap-1 text-[11px]">
-              <div className="flex items-center gap-0.5 bg-white border border-[#DED5C1] rounded-md px-0.5 py-0.5 shrink-0">
-                <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Bajar medio tono')} aria-label={tx('Bajar medio tono')}>-½</button>
-                <span className="font-bold text-amber-700 min-w-[1.8rem] text-center text-[10px]" aria-live="polite">{show(tk.key)}</span>
-                <button type="button" onClick={() => setTranspose((n) => n + 1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Subir medio tono')} aria-label={tx('Subir medio tono')}>+½</button>
-              </div>
-              <div className="flex items-center gap-0.5 bg-white border border-[#DED5C1] rounded-md px-1 py-0.5 shrink-0">
-                <span className="text-[9px] text-stone-500 font-semibold">Capo</span>
-                <button type="button" onClick={() => changeCapo(-1)} className="w-3.5 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" aria-label={tx('Bajar cejilla')}>-</button>
-                <span className="font-bold text-stone-800 w-3 text-center text-[10px]">{capo}</span>
-                <button type="button" onClick={() => changeCapo(1)} className="w-3.5 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" aria-label={tx('Subir cejilla')}>+</button>
-              </div>
-              <button type="button" onClick={toggleEasy} aria-pressed={easy} title={tx('Versión fácil: acordes sencillos y cejilla sugerida')}
-                className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${easy ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
-                <i className="fa-solid fa-seedling" aria-hidden="true"></i><span>{tx('Fácil')}</span>
-              </button>
-              <button type="button" id="song-band-btn" onClick={() => { prefetchBand(); setFollowOpen(false); setMicOpen(false); setBandOpen((o) => !o); }} aria-pressed={bandOpen} title={tx('Tocar con la Banda: batería, bajo, guitarras, teclados y más')}
-                className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white">
-                <i className="fa-solid fa-drum" aria-hidden="true"></i><span>{tx('Banda')}</span>
-              </button>
-              <button type="button" id="song-follow-btn" onClick={() => { setBandOpen(false); setFollowOpen((o) => !o); }} aria-pressed={followOpen} title={tx('La letra avanza sola, acorde a acorde, al tempo que elijas')}
-                className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${followOpen ? 'bg-violet-600 border-violet-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
-                <i className="fa-solid fa-closed-captioning" aria-hidden="true"></i><span>{tx('Seguir letra')}</span>
-              </button>
-              <button type="button" id="song-mic-btn" onClick={() => { setBandOpen(false); setFollowOpen(false); setMicOpen((o) => !o); }} aria-pressed={micOpen} title={tx('El micro te escucha y la letra avanza cuando tocas bien cada acorde')}
-                className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border transition ${micOpen ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-[#DED5C1] text-stone-700'}`}>
-                <i className="fa-solid fa-microphone" aria-hidden="true"></i><span>{tx('Micro')}</span>
-              </button>
-              <button type="button" onClick={() => setVoiceOpen(true)} title={tx('Busca el tono que mejor le va a tu voz')}
-                className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold shrink-0 border bg-white border-[#DED5C1] text-stone-700">
-                <i className="fa-solid fa-microphone-lines" aria-hidden="true"></i><span>{tx('Mi tono')}</span>
-              </button>
-              <div className="flex items-center gap-0.5 bg-white border border-[#DED5C1] rounded-md px-0.5 py-0.5 shrink-0">
-                <button type="button" onClick={() => changeFontSize(-1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Reducir letra')} aria-label={tx('Reducir letra')}>A-</button>
-                <button type="button" onClick={() => changeFontSize(1)} className="w-4 h-5 rounded hover:bg-stone-100 font-bold text-stone-700 text-[10px]" title={tx('Aumentar letra')} aria-label={tx('Aumentar letra')}>A+</button>
-              </div>
-              <button type="button" onClick={() => setChordsOnly((v) => !v)} aria-pressed={chordsOnly} title={tx('Solo acordes')}
-                className={`px-1.5 py-0.5 rounded-md border font-semibold text-[10px] shrink-0 ${chordsOnly ? 'bg-amber-500 text-zinc-950 border-amber-500' : 'bg-white border-[#DED5C1] text-stone-700'}`}>{tx('Acordes')}</button>
-            </div>
-            <div className="ctl-row flex flex-wrap lg:flex-nowrap items-center justify-between gap-1 text-[10px]">
-              <Metronome tx={tx} />
-              <div className="flex items-center gap-1 shrink-0">
-                <button type="button" onClick={() => setMetaOpen((v) => !v)} aria-expanded={metaOpen} title={tx('Versiones y etiquetas')}
-                  className={metaOpen ? 'px-1.5 py-0.5 rounded-md bg-amber-600 border border-amber-700 text-white font-bold flex items-center gap-1 transition' : 'px-1.5 py-0.5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-bold flex items-center gap-1 hover:bg-amber-50 transition'}>
-                  <i className={`fa-solid fa-sliders text-[9px] ${metaOpen ? '' : 'text-amber-700'}`} aria-hidden="true"></i><span>{tx('Más')}</span>
-                </button>
-                <button type="button" onClick={() => { setTrainerOpen((v) => !v); if (trainerOpen) setTrainerAuto(false); }} aria-expanded={trainerOpen} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Entrenador')} aria-label={tx('Entrenador')}><i className="fa-solid fa-stopwatch text-[9px]" aria-hidden="true"></i></button>
-                <button type="button" onClick={() => setNotesOpen((v) => !v)} aria-expanded={notesOpen} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Notas')} aria-label={tx('Notas')}><i className="fa-solid fa-note-sticky text-[9px]" aria-hidden="true"></i></button>
-                <button type="button" onClick={copySong} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Copiar')} aria-label={tx('Copiar')}><i className="fa-solid fa-copy text-[9px]" aria-hidden="true"></i></button>
-                <button type="button" onClick={() => window.print()} className="w-5 h-5 rounded-md bg-white border border-[#DED5C1] text-stone-700 font-semibold flex items-center justify-center" title={tx('Imprimir')} aria-label={tx('Imprimir')}><i className="fa-solid fa-print text-[9px]" aria-hidden="true"></i></button>
-              </div>
-            </div>
-            </div>
-          </div>
-
-          {followOpen && <div className="px-2 pt-1"><FollowPanel songId={song.id} contentRef={contentRef} onClose={() => setFollowOpen(false)} /></div>}
-          {micOpen && <div className="px-2 pt-1"><MicFollowPanel contentRef={contentRef} capo={capo} onClose={() => setMicOpen(false)} /></div>}
-          {bandOpen && <div className="px-2 pt-1"><BandPanel songId={song.id} capo={capo} contentRef={contentRef} onClose={() => setBandOpen(false)} /></div>}
-          {(metaOpen || trainerOpen || notesOpen) && (
-            <div id="song-extra-panels" className="px-2 pt-1 space-y-1">
-              {metaOpen && (
-                <div className="space-y-1">
-                  <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5 text-[10px]">
-                    <div className="flex items-center gap-1 flex-1 min-w-0">
-                      <i className="fa-solid fa-code-branch text-amber-700 text-[10px] shrink-0" aria-hidden="true"></i>
-                      <select value={version.id} onChange={(e) => setVersionId(e.target.value)} aria-label={tx('Versiones')}
-                        className="flex-1 min-w-0 bg-white border border-[#DED5C1] rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-stone-800 truncate focus:outline-none focus:border-amber-600">
-                        {song.versions.map((v, idx) => {
-                          const sc = versionVoteScore(v);
-                          return <option key={v.id} value={v.id}>{`${v.label || `${t('versionWord')} ${idx + 1}`} (${sc >= 0 ? '+' + sc : sc})`}</option>;
-                        })}
-                      </select>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button type="button" onClick={() => voteVersion(song.id, version.id, 1)} aria-pressed={myVote === 1}
-                        className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === 1 ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-emerald-50'}`} title={tx('Pulgar arriba')} aria-label={tx('Pulgar arriba')}>
-                        <i className={`fa-${myVote === 1 ? 'solid' : 'regular'} fa-thumbs-up`} aria-hidden="true"></i>
-                      </button>
-                      <button type="button" onClick={() => voteVersion(song.id, version.id, -1)} aria-pressed={myVote === -1}
-                        className={`px-1.5 py-0.5 rounded-md border text-[10px] font-extrabold inline-flex items-center transition ${myVote === -1 ? 'bg-rose-600 text-white border-rose-700' : 'bg-white border-[#DED5C1] text-stone-700 hover:bg-rose-50'}`} title={tx('Pulgar abajo')} aria-label={tx('Pulgar abajo')}>
-                        <i className={`fa-${myVote === -1 ? 'solid' : 'regular'} fa-thumbs-down`} aria-hidden="true"></i>
-                      </button>
-                      <span data-testid="version-score" className={`font-mono text-[10px] font-extrabold px-0.5 min-w-[1.2rem] text-center ${verScore > 0 ? 'text-emerald-700' : verScore < 0 ? 'text-rose-600' : 'text-stone-600'}`}>{verScore > 0 ? '+' + verScore : verScore}</span>
-                      <button type="button" onClick={() => onNewVersion({ title: song.title || '', artist: song.artist || '', key: version.key || song.key || 'Am', tags: song.tags.join(', '), content: version.content || '', versionLabel: '' })}
-                        className="px-1.5 py-0.5 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold" title={tx('Nueva versión')}>+ {t('versionWord')}</button>
-                    </div>
-                  </div>
-                  <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1 min-w-0">
-                      {song.tags.length ? song.tags.map((tg) => (
-                        <span key={tg} data-tone={tagTone(tg)} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[9px] font-bold shrink-0">
-                          <span>#{tg}</span>
-                          <button type="button" onClick={() => setSongTags(song.id, removeTag(song.tags, tg))} className="hover:text-rose-700" aria-label={tx(`Quitar etiqueta ${tg}`)}><i className="fa-solid fa-xmark text-[8px]" aria-hidden="true"></i></button>
-                        </span>
-                      )) : <span className="text-[10px] text-stone-400">{tx('Sin tags')}</span>}
-                    </div>
-                    <form className="flex items-center gap-1 shrink-0" onSubmit={(e) => { e.preventDefault(); addSongTag(); }}>
-                      <input type="text" value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder={tx('+ Tag...')} aria-label={tx('Nueva etiqueta')} className="w-16 bg-white border border-[#DED5C1] rounded px-1.5 py-0.5 text-[10px] focus:outline-none focus:border-amber-600" />
-                      <button type="submit" className="px-1.5 py-0.5 rounded bg-stone-900 hover:bg-stone-800 text-white text-[10px] font-bold" aria-label={tx('Añadir etiqueta')}>+</button>
-                    </form>
-                  </div>
-                </div>
-              )}
-              {trainerOpen && (
-                <div className="bg-amber-100/70 border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] flex items-center justify-between gap-2">
-                  <span className="font-bold text-amber-950" aria-live="polite">{trainerIdx >= 0 && trainerChords[trainerIdx % trainerChords.length] ? show(trainerChords[trainerIdx % trainerChords.length]!) : tx('Entrenador listo')}</span>
-                  <div className="flex items-center gap-1">
-                    <button type="button" onClick={stepTrainer} className="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">{tx('Siguiente')}</button>
-                    <button type="button" onClick={() => setTrainerAuto((v) => !v)} aria-pressed={trainerAuto} className={`px-2 py-0.5 rounded border font-semibold ${trainerAuto ? 'bg-amber-600 border-amber-700 text-white' : 'bg-white border-amber-400 text-amber-900'}`}>{tx('Auto 4s')}</button>
-                  </div>
-                </div>
-              )}
-              {notesOpen && (
-                <div className="bg-[#F7F4EE] border border-[#E6DEC8] rounded-lg p-2">
-                  <label htmlFor="song-notes-input" className="block text-[10px] font-bold text-stone-600 mb-1">{tx('Notas personales')}</label>
-                  <textarea id="song-notes-input" rows={2} value={notes[String(song.id)] ?? ''} onChange={(e) => setNote(song.id, e.target.value)} placeholder={tx('Ej. Rasgueo ab-ab-ar-ar-ab...')} className="w-full bg-white border border-[#DED5C1] rounded-lg p-1.5 text-xs focus:outline-none focus:border-amber-600"></textarea>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div id="chord-strip" data-collapsed={hideStrip ? "1" : undefined} className="px-2 py-1 border-b lg:border-b-0 border-[#EFE9DC] bg-[#FFFDF9] lg:bg-transparent">
-            <div className="flex items-center justify-between gap-2 mb-0.5">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-stone-500">{tx('Acordes')}</span>
-                <span className="text-[9px] text-stone-400 truncate">· {tx('Toca para oír')}</span>
-              </div>
-              <button type="button" onClick={() => setHideStrip((v) => !v)} aria-expanded={!hideStrip}
-                className="px-1.5 py-0.2 rounded bg-[#F7F4EE] hover:bg-amber-50 border border-[#DED5C1] text-[9px] font-bold text-stone-700 shrink-0 transition" title={tx('Mostrar u ocultar diagramas')}>
-                <i className={hideStrip ? 'fa-solid fa-eye mr-0.5' : 'fa-solid fa-eye-slash mr-0.5'} aria-hidden="true"></i><span>{hideStrip ? tx('Mostrar') : tx('Ocultar')}</span>
-              </button>
-            </div>
-            {!hideStrip && (
-              <div className="flex lg:flex-wrap gap-1 overflow-x-auto lg:overflow-visible no-scrollbar">
-                {layout.uniqueChords.map((ch) => (
-                  <button key={ch} type="button" onClick={() => setModalChord(ch)} aria-label={show(ch)}
-                    className="p-1.5 rounded-lg border border-[#E6DEC8] bg-white hover:border-amber-400 cursor-pointer flex flex-col items-center shrink-0 transition">
-                    <span className="text-[11px] font-extrabold text-amber-800 mb-0.5 leading-none">{show(ch)}</span>
-                    <ChordDiagram chord={ch} inst={instrument} compact leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          {!fullscreen && <SongSuggestions tags={song.tags} chords={layout.chordSequence} />}
+            {capo > 0 && <p className="lt-small pt-1">{toneText}</p>}
+            {panels}
+            {suggestions}
+            {strip}
+          </>)}
         </div>
 
-        <main id="song-content" ref={contentRef} className="lg:col-span-7 lg:order-1 flex-1 px-3.5 lg:px-8 py-3 lg:py-6 overflow-x-auto">
+        <main id="song-content" ref={contentRef} className="lt-sv-main">
+          <div ref={lyricsRef} dir={/[\u0590-\u08ff]/.test(version.content || '') ? 'rtl' : 'ltr'} className="lt-lyr">
           {layout.lines.map((line) => {
-            if (line.kind === 'section') return <div key={line.index} className="mt-4 mb-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-700">{line.name}</div>;
+            if (line.kind === 'section') return <div key={line.index} className="lt-part">{line.name}</div>;
             if (line.kind === 'text') return chordsOnly ? null : <div key={line.index} className="lyric-line" style={{ fontSize: fsL }}>{line.text || ' '}</div>;
             if (!chordsOnly && line.lyric.trim()) {
               return (
@@ -518,39 +516,63 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
               </div>
             );
           })}
-          <div className="mt-8 pt-3 border-t border-[#EFE9DC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500">
-            <span>
+          </div>
+          <div className="lt-foot">
+            <span className="lt-small lt-g">
               {verAuthor ? `${version.label || tx('Versión')} · ${t('sentBy')} ${verAuthor}` : (version.label || '')}
-              {isSongUnreviewed(song) && <> · <span className="text-sky-700 font-bold">{tx('sin revisar')}</span></>}
+              {isSongUnreviewed(song) && <> · <span className="lt-em">{tx('sin revisar')}</span></>}
             </span>
             {!song.isDemo && <SongAdminActions song={song} onRemoved={onBack} />}
-            {!song.isDemo && (
-              <button type="button" onClick={() => setReporting(true)} className="text-stone-400 hover:text-rose-600"><i className="fa-regular fa-flag mr-1" aria-hidden="true"></i>{tx('Denunciar')}</button>
-            )}
+            {!song.isDemo && bt('fa-regular fa-flag', 'Denunciar', () => setReporting(true), { cls: 'tx' })}
           </div>
           {!song.isDemo && !!verAuthor && verAuthor !== 'Trasteo' && (
-            <p id="song-transcriber-note" className="mt-2 text-[10px] leading-snug text-stone-400 italic">{tx('Esta transcripción la ha hecho un usuario de Trasteo y refleja su manera personal de entender y tocar la canción. Se comparte solo para uso personal y de aprendizaje: no está permitido copiarla, redistribuirla ni usarla con fines comerciales.')}</p>
+            <p id="song-transcriber-note" className="lt-small">{tx('Esta transcripción la ha hecho un usuario de Trasteo y refleja su manera personal de entender y tocar la canción. Se comparte solo para uso personal y de aprendizaje: no está permitido copiarla, redistribuirla ni usarla con fines comerciales.')}</p>
           )}
-          {!song.isDemo && !gig && <div className="print:hidden"><SongComments songId={String(song.id)} onOpenAccount={onOpenAccount} /></div>}
+          {!song.isDemo && !gig && <div className="print:hidden lt-panels"><SongComments songId={String(song.id)} onOpenAccount={onOpenAccount} /></div>}
         </main>
       </div>
+
+      {!desktop && (
+        <div className={`lt-sheet lt-noprint${sheet ? '' : ' lt-off'}`} onClick={(e) => { if (e.target === e.currentTarget) setSheet(false); }}>
+          <div role={sheet ? 'dialog' : undefined} aria-labelledby="song-sheet-title">
+            <div className="hd"><h2 id="song-sheet-title">{tx('Controles')}</h2>{ib('fa-solid fa-xmark', 'Cerrar', () => setSheet(false))}</div>
+            <div className="lt-seg" role="tablist" aria-label={tx('Controles')}>{tabBtn('tono', 'Tono')}{tabBtn('practicar', 'Practicar')}{tabBtn('ver', 'Ver')}{tabBtn('cancion', 'Canción')}</div>
+            {slot('tono', pane === 'tono', groupTono)}
+            {slot('practicar', pane === 'practicar', groupPrac)}
+            {slot('ver', pane === 'ver', groupVer)}
+            {slot('cancion', pane === 'cancion', groupSong)}
+          </div>
+        </div>
+      )}
+      <nav className="lt-dock lt-noprint" aria-label={tx('Controles')}>
+        {desktop ? (<>
+          {scrollCtl(true)}<span className="lt-sp"></span><Metronome tx={tx} />
+          <button type="button" id="song-band-btn" onClick={() => showPanel('band')} aria-expanded={bandOpen} className="lt-bt go" title={tx('Tocar con la Banda: batería, bajo, guitarras, teclados y más')}><i className="fa-solid fa-drum" aria-hidden="true"></i>{tx('Banda')}</button>
+        </>) : (<>
+          {dockBtn('fa-sliders', 'Controles', () => (sheet ? setSheet(false) : openSheet(pane)), sheet)}
+          {dockBtn('fa-drum', 'Banda', () => showPanel('band'), bandOpen)}
+          {scrollCtl(false)}
+          {dockBtn('fa-closed-captioning', 'Letra', () => showPanel('follow'), followOpen)}
+          {dockBtn('fa-microphone', 'Micro', () => showPanel('mic'), micOpen)}
+        </>)}
+      </nav>
       {fullscreen && createPortal(
         <div id="fullscreen-floating-bar" className="fixed left-1/2 -translate-x-1/2 z-[70] bg-black/90 text-white border border-zinc-700 rounded-2xl px-2.5 py-2 shadow-xl flex flex-col items-center gap-1.5 max-w-[calc(100vw-16px)]" style={{ bottom: 'calc(12px + env(safe-area-inset-bottom))' }}>
           <div className="flex items-center gap-1.5" role="group" aria-label={tx('Velocidad del auto-scroll')}>
-            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide mr-0.5"><i className="fa-solid fa-gauge-high mr-1" aria-hidden="true"></i>{tx('Velocidad')}</span>
-            <button type="button" onClick={() => changeScrollSpeed(-0.25)} disabled={speed <= 0.25} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más lento')}>−</button>
+            <span className="text-[12px] font-bold text-zinc-300 mr-0.5"><i className="fa-solid fa-gauge-high mr-1" aria-hidden="true"></i>{tx('Velocidad')}</span>
+            <button type="button" onClick={() => changeScrollSpeed(-0.25)} disabled={speed <= 0.25} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más lento')}>−</button>
             <span id="fs-scroll-speed" className="min-w-[3.2rem] text-center font-mono text-xs font-extrabold text-amber-300" aria-live="polite">{speed.toFixed(2).replace(/0$/, '')}x</span>
-            <button type="button" onClick={() => changeScrollSpeed(0.25)} disabled={speed >= 3} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más rápido')}>+</button>
+            <button type="button" onClick={() => changeScrollSpeed(0.25)} disabled={speed >= 3} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-40 font-bold text-sm" aria-label={tx('Más rápido')}>+</button>
           </div>
-          <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => changeFontSize(-1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Reducir letra')}>A-</button>
-          <button type="button" onClick={() => changeFontSize(1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Aumentar letra')}>A+</button>
-          <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Bajar medio tono')}>-½</button>
-          <button type="button" onClick={() => setTranspose((n) => n + 1)} className="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Subir medio tono')}>+½</button>
-          <button type="button" onClick={() => setScrolling((v) => !v)} className="w-10 h-10 rounded-xl bg-amber-500 text-zinc-950 font-bold text-sm flex items-center justify-center" aria-label={tx('Iniciar o pausar el desplazamiento')}>
+          <div className="flex items-center gap-1">
+          <button type="button" onClick={() => changeFontSize(-1)} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Reducir letra')}>A-</button>
+          <button type="button" onClick={() => changeFontSize(1)} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Aumentar letra')}>A+</button>
+          <button type="button" onClick={() => setTranspose((n) => n - 1)} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Bajar medio tono')}>-½</button>
+          <button type="button" onClick={() => setTranspose((n) => n + 1)} className="w-11 h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-xs" aria-label={tx('Subir medio tono')}>+½</button>
+          <button type="button" onClick={() => setScrolling((v) => !v)} className="w-11 h-11 rounded-xl bg-amber-500 text-zinc-950 font-bold text-sm flex items-center justify-center" aria-label={tx('Iniciar o pausar el desplazamiento')}>
             <i className={`fa-solid ${scrolling ? 'fa-pause' : 'fa-play'}`} aria-hidden="true"></i>
           </button>
-          <button type="button" onClick={() => setFullscreen(false)} className="px-3 h-10 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i className="fa-solid fa-compress mr-1" aria-hidden="true"></i>{tx('Salir')}</button>
+          <button type="button" onClick={() => setFullscreen(false)} className="px-3 h-11 rounded-xl bg-zinc-700 hover:bg-zinc-600 text-xs font-bold"><i className="fa-solid fa-compress mr-1" aria-hidden="true"></i>{tx('Salir')}</button>
           </div>
         </div>, document.body,
       )}

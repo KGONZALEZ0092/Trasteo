@@ -120,7 +120,7 @@
             body:not(.bn-hide) #band-float-stop { bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
             /* Las vistas a pantalla completa (juegos) dejan sitio a la barra inferior */
             body:not(.bn-hide) #view-game, body:not(.bn-hide) #view-rhythm-cube { padding-bottom: calc(70px + var(--sab)); }
-            #lessons-header-btn, #tuner-header-btn, #game-header-btn, #header-more-btn, #fav-filter-btn, #profile-header-btn, #auth-header-btn { display: none !important; }
+            #lessons-header-btn, #game-header-btn, #header-more-btn, #fav-filter-btn, #profile-header-btn, #auth-header-btn { display: none !important; }
         }
         body.bn-hide #bottom-nav, body.bn-hide #bn-sheet { display: none !important; }
         /* Pestañas de Aprende: no se aplastan y se desplazan de lado si no caben */
@@ -1046,9 +1046,6 @@ body.dark-mode .song-line-live { background-color: rgb(var(--ac-400) / 0.12); }
 
         /* Modo oscuro: la tarjeta «Modo niños» de Ajustes pasa a fondo oscuro; la pantalla del modo niños conserva sus
            colores claros (fondo claro con letra oscura) aunque el modo oscuro esté activo. */
-        body.dark-mode #settings-kids { background: linear-gradient(90deg, #292524, #3b1d2a) !important; border-color: rgb(var(--ac-500) / 0.55) !important; }
-        body.dark-mode #settings-kids .text-stone-800 { color: #FFFFFF !important; }
-        body.dark-mode #settings-kids .text-stone-600 { color: #D6D3D1 !important; }
         body.dark-mode #kids-home .text-stone-800, body.dark-mode #kids-home .text-stone-700 { color: #292524 !important; }
         body.dark-mode #kids-home .text-stone-600 { color: #57534e !important; }
         body.dark-mode #kids-home .text-stone-500, body.dark-mode #kids-home .text-stone-400 { color: #78716c !important; }

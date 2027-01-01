@@ -27,7 +27,8 @@ import { decodeShareToken, findSharedSong, songBySlug, songFromShared, type Shar
 import { OPEN_PRO_EVENT, ProModal } from './ui/settings/MoreOptions';
 import { SongView } from './ui/song/SongView';
 import { Toast } from './ui/Toast';
-import { BottomNav } from './ui/nav/BottomNav';
+import { MainNav, type Hub, type NavKey } from './ui/nav/MainNav';
+import { HubPage } from './ui/nav/HubPage';
 import { AuthProvider } from './state/auth';
 import { AuthModal, WelcomePopup } from './ui/account/AuthModal';
 import { CreateSongModal, EMPTY_DRAFT, type SongDraft } from './ui/contrib/CreateSongModal';
@@ -74,6 +75,29 @@ import { appBase, findSongBySlug, slugFromPath, songPath } from './features/song
 function readSongFromHistory(): string | null {
   const st = (window.history.state ?? {}) as { trasteo?: string; id?: string | number };
   return st.trasteo === 'song' && st.id != null ? String(st.id) : null;
+}
+
+// Cada entrada del historial lleva su profundidad (d): así «Canciones» vuelve de una vez a la lista desde cualquier sitio.
+type ViewState = { trasteo: string; id?: string | number; tab?: string; d?: number; m?: string };
+const histDepth = (): number => Number(((window.history.state ?? {}) as ViewState).d) || 0;
+const settingsInHistory = (): boolean => ((window.history.state ?? {}) as ViewState).m === 'settings';
+const pushView = (st: ViewState, url?: string): void => window.history.pushState({ ...st, d: histDepth() + 1 }, '', url);
+const replaceView = (st: ViewState, url?: string): void => window.history.replaceState({ ...st, d: Math.max(1, histDepth()) }, '', url);
+
+// Páginas con menú propio: Útiles, Juegos y Tú.
+const HUB_SLUG: Record<Hub, string> = { tools: 'utiles', games: 'juegos', me: 'tu' };
+function readHubFromHistory(): Hub | null {
+  const st = (window.history.state ?? {}) as ViewState;
+  const h = st.trasteo === 'hub' ? (st.id as Hub) : null;
+  return h && h in HUB_SLUG ? h : null;
+}
+function bootHubFromUrl(): Hub | null {
+  const v = new URLSearchParams(window.location.search).get('vista');
+  const h = (Object.keys(HUB_SLUG) as Hub[]).find((k) => HUB_SLUG[k] === v);
+  if (h && !readHubFromHistory()) {
+    try { window.history.replaceState(null, '', basePath()); pushView({ trasteo: 'hub', id: h }, `${basePath()}?vista=${v}`); } catch { /* sin historial */ }
+  }
+  return readHubFromHistory();
 }
 
 // Un enlace de reto (?reto=…) abre directamente su juego.
@@ -126,7 +150,7 @@ function bootToolFromUrl(): void {
   if (!tool || readToolFromHistory()) return;
   try {
     window.history.replaceState(null, '', basePath());
-    window.history.pushState({ trasteo: 'view', id: tool }, '', `${basePath()}?vista=${TOOL_SLUG[tool]}`);
+    pushView({ trasteo: 'view', id: tool }, `${basePath()}?vista=${TOOL_SLUG[tool]}`);
   } catch { /* sin historial */ }
 }
 
@@ -157,7 +181,7 @@ function bootLearnFromUrl(): LearnTab | null {
   if (!t || readLearnFromHistory()) return readLearnFromHistory();
   try {
     window.history.replaceState(null, '', basePath());
-    window.history.pushState({ trasteo: 'view', id: 'lessons', tab: t }, '', `${basePath()}?vista=aprende-${t}`);
+    pushView({ trasteo: 'view', id: 'lessons', tab: t }, `${basePath()}?vista=aprende-${t}`);
   } catch { /* sin historial */ }
   return t;
 }
@@ -186,6 +210,12 @@ function Shell() {
     return v === 'privacidad' ? 'privacidad' : v === 'condiciones' ? 'condiciones' : v === 'aviso-legal' ? 'aviso' : null;
   });
   const [settingsOpen, setSettingsOpen] = useState(bootVista === 'ajustes');
+  // Ajustes se abre encima de lo que haya: su entrada del historial conserva el estado de debajo, así «Atrás» solo lo cierra.
+  const openSettings = useCallback(() => {
+    if (!settingsInHistory()) { try { pushView({ ...((window.history.state ?? {}) as ViewState), m: 'settings' }); } catch { /* sin historial */ } }
+    setSettingsOpen(true);
+  }, []);
+  const closeSettings = useCallback(() => { if (settingsInHistory()) window.history.back(); else setSettingsOpen(false); }, []);
   const [accountOpen, setAccountOpen] = useState(bootVista === 'cuenta');
   const [proReason, setProReason] = useState<string | null>(null);
   useEffect(() => {
@@ -205,11 +235,14 @@ function Shell() {
   const [panel, setPanel] = useState<Panel | null>(bootPanelFromUrl);
   const [dictTab, setDictTab] = useState<ExplorerTab | undefined>(undefined);
   const [learn, setLearn] = useState<LearnTab | null>(bootLearnFromUrl);
+  const [hub, setHub] = useState<Hub | null>(bootHubFromUrl);
   const openLearn = useCallback((t: LearnTab) => {
     const url = `${basePath()}?vista=aprende-${t}`;
     try {
-      if (readLearnFromHistory()) window.history.replaceState({ trasteo: 'view', id: 'lessons', tab: t }, '', url);
-      else window.history.pushState({ trasteo: 'view', id: 'lessons', tab: t }, '', url);
+      // Del Camino a un área se añade una entrada, así «Atrás» vuelve al Camino; entre áreas, se sustituye.
+      const cur = readLearnFromHistory();
+      if (cur && !(cur === 'path' && t !== 'path')) replaceView({ trasteo: 'view', id: 'lessons', tab: t }, url);
+      else pushView({ trasteo: 'view', id: 'lessons', tab: t }, url);
     } catch { /* sin historial */ }
     setLearn(t);
   }, []);
@@ -239,9 +272,9 @@ function Shell() {
     try {
       // Desde Aprende (Ritmos o el Camino), la pantalla sustituye a la ventana, como en la clásica (closeLessons).
       const st = { trasteo: 'view', id: t }, url = `${basePath()}?vista=${TOOL_SLUG[t]}`;
-      if (readLearnFromHistory()) window.history.replaceState(st, '', url); else window.history.pushState(st, '', url);
+      if (readLearnFromHistory()) replaceView(st, url); else pushView(st, url);
     } catch { /* sin historial */ }
-    setLearn(null);
+    setLearn(null); setSettingsOpen(false);
     setTool(t);
   }, []);
   // El Mástil: acordes de la canción abierta (o de la primera) y, desde retos, Ritmos o el Camino, su estilo y meta.
@@ -298,10 +331,10 @@ function Shell() {
       if (v === 'ranking-semana') { setProfile({ tab: 'ranking', kind: 'weekly' }); return true; }
       const GOAL = 'Meta: al menos 20 golpes con un 65% de precisión';
       if (v === 'mastil' || v === 'salto') { openMastil(); return true; }
-      if (v === 'ajustes') { setSettingsOpen(true); return true; }
+      if (v === 'ajustes') { openSettings(); return true; }
       if (v === 'cuenta') { setAccountOpen(true); return true; }
       if (v === 'peticiones') { setRequestsOpen(true); return true; }
-      if (v === 'setlists') { setTab('setlists'); toList(); return true; }
+      if (v === 'setlists') { setFavoritesOnly(false); setTab('setlists'); toList(); return true; }
       const reto = /^reto-mastil-([a-z0-9]+)$/.exec(v);
       if (reto) {
         if (weeklyState(store.readScores(), new Date()).done['mastil:' + reto[1]]) { toast(tr.tx('Esta prueba ya está superada')); return true; }
@@ -348,7 +381,7 @@ function Shell() {
   }, [openTool, openLearn, openMastil, store, toast, tr]);
 
   useEffect(() => {
-    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); };
+    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); setHub(readHubFromHistory()); setSettingsOpen(settingsInHistory()); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -357,8 +390,8 @@ function Shell() {
     setOpenVersion(versionId);
     if (readSongFromHistory() === String(id)) return; // ya está abierta: solo cambia la versión
     recordOpened(id);
-    window.history.pushState({ trasteo: 'song', id }, '', urlForSong(id));
-    setSongId(String(id));
+    pushView({ trasteo: 'song', id }, urlForSong(id));
+    setSongId(String(id)); setHub(null); setLearn(null); setTool(null);
   }, [recordOpened]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Título de la pestaña (y para buscadores): el de la canción abierta.
@@ -428,7 +461,7 @@ function Shell() {
       if (!p?.songId || !followRef.current) return;
       const song = songsRefApp.current.find((s) => String(s.id) === String(p.songId));
       if (!song) return;
-      window.history.replaceState({ trasteo: 'song', id: p.songId }, '', urlForSong(p.songId));
+      replaceView({ trasteo: 'song', id: p.songId }, urlForSong(p.songId));
       setSongId(String(p.songId)); window.scrollTo(0, 0);
       if (p.by) toast(`${p.by} → ${song.title}`);
     }).subscribe();
@@ -444,7 +477,7 @@ function Shell() {
       const next = gigIds[gigPos + d];
       if (next == null) return;
       recordOpened(next);
-      window.history.replaceState({ trasteo: 'song', id: next }, '', urlForSong(next));
+      replaceView({ trasteo: 'song', id: next }, urlForSong(next));
       setSongId(String(next));
       try { void gigChan.current?.send({ type: 'broadcast', event: 'song', payload: { songId: next, by: auth?.user ? sharedName(auth.user.name) : 'Un miembro' } }); } catch { /* sin conexión */ }
     },
@@ -508,13 +541,33 @@ function Shell() {
 
   const nav: ListNav = { tab, setTab, activeSetlistId, setActiveSetlistId, openFromSetlist, startGig, addToSetlist: setSetlistTarget, favoritesOnly, setFavoritesOnly };
 
-  // Barra inferior (bnGo): «Canciones» quita el filtro de favoritas y vuelve a la lista; «Favoritos» lo alterna.
-  const toList = () => { if (tool) closeTool(); else if (songId) back(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  const bnSongs = () => { setFavoritesOnly(false); toList(); };
-  const bnFavs = () => { const on = !favoritesOnly; setFavoritesOnly(on); if (on) setTab('all'); toList(); };
+  // ---------- Menús (pestañas del móvil y menú lateral) ----------
+  const syncView = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); setHub(readHubFromHistory()); };
+  const toList = () => {
+    setSettingsOpen(false);
+    const d = histDepth();
+    if (d) window.history.go(-d);
+    else { if (window.history.state) window.history.replaceState(null, '', basePath()); syncView(); }
+    window.scrollTo({ top: 0 });
+  };
+  // Un menú sustituye a la pantalla abierta: «Atrás» no acumula las idas y venidas entre pestañas.
+  const toSection = (st: ViewState, slug: string) => {
+    setSettingsOpen(false);
+    try { (histDepth() ? replaceView : pushView)(st, `${basePath()}?vista=${slug}`); } catch { /* sin historial */ }
+    syncView(); window.scrollTo({ top: 0 });
+  };
+  const navSongs = () => { setFavoritesOnly(false); setTab('all'); toList(); };
+  const navFavs = () => { setFavoritesOnly(true); setTab('all'); toList(); };
+  const navSetlists = () => { setFavoritesOnly(false); setTab('setlists'); toList(); };
+  const navLearn = () => toSection({ trasteo: 'view', id: 'lessons', tab: 'path' }, 'aprende-path');
+  const navHub = (h: Hub) => toSection({ trasteo: 'hub', id: h }, HUB_SLUG[h]);
+
+  const inGame = tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas';
+  const immersive = kids || inGame;
+  const navKey: NavKey = settingsOpen ? 'settings' : learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'scales' : hub ?? (favoritesOnly ? 'favs' : tab === 'setlists' ? 'setlists' : 'songs');
 
   return (
-    <div id="app-shell" className="w-full max-w-md lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#FFFDF9] flex flex-col relative shadow-sm border-x border-[#E6DEC8] mx-auto">
+    <div id="app-shell" className={`w-full min-h-screen flex flex-col relative ${immersive ? 'lt-immersive max-w-md lg:max-w-6xl xl:max-w-7xl bg-[#FFFDF9] shadow-sm border-x border-[#E6DEC8] mx-auto' : 'lt-shell'}`}>
       {tool === 'tuner' ? (
         <TunerView onBack={closeTool} />
       ) : tool === 'mastil' ? (
@@ -538,18 +591,21 @@ function Shell() {
         <SongView key={`${song.id}|${openVersion ?? ''}`} song={song} onBack={back} initialVersionId={openVersion} onNewVersion={openCreate}
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} onOpenAccount={() => setAccountOpen(true)} />
+      ) : hub ? (
+        <HubPage hub={hub} onSettings={openSettings} onAccount={() => setAccountOpen(true)} onRequests={() => { setRequestPrefill(''); setRequestsOpen(true); }} onCreateSong={() => openCreate()} />
       ) : (
-        <ListView onOpenSong={openSong} onOpenSettings={() => setSettingsOpen(true)} onOpenAccount={() => setAccountOpen(true)} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
+        <ListView onOpenSong={openSong} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
       )}
-      <BottomNav hidden={kids || fullscreen || !!gig || tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas'} favoritesOnly={favoritesOnly} current={learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'tools' : tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' ? 'games' : undefined} onSongs={bnSongs} onFavs={bnFavs} onSettings={() => setSettingsOpen(true)} onAccount={() => setAccountOpen(true)} onRequests={() => setRequestsOpen(true)} />
+      <MainNav tabsHidden={immersive || fullscreen || !!gig || (!!song && !tool && !learn && !settingsOpen)} sideHidden={immersive || fullscreen || !!gig} current={navKey}
+        onSongs={navSongs} onFavs={navFavs} onSetlists={navSetlists} onLearn={navLearn} onHub={navHub} onSettings={openSettings} onAccount={() => setAccountOpen(true)} onRequests={() => { setRequestPrefill(''); setRequestsOpen(true); }} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsModal open={settingsOpen} onClose={closeSettings} />
       <NewPasswordModal tx={tr.tx} />
       {proReason !== null && <ProModal reason={proReason} onClose={() => setProReason(null)} onSignIn={() => { setSettingsOpen(false); setAccountOpen(true); }} tr={tr} toast={toast} />}
       <AuthModal open={accountOpen} onClose={() => setAccountOpen(false)} />
       <WelcomePopup />
       <SongInvite signedIn={!!auth?.user} onUpload={() => openCreate()}
-        ready={openedSong && libStatus.kind !== 'loading' && !kids && !tool && !songId && !bootSongSlug && !learn && !panel && !settingsOpen && !accountOpen && !createOpen && !requestsOpen && !weekOpen && !profile && !composerOpen && !legalBoot && proReason === null && !setlistTarget} />
+        ready={openedSong && libStatus.kind !== 'loading' && !kids && !tool && !hub && !songId && !bootSongSlug && !learn && !panel && !settingsOpen && !accountOpen && !createOpen && !requestsOpen && !weekOpen && !profile && !composerOpen && !legalBoot && proReason === null && !setlistTarget} />
       <CreateSongModal open={createOpen} prefill={createPrefill} onClose={() => setCreateOpen(false)} onReopen={() => setCreateOpen(true)}
         onPublished={(id, versionId) => openSong(id, versionId)} pendingRequest={pendingRequest} onRequestDone={() => setPendingRequest(null)} />
       <RequestsModal open={requestsOpen} prefillTitle={requestPrefill} onClose={() => setRequestsOpen(false)} onOpenSong={(id) => openSong(id)} onOpenAccount={() => setAccountOpen(true)}
@@ -562,11 +618,12 @@ function Shell() {
       <ChordExplorerModal open={panel === 'dictionary'} openTab={dictTab} onClose={() => setPanel(null)} />
       <MetronomeModal open={panel === 'metronome'} onClose={() => setPanel(null)} />
       <ChordMapModal open={panel === 'chordmap'} onClose={() => setPanel(null)} onCompose={() => { setPanel(null); setComposerKey((k) => k + 1); setComposerOpen(true); }} />
-      <LessonsModal tab={learn} onTab={openLearn} onClose={closeLearn}
+      <LessonsModal tab={learn} nested={!!song || !!hub} onTab={openLearn} onClose={closeLearn}
         onOpenArpeggios={() => {
           // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).
-          if (readLearnFromHistory()) { try { window.history.replaceState(null, '', basePath()); } catch { /* sin historial */ } }
-          setLearn(null); setDictTab('arpeggios'); setPanel('dictionary');
+          // Desde los botones de Aprende, el diccionario se abre encima y al cerrarlo se sigue donde se estaba.
+          if (learn === 'arpeggios') closeLearn();
+          setDictTab('arpeggios'); setPanel('dictionary');
         }} />
       <Toast />
     </div>
