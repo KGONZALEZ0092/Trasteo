@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Efecto al sostener una nota en el Héroe del Mástil
+
+- Mientras mantienes una nota o acorde largo, la estela se ilumina y vibra y salen chispas continuas con el color del carril en la línea de golpeo. Con «reducir movimiento» queda solo el brillo.
+
 ## La racha enciende la banda en el Héroe del Mástil
 
 - Además de la barra de energía, la racha suma instrumentos: batería con 4 aciertos seguidos, bajo con 10 y teclado con 20. Al fallar, la banda vuelve a lo que marque la energía.
