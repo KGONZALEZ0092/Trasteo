@@ -1,5 +1,6 @@
 // Ajustes: página completa con cuatro grupos (Tu guitarra, Aspecto, Práctica, App y datos).
 // «App y datos» (instalar la app, plan PRO y pagos, copia de seguridad y contacto) está en MoreOptions.tsx.
+import { FX3D_OPTIONS, useFx3d } from '../../features/games/fx3d';
 import { FREE_LAUNCH } from '../../features/pro/checkout';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { FontFamilyKey, Instrument } from '../../data/localStore';
@@ -41,6 +42,7 @@ const SWATCH = { amber: '#F59E0B', coral: '#F43F5E', ocean: '#06B6D4', violet: '
 export function SettingsModal({ open, onClose }: { open: boolean; onClose(): void }) {
   const { store, prefs, dark, tr, update, toast } = usePrefs();
   const { t, tx } = tr;
+  const fx3d = useFx3d();
   const auth = useOptionalAuth();
   const [legalOpen, setLegalOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -161,6 +163,13 @@ export function SettingsModal({ open, onClose }: { open: boolean; onClose(): voi
             <Row label={tx('Solo canciones')}>
               <Stepper label={tx('Solo canciones')} hideLabel value={`${prefs.fontSizePx}px`} lessLabel={tx('Reducir letra')} moreLabel={tx('Aumentar letra')} onLess={() => changeFontSize(-1)} onMore={() => changeFontSize(1)} />
             </Row>
+            <div className="lt-rw col">
+              <b>{tx('Efectos 3D en los juegos')}</b>
+              <div id="settings-fx3d" className="lt-seg" role="radiogroup" aria-label={tx('Efectos 3D en los juegos')}>
+                {FX3D_OPTIONS.map(([k, l]) => <button key={k} type="button" role="radio" data-fx3d={k} aria-checked={fx3d.level === k} onClick={() => fx3d.set(k)}>{tx(l)}</button>)}
+              </div>
+              {fx3d.reduced && <small className="block mt-1">{tx('Tu sistema pide reducir el movimiento: se juega en plano.')}</small>}
+            </div>
             <div className="lt-rw col">
               <b>{t('fontFamilyLabel')}</b>
               <div id="settings-font-family" className="lt-fonts" role="radiogroup" aria-label={t('fontFamilyLabel')}>

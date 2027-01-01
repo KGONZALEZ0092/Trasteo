@@ -2641,5 +2641,11 @@
  "Arriba": "업",
  "Pulgar": "엄지",
  "Riffs jugables": "플레이 가능한 리프",
- "Toca melodías famosas con tu guitarra": "기타로 유명한 멜로디를 연주하세요"
+ "Toca melodías famosas con tu guitarra": "기타로 유명한 멜로디를 연주하세요",
+ "Efectos 3D": "3D 효과",
+ "Plano": "평면",
+ "3D suave": "부드러운 3D",
+ "3D total": "완전 3D",
+ "Tu sistema pide reducir el movimiento: se juega en plano.": "시스템에서 동작 줄이기가 켜져 있어 평면으로 표시됩니다.",
+ "Efectos 3D en los juegos": "게임 3D 효과"
 }
