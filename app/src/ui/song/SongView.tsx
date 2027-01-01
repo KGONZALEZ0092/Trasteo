@@ -241,6 +241,32 @@ export function SongView({ song, onBack, initialTranspose = 0, initialVersionId,
       toast(tx('Acordes originales'));
     }
   };
+  // Pellizcar la letra (dos dedos) o Ctrl + rueda / pellizco del panel táctil la amplía o la reduce.
+  const fontRef = useRef(prefs.fontSizePx); fontRef.current = prefs.fontSizePx;
+  const updateRef = useRef(update); updateRef.current = update;
+  const toastRef = useRef(toast); toastRef.current = toast;
+  useEffect(() => {
+    const el = contentRef.current; if (!el) return;
+    let d0 = 0, f0 = 0, moved = false;
+    const dist = (e: TouchEvent) => Math.hypot(e.touches[0]!.clientX - e.touches[1]!.clientX, e.touches[0]!.clientY - e.touches[1]!.clientY);
+    const set = (v: number) => { const n = clampSongFontSize(Math.round(v)); if (n !== fontRef.current) { fontRef.current = n; updateRef.current({ fontSizePx: n }); moved = true; } };
+    const start = (e: TouchEvent) => { if (e.touches.length === 2) { d0 = dist(e); f0 = fontRef.current; moved = false; } };
+    const move = (e: TouchEvent) => { if (e.touches.length !== 2 || !d0) return; e.preventDefault(); set(f0 * (dist(e) / d0)); };
+    const end = (e: TouchEvent) => { if (d0 && e.touches.length < 2) { if (moved) toastRef.current(tx(`Tamaño de letra: ${fontRef.current}px`)); d0 = 0; } };
+    const wheel = (e: WheelEvent) => { if (!e.ctrlKey) return; e.preventDefault(); set(fontRef.current + (e.deltaY < 0 ? 1 : -1)); };
+    const gesture = (e: Event) => e.preventDefault(); // Safari (iPhone/iPad): que el pellizco no amplíe toda la página
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('gesturestart', gesture); el.addEventListener('gesturechange', gesture);
+    return () => {
+      el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end);
+      el.removeEventListener('wheel', wheel); el.removeEventListener('gesturestart', gesture); el.removeEventListener('gesturechange', gesture);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const changeFontSize = (delta: number) => {
     const fontSizePx = clampSongFontSize(prefs.fontSizePx + delta);
     update({ fontSizePx });
