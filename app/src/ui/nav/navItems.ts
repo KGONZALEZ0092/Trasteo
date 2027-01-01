@@ -13,6 +13,7 @@ export const BN_SHEETS: Record<'games' | 'tools' | 'me', { title: string; items:
     { icon: 'fa-hands', color: 'text-sky-400', label: 'Dos manos', sub: 'Grave y agudo a la vez, en dos carriles', target: 'dosmanos' },
     { icon: 'fa-stopwatch', color: 'text-sky-500', label: 'Cambios en un minuto', sub: 'Cambia de acorde lo más rápido que puedas', target: 'aprende-changes' },
     { icon: 'fa-ear-listen', color: 'text-violet-500', label: 'Entrenador de oído', sub: 'Intervalos y acordes', target: 'aprende-ear' },
+    { icon: 'fa-guitar', color: 'text-pink-400', label: 'Riffs jugables', sub: 'Toca melodías famosas con tu guitarra', target: 'aprende-riffs' },
   ] },
   tools: { title: 'Herramientas', items: [
     { icon: 'fa-waveform', color: 'text-sky-500', label: 'Afinador', sub: 'Con micrófono y afinaciones alternativas', target: 'afinador' },

@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Página Juegos solo con juegos y «Escuchar» en neón
+
+- La página Juegos ya no muestra las herramientas (y Útiles no muestra los juegos), también en escritorio.
+- En escritorio cada juego lleva una miniatura. Se añade «Riffs jugables» a la lista de juegos.
+- El botón «Escuchar» de Ritmos y Arpegios y su control de velocidad pasan al estilo neón.
+
 ## 2027-01-01 · Riffs jugables y accesos de escritorio
 
 - Nuevo «Jugar este riff» en Aprende › Riffs: la tablatura corre hacia una línea de golpeo y el micrófono comprueba cada nota (afinación y tiempo: perfecto, pronto, tarde o fallo). Puntos, racha, precisión y estrellas (se guarda la mejor marca de cada riff). Velocidad 50/75/100 %, repetir un tramo de compases, acompañamiento de batería y guitarra guía. Sin micrófono se juega pulsando la pantalla o una tecla al ritmo. La pestaña Riffs anterior sigue igual.

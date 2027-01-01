@@ -159,10 +159,14 @@ body.bn-hide .lt-layer { bottom: 0; }
 .lt-neo .ic { color: var(--k, #FFD23F); }
 .lt-hero { width: 100%; overflow: hidden; background: #24272C; border: 1px solid #4D535E; border-radius: 14px; } .lt-hero svg { display: block; width: 100%; } .lt-hero .ht { display: flex; align-items: center; gap: 10px; padding: 12px 14px; } .lt-hero .ht b { font-size: 1.1875rem; }
 .lt-hero .play { display: inline-flex; align-items: center; gap: 8px; padding: 12px 15px; border-radius: 11px; background: #3DDC97; color: #0C2619; font-weight: 650; white-space: nowrap; }
-@media (max-width: 1023px) { .lt-hub.h-tools .of-games, .lt-hub.h-games .of-tools { display: none; } }
+.lt-tile .ga { display: none; }
 @media (min-width: 1024px) {
-  .lt-hub .two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; } .lt-hero svg { height: 150px; }
-  .lt-neo .lt-tile { flex-direction: row; align-items: center; min-height: 72px; } .lt-neo .lt-tile .lt-g { flex: 1; }
+  .lt-hub .one { max-width: 1120px; } .lt-hero svg { height: 190px; }
+  .lt-neo .lt-gg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .lt-neo .lt-gg > .lt-tile.gm { grid-column: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 0 0 14px; overflow: hidden; min-height: 0; }
+  .lt-neo .lt-tile.gm .ga { display: block; grid-column: 1 / -1; width: 100%; height: 118px; background: #1B1D21; border-bottom: 1px solid var(--lt-ln); }
+  .lt-neo .lt-tile.gm .ic { margin-left: 14px; } [dir="rtl"] .lt-neo .lt-tile.gm .ic { margin-left: 0; margin-right: 14px; }
+  .lt-neo .lt-tile.gm .lt-g { padding-right: 14px; } .lt-neo .lt-tile.gm:hover { border-color: #22D3EE; }
 }
 @media (min-width: 1280px) { .lt-tools .lt-tg { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lt-tools .lt-tg > .lt-tile:last-child:nth-child(3) { grid-column: auto; flex-direction: column; align-items: flex-start; } .lt-tools .lt-tg > .lt-tile:last-child:nth-child(3) .lt-g { flex: none; } }
 .lt-sec > * + * { margin-top: 10px; } .lt-sec > h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 14px; }
@@ -389,3 +393,16 @@ body #app-shell .lt-fonts button[data-font], body .lt-fonts button[data-font] { 
 /* Contraste de 4,5:1 o más en los cinco temas. */
 .text-white.bg-amber-600 { background-color: rgb(var(--ac-700)); } .text-white.bg-emerald-600, .text-white.bg-emerald-600:hover { background-color: #047857; }
 .text-zinc-950.bg-amber-500 { color: #17191D; } #lessons-body .text-amber-600 { color: var(--lt-prt); }
+
+/* ---------- «Escuchar» y su velocidad, en neón (Ritmos y Arpegios) ---------- */
+button[data-listen] { background: #1B1D21 !important; color: #67E8F9 !important; border: 1.5px solid #22D3EE; box-shadow: 0 0 0 1px rgba(34,211,238,.15), 0 0 14px -2px rgba(34,211,238,.55), inset 0 0 10px rgba(34,211,238,.12); text-shadow: 0 0 8px rgba(34,211,238,.6); transition: box-shadow .15s, transform .1s; }
+button[data-listen]:hover { box-shadow: 0 0 0 1px rgba(34,211,238,.3), 0 0 20px 0 rgba(34,211,238,.7), inset 0 0 12px rgba(34,211,238,.2); }
+button[data-listen]:active { transform: scale(.97); }
+button[data-listen][data-playing] { background: #22D3EE !important; color: #052329 !important; text-shadow: none; box-shadow: 0 0 22px 2px rgba(34,211,238,.7); }
+[data-speed-slider] input[type="range"] { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; }
+[data-speed-slider] input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #0E7490, #22D3EE); box-shadow: 0 0 10px rgba(34,211,238,.55); }
+[data-speed-slider] input[type="range"]::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, #0E7490, #22D3EE); box-shadow: 0 0 10px rgba(34,211,238,.55); }
+[data-speed-slider] input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #E0FBFF; border: 2px solid #22D3EE; box-shadow: 0 0 12px 2px rgba(34,211,238,.8); }
+[data-speed-slider] input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #E0FBFF; border: 2px solid #22D3EE; box-shadow: 0 0 12px 2px rgba(34,211,238,.8); }
+[data-speed-slider] button { color: #22D3EE !important; }
+@media (prefers-reduced-motion: reduce) { button[data-listen] { transition: none; } }
