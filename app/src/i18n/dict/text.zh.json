@@ -2648,5 +2648,6 @@
  "3D total": "完整 3D",
  "Tu sistema pide reducir el movimiento: se juega en plano.": "系统要求减少动态效果：游戏以平面显示。",
  "Efectos 3D en los juegos": "游戏中的 3D 效果",
- "Arrastra para cambiar el ancho del panel": "拖动以调整面板宽度"
+ "Arrastra para cambiar el ancho del panel": "拖动以调整面板宽度",
+ "El equipo va justo: efectos en 3D suave en esta partida.": "设备性能吃紧：本局改用柔和 3D。"
 }

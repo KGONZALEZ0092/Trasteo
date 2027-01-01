@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Arreglo: el 3D del Héroe ya no pasa a plano solo
+
+- El tiempo en pausa se contaba como si el equipo fuera lento y, tras pausar y reanudar, el juego bajaba a plano. Ahora se mide frame a frame ignorando pausas; solo si va de verdad lento (<30 fps dos tandas seguidas) pasa de 3D total a 3D suave durante esa partida, con aviso. Nunca pasa a plano solo.
+- El fundido del fondo de la pista 3D usa un degradado en vez de una máscara (más ligero).
+
 ## Panel de la canción con ancho ajustable
 
 - En escritorio, un tirador entre la letra y el panel derecho permite arrastrar para ensanchar uno u otro (se guarda; doble clic vuelve al ancho normal; también con las flechas).

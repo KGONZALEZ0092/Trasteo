@@ -100,7 +100,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
   const [fxCap, setFxCap] = useState<Fx3d | null>(null);
   const fx: Fx3d = fxWanted === 'flat' ? 'flat' : (fxCap ?? fxWanted);
   const fxRef = useRef(fx); fxRef.current = fx;
-  const fps = useRef({ t0: 0, n: 0 });
+  const fps = useRef({ last: 0, sum: 0, n: 0, slow: 0 });
   const prevCombo = useRef(0);
   const updateHud = useCallback(() => {
     applyStreakFire(stageRef.current, game.combo, prevCombo.current, (n) => `🔥 ×${n}`);
@@ -234,8 +234,16 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     if (r.missed || r.sustained !== null) updateHud();
     if (fxRef.current !== 'flat') {
       // Si el móvil no llega a ~45 fps durante 3 s, baja un nivel de efectos.
-      const f = fps.current, now = performance.now();
-      if (!f.t0) { f.t0 = now; f.n = 0; } else { f.n++; if (now - f.t0 > 3000) { if (f.n / ((now - f.t0) / 1000) < 40) setFxCap(fxRef.current === 'full' ? 'soft' : 'flat'); f.t0 = now; f.n = 0; } }
+      // Se mide frame a frame y se ignoran los huecos (pausa, pestaña oculta); solo si va muy lento (<30 fps)
+      // durante dos tandas seguidas se pasa de 3D total a 3D suave en esta partida. Nunca se pasa a plano solo.
+      const f = fps.current, now = performance.now(), dt = now - f.last; f.last = now;
+      if (dt > 0 && dt < 200) {
+        f.sum += dt; f.n++;
+        if (f.n >= 180) {
+          const slow = 1000 / (f.sum / f.n) < 30; f.slow = slow ? f.slow + 1 : 0; f.sum = 0; f.n = 0;
+          if (f.slow >= 2 && fxRef.current === 'full') { f.slow = 0; setFxCap('soft'); toast(tx('El equipo va justo: efectos en 3D suave en esta partida.')); }
+        }
+      }
     }
     if (r.sustained !== null) spawnFx(r.sustained, true, 'SOSTENIDO');
     if (r.ended) { renderNotes(); finishRef.current(r.ended); return; }
