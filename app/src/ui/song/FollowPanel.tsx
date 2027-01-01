@@ -29,7 +29,7 @@ export function FollowPanel({ songId, contentRef, onClose }: { songId: string | 
 
   useEffect(() => { const s = saved.current; s.bpm = { ...(s.bpm ?? {}), [String(songId)]: bpm }; s.bars = bars; s.click = click; localStorage.setItem(KEY, JSON.stringify(s)); }, [bpm, bars, click, songId]);
   useEffect(() => {
-    const mark = () => { userScrolled.current = Date.now(); };
+    const mark = (e: Event) => { if ((e.target as HTMLElement | null)?.closest?.('#follow-panel')) return; userScrolled.current = Date.now(); };
     window.addEventListener('wheel', mark, { passive: true }); window.addEventListener('touchmove', mark, { passive: true });
     return () => { window.removeEventListener('wheel', mark); window.removeEventListener('touchmove', mark); stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,8 +44,33 @@ export function FollowPanel({ songId, contentRef, onClose }: { songId: string | 
     if (!el) return;
     el.classList.add('chord-token-live');
     (el.closest('.song-seg-line, .mb-2') as HTMLElement | null)?.classList.add('song-line-live');
-    if (Date.now() - userScrolled.current > 4000) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [idx, seq, contentRef]);
+
+  // Autoscroll continuo: mientras suena, la letra se desliza con suavidad hasta dejar la línea que toca a un tercio de la pantalla.
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    const scroller = (el: HTMLElement): HTMLElement => {
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        const oy = getComputedStyle(n).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 4) return n;
+      }
+      return (document.scrollingElement as HTMLElement) || document.documentElement;
+    };
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (Date.now() - userScrolled.current < 2500) return;
+      const live = contentRef.current?.querySelector<HTMLElement>('.chord-token-live'); if (!live) return;
+      const sc = scroller(live);
+      const isDoc = sc === document.scrollingElement || sc === document.documentElement;
+      const box = isDoc ? { top: 0, height: window.innerHeight } : sc.getBoundingClientRect();
+      const diff = live.getBoundingClientRect().top - (box.top + box.height * 0.33);
+      if (Math.abs(diff) < 1) return;
+      sc.scrollTop += diff * 0.06;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, contentRef]);
 
   function stop() { if (timer.current != null) window.clearInterval(timer.current); timer.current = null; setPlaying(false); setIdx(null); setCount(0); }
   function start() {
