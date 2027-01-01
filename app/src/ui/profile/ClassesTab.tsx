@@ -175,7 +175,7 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
       payload = { difficulty: diff, bpm: b >= 50 && b <= 180 ? b : null, ...(kind === 'rhythm' ? { pattern } : { style }) };
     }
     const { error } = await getSupabase().from('class_assignments').insert({ class_id: id, kind, payload, note: note.trim() || null, due_date: due || null });
-    if (error) { toast(tx('No se pudo crear la tarea')); return; }
+    if (error) { toast(`${tx('No se pudo crear la tarea')}: ${error.message}`); return; }
     toast(tx('Tarea enviada a la clase')); setNote(''); setDue(''); setRev((r) => r + 1);
   };
   const removeTask = async (tid: string) => {
