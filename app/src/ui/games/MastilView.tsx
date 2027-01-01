@@ -128,7 +128,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     }
     if (!fx) return;
     // En 3D la pista ocupa el 88 % central: el efecto sale sobre su carril.
-    const leftPct = fxRef.current === 'flat' ? lane * 20 + 10 : 6 + 0.88 * (lane * 20 + 10);
+    const leftPct = fxRef.current === 'flat' ? lane * 20 + 10 : 4 + 0.92 * (lane * 20 + 10);
     const th = LANE_THEMES[((lane % LANE_THEMES.length) + LANE_THEMES.length) % LANE_THEMES.length]!;
     const ring = document.createElement('div');
     ring.className = `gh-hit-ring ${isHit ? '' : 'miss'}`;
