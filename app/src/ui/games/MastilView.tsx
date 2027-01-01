@@ -446,15 +446,17 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     game.rebuildPool();
     if (start?.style && GAME_STYLES[start.style]) { game.setStyle(start.style); saveSettings(); game.rebuildPool(); }
     // Un estilo propio del juego (ajustes guardados, Camino, retos): se toca con su ritmo equivalente de Aprende.
-    if (!game.style.startsWith('ritmo-')) {
-      const r = RHYTHM_LIBRARY.find((x) => x.mastil === game.style) ?? RHYTHM_LIBRARY.find((x) => x.cat === 'pop') ?? RHYTHM_LIBRARY[0]!;
+    // También con un ritmo guardado de otra vez («ritmo-…»): se recuperan sus acordes, para no quedarse con uno solo.
+    {
+      const saved = /^ritmo-(.+)$/.exec(game.style)?.[1];
+      const r = (saved ? RHYTHM_LIBRARY.find((x) => x.id === saved) : RHYTHM_LIBRARY.find((x) => x.mastil === game.style)) ?? RHYTHM_LIBRARY.find((x) => x.cat === 'pop') ?? RHYTHM_LIBRARY[0]!;
       const id = 'ritmo-' + r.id;
       if (!practiceRhythm(id)) registerRhythmStyle(practiceFromRhythm(r, tx(r.name)));
       game.setStyle(id);
       if (!fromSong) {
         const seq = r.bars || (r.harm ? r.harm.map((h) => h[1]) : ['C']);
         game.song = { title: tx(r.name), chords: seq.filter((c, i) => seq.indexOf(c) === i), sequence: seq };
-        game.scale = 'song'; game.itemMode = 'chords'; game.bpm = Math.max(45, Math.min(180, Math.round(r.bpm)));
+        game.scale = 'song'; game.itemMode = 'chords'; if (!saved) game.bpm = Math.max(45, Math.min(180, Math.round(r.bpm)));
       }
       saveSettings(); game.rebuildPool();
     }

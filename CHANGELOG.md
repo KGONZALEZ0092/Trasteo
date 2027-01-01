@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Héroe del Mástil: 3D en iPhone y acordes del ritmo guardado
+
+- La perspectiva 3D va ahora dentro del propio transform de la pista (Héroe, Dos manos y Eco), porque Safari en iPhone no aplicaba la del contenedor y la pista se veía plana.
+- Al volver a abrir el juego con un ritmo guardado de otra vez, se recuperan sus acordes y su progresión (antes se quedaba con un solo acorde, Sol). Se conserva el tempo guardado.
+- Maqueta de los botones neón con el color del tema (docs/mockups/juegos-botones-neon.png).
+
 ## Pellizcar la letra para ampliarla y micro con el color del tema
 
 - En la canción, pellizcar con dos dedos (o Ctrl + rueda / pellizco del panel táctil en el ordenador) amplía o reduce la letra, y se guarda como el tamaño de letra de siempre.

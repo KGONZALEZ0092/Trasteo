@@ -411,9 +411,9 @@ body:not(.dark-mode) button[data-listen] { background: #24272C !important; }
 
 /* ---------- Héroe del Mástil en 3D (Ajustes › Efectos 3D) ---------- */
 .gh-plane { position: absolute; inset: 0; }
-.gh-stage-shell[data-fx="soft"], .gh-stage-shell[data-fx="full"] { perspective: 640px; perspective-origin: 50% 0%; }
+/* La perspectiva va dentro del propio transform (perspective()): Safari en iPhone no siempre aplica la del contenedor. */
 [data-fx="soft"] .gh-plane, [data-fx="full"] .gh-plane {
-  left: 6%; right: 6%; top: -58%; transform: rotateX(50deg); transform-origin: 50% 100%;
+  left: 6%; right: 6%; top: -58%; transform: perspective(560px) rotateX(50deg); transform-origin: 50% 100%;
   background: linear-gradient(180deg, #15171A, #1E2126); border-left: 2px solid rgb(var(--ac-400) / .35); border-right: 2px solid rgb(var(--ac-400) / .35);
 }
 /* Las fichas se estiran en vertical para compensar la inclinación y tienen grosor. */
@@ -432,16 +432,15 @@ body:not(.dark-mode) button[data-listen] { background: #24272C !important; }
 
 /* ---------- 3D en el resto de juegos (Ajustes › Efectos 3D) ---------- */
 /* Dos manos: los dos carriles en perspectiva, como el Héroe. */
-#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) #dm-field { perspective: 640px; perspective-origin: 50% 0%; display: block; }
-#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-plane { left: 12%; right: 12%; top: -58%; transform: rotateX(50deg); transform-origin: 50% 100%;
+#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) #dm-field { display: block; }
+#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-plane { left: 12%; right: 12%; top: -58%; transform: perspective(560px) rotateX(50deg); transform-origin: 50% 100%;
   background: linear-gradient(180deg, #15171A, #1E2126); border-left: 2px solid rgb(var(--ac-400) / .35); border-right: 2px solid rgb(var(--ac-400) / .35); }
 #view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-note-gem { box-shadow: 0 9px 0 rgba(0, 0, 0, .5), 0 0 16px var(--note-glow, rgba(255,255,255,.3)) !important; }
 /* Pads con volumen (Dos manos y Eco): se hunden al tocarlos. */
 :is([data-fx="soft"], [data-fx="full"]) button[data-pad] { box-shadow: 0 8px 0 #0c0d0f, 0 12px 18px -8px rgba(0, 0, 0, .8), 0 0 14px var(--pc) !important; transform: translateY(-4px); transition: transform .07s, box-shadow .07s; }
 :is([data-fx="soft"], [data-fx="full"]) button[data-pad]:active, :is([data-fx="soft"], [data-fx="full"]) button[data-pad][data-flash] { transform: translateY(3px); box-shadow: 0 1px 0 #0c0d0f, 0 0 28px var(--pc) !important; }
 /* Eco: la cuadrícula del ritmo se ve como baldosas inclinadas y el pad como un tambor. */
-#view-eco:is([data-fx="soft"], [data-fx="full"]) .gh-stage-shell { perspective: 520px; }
-#view-eco:is([data-fx="soft"], [data-fx="full"]) .gh-stage-shell > .flex.justify-center { transform: rotateX(34deg); }
+#view-eco:is([data-fx="soft"], [data-fx="full"]) .gh-stage-shell > .flex.justify-center { transform: perspective(520px) rotateX(34deg); }
 #view-eco:is([data-fx="soft"], [data-fx="full"]) .gh-stage-shell > .flex.justify-center > span { box-shadow: 0 6px 0 #0c0d0f; }
 #view-eco:is([data-fx="soft"], [data-fx="full"]) #eco-pad { border-radius: 50% / 38%; border-width: 3px; }
 /* Notas del mástil: el mástil se inclina con sombra y las notas son teclas que se hunden. */
