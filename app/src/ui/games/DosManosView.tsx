@@ -1,6 +1,7 @@
 // Dos manos / dos carriles: carril A (grave, dedo izquierdo) con el pulso u ostinato y carril B (agudo, mano
 // derecha) con contratiempos, acentos o síncopas, sobre el mismo reloj de audio. Modo guiado (notas visibles) o
 // fantasma (el carril B se oculta tras el primer ciclo para tocarlo de oído).
+import { RotateHint } from './RotateHint';
 import { useFx3d } from '../../features/games/fx3d';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
@@ -166,6 +167,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
   const fx3Ref = useRef(fx3); fx3Ref.current = fx3;
   return (
     <div id="view-dosmanos" data-fx={fx3} className="game-noselect fixed inset-0 z-30 h-[100dvh] overflow-hidden flex flex-col bg-zinc-950 text-white game-safe">
+      <RotateHint tx={tx} />
       <PercHeader title="Dos manos" sub="Dos carriles, un mismo pulso" onBack={() => { stopRun(); onBack(); }} tx={tx} />
       <div className="p-2 lg:p-4 space-y-1.5 lg:max-w-xl lg:mx-auto lg:w-full flex-1 flex flex-col min-h-0 overflow-y-auto">
         {challenge.current && state !== 'done' && <ChallengeBanner c={challenge.current} tx={tx} />}
