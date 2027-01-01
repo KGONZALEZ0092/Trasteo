@@ -2653,5 +2653,9 @@
  "Volver a empezar": "البدء من جديد",
  "Gira el móvil": "أدر هاتفك",
  "Los juegos se juegan en vertical": "تُلعب الألعاب في الوضع العمودي",
- "No se pudo crear la clase": "تعذّر إنشاء الصف"
+ "No se pudo crear la clase": "تعذّر إنشاء الصف",
+ "Tarea libre": "مهمة حرة",
+ "Tarea libre (escríbela tú)": "مهمة حرة (اكتبها بنفسك)",
+ "Escribe qué tienen que hacer": "اكتب ما يجب عليهم فعله",
+ "Qué tienen que hacer (ej. 10 minutos de escalas con metrónomo)": "ما يجب فعله (مثال: 10 دقائق سلالم مع المترونوم)"
 }

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Clases: tareas libres
+
+- Nuevo tipo de tarea «Tarea libre (escríbela tú)»: el profesor escribe qué hay que hacer (hasta 120 caracteres), con indicaciones y fecha opcionales. Los alumnos la ven y la marcan como hecha; no tiene botón «Practicar».
+- Migración `supabase/migrations/20270101140000_clases_tarea_libre.sql` para que la tabla admita este tipo (`kind = 'free'`).
+
 ## Clases: permisos de tareas, alumnos y tareas hechas
 
 - Nueva migración `supabase/migrations/20270101130000_clases_tareas_permisos.sql`: el profesor crea, ve y borra las tareas de sus clases y ve a sus alumnos y quién hizo cada tarea; el alumno ve sus clases y tareas, marca solo sus tareas hechas y puede salir. Hay que ejecutarla en Supabase.

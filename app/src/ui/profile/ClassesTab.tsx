@@ -11,9 +11,9 @@ import { cleanCode, genCode, songsPayload } from '../../features/library/sharedS
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { FREE_LAUNCH } from '../../features/pro/checkout';
 
-export interface ClassTask { id: string; class_id: string; kind: 'song' | 'rhythm' | 'mastil'; payload: Record<string, unknown> | null; note: string | null; due_date: string | null }
+export interface ClassTask { id: string; class_id: string; kind: 'song' | 'rhythm' | 'mastil' | 'free'; payload: Record<string, unknown> | null; note: string | null; due_date: string | null }
 interface ClassRow { id: string; code: string; name: string; teacher_id: string; teacher_name: string | null }
-const KINDS: Record<string, string> = { song: 'Canción', rhythm: 'Ritmo', mastil: 'Héroe del Mástil' };
+const KINDS: Record<string, string> = { song: 'Canción', rhythm: 'Ritmo', mastil: 'Héroe del Mástil', free: 'Tarea libre' };
 const SALTO_RHYTHMS = RHYTHM_LIBRARY.filter((r) => r.salto);
 const practice = (min: number) => (min < 60 ? `${min} min de uso` : `${Math.floor(min / 60)} h ${min % 60} min de uso`);
 const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -140,7 +140,8 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
   }, [id, me.id, rev]);
 
   // Formulario de nueva tarea (solo el profesor)
-  const [kind, setKind] = useState<'song' | 'rhythm' | 'mastil'>('song');
+  const [kind, setKind] = useState<'song' | 'rhythm' | 'mastil' | 'free'>('song');
+  const [freeTitle, setFreeTitle] = useState('');
   const [songId, setSongId] = useState(String(songs.find((s) => !s.isDemo)?.id ?? songs[0]?.id ?? ''));
   const [trn, setTrn] = useState(0);
   const [pattern, setPattern] = useState(SALTO_RHYTHMS[0]?.salto ?? 'rumba');
@@ -158,6 +159,7 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
 
   const label = (a: ClassTask) => {
     const p = a.payload || {};
+    if (a.kind === 'free') return String(p.title || tx('Tarea libre'));
     if (a.kind === 'song') return `${String(p.title || tx('Canción'))}${p.transpose ? ` · ${tx('tono')} ${Number(p.transpose) > 0 ? '+' : ''}${p.transpose}` : ''}`;
     const dn = DIFFICULTY[p.difficulty as Difficulty]?.name;
     if (a.kind === 'rhythm') { const r = RHYTHM_LIBRARY.find((x) => x.salto === p.pattern); return `${tx(r?.name || 'Ritmo')}${dn ? ` · ${tx(dn)}` : ''}${p.bpm ? ` · ${p.bpm} BPM` : ''}`; }
@@ -166,7 +168,11 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
   };
   const createTask = async () => {
     let payload: Record<string, unknown>;
-    if (kind === 'song') {
+    if (kind === 'free') {
+      const title = freeTitle.trim();
+      if (!title) { toast(tx('Escribe qué tienen que hacer')); return; }
+      payload = { title };
+    } else if (kind === 'song') {
       const song = songs.find((s) => String(s.id) === songId);
       if (!song) { toast(tx('Elige una canción')); return; }
       payload = { ...songsPayload({ id: 't', name: '', songIds: [song.id], songMeta: {} }, songs)[0], transpose: trn };
@@ -176,7 +182,7 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
     }
     const { error } = await getSupabase().from('class_assignments').insert({ class_id: id, kind, payload, note: note.trim() || null, due_date: due || null });
     if (error) { toast(`${tx('No se pudo crear la tarea')}: ${error.message}`); return; }
-    toast(tx('Tarea enviada a la clase')); setNote(''); setDue(''); setRev((r) => r + 1);
+    toast(tx('Tarea enviada a la clase')); setNote(''); setDue(''); setFreeTitle(''); setRev((r) => r + 1);
   };
   const removeTask = async (tid: string) => {
     if (!window.confirm(tx('¿Borrar esta tarea?'))) return;
@@ -209,7 +215,7 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
           <summary className="text-[11px] font-extrabold text-stone-800 cursor-pointer"><i className="fa-solid fa-plus mr-1 text-amber-600" aria-hidden="true"></i>{tx('Nueva tarea')}</summary>
           <div className="space-y-1.5 mt-2 text-xs">
             <select id="ct-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className={SEL}>
-              <option value="song">{tx('Practicar una canción')}</option><option value="rhythm">{tx('Ritmo (en el Héroe del Mástil)')}</option><option value="mastil">{tx('Estilo en el Héroe del Mástil')}</option>
+              <option value="song">{tx('Practicar una canción')}</option><option value="rhythm">{tx('Ritmo (en el Héroe del Mástil)')}</option><option value="mastil">{tx('Estilo en el Héroe del Mástil')}</option><option value="free">{tx('Tarea libre (escríbela tú)')}</option>
             </select>
             {kind === 'song' && <div className="flex gap-1.5">
               <select id="ct-song" value={songId} onChange={(e) => setSongId(e.target.value)} className="flex-1 min-w-0 bg-white border border-[#DED5C1] rounded-lg px-2 py-1">{songs.slice(0, 400).map((s) => <option key={String(s.id)} value={String(s.id)}>{s.title}{s.artist ? ' · ' + s.artist : ''}</option>)}</select>
@@ -217,7 +223,8 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
             </div>}
             {kind === 'rhythm' && <select value={pattern} onChange={(e) => setPattern(e.target.value)} className={SEL}>{SALTO_RHYTHMS.map((r) => <option key={r.id} value={r.salto!}>{tx(r.name)}</option>)}</select>}
             {kind === 'mastil' && <select value={style} onChange={(e) => setStyle(e.target.value)} className={SEL}>{groupedStyles().map(([g, list]) => <optgroup key={g} label={tx(g)}>{list.map(([k, v]) => <option key={k} value={k}>{tx(v.name)}</option>)}</optgroup>)}</select>}
-            {kind !== 'song' && <div className="flex gap-1.5">
+            {kind === 'free' && <input id="ct-free" value={freeTitle} onChange={(e) => setFreeTitle(e.target.value)} maxLength={120} placeholder={tx('Qué tienen que hacer (ej. 10 minutos de escalas con metrónomo)')} className={SEL} />}
+            {kind !== 'song' && kind !== 'free' && <div className="flex gap-1.5">
               <select value={diff} onChange={(e) => setDiff(e.target.value as Difficulty)} className="flex-1 bg-white border border-[#DED5C1] rounded-lg px-2 py-1">{(Object.keys(DIFFICULTY) as Difficulty[]).map((k) => <option key={k} value={k}>{tx(DIFFICULTY[k].name)}</option>)}</select>
               <input type="number" min={50} max={180} value={bpm} onChange={(e) => setBpm(e.target.value)} placeholder="BPM" className="w-20 bg-white border border-[#DED5C1] rounded-lg px-2 py-1" />
             </div>}
@@ -239,7 +246,7 @@ function ClassDetail({ id, me, songs, tx, toast, onBack, onPractice, onOpenProfi
                 {a.note && <div className="text-[11px] text-stone-600 mt-0.5">{a.note}</div>}
               </div>
               <div className="flex flex-col gap-1 shrink-0">
-                <button type="button" onClick={() => onPractice(a)} className="px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Practicar')}</button>
+                {a.kind !== 'free' && <button type="button" onClick={() => onPractice(a)} className="px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold"><i className="fa-solid fa-play mr-1" aria-hidden="true"></i>{tx('Practicar')}</button>}
                 {isTeacher ? <>
                   <span className="text-[10px] text-stone-500 text-center">{n} {tx(n === 1 ? 'hecha' : 'hechas')}</span>
                   <button type="button" onClick={() => void removeTask(a.id)} className="text-[10px] text-rose-600">{tx('Borrar')}</button>
