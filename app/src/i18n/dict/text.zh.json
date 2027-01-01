@@ -2653,5 +2653,9 @@
  "Volver a empezar": "重新开始",
  "Gira el móvil": "请竖屏使用",
  "Los juegos se juegan en vertical": "游戏需要竖屏进行",
- "No se pudo crear la clase": "无法创建课程"
+ "No se pudo crear la clase": "无法创建课程",
+ "Tarea libre": "自由任务",
+ "Tarea libre (escríbela tú)": "自由任务(自己填写)",
+ "Escribe qué tienen que hacer": "写下他们要做什么",
+ "Qué tienen que hacer (ej. 10 minutos de escalas con metrónomo)": "要做什么(例如:用节拍器练10分钟音阶)"
 }

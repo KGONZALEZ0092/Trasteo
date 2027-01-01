@@ -2653,5 +2653,9 @@
  "Volver a empezar": "Start over",
  "Gira el móvil": "Rotate your phone",
  "Los juegos se juegan en vertical": "Games are played in portrait",
- "No se pudo crear la clase": "Could not create the class"
+ "No se pudo crear la clase": "Could not create the class",
+ "Tarea libre": "Free task",
+ "Tarea libre (escríbela tú)": "Free task (write it yourself)",
+ "Escribe qué tienen que hacer": "Write what they have to do",
+ "Qué tienen que hacer (ej. 10 minutos de escalas con metrónomo)": "What they have to do (e.g. 10 minutes of scales with a metronome)"
 }

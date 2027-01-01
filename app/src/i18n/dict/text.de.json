@@ -2653,5 +2653,9 @@
  "Volver a empezar": "Neu starten",
  "Gira el móvil": "Dreh dein Handy",
  "Los juegos se juegan en vertical": "Die Spiele werden im Hochformat gespielt",
- "No se pudo crear la clase": "Die Klasse konnte nicht erstellt werden"
+ "No se pudo crear la clase": "Die Klasse konnte nicht erstellt werden",
+ "Tarea libre": "Freie Aufgabe",
+ "Tarea libre (escríbela tú)": "Freie Aufgabe (selbst schreiben)",
+ "Escribe qué tienen que hacer": "Schreib, was sie tun sollen",
+ "Qué tienen que hacer (ej. 10 minutos de escalas con metrónomo)": "Was sie tun sollen (z. B. 10 Minuten Tonleitern mit Metronom)"
 }
