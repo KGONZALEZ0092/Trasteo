@@ -191,9 +191,10 @@ export function RhythmsTab() {
               ))}</div>
             </div>
           )}
-          <p className="text-[11px] text-stone-500 mt-1.5"><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
-          <div className="flex gap-1.5 mt-2">
-            <button type="button" data-practice="" onClick={() => practice(r.id)} className="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold"><i className="fa-solid fa-guitar mr-1" aria-hidden="true"></i>{tx('Entrenar en Héroe del Mástil')}</button>
+          {/* El consejo y, en la esquina inferior, el acceso al juego; en el móvil baja de línea si no cabe. */}
+          <div className="flex flex-wrap items-center justify-end gap-2 mt-2">
+            <p className="text-[11px] text-stone-500" style={{ flex: '1 1 14rem' }}><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
+            <button type="button" data-practice="" onClick={() => practice(r.id)} className="shrink-0 max-w-full px-3.5 rounded-lg bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-guitar mr-1.5" aria-hidden="true"></i>{tx('Entrenar en Héroe del Mástil')}</button>
           </div>
         </div>
       ))}
