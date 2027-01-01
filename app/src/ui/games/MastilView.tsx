@@ -195,7 +195,13 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     const overlay = (game.hold ? holdHtml : nextHtml) + (tt < 0 ? `<div class="absolute inset-x-0 top-1/3 text-center text-5xl font-extrabold text-amber-300 drop-shadow-[0_0_18px_rgb(var(--ac-400)/0.8)]">${Math.max(1, Math.ceil(-tt / game.beatDur()))}</div>` : '');
     if (overlayRef.current) overlayRef.current.innerHTML = overlay;
     layer.innerHTML = grid + game.notes.map((n) => {
-      if (n.dur && n.held === 'on') return tail(n, Math.max(0, hitY - (n.t + n.dur - tt) * pxPerSec), hitY);
+      if (n.dur && n.held === 'on') {
+        // Nota sostenida: la estela vibra y salen chispas continuas en la línea de golpeo, como en los juegos de guitarra.
+        const th = LANE_THEMES[n.lane % LANE_THEMES.length]!;
+        const left = n.lane * 20 + 10;
+        return tail(n, Math.max(0, hitY - (n.t + n.dur - tt) * pxPerSec), hitY).replace('gh-sustain-tail', 'gh-sustain-tail gh-held').replace('style="', `style="--hc:${th.glow};`)
+          + `<div class="gh-hold-fx" style="left:${left}%;top:${hitY}px;--hc:${th.glow}"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>`;
+      }
       if (n.result === 'perfect' || n.result === 'good') return '';
       const y = hitY - (n.t - tt) * pxPerSec;
       if (y < -30 || y > H + 20) return '';

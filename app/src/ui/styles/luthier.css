@@ -462,3 +462,16 @@ body.lt-resizing { cursor: col-resize; user-select: none; }
 
 /* Fundido del fondo de la pista 3D (más ligero que una máscara). */
 [data-fx="soft"] .gh-plane::after, [data-fx="full"] .gh-plane::after { content: ''; position: absolute; left: -2px; right: -2px; top: 0; height: 30%; background: linear-gradient(180deg, #24272C, rgba(36, 39, 44, 0)); pointer-events: none; z-index: 21; }
+
+/* ---------- Nota sostenida en el Héroe: estela que vibra y chispas en la línea de golpeo ---------- */
+.gh-sustain-tail.gh-held { width: 6% !important; margin-left: -1%; opacity: 1 !important; background: linear-gradient(180deg, transparent, var(--hc, #fff) 30%, #fff 100%) !important; filter: brightness(1.25); animation: ghHeldWobble .09s linear infinite alternate; }
+@keyframes ghHeldWobble { from { transform: translateX(-1.5px) scaleX(.9); } to { transform: translateX(1.5px) scaleX(1.1); } }
+.gh-hold-fx { position: absolute; width: 0; height: 0; z-index: 22; pointer-events: none; }
+.gh-hold-fx b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle, #fff 0%, var(--hc) 35%, transparent 70%); animation: ghHoldGlow .22s ease-in-out infinite alternate; }
+.gh-hold-fx i { position: absolute; left: -2px; top: -2px; width: 4px; height: 12px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px var(--hc), 0 0 14px var(--hc); transform-origin: 50% 100%; animation: ghHoldSpark .42s linear infinite; }
+.gh-hold-fx i:nth-child(1) { --a: -60deg; animation-delay: 0s; } .gh-hold-fx i:nth-child(2) { --a: -30deg; animation-delay: .07s; }
+.gh-hold-fx i:nth-child(3) { --a: -8deg; animation-delay: .14s; } .gh-hold-fx i:nth-child(4) { --a: 12deg; animation-delay: .21s; }
+.gh-hold-fx i:nth-child(5) { --a: 34deg; animation-delay: .28s; } .gh-hold-fx i:nth-child(6) { --a: 62deg; animation-delay: .35s; }
+@keyframes ghHoldSpark { 0% { transform: rotate(var(--a)) translateY(-6px) scaleY(.6); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-44px) scaleY(.2); opacity: 0; } }
+@keyframes ghHoldGlow { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gh-held, .gh-hold-fx b, .gh-hold-fx i { animation: none !important; } .gh-hold-fx i { display: none; } }
