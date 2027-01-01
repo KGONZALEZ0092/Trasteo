@@ -120,7 +120,7 @@ export function ArpeggiosTab() {
             <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(a.desc)}</p>
           </div>
           <div className="ls">
-            <button type="button" data-listen="" onClick={() => (playing === a.id ? stop() : play(a.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === a.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === a.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === a.id ? 'Parar' : 'Escuchar')}</button>
+            <button type="button" data-listen="" data-playing={playing === a.id || undefined} onClick={() => (playing === a.id ? stop() : play(a.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === a.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === a.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === a.id ? 'Parar' : 'Escuchar')}</button>
             <SpeedSlider speed={speed} onChange={changeSpeed} tx={tx} />
           </div>
           <div className="mn">

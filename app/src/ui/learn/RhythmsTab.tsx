@@ -160,7 +160,7 @@ export function RhythmsTab() {
               <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
             </div>
             <div className="ls">
-              <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
+              <button type="button" data-listen="" data-playing={playing === r.id || undefined} onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
               <SpeedSlider speed={speed} onChange={(v) => setSpeed(v, r.id)} tx={tx} valueText={`${Math.round(r.bpm * speed)} BPM`} />
             </div>
           <div className="mn">
