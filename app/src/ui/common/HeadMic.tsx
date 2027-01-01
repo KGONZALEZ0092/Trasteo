@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom';
 import { MicSwitch } from '../controls';
 import { MicLevelMeter } from './MicLevelMeter';
 
-export function HeadMic({ on, onChange, label, id, disabled, tx }: {
-  on: boolean; onChange(): void; /** Ya traducido. */ label: string; id?: string; disabled?: boolean; tx(s: string): string;
+export function HeadMic({ on, onChange, label, id, disabled, tx, selfStart }: {
+  selfStart?: boolean; on: boolean; onChange(): void; /** Ya traducido. */ label: string; id?: string; disabled?: boolean; tx(s: string): string;
 }) {
   const here = useRef<HTMLSpanElement>(null);
   const [head, setHead] = useState<HTMLElement | null>(null);
@@ -20,7 +20,7 @@ export function HeadMic({ on, onChange, label, id, disabled, tx }: {
     <>
       <span ref={here} hidden></span>
       {head && createPortal(<>
-        <MicSwitch id={id} on={on} onChange={onChange} label={label} disabled={disabled} />
+        <MicSwitch id={id} on={on} onChange={onChange} label={label} disabled={disabled} selfStart={selfStart} />
         {on && <MicLevelMeter tx={tx} className="lt-ml" />}
       </>, head)}
     </>

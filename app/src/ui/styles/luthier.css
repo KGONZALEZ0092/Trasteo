@@ -433,7 +433,7 @@ body:not(.dark-mode) button[data-listen] { background: #24272C !important; }
 /* ---------- 3D en el resto de juegos (Ajustes › Efectos 3D) ---------- */
 /* Dos manos: los dos carriles en perspectiva, como el Héroe. */
 #view-dosmanos:is([data-fx="soft"], [data-fx="full"]) #dm-field { display: block; }
-#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-plane { left: 12%; right: 12%; top: -58%; transform: perspective(560px) rotateX(50deg); transform-origin: 50% 100%;
+#view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-plane { left: 8%; right: 8%; top: -46%; transform: perspective(900px) rotateX(36deg); transform-origin: 50% 100%;
   background: linear-gradient(180deg, #15171A, #1E2126); border-left: 2px solid rgb(var(--ac-400) / .35); border-right: 2px solid rgb(var(--ac-400) / .35); }
 #view-dosmanos:is([data-fx="soft"], [data-fx="full"]) .gh-note-gem { box-shadow: 0 9px 0 rgba(0, 0, 0, .5), 0 0 16px var(--note-glow, rgba(255,255,255,.3)) !important; }
 /* Pads con volumen (Dos manos y Eco): se hunden al tocarlos. */

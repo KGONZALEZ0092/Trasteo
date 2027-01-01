@@ -100,7 +100,7 @@ export function DosManosView({ onBack }: { onBack(): void }) {
     R.current.sch = new AudioScheduler(c, ev); R.current.sch.start();
     setState('run'); setTick((n) => n + 1);
     const frame = () => {
-      const now = c.currentTime, X = R.current, h = plane.current?.clientHeight ?? field.current?.clientHeight ?? 300, hitY = h - 34, sy = fx3Ref.current === 'flat' ? 1 : 1.35;
+      const now = c.currentTime, X = R.current, h = plane.current?.clientHeight ?? field.current?.clientHeight ?? 300, hitY = h - 34, sy = fx3Ref.current === 'flat' ? 1 : 1.18;
       for (const n of X.notes) {
         if (!n.done && now - n.t > WINDOWS.hit / 1000) { n.done = 'miss'; addResult(stats.current, 'miss'); setLast({ g: 'miss', lane: n.lane, d: null }); spawnFx(n.lane, 'miss', null); }
         if (!n.el) continue;
