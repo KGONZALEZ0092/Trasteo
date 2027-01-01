@@ -9,6 +9,7 @@ import { DIFFICULTY, groupedStyles, type Difficulty } from '../../features/games
 import { sharedName } from '../../features/games/scores';
 import { cleanCode, genCode, songsPayload } from '../../features/library/sharedSetlists';
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
+import { FREE_LAUNCH } from '../../features/pro/checkout';
 
 export interface ClassTask { id: string; class_id: string; kind: 'song' | 'rhythm' | 'mastil'; payload: Record<string, unknown> | null; note: string | null; due_date: string | null }
 interface ClassRow { id: string; code: string; name: string; teacher_id: string; teacher_name: string | null }
@@ -95,7 +96,7 @@ export function ClassesTab({ me, isPro, songs, tx, toast, onSignIn, onPractice, 
           <input id="class-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={40} placeholder={tx('Nombre de la clase (ej. Guitarra martes)')} className="flex-1 bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-xs" />
           <button type="submit" className="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold">{tx('Crear')}</button>
         </form>
-        <p className="text-[10px] text-stone-500 mt-1">{tx('Crear clases es parte de Trasteo PRO.')}</p>
+        {!FREE_LAUNCH && <p className="text-[10px] text-stone-500 mt-1">{tx('Crear clases es parte de Trasteo PRO.')}</p>}
       </div>
     </div>
   );
