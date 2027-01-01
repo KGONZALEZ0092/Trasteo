@@ -2,6 +2,7 @@
 // Solo lee de Supabase las mismas tablas y columnas públicas que la clásica (user_scores, community_points,
 // weekly_challenge_ranking, songs, song_votes); lo único que se escribe es la fila del propio usuario en
 // user_scores (pushUserScores), igual que la clásica al guardar el perfil.
+import { WinPage } from '../WinPage';
 import { countryName, flag, isCountry } from '../../features/profile/countries';
 import { CountrySelect } from './CountrySelect';
 import { SignInLink } from '../account/SignInLink';
@@ -143,19 +144,13 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
       {sub && <div className="text-[10px] text-stone-500">{sub}</div>}
     </div>
   );
-  const TAB = (k: ProfileTab) => `flex-1 py-1 rounded-lg text-[11px] font-bold transition ${tab === k ? 'bg-amber-500 text-zinc-950' : 'text-stone-600'}`;
 
   return (
-    <div id="profile-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="bg-[#FFFDF9] w-full max-w-md lg:max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-4 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="profile-name">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h3 className="text-base font-extrabold text-stone-900 truncate"><i className="fa-solid fa-circle-user text-amber-600 mr-1.5" aria-hidden="true"></i><span id="profile-name">{d.name}</span></h3>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg bg-stone-100 text-stone-600" aria-label={tx('Cerrar')}>✕</button>
-        </div>
-        <div className="flex gap-1 bg-[#F2EEE4] rounded-xl p-1 mb-3">
-          <button type="button" id="profile-tab-profile" onClick={() => setTab('profile')} className={TAB('profile')}>{tx('Perfil')}</button>
-          <button type="button" id="profile-tab-classes" onClick={() => setTab('classes')} className={TAB('classes')}>{tx('Clases')}</button>
-          <button type="button" id="profile-tab-ranking" onClick={() => setTab('ranking')} className={TAB('ranking')}>{tx('Ranking')}</button>
+    <WinPage id="profile-modal" titleId="profile-name" title={tab === 'profile' ? d.name : tx(tab === 'classes' ? 'Clases' : 'Ranking')} onClose={onClose}>
+        <div className="lt-seg" role="tablist" aria-label={tx('Perfil y ranking')}>
+          <button type="button" id="profile-tab-profile" onClick={() => setTab('profile')} role="tab" aria-selected={tab === 'profile'}>{tx('Perfil')}</button>
+          <button type="button" id="profile-tab-classes" onClick={() => setTab('classes')} role="tab" aria-selected={tab === 'classes'}>{tx('Clases')}</button>
+          <button type="button" id="profile-tab-ranking" onClick={() => setTab('ranking')} role="tab" aria-selected={tab === 'ranking'}>{tx('Ranking')}</button>
         </div>
 
         {tab === 'profile' ? (
@@ -175,7 +170,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="lt-stats">
               {stat('Puntos totales', d.comm.points, `${d.comm.songs} ${tx('canciones')} · ${d.comm.votes >= 0 ? '+' : ''}${d.comm.votes} ${tx('votos')} · ${d.streak.points} ${tx('por racha')}`, 'fa-star')}
               {stat('Racha diaria', `🔥 ${d.streak.streak}`, `${tx('mejor racha')}: ${d.streak.best} ${tx('días')}`, 'fa-fire')}
               {stat('Canciones subidas', d.comm.songs, tx('con acordes'), 'fa-music')}
@@ -186,18 +181,18 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
             {isMe && <button type="button" id="profile-week-btn" onClick={() => { onClose(); window.dispatchEvent(new Event('trasteo:open-week')); }} className="mt-2 w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5"><i className="fa-solid fa-chart-column" aria-hidden="true"></i>{tx('Mi semana · compartir')}</button>}
             <div className="mt-3">
               <div className="text-[11px] font-extrabold uppercase text-stone-500 mb-1">{tx('Logros')} · {shown.filter((a) => a.test(ach)).length}/{shown.length}</div>
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2">
                 {shown.map((a) => { const on = a.test(ach); return (
                   <div key={a.id} title={`${tx(a.name)}: ${tx(a.desc)}`} className="flex flex-col items-center gap-0.5 text-center">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${on ? 'text-white shadow' : 'bg-stone-100 text-stone-300'}`} style={on ? { background: 'linear-gradient(135deg, rgb(var(--ac-400)), rgb(var(--ac-700)))' } : undefined}><i className={`fa-solid ${a.icon}`} aria-hidden="true"></i></div>
-                    <span className={`text-[8px] font-bold leading-tight ${on ? 'text-stone-800' : 'text-stone-400'}`}>{tx(a.name)}</span>
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${on ? 'text-white shadow' : 'bg-stone-100 text-stone-500'}`} style={on ? { background: 'linear-gradient(135deg, rgb(var(--ac-400)), rgb(var(--ac-700)))' } : undefined}><i className={`fa-solid ${a.icon}`} aria-hidden="true"></i></div>
+                    <span className={`text-[11px] font-bold leading-tight ${on ? 'text-stone-800' : 'text-stone-500'}`}>{tx(a.name)}</span>
                   </div>); })}
               </div>
             </div>
             <div className="mt-3">
               <div className="text-[11px] font-extrabold uppercase text-stone-500 mb-1">{tx('Canciones aportadas')}</div>
               {d.songs.length ? d.songs.map((s) => (
-                <button key={s.id} type="button" onClick={() => { onClose(); onOpenSong(s.id); }} className="w-full text-left flex items-center justify-between bg-white border border-[#E6DEC8] rounded-xl px-2.5 py-1.5 text-xs mb-1">
+                <button key={s.id} type="button" onClick={() => { onClose(); onOpenSong(s.id); }} className="w-full text-left flex items-center justify-between bg-white border border-[#E6DEC8] rounded-xl px-3 py-1.5 text-sm mb-1.5">
                   <span className="truncate"><b>{s.title}</b> <span className="text-stone-500">· {s.artist}</span></span>
                   <span className={`font-mono font-bold ${s.score > 0 ? 'text-emerald-700' : s.score < 0 ? 'text-rose-700' : 'text-stone-400'}`}>{s.score > 0 ? '+' : ''}{s.score}</span>
                 </button>)) : <div className="text-[11px] text-stone-400">{tx('Todavía no ha subido canciones.')}</div>}
@@ -233,8 +228,7 @@ export function ProfileModal({ target, onClose, onOpenSong, onPractice, onSignIn
         ) : (
           <Ranking initial={target.kind ?? 'community'} myId={me?.id ?? null} tx={tx} lang={prefs.uiLanguage} myCountry={(() => { const c = store.readScores().country; return isCountry(c) ? c : ''; })()} onPick={(id, name) => { setView({ userId: id, name }); setTab('profile'); }} />
         )}
-      </div>
-    </div>
+    </WinPage>
   );
 }
 
@@ -294,7 +288,7 @@ function Ranking({ initial, myId, tx, onPick, lang, myCountry }: { initial: Rank
           : rows === null ? <div className="text-[11px] text-stone-400">{tx('Cargando…')}</div>
           : !rows.length ? <div className="text-[11px] text-stone-400">{tx('Aún no hay nadie en este ranking. ¡Sé el primero!')}</div>
           : rows.map((r, i) => (
-            <button key={r.id + i} type="button" onClick={() => onPick(r.id, r.name)} className={`w-full flex items-center gap-2 bg-white border ${r.id === myId ? 'border-amber-400' : 'border-[#E6DEC8]'} rounded-xl px-2.5 py-1.5 text-xs mb-1 text-left`}>
+            <button key={r.id + i} type="button" onClick={() => onPick(r.id, r.name)} className={`w-full flex items-center gap-2 bg-white border ${r.id === myId ? 'border-amber-400' : 'border-[#E6DEC8]'} rounded-xl px-3 py-1.5 text-sm mb-1.5 text-left`}>
               <span className={`font-mono font-extrabold w-6 ${i < 3 ? 'text-amber-600' : 'text-stone-400'}`}>{i + 1}</span>
               <span className="flex-1 font-bold text-stone-800 truncate">{r.name}</span>
               <span className="text-[10px] text-stone-500">{r.sub}</span>
@@ -320,9 +314,9 @@ function ProgressChart({ history, tx }: { history: unknown; tx: (s: string) => s
   return (
     <div className="mt-3 bg-white border border-[#E6DEC8] rounded-xl p-2.5">
       <div className="flex items-center justify-between mb-1"><span className="text-[11px] font-extrabold uppercase text-stone-500">{tx('Tu progreso · 14 días')}</span><span className="text-[10px] text-stone-500">{mins.reduce((a, b) => a + b, 0)} min · {mins.filter(Boolean).length} {tx('días')}</span></div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={tx('Minutos de práctica y precisión de los últimos 14 días')}>
-        {[0, 0.5, 1].map((g) => <g key={g}><line x1={pl} x2={W - 4} y1={y(g)} y2={y(g)} stroke="#E7E5E4" strokeWidth="1" /><text x={pl - 3} y={y(g) + 3} textAnchor="end" fontSize="8" fill="#A8A29E">{Math.round(maxMin * g)}</text></g>)}
-        {mins.map((m, i) => { const x = pl + i * bw + 2, h = (H - pt - pb) * (m / maxMin); return <g key={i}><rect x={x} y={y(0) - h} width={bw - 4} height={h} rx="2" fill={ac}><title>{days[i]}: {m} min</title></rect>{(i % 2 === 1 || i === 13) && <text x={x + (bw - 4) / 2} y={H - 5} textAnchor="middle" fontSize="7.5" fill="#A8A29E">{days[i]!.slice(8)}</text>}</g>; })}
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto lg:max-h-[170px]" role="img" aria-label={tx('Minutos de práctica y precisión de los últimos 14 días')}>
+        {[0, 0.5, 1].map((g) => <g key={g}><line x1={pl} x2={W - 4} y1={y(g)} y2={y(g)} style={{ stroke: 'var(--lt-ln)' }} strokeWidth="1" /><text x={pl - 3} y={y(g) + 3} textAnchor="end" fontSize="11.5" fill="#78716C">{Math.round(maxMin * g)}</text></g>)}
+        {mins.map((m, i) => { const x = pl + i * bw + 2, h = (H - pt - pb) * (m / maxMin); return <g key={i}><rect x={x} y={y(0) - h} width={bw - 4} height={h} rx="2" fill={ac}><title>{days[i]}: {m} min</title></rect>{(i % 2 === 1 || i === 13) && <text x={x + (bw - 4) / 2} y={H - 5} textAnchor="middle" fontSize="11.5" fill="#78716C">{days[i]!.slice(8)}</text>}</g>; })}
         {pts.length > 1 && <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0284C7" strokeWidth="2" strokeLinejoin="round" />}
         {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.5" fill="#0284C7" />)}
       </svg>

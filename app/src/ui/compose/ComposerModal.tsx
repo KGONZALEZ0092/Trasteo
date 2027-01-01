@@ -11,6 +11,7 @@ import { ensureAudio } from '../../audio/synth';
 import { SHARP_NOTES, formatChordDisplay, keyUsesFlats, spellPc } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
 import { BandPanel } from '../song/BandPanel';
+import { WinPage } from '../WinPage';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 import { VoiceRangeModal } from '../song/VoiceRangeModal';
 import { readVoiceRange, voiceKeySuggestions } from '../../features/song/voiceRange';
@@ -84,7 +85,7 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
   const progCard = (i: number, label: string, ch: string[]) => (
     <div key={i} className={`rounded-xl border p-2 ${i === prog ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}`}>
       <div className="flex items-center justify-between gap-2">
-        <button type="button" data-prog={i} onClick={() => setProg(i)} className="text-left min-w-0">
+        <button type="button" data-prog={i} onClick={() => setProg(i)} aria-pressed={i === prog} className="lt-g text-left">
           <div className="text-[10px] font-mono text-stone-500">{label}</div>
           <div className="text-sm font-extrabold text-stone-900">{ch.map(fmt).join('  ')}</div>
         </button>
@@ -94,13 +95,10 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
   );
 
   return (
-    <div id="composer-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="bg-[#FFFDF9] rounded-2xl w-full max-w-lg lg:max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-[#E6DEC8]" role="dialog" aria-modal="true" aria-labelledby="composer-h">
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
-          <h3 id="composer-h" className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-pen-nib text-pink-600 mr-1.5" aria-hidden="true"></i>{tx('Rincón de composición')}</h3>
-          <button type="button" onClick={close} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        <div className="overflow-y-auto px-4 py-3 space-y-2.5">
+    <>
+    <WinPage id="composer-modal" titleId="composer-h" title={tx('Rincón de composición')} onClose={close}>
+      <div className="lt-comp">
+        <div className="space-y-3">
           <input id="composer-title" type="text" maxLength={80} value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder={tx('Título de tu canción')} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-sm font-bold" />
           <textarea id="composer-lyrics" rows={6} value={d.lyrics} onChange={(e) => set({ lyrics: e.target.value })} placeholder={tx('Escribe tu letra aquí, una frase por línea. Puedes poner títulos como «Estribillo:».')} className="w-full bg-white border border-[#DED5C1] rounded-lg px-2.5 py-1.5 text-sm"></textarea>
           <div className="grid grid-cols-2 gap-2">
@@ -159,6 +157,8 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
               </> : <span className="text-[11px] text-stone-500">{tx(listening ? 'Toca tus acordes: cada uno que reconozca aparecerá aquí…' : 'Toca con tu guitarra y la app irá apuntando los acordes.')}</span>}
             </div>
           </div>
+        </div>
+        <div className="space-y-3">
           <div className="text-[11px] font-extrabold uppercase text-stone-500">{tx('Progresiones que encajan · toca una para probarla')}</div>
           <div id="composer-progs" className="space-y-1.5">
             {d.custom?.length ? progCard(-1, tx('Mi idea'), d.custom) : null}
@@ -180,8 +180,9 @@ export function ComposerModal({ onClose, onToSong }: { onClose(): void; onToSong
           <p className="text-[10px] text-stone-500">{tx('El borrador se guarda solo en este dispositivo. Los acordes se colocan a mitad de cada frase: muévelos después a la sílaba que quieras.')}</p>
         </div>
       </div>
+    </WinPage>
       <VoiceRangeModal open={voiceOpen} onClose={() => { setVoiceOpen(false); setVoiceTick((n) => n + 1); }} songTitle={d.title || tx('Tu canción')} songKey={d.key + (md.minor ? 'm' : '')} content=""
         onApply={(t) => { set({ key: SHARP_NOTES[((SHARP_NOTES as readonly string[]).indexOf(d.key) + t + 12) % 12]! }); setVoiceOpen(false); setVoiceTick((n) => n + 1); }} />
-    </div>
+    </>
   );
 }

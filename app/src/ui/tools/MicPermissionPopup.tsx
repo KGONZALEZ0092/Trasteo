@@ -12,7 +12,7 @@ export function MicPermissionPopup({ feature, onAllow, onClose }: { feature: str
   const { tr } = usePrefs();
   const { tx } = tr;
   const allow = useRef<HTMLButtonElement>(null);
-  useEffect(() => { const id = setTimeout(() => allow.current?.focus(), 50); return () => clearTimeout(id); }, []);
+  useEffect(() => { const id = setTimeout(() => allow.current?.focus({ preventScroll: true }), 50); return () => clearTimeout(id); }, []);
   const later = () => { setMicLater(); onClose(); };
   return (
     <div id="mic-permission-modal" className="fixed inset-0 flex items-end sm:items-center justify-center bg-black/50 p-3" style={{ zIndex: 200 }}

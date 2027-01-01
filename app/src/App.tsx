@@ -81,6 +81,7 @@ function readSongFromHistory(): string | null {
 type ViewState = { trasteo: string; id?: string | number; tab?: string; d?: number; m?: string };
 const histDepth = (): number => Number(((window.history.state ?? {}) as ViewState).d) || 0;
 const settingsInHistory = (): boolean => ((window.history.state ?? {}) as ViewState).m === 'settings';
+const winInHistory = (): boolean => ((window.history.state ?? {}) as ViewState).m === 'win';
 const pushView = (st: ViewState, url?: string): void => window.history.pushState({ ...st, d: histDepth() + 1 }, '', url);
 const replaceView = (st: ViewState, url?: string): void => window.history.replaceState({ ...st, d: Math.max(1, histDepth()) }, '', url);
 
@@ -300,6 +301,19 @@ function Shell() {
     if (!profile || profile.userId || (profile.tab && profile.tab !== 'profile') || auth?.user) return;
     setProfile(null); setAccountOpen(true); toast(tr.tx('Inicia sesión para ver tu perfil'));
   }, [profile, auth?.user]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Diccionario, Mapa, ¿Qué puedo tocar?, Componer, Perfil y Peticiones son páginas encima de lo que haya: solo hay una
+  // abierta y, como Ajustes, tiene su entrada en el historial, así «Atrás» vuelve a lo de debajo.
+  const win: NavKey | null = panel === 'dictionary' ? 'diccionario' : panel === 'chordmap' ? 'mapa-acordes' : panel === 'playable' ? 'tocar' : composerOpen ? 'componer' : profile ? 'perfil' : requestsOpen ? 'requests' : null;
+  const winOpen = useRef(false);
+  winOpen.current = win !== null;
+  const closeWins = useCallback(() => { setPanel(null); setComposerOpen(false); setProfile(null); setRequestsOpen(false); }, []);
+  const openRequests = (title = '') => { closeWins(); setSettingsOpen(false); setRequestPrefill(title); setRequestsOpen(true); };
+  useEffect(() => {
+    try {
+      if (win && !winInHistory()) pushView({ ...((window.history.state ?? {}) as ViewState), m: 'win' });
+      else if (!win && winInHistory()) window.history.back();
+    } catch { /* sin historial */ }
+  }, [win !== null]); // eslint-disable-line react-hooks/exhaustive-deps
   const openMastil = useCallback((start: MastilStart | null = null) => {
     setMastil({ ...mastilSong(), start });
     openTool('mastil');
@@ -322,6 +336,7 @@ function Shell() {
   }, []);
   useEffect(() => {
     setNativeViews((v) => {
+      if (v !== 'metronomo') closeWins();
       const p = SLUG_PANEL[v];
       if (p) { setDictTab(undefined); setPanel(p); return true; }
       const lt = learnTabFromSlug(v);
@@ -378,10 +393,15 @@ function Shell() {
       const t = SLUG_TOOL[v]; if (!t) return false; openTool(t); return true;
     });
     return () => setNativeViews(null);
-  }, [openTool, openLearn, openMastil, store, toast, tr]);
+  }, [openTool, openLearn, openMastil, closeWins, store, toast, tr]);
 
   useEffect(() => {
-    const onPop = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); setHub(readHubFromHistory()); setSettingsOpen(settingsInHistory()); };
+    const onPop = () => {
+      // Una entrada de una página que ya se cerró (por ejemplo, al abrir una canción desde ella) se salta.
+      if (winInHistory() && !winOpen.current) { window.history.back(); return; }
+      if (!winInHistory()) closeWins();
+      setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); setHub(readHubFromHistory()); setSettingsOpen(settingsInHistory());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -544,7 +564,8 @@ function Shell() {
   // ---------- Menús (pestañas del móvil y menú lateral) ----------
   const syncView = () => { setSongId(readSongFromHistory()); setTool(readToolFromHistory()); setLearn(readLearnFromHistory()); setHub(readHubFromHistory()); };
   const toList = () => {
-    setSettingsOpen(false);
+    setSettingsOpen(false); closeWins();
+    if (winInHistory()) window.history.replaceState({ ...window.history.state, m: undefined }, '');
     const d = histDepth();
     if (d) window.history.go(-d);
     else { if (window.history.state) window.history.replaceState(null, '', basePath()); syncView(); }
@@ -552,7 +573,7 @@ function Shell() {
   };
   // Un menú sustituye a la pantalla abierta: «Atrás» no acumula las idas y venidas entre pestañas.
   const toSection = (st: ViewState, slug: string) => {
-    setSettingsOpen(false);
+    setSettingsOpen(false); closeWins();
     try { (histDepth() ? replaceView : pushView)(st, `${basePath()}?vista=${slug}`); } catch { /* sin historial */ }
     syncView(); window.scrollTo({ top: 0 });
   };
@@ -564,7 +585,7 @@ function Shell() {
 
   const inGame = tool === 'mastil' || tool === 'eco' || tool === 'dosmanos' || tool === 'notas';
   const immersive = kids || inGame;
-  const navKey: NavKey = settingsOpen ? 'settings' : learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'scales' : hub ?? (favoritesOnly ? 'favs' : tab === 'setlists' ? 'setlists' : 'songs');
+  const navKey: NavKey = win ?? (settingsOpen ? 'settings' : learn ? 'learn' : tool === 'tuner' ? 'tuner' : tool === 'scales' ? 'scales' : hub ?? (favoritesOnly ? 'favs' : tab === 'setlists' ? 'setlists' : 'songs'));
 
   return (
     <div id="app-shell" className={`w-full min-h-screen flex flex-col relative ${immersive ? 'lt-immersive max-w-md lg:max-w-6xl xl:max-w-7xl bg-[#FFFDF9] shadow-sm border-x border-[#E6DEC8] mx-auto' : 'lt-shell'}`}>
@@ -592,12 +613,12 @@ function Shell() {
           initialTranspose={ctxSetlist ? songTranspose(ctxSetlist, song.id) : classShift?.id === String(song.id) ? classShift.shift : 0}
           gig={gig} onAddToSetlist={setSetlistTarget} fullscreen={fullscreen} setFullscreen={setFullscreen} onOpenAccount={() => setAccountOpen(true)} />
       ) : hub ? (
-        <HubPage hub={hub} onSettings={openSettings} onAccount={() => setAccountOpen(true)} onRequests={() => { setRequestPrefill(''); setRequestsOpen(true); }} onCreateSong={() => openCreate()} />
+        <HubPage hub={hub} onSettings={openSettings} onAccount={() => setAccountOpen(true)} onRequests={() => openRequests()} onCreateSong={() => openCreate()} />
       ) : (
-        <ListView onOpenSong={openSong} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => { setRequestPrefill(q ?? ''); setRequestsOpen(true); }} nav={nav} />
+        <ListView onOpenSong={openSong} onCreateSong={() => openCreate()} onAddMissing={(title) => openCreate({ ...EMPTY_DRAFT, title })} onOpenRequests={(q) => openRequests(q)} nav={nav} />
       )}
-      <MainNav tabsHidden={immersive || fullscreen || !!gig || (!!song && !tool && !learn && !settingsOpen)} sideHidden={immersive || fullscreen || !!gig} current={navKey}
-        onSongs={navSongs} onFavs={navFavs} onSetlists={navSetlists} onLearn={navLearn} onHub={navHub} onSettings={openSettings} onAccount={() => setAccountOpen(true)} onRequests={() => { setRequestPrefill(''); setRequestsOpen(true); }} />
+      <MainNav tabsHidden={immersive || fullscreen || !!gig || (!!song && !tool && !learn && !settingsOpen && !win)} sideHidden={immersive || fullscreen || !!gig} current={navKey}
+        onSongs={navSongs} onFavs={navFavs} onSetlists={navSetlists} onLearn={navLearn} onHub={navHub} onSettings={() => { closeWins(); openSettings(); }} onAccount={() => setAccountOpen(true)} onRequests={() => openRequests()} />
       <AddToSetlistModal song={setlistTarget} onClose={() => setSetlistTarget(null)} />
       <SettingsModal open={settingsOpen} onClose={closeSettings} />
       <NewPasswordModal tx={tr.tx} />
@@ -622,7 +643,10 @@ function Shell() {
         onOpenArpeggios={() => {
           // Arpegios: se cierra Aprende y se abre el diccionario en esa pestaña (setLearnTab('arpeggios')).
           // Desde los botones de Aprende, el diccionario se abre encima y al cerrarlo se sigue donde se estaba.
-          if (learn === 'arpeggios') closeLearn();
+          if (learn === 'arpeggios') {
+            setTimeout(() => { if (readLearnFromHistory()) replaceView({ trasteo: 'list', m: 'win' }, basePath()); setLearn(null); setDictTab('arpeggios'); setPanel('dictionary'); }, 0);
+            return;
+          }
           setDictTab('arpeggios'); setPanel('dictionary');
         }} />
       <Toast />

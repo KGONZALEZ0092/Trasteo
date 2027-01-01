@@ -9,6 +9,7 @@ import { playGuitarNotes, stopGuitar, type GuitarNote } from '../../audio/guitar
 import { formatChordDisplay } from '../../music/notes';
 import { getChordVoicings } from '../../music/voicings';
 import { usePrefs } from '../../state/prefs';
+import { WinPage } from '../WinPage';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 import { DEFAULT_OPTIONS, spectrumToChroma } from '../../audio/ChordDetector';
 import { MIC_MIN_RMS, micSource } from '../../audio/micInput';
@@ -109,7 +110,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
 
   const go = (chords: string[]) => { setPath((p) => [...p, ...chords].slice(-24)); setSel(null); };
   const changeKey = (v: string) => { const k = ALL_KEYS[Number(v)]!; setKey(k); setPath([keyName(k)]); setSel(null); };
-  const tag = (k: StepKind) => <span className="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full align-middle ml-1" style={{ background: KIND_COL[k] + '22', color: KIND_COL[k] }}>{tx(KIND_LABEL[k])}</span>;
+  const tag = (k: StepKind) => <span className="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full align-middle ml-1" style={{ background: KIND_COL[k] + '22', color: `var(--lt-k-${k})` }}>{tx(KIND_LABEL[k])}</span>;
   const why = (o: StepOption) => tx(o.why).replace(/\{a\}/g, fmt(cur)).replace(/\{b\}/g, fmt(o.chord)).replace(/\{t\}/g, fmt(keyName(key))).replace(/\{c\}/g, fmt(o.target ?? ''));
   const optLabel = (o: StepOption) => (o.label === 'tensión hacia' ? `${tx('tensión hacia')} ${fmt(o.target ?? '')}` : tx(o.label));
   const treeSeq = (s: Extract<Sel, { kind: 'tree' }>) => [s.b.bridge, s.b.to, ...(s.b2 ? [s.b2.bridge, s.b2.to] : [])];
@@ -118,7 +119,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
 
   // ---------- Vista Pasos ----------
   const stepsSvg = () => {
-    const W = 400, H = 390, cx = W / 2, cy = H / 2, R = 112, nr = 28, cr = 42;
+    const W = 400, H = 390, cx = W / 2, cy = H / 2, R = 112, nr = 28, cr = 44;
     const n = opts.length;
     const pos = opts.map((o, i) => { const a = (-90 + (360 / n) * i) * Math.PI / 180; return { o, x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), a }; });
     const selected = sel?.kind === 'step' ? sel.opt.chord : null;
@@ -131,13 +132,13 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
     })();
     return (
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-h-[52vh]" role="img" aria-label={tx('Mapa de acordes')}>
-        <circle cx={cx} cy={cy} r={R + 36} fill="none" stroke="#E6DEC8" strokeDasharray="3 6" />
+        <circle cx={cx} cy={cy} r={R + 36} fill="none" style={{ stroke: 'var(--lt-ln)' }} strokeDasharray="3 6" />
         {sp && ghosts.map((g, k) => {
           const ang = sp.a + (k - 1) * 0.78, gx = sp.x + 66 * Math.cos(ang), gy = sp.y + 66 * Math.sin(ang);
           return (<g key={'g' + k} opacity={0.75} className="cursor-pointer" onClick={() => { go([sp.o.chord]); setSel({ kind: 'step', opt: { ...g } }); }}>
             <line x1={sp.x} y1={sp.y} x2={gx} y2={gy} stroke={KIND_COL[g.kind]} strokeWidth={1.5} strokeDasharray="4 4" />
             <circle cx={gx} cy={gy} r={17} fill="#FFFDF9" stroke={KIND_COL[g.kind]} strokeWidth={1.5} strokeDasharray="3 3" />
-            <text x={gx} y={gy + 4} textAnchor="middle" fontSize={10.5} fontWeight={800} fill="#78716c">{fmt(g.chord)}</text></g>);
+            <text x={gx} y={gy + 4} textAnchor="middle" fontSize={11.5} fontWeight={800} fill="#78716c">{fmt(g.chord)}</text></g>);
         })}
         {pos.map(({ o, x, y }) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy); const on = o.chord === selected;
           return <line key={'l' + o.chord} x1={cx + dx / L * (cr + 4)} y1={cy + dy / L * (cr + 4)} x2={x - dx / L * (nr + 4)} y2={y - dy / L * (nr + 4)} stroke={KIND_COL[o.kind]} strokeWidth={on ? 4 : 2} opacity={on ? 1 : 0.7} />; })}
@@ -146,10 +147,10 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
             {on && <circle cx={x} cy={y} r={nr + 10} fill={c} opacity={0.18} />}
             <circle cx={x} cy={y} r={nr} fill={on ? c : '#FFFDF9'} stroke={c} strokeWidth={3} />
             <text x={x} y={y + 5} textAnchor="middle" fontSize={fmt(o.chord).length > 4 ? 11 : 15} fontWeight={900} fill={on ? '#fff' : '#1c1917'}>{fmt(o.chord)}</text>
-            <text x={x} y={y >= cy - 5 ? y + nr + 13 : y - nr - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill={c}>{optLabel(o)}</text></g>); })}
+            <text x={x} y={y >= cy - 5 ? y + nr + 13 : y - nr - 6} textAnchor="middle" fontSize={11.5} fontWeight={700} style={{ fill: `var(--lt-k-${o.kind})` }}>{optLabel(o)}</text></g>); })}
         <circle cx={cx} cy={cy} r={cr} fill="#1c1917" stroke="#fbbf24" strokeWidth={4} />
         <text x={cx} y={cy + 2} textAnchor="middle" fontSize={fmt(cur).length > 4 ? 16 : 24} fontWeight={900} fill="#fcd34d">{fmt(cur)}</text>
-        <text x={cx} y={cy + 18} textAnchor="middle" fontSize={8.5} fontWeight={700} fill="#d6d3d1">{tx('ESTÁS AQUÍ')}</text>
+        <text x={cx} y={cy + 18} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#d6d3d1">{tx('ESTÁS AQUÍ')}</text>
       </svg>
     );
   };
@@ -163,9 +164,9 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
       <text x={x} y={y + (opts2.fs ?? 13) * 0.36} textAnchor="middle" fontSize={opts2.fs ?? 13} fontWeight={900} fill={opts2.filled ? '#141210' : c}>{fmt(t)}</text></g>);
   };
   const bridgeTag = (x: number, y: number, t: string, dim: boolean, big: boolean) => {
-    const w = 10 + fmt(t).length * (big ? 7.6 : 6.4), h = big ? 18 : 15;
+    const w = 10 + fmt(t).length * (big ? 8.2 : 7), h = big ? 18 : 15;
     return (<g opacity={dim ? 0.28 : 1}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={5} fill="#1f1530" stroke={BR} strokeWidth={1.2} />
-      <text x={x} y={y + (big ? 4 : 3.5)} textAnchor="middle" fontSize={big ? 11 : 9.5} fontWeight={800} fill={BR}>{fmt(t)}</text></g>);
+      <text x={x} y={y + (big ? 4 : 3.5)} textAnchor="middle" fontSize={big ? 12 : 10.5} fontWeight={800} fill={BR}>{fmt(t)}</text></g>);
   };
   const treeSvg = () => {
     const W = 380, H = 380, cx = W / 2, cy = H / 2, R1 = 86, R2 = 158, spread = 17;
@@ -180,7 +181,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
         L.push(<line key={`l${i}-${k}`} x1={x} y1={y} x2={x2} y2={y2} stroke={treeCol(b2.to)} strokeWidth={hl ? 3.2 : 1.5} opacity={on ? 1 : 0.22} strokeDasharray={on ? undefined : '3 4'} />);
         B.push(<g key={`b${i}-${k}`}>{bridgeTag((x + x2) / 2, (y + y2) / 2, b2.bridge, !on, hl)}</g>);
         N.push(<g key={`n${i}-${k}`} data-chord={b2.to} className={on ? 'cursor-pointer map-node2' : ''} onClick={() => { if (!on) return; setSel({ kind: 'tree', b, b2 }); playSeq([b.to, b2.bridge, b2.to]); }}>
-          {pill(x2, y2, b2.to, hl ? 42 : 36, hl ? 26 : 22, { on: hl, dim: !on, fs: hl ? 13 : 11 })}</g>);
+          {pill(x2, y2, b2.to, hl ? 42 : 36, hl ? 26 : 22, { on: hl, dim: !on, fs: hl ? 14 : 12 })}</g>);
       });
       N.push(<g key={'n' + i} data-chord={b.to} className="cursor-pointer map-node" onClick={() => { setSel({ kind: 'tree', b }); playSeq([cur, b.bridge, b.to]); }}>{pill(x, y, b.to, 44, 27, { on, filled: on, fs: 14 })}</g>);
     });
@@ -201,7 +202,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
       <div id="map-trail" className="flex items-center gap-1 flex-wrap min-w-0 flex-1">
         {path.map((c, i) => (<span key={i} className="flex items-center gap-1">{i > 0 && <span className="text-stone-400 font-black">›</span>}
           <span className={chipCls()} style={{ borderColor: view === 'tree' ? treeCol(c) : (i === path.length - 1 ? '#1c1917' : '#DED5C1'), color: view === 'tree' ? treeCol(c) : '#1c1917' }}>{fmt(c)}</span></span>))}
-        {dest && <span className="flex items-center gap-1"><span className="text-stone-400 font-black">›</span><span className="px-2.5 py-1 rounded-full text-xs font-black border-2 border-dashed border-amber-500 text-amber-600">{fmt(dest)} ?</span></span>}
+        {dest && <span className="flex items-center gap-1"><span className="text-stone-400 font-black">›</span><span className={`px-2.5 py-1 rounded-full text-xs font-black border-2 border-dashed border-amber-500 ${view === 'tree' ? 'text-amber-300' : 'text-amber-800'}`}>{fmt(dest)} ?</span></span>}
       </div>
       <div className="flex gap-1 ml-auto">
         <button type="button" id="map-mic" onClick={() => (listening ? stopMic() : void startMic())} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${listening ? 'bg-rose-600 text-white' : 'bg-stone-900 text-white'}`} title={tx('Escuchar mi guitarra')}><i className={`fa-solid ${listening ? 'fa-stop' : 'fa-microphone'} mr-1`} aria-hidden="true"></i>{tx(listening ? 'Parar' : 'Mi guitarra')}</button>
@@ -217,7 +218,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
 
   const diag = (c: string, label: string) => (
     <div className="w-[70px] shrink-0 text-center"><div className="[&_svg]:w-full [&_svg]:h-auto"><ChordDiagram chord={c} inst="guitar" compact leftHanded={prefs.leftHanded} accentKey={prefs.accentTheme} /></div>
-      <div className="text-xs font-black" style={{ color: label }}>{fmt(c)}</div></div>
+      <div className="text-xs font-black border-b-2 mx-3" style={{ borderColor: label }}>{fmt(c)}</div></div>
   );
   const card = !sel ? (
     <div className="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3 text-xs text-stone-600">{view === 'steps' ? tx('Toca un acorde del mapa para escucharlo y ver por qué suena bien.') : tx('Toca una rama: suena el puente y el acorde al que lleva. Luego puedes seguir por sus ramas.')}</div>
@@ -237,7 +238,7 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
     <div id="map-card" className="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3">
       <div className="flex items-start gap-1.5 overflow-x-auto no-scrollbar">
         {diag(sel.b2 ? sel.b.to : cur, treeCol(sel.b2 ? sel.b.to : cur))}
-        {(sel.b2 ? [sel.b2.bridge, sel.b2.to] : [sel.b.bridge, sel.b.to]).map((c) => <span key={c} className="flex items-start gap-1.5"><span className="text-violet-500 font-black mt-6">→</span>{diag(c, c.endsWith('7') ? '#7c3aed' : treeCol(c) === MIN ? '#059669' : '#b45309')}</span>)}
+        {(sel.b2 ? [sel.b2.bridge, sel.b2.to] : [sel.b.bridge, sel.b.to]).map((c) => <span key={c} className="flex items-start gap-1.5"><span className="text-violet-700 font-black mt-6">→</span>{diag(c, c.endsWith('7') ? '#7c3aed' : treeCol(c) === MIN ? '#059669' : '#b45309')}</span>)}
       </div>
       <p className="text-xs text-stone-700 mt-1.5 leading-snug">
         {tx('{p} es la séptima de {d}: tiene una nota que tira hacia {d}, así que llegar allí suena a resolución.').replace(/\{p\}/g, fmt(sel.b2 ? sel.b2.bridge : sel.b.bridge)).replace(/\{d\}/g, fmt(sel.b2 ? sel.b2.to : sel.b.to))}
@@ -274,20 +275,15 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
   );
 
   return (
-    <div id="chord-map" className="fixed inset-0 z-50 bg-[#F7F2E7] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="chord-map-title">
-      <div className="flex items-center gap-2 px-3 py-2.5 bg-[#FFFDF9] border-b border-[#E6DEC8]">
-        <button type="button" onClick={onClose} className="w-9 h-9 rounded-xl bg-stone-100 text-stone-700 shrink-0" aria-label={tx('Volver')}><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-        <div className="min-w-0 flex-1"><h3 id="chord-map-title" className="text-sm font-extrabold text-stone-900 truncate">{tx('Mapa de acordes')}</h3>
-          <div className="text-[10.5px] text-stone-500 truncate">{view === 'steps' ? tx('Elige el siguiente acorde y escucha cómo suena') : tx('Sigue las ramas: cada puente lleva al siguiente acorde')}</div></div>
-        <select id="map-key" value={ALL_KEYS.findIndex((k) => k.pc === key.pc && k.minor === key.minor)} onChange={(e) => changeKey(e.target.value)} className="bg-white border border-[#DED5C1] rounded-lg px-1.5 py-1 text-[11px] font-bold max-w-[92px]" aria-label={tx('Tonalidad')}>
-          {ALL_KEYS.map((k, i) => <option key={i} value={i}>{fmt(keyName(k))}</option>)}
-        </select>
+    <WinPage id="chord-map" titleId="chord-map-title" title={tx('Mapa de acordes')} onClose={onClose}
+      sub={view === 'steps' ? tx('Elige el siguiente acorde y escucha cómo suena') : tx('Sigue las ramas: cada puente lleva al siguiente acorde')}
+      actions={<select id="map-key" value={ALL_KEYS.findIndex((k) => k.pc === key.pc && k.minor === key.minor)} onChange={(e) => changeKey(e.target.value)} className="lt-sel shrink-0" aria-label={tx('Tonalidad')}>
+        {ALL_KEYS.map((k, i) => <option key={i} value={i}>{fmt(keyName(k))}</option>)}
+      </select>}>
+      <div className="lt-seg sm:self-start">
+        {(['steps', 'tree'] as const).map((v) => <button key={v} type="button" id={`map-view-${v}`} aria-pressed={view === v} onClick={() => { setView(v); setSel(null); }} className="sm:px-8">{tx(v === 'steps' ? 'Pasos' : 'Árbol')}</button>)}
       </div>
-      <div className="flex gap-1 bg-[#F2EEE4] rounded-xl p-1 mx-3 mt-2 self-start">
-        {(['steps', 'tree'] as const).map((v) => <button key={v} type="button" id={`map-view-${v}`} onClick={() => { setView(v); setSel(null); }} className={`px-3 py-1 rounded-lg text-[11px] font-bold ${view === v ? 'bg-stone-900 text-amber-300' : 'text-stone-600'}`}>{tx(v === 'steps' ? 'Pasos' : 'Árbol')}</button>)}
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-5xl mx-auto lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-4 p-3 space-y-3 lg:space-y-0">
+        <div className="lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 space-y-3 lg:space-y-0">
           <div className={`rounded-2xl p-1.5 ${view === 'tree' ? 'map-stage-dark' : 'bg-[#FFFDF9] border border-[#E6DEC8]'}`} style={view === 'tree' ? { background: 'radial-gradient(circle at 50% 45%, #221d17, #0c0b0a 72%)' } : undefined}>
             {trail}
             {listening && (
@@ -305,7 +301,6 @@ export function ChordMapModal({ open, onClose, onCompose }: { open: boolean; onC
           </div>
           <div className="space-y-3">{card}{extras}</div>
         </div>
-      </div>
-    </div>
+    </WinPage>
   );
 }

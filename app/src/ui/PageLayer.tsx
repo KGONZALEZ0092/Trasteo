@@ -5,8 +5,8 @@ const stack: symbol[] = [];
 
 /** Página que se abre encima de lo que haya (Aprende, Ajustes) dejando a la vista los menús, sin perder el estado de
  *  la pantalla de debajo. Se cierra con Escape y devuelve el foco. */
-export function PageLayer({ open, onClose, labelledBy, id, scrollRef, children }: {
-  open: boolean; onClose(): void; labelledBy: string; id?: string; scrollRef?: Ref<HTMLDivElement>; children: ReactNode;
+export function PageLayer({ open, onClose, labelledBy, id, scrollRef, className = '', children }: {
+  open: boolean; onClose(): void; labelledBy: string; id?: string; scrollRef?: Ref<HTMLDivElement>; className?: string; children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -25,7 +25,7 @@ export function PageLayer({ open, onClose, labelledBy, id, scrollRef, children }
   }, [open]);
   if (!open) return null;
   return (
-    <div ref={(el) => { root.current = el; if (typeof scrollRef === 'function') scrollRef(el); else if (scrollRef) scrollRef.current = el; }} id={id} tabIndex={-1} role="dialog" aria-labelledby={labelledBy} className="lt-layer">
+    <div ref={(el) => { root.current = el; if (typeof scrollRef === 'function') scrollRef(el); else if (scrollRef) scrollRef.current = el; }} id={id} tabIndex={-1} role="dialog" aria-labelledby={labelledBy} className={`lt-layer ${className}`}>
       {children}
     </div>
   );

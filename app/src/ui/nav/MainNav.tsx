@@ -7,7 +7,7 @@ import { BN_SHEETS } from './navItems';
 
 /** Páginas con menú propio en el móvil. */
 export type Hub = 'tools' | 'games' | 'me';
-export type NavKey = 'songs' | 'favs' | 'setlists' | 'learn' | Hub | 'settings' | 'tuner' | 'scales';
+export type NavKey = 'songs' | 'favs' | 'setlists' | 'learn' | Hub | 'settings' | 'tuner' | 'scales' | 'diccionario' | 'mapa-acordes' | 'tocar' | 'componer' | 'perfil' | 'requests';
 
 const TABS: { k: 'songs' | 'learn' | Hub; icon: string; label: string }[] = [
   { k: 'songs', icon: 'fa-music', label: 'Canciones' },
@@ -17,7 +17,7 @@ const TABS: { k: 'songs' | 'learn' | Hub; icon: string; label: string }[] = [
   { k: 'me', icon: 'fa-user', label: 'Tú' },
 ];
 /** Pestaña que se marca en el móvil cuando la pantalla abierta no es una de las cinco. */
-const TAB_OF: Partial<Record<NavKey, string>> = { favs: 'songs', setlists: 'songs', settings: 'me', tuner: 'tools', scales: 'tools' };
+const TAB_OF: Partial<Record<NavKey, string>> = { favs: 'songs', setlists: 'songs', settings: 'me', tuner: 'tools', scales: 'tools', diccionario: 'tools', 'mapa-acordes': 'tools', tocar: 'tools', componer: 'tools', perfil: 'me', requests: 'me' };
 const SHORT: Record<string, string> = { 'Diccionario de acordes': 'Diccionario' };
 
 export function MainNav({ tabsHidden, sideHidden, current, onSongs, onFavs, onSetlists, onLearn, onHub, onSettings, onAccount, onRequests }: {
@@ -52,10 +52,10 @@ export function MainNav({ tabsHidden, sideHidden, current, onSongs, onFavs, onSe
         {item('fa-graduation-cap', 'Aprende', onLearn, 'learn')}
         {item('fa-gamepad', 'Juegos', () => onHub('games'), 'games')}
         <h2>{tx('Herramientas')}</h2>
-        {BN_SHEETS.tools.items.map((it) => item(it.icon, SHORT[it.label] ?? it.label, () => openView(it.target as LegacyView), it.target === 'afinador' ? 'tuner' : it.target === 'escalas' ? 'scales' : undefined))}
+        {BN_SHEETS.tools.items.map((it) => item(it.icon, SHORT[it.label] ?? it.label, () => openView(it.target as LegacyView), it.target === 'afinador' ? 'tuner' : it.target === 'escalas' ? 'scales' : it.target as NavKey))}
         <div className="end">
-          {item('fa-hand-holding-heart', 'Peticiones', onRequests)}
-          {item('fa-trophy', 'Perfil y ranking', () => openView('perfil'))}
+          {item('fa-hand-holding-heart', 'Peticiones', onRequests, 'requests')}
+          {item('fa-trophy', 'Perfil y ranking', () => openView('perfil'), 'perfil')}
           {item('fa-user', 'Cuenta', onAccount)}
           {item('fa-gear', 'Ajustes', onSettings, 'settings')}
         </div>

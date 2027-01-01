@@ -54,15 +54,15 @@ export function scaleDiagramSvg(root: string, type: ScaleType, instrument: Scale
   }
   const openStrings = instrument === 'ukulele' ? ['A', 'E', 'C', 'G'] : instrument === 'bass' ? ['G', 'D', 'A', 'E'] : ['E', 'B', 'G', 'D', 'A', 'E'];
   const frets = 12;
-  const w = 440, h = openStrings.length * 22 + 24;
-  const padL = 24, padT = 16;
+  const w = 440, h = openStrings.length * 24 + 32;
+  const padL = 28, padT = 27;
   const fw = (w - padL - 12) / frets;
-  const sh = (h - padT - 8) / Math.max(1, openStrings.length - 1);
+  const sh = (h - padT - 13) / Math.max(1, openStrings.length - 1);
   let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[340px] select-none">`;
   for (let f = 0; f <= frets; f++) {
     const x = padL + f * fw;
     svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + sh * (openStrings.length - 1)}" stroke="${f === 0 ? '#1C1917' : '#A8A29E'}" stroke-width="${f === 0 ? 3 : 1}"/>`;
-    if ([3, 5, 7, 9, 12].includes(f)) svg += `<text x="${x - fw / 2}" y="10" text-anchor="middle" font-size="8" font-weight="700" fill="#78716C">${f}</text>`;
+    if ([3, 5, 7, 9, 12].includes(f)) svg += `<text x="${x - fw / 2}" y="11" text-anchor="middle" font-size="11" font-weight="700" fill="#78716C">${f}</text>`;
   }
   openStrings.forEach((openNote, sIdx) => {
     const y = padT + sIdx * sh;
@@ -71,10 +71,10 @@ export function scaleDiagramSvg(root: string, type: ScaleType, instrument: Scale
     for (let f = 0; f <= frets; f++) {
       const note = SHARP_NOTES[(openIdx + f) % 12]!;
       if (!noteSet.has(note)) continue;
-      const cx = f === 0 ? padL - 10 : padL + (f - 0.5) * fw;
+      const cx = f === 0 ? padL - 14 : padL + (f - 0.5) * fw;
       const isRoot = note === root;
-      svg += `<circle cx="${cx}" cy="${y}" r="7.5" fill="${isRoot ? ac.hex(600) : '#18181B'}"/>`;
-      svg += `<text x="${cx}" y="${y + 2.8}" text-anchor="middle" font-size="7" font-weight="800" fill="#FFFFFF">${show(note)}</text>`;
+      svg += `<circle cx="${cx}" cy="${y}" r="11.5" fill="${isRoot ? ac.hex(600) : '#18181B'}"/>`;
+      svg += `<text x="${cx}" y="${y + 4}" text-anchor="middle" font-size="${show(note).length > 2 ? 8.5 : 11.5}" font-weight="800" fill="#FFFFFF">${show(note)}</text>`;
     }
   });
   return svg + `</svg>`;
@@ -134,7 +134,7 @@ export function fifthsWheelSvg(rootIn: string, mode: FifthsMode, notation: Notat
   const show = (n: string) => formatChordDisplay(n, notation);
   const isMinMode = mode === 'minor';
   const { activeIdx, prevIdx, nextIdx, root: centerChord, signature: sig } = fifthsInfo(rootIn, mode);
-  const cx = 160, cy = 160, rOuter = 132, rInner = 86, rCenter = 40;
+  const cx = 160, cy = 160, rOuter = 132, rInner = 86, rCenter = 46;
   const polar = (idx: number, radius: number) => {
     const rad = ((idx * 30 - 90) * Math.PI) / 180;
     return { x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad) };
@@ -164,7 +164,7 @@ export function fifthsWheelSvg(rootIn: string, mode: FifthsMode, notation: Notat
     const textColor = isRoot || isRel ? '#09090B' : '#FAFAFA';
     svg += `<g data-key="${majChord}" class="cursor-pointer">`;
     svg += `<circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="${isRoot || isRel ? 2 : 1.3}"/>`;
-    svg += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="${textColor}">${show(circleName(majChord))}</text>`;
+    svg += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 4.5).toFixed(1)}" text-anchor="middle" font-size="${show(circleName(majChord)).length > 3 ? 11 : 13}" font-weight="800" fill="${textColor}">${show(circleName(majChord))}</text>`;
     svg += `</g>`;
   });
   CIRCLE_OF_FIFTHS_MINOR.forEach((minChord, idx) => {
@@ -177,12 +177,12 @@ export function fifthsWheelSvg(rootIn: string, mode: FifthsMode, notation: Notat
     const textColor = isRoot || isRel ? '#09090B' : '#D4D4D8';
     svg += `<g data-key="${minChord}" class="cursor-pointer">`;
     svg += `<circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="15.5" fill="${fill}" stroke="${stroke}" stroke-width="${isRoot || isRel ? 2 : 1.1}"/>`;
-    svg += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${textColor}">${show(circleName(minChord))}</text>`;
+    svg += `<text x="${pos.x.toFixed(1)}" y="${(pos.y + 4).toFixed(1)}" text-anchor="middle" font-size="${show(circleName(minChord)).length > 3 ? 9 : 11.5}" font-weight="800" fill="${textColor}">${show(circleName(minChord))}</text>`;
     svg += `</g>`;
   });
   svg += `<circle cx="${cx}" cy="${cy}" r="${rCenter}" fill="#09090B" stroke="${ac.hex(500)}" stroke-width="1.8"/>`;
-  svg += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="14" font-weight="800" fill="${ac.hex(200)}">${show(centerChord)}</text>`;
-  svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#A1A1AA">${armadura}: ${sig}</text>`;
+  svg += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="17" font-weight="800" fill="${ac.hex(200)}">${show(centerChord)}</text>`;
+  svg += `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#D4D4D8">${armadura}: ${sig}</text>`;
   return svg + `</svg>`;
 }
 

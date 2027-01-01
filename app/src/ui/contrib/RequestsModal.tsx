@@ -1,5 +1,6 @@
 // «Peticiones de canciones» (requests-modal de la app actual): pedir una canción, votar las pedidas y
 // «La subo yo», que abre el editor con el título y el artista (la petición se marca sola al publicarla).
+import { WinPage } from '../WinPage';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { createRequest, fetchRequests, reqKey, setRequestVote, type SongRequest } from '../../data/requests';
 import { getSupabase } from '../../data/supabase';
@@ -82,27 +83,18 @@ export function RequestsModal({ open, prefillTitle = '', onClose, onOpenSong, on
 
   if (!open) return null;
   const shown = rows.filter((r) => (tab === 'open' ? !r.fulfilled_at : !!r.fulfilled_at));
-  const tabCls = (k: Tab) => 'flex-1 py-1.5 rounded-lg text-xs font-bold transition ' + (k === tab ? 'bg-stone-900 text-white' : 'bg-[#F7F4EE] text-stone-600 border border-[#E6DEC8]');
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="requests-title" className="bg-[#FFFDF9] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl lg:max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
-          <div>
-            <h3 id="requests-title" className="text-base font-extrabold text-stone-900"><i className="fa-solid fa-hand-holding-heart text-rose-500 mr-1.5" aria-hidden="true"></i>{tx('Peticiones de canciones')}</h3>
-            <p className="text-[11px] text-stone-500">{tx('Pide la canción que falta o sube una pedida y gana puntos extra')}</p>
-          </div>
-          <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        <form onSubmit={submit} className="px-4 pt-3 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
+    <WinPage titleId="requests-title" title={tx('Peticiones de canciones')} sub={tx('Pide la canción que falta o sube una pedida y gana puntos extra')} onClose={onClose}>
+        <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2">
           <input id="request-title" type="text" maxLength={120} required value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tx('Título de la canción')} aria-label={tx('Título de la canción')} className="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-sm" />
           <input id="request-artist" type="text" maxLength={120} required value={artist} onChange={(e) => setArtist(e.target.value)} placeholder={tx('Artista')} aria-label={tx('Artista')} className="w-full bg-white border border-[#DED5C1] rounded-xl px-3 py-2 text-sm" />
-          <button type="submit" className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold"><i className="fa-solid fa-plus mr-1" aria-hidden="true"></i>{tx('Pedir')}</button>
+          <button type="submit" className="lt-bt pr"><i className="fa-solid fa-plus mr-1" aria-hidden="true"></i>{tx('Pedir')}</button>
         </form>
-        <div className="flex gap-1 px-4 pt-3" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'open'} onClick={() => setTab('open')} className={tabCls('open')}>{tx('Pendientes')}</button>
-          <button type="button" role="tab" aria-selected={tab === 'done'} onClick={() => setTab('done')} className={tabCls('done')}>{tx('Conseguidas')}</button>
+        <div className="lt-seg" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'open'} onClick={() => setTab('open')}>{tx('Pendientes')}</button>
+          <button type="button" role="tab" aria-selected={tab === 'done'} onClick={() => setTab('done')}>{tx('Conseguidas')}</button>
         </div>
-        <div id="requests-list" className="overflow-y-auto px-4 py-3 space-y-2">
+        <div id="requests-list" className="space-y-2">
           {state.kind === 'loading' && !rows.length ? (
             <div className="text-sm text-stone-500 text-center py-6"><i className="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>{tx('Cargando…')}</div>
           ) : state.kind === 'error' ? (
@@ -133,7 +125,6 @@ export function RequestsModal({ open, prefillTitle = '', onClose, onOpenSong, on
             </>
           )}
         </div>
-      </div>
-    </div>
+    </WinPage>
   );
 }

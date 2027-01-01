@@ -18,7 +18,7 @@ import { formatChordDisplay } from '../../music/notes';
 import { getChordVoicings } from '../../music/voicings';
 import { usePrefs } from '../../state/prefs';
 import { ChordDiagram } from '../chords/ChordDiagram';
-import { Modal } from '../Modal';
+import { WinPage } from '../WinPage';
 
 export type Tab = 'chords' | 'arpeggios';
 type Density = 'mini' | 'compact' | 'detailed';
@@ -33,15 +33,9 @@ let pendingArp: { id: string; chord: string } | null = null;
 export function presetDictionaryChord(chord: string | null, instrument: DiagramInstrument = 'guitar'): void { Object.assign(saved, { tab: 'chords', voicing: 0, instrument }, chord ? { chord } : {}); }
 export function focusArpeggio(id: string, chord: string): void { pendingArp = { id, chord }; }
 
-const TAB_ON = 'px-2.5 py-1.5 rounded-lg leading-tight text-center text-xs font-extrabold bg-amber-600 text-white transition flex items-center justify-center gap-1.5';
-const TAB_OFF = 'px-2.5 py-1.5 rounded-lg leading-tight text-center text-xs font-bold text-stone-700 hover:text-stone-950 transition flex items-center justify-center gap-1.5';
-const INST_ON = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-amber-600 text-white';
-const INST_OFF = 'py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700';
-const DEN_ON = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-600 text-white';
-const DEN_OFF = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#DED5C1] text-stone-700';
 const INSTRUMENTS: [DiagramInstrument, string][] = [['guitar', 'Guitarra'], ['bass', 'Bajo'], ['piano', 'Piano'], ['ukulele', 'Ukelele']];
 const DENSITIES: [Density, string][] = [['mini', 'S'], ['compact', 'M'], ['detailed', 'L']];
-const GRID: Record<Density, string> = { mini: 'grid-cols-4 lg:grid-cols-8 gap-1.5', compact: 'grid-cols-3 lg:grid-cols-6 gap-2', detailed: 'grid-cols-2 lg:grid-cols-4 gap-2.5' };
+const GRID: Record<Density, string> = { mini: 'grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-1.5', compact: 'grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2', detailed: 'grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-2.5' };
 
 export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; onClose(): void; /** Pestaña con la que se abre (setExplorerTab de la app actual). */ openTab?: Tab }) {
   const { prefs, tr, dark } = usePrefs();
@@ -109,40 +103,31 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
   useEffect(() => { if (!open) stopArp(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearTimeout(loopTimer.current); stopGuitar(); }, []);
 
+  if (!open) return null;
   const cards = RHYTHM_ARPEGGIOS.filter((a) => cat === 'todos' || a.cat === cat);
   return (
-    <Modal open={open} onClose={onClose} labelledBy="dictTitle-heading" backdropClassName="p-3 lg:p-6"
-      panelClassName="bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl w-full max-w-3xl lg:max-w-6xl h-[86vh] p-4 flex flex-col gap-3 shadow-xl">
-      <div id="chord-explorer-modal" className="contents">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 id="dictTitle-heading" className="text-sm font-extrabold text-stone-900">{t('dictTitle')}</h3>
-            <p id="dictSub-heading" className="text-[11px] text-stone-500">{t('dictSub')}</p>
-          </div>
-          <button type="button" onClick={onClose} className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" title={tx('Cerrar')} aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-1 bg-[#EFE9DC] p-1 rounded-xl border border-[#E6DEC8]" role="tablist">
-          <button type="button" id="exp-tab-chords" role="tab" aria-selected={tab === 'chords'} onClick={() => setTab('chords')} className={tab === 'chords' ? TAB_ON : TAB_OFF}>
-            <i className="fa-solid fa-guitar shrink-0" aria-hidden="true"></i><span>{tx('Acordes')}</span>
+    <WinPage id="chord-explorer-modal" titleId="dictTitle-heading" title={t('dictTitle')} sub={t('dictSub')} onClose={onClose}>
+        <div className="lt-seg" role="tablist">
+          <button type="button" id="exp-tab-chords" role="tab" aria-selected={tab === 'chords'} onClick={() => setTab('chords')}>
+            <i className="fa-solid fa-guitar mr-1.5" aria-hidden="true"></i><span>{tx('Acordes')}</span>
           </button>
-          <button type="button" id="exp-tab-arpeggios" role="tab" aria-selected={tab === 'arpeggios'} onClick={() => setTab('arpeggios')} className={tab === 'arpeggios' ? TAB_ON : TAB_OFF}>
-            <i className={`fa-solid fa-wave-square shrink-0 ${tab === 'arpeggios' ? '' : 'text-amber-700'}`} aria-hidden="true"></i><span>{tx('Arpegios por Ritmo')}</span>
+          <button type="button" id="exp-tab-arpeggios" role="tab" aria-selected={tab === 'arpeggios'} onClick={() => setTab('arpeggios')}>
+            <i className="fa-solid fa-wave-square mr-1.5" aria-hidden="true"></i><span>{tx('Arpegios por Ritmo')}</span>
           </button>
         </div>
 
-        <div id="explorer-body" className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-4">
-        <div id="explorer-left" className="flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+        <div id="explorer-body" className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:items-start">
+        <div id="explorer-left" className="flex flex-col gap-3 lg:sticky lg:top-5">
         {tab === 'chords' && (
-          <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 bg-[#F7F4EE] border border-[#E6DEC8] rounded-xl p-2">
-            <div className="grid grid-cols-4 gap-1">
+          <div id="exp-chords-toolbar" className="flex flex-wrap items-center justify-between gap-2 ">
+            <div className="lt-seg flex-auto w-full sm:w-auto">
               {INSTRUMENTS.map(([k, label]) => (
-                <button key={k} type="button" id={`exp-inst-${k}`} aria-pressed={instrument === k} onClick={() => setInstrument(k)} className={instrument === k ? INST_ON : INST_OFF}>{tx(label)}</button>
+                <button key={k} type="button" id={`exp-inst-${k}`} aria-pressed={instrument === k} onClick={() => setInstrument(k)}>{tx(label)}</button>
               ))}
             </div>
-            <div className="flex items-center gap-1" role="group" aria-label={tx('Tamaño')}>
+            <div className="lt-seg flex-auto sm:flex-none" role="group" aria-label={tx('Tamaño')}>
               {DENSITIES.map(([k, label]) => (
-                <button key={k} type="button" id={`exp-grid-${k}`} aria-pressed={density === k} onClick={() => setDensity(k)} className={density === k ? DEN_ON : DEN_OFF}>{label}</button>
+                <button key={k} type="button" id={`exp-grid-${k}`} aria-pressed={density === k} onClick={() => setDensity(k)} className="px-3">{label}</button>
               ))}
             </div>
           </div>
@@ -183,20 +168,20 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
           </div>
         )}
         </div>
-        <div id="explorer-right" className="flex flex-col gap-3 shrink-0 lg:shrink lg:min-h-0 lg:flex-1">
+        <div id="explorer-right" className="flex flex-col gap-3 min-w-0">
 
         {tab === 'chords' && (
           <div id="explorer-quality" className="flex flex-wrap gap-1 pb-1.5 mb-1 shrink-0" role="group" aria-label={tx('Tipo de acorde')}>
             {EXPLORER_QUALITIES.map(([q, label]) => (
               <button key={q} type="button" aria-pressed={quality === q} onClick={() => { setQuality(q); const l = explorerChordList(q); if (l[0] && q !== 'Mm') selectChord(l.find((c) => c.startsWith(chord.replace(/^([A-G][#b]?).*/, '$1'))) || l[0]); }}
-                className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border ${quality === q ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-700 border-[#DED5C1] hover:bg-stone-100'}`}>
+                className={`px-3 rounded-lg text-[11px] font-bold border ${quality === q ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-stone-700 border-[#DED5C1] hover:bg-stone-100'}`}>
                 {tx(label)}
               </button>
             ))}
           </div>
         )}
         {tab === 'chords' && (
-          <div id="explorer-chords-grid" className={`lg:flex-1 lg:overflow-y-auto pr-0.5 grid ${GRID[density]} content-start`}>
+          <div id="explorer-chords-grid" className={`grid ${GRID[density]} content-start`}>
             {explorerChordList(quality).map((ch) => (
               <button key={ch} type="button" aria-pressed={ch === chord} onClick={() => selectChord(ch)}
                 className={`p-2 rounded-xl border cursor-pointer flex flex-col items-center ${ch === chord ? 'border-amber-500 bg-amber-50' : 'border-[#E6DEC8] bg-white'}`}>
@@ -208,7 +193,7 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         )}
 
         {tab === 'arpeggios' && (
-          <div id="explorer-arpeggios-panel" className="lg:flex-1 lg:overflow-y-auto pr-0.5 space-y-2.5">
+          <div id="explorer-arpeggios-panel" className="space-y-2.5">
             <ToneSelect value={gtr} onChange={(t) => { setGtr(t); saveTone(t); stopGuitar(); }} tx={tx} />
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mr-1 shrink-0">{tx('Acorde base:')}</span>
@@ -257,7 +242,6 @@ export function ChordExplorerModal({ open, onClose, openTab }: { open: boolean; 
         )}
         </div>
         </div>
-      </div>
-    </Modal>
+    </WinPage>
   );
 }

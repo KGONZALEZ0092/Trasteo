@@ -216,27 +216,19 @@ export function TunerView({ onBack }: { onBack(): void }) {
 
   const inTune = gauge.inTune ?? (!gauge.reference && gauge.freq > 0 && Math.abs(Math.max(-50, Math.min(50, gauge.cents))) <= 5);
   const r = Math.round(Math.max(-50, Math.min(50, gauge.cents)));
-  const MODE_BTN_ON = 'py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 text-white shadow-xs transition';
-  const MODE_BTN_OFF = 'py-1.5 rounded-xl text-[11px] font-bold text-stone-700 hover:text-stone-950 transition';
 
   return (
-    <div id="view-tuner" className="flex-1 flex flex-col bg-[#F7F4EE] view-neon-enter">
-      <header className="app-bar bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2.5 flex items-center justify-between">
-        <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-        <div className="text-center">
-          <h2 id="tuner-title" className="text-sm font-extrabold tracking-tight text-amber-300">{t('tunerTitle')}</h2>
-          <p id="tuner-subtitle" className="text-[10px] text-zinc-400">{tx(`Referencia ${refA} Hz · Micrófono en vivo`)}</p>
-        </div>
-        <button type="button" onClick={toggleMic} id="tuner-mic-btn" aria-pressed={micOn} className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-extrabold text-xs shadow-[0_0_16px_rgb(var(--ac-400)/0.45)] transition">
-          <i className="fa-solid fa-microphone mr-1" aria-hidden="true"></i><span id="tuner-mic-label">{micOn ? 'ON' : 'Mic'}</span>
-        </button>
+    <div id="view-tuner" className="flex-1 flex flex-col bg-[#F7F4EE]">
+      <header className="lt-head">
+        <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="lt-ib"><i className="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i></button>
+        <div className="lt-g"><h2 id="tuner-title">{t('tunerTitle')}</h2><p id="tuner-subtitle" className="lt-small">{tx(`Referencia ${refA} Hz · Micrófono en vivo`)}</p></div>
+        <button type="button" onClick={toggleMic} id="tuner-mic-btn" aria-pressed={micOn} className={`lt-bt ${micOn ? 'go' : 'pr'}`}><i className="fa-solid fa-microphone" aria-hidden="true"></i><span id="tuner-mic-label">{micOn ? 'ON' : 'Mic'}</span></button>
       </header>
-      <div className="p-3.5 lg:p-6 space-y-3.5 lg:max-w-lg lg:mx-auto lg:w-full flex-1 overflow-y-auto">
-        {/* mt-3.5: el mismo hueco que deja el anuncio oculto de la app actual */}
-        <MicLevelMeter tx={tx} className="mt-3.5" />
-        <div className="mt-3.5 grid grid-cols-3 gap-1.5 bg-white border border-[#E6DEC8] rounded-2xl p-1.5" role="group" aria-label={tx('Instrumento')}>
+      <div className="lt-win lt-tv flex-1">
+        <MicLevelMeter tx={tx} />
+        <div className="lt-seg" role="group" aria-label={tx('Instrumento')}>
           {(['guitar', 'ukulele', 'chromatic'] as const).map((m) => (
-            <button key={m} type="button" id={'tmode-' + m} aria-pressed={mode === m} onClick={() => setMode(m)} className={m === mode ? MODE_BTN_ON : MODE_BTN_OFF}>{t(m)}</button>
+            <button key={m} type="button" id={'tmode-' + m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m)}</button>
           ))}
         </div>
 
@@ -286,7 +278,7 @@ export function TunerView({ onBack }: { onBack(): void }) {
           <div id="tuner-strings" className={strings.length === 4 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'}>
             {strings.map((s, i) => (
               <button key={s.l + i} type="button" data-l={s.l} onClick={() => playString(s.l, s.n, s.f)}
-                className={`tuner-string-btn ${selected === s.l ? 'active-string' : ''} ${live === s.l ? 'tuner-live-string' : ''} py-2.5 px-2 rounded-xl bg-[#F7F4EE] hover:bg-amber-50 border border-[#E6DEC8] flex items-center justify-between transition`}>
+                className={`tuner-string-btn ${selected === s.l ? 'active-string' : ''} ${live === s.l ? 'tuner-live-string' : ''} py-2 px-2 sm:px-3 rounded-xl bg-[#F7F4EE] hover:bg-amber-50 border border-[#E6DEC8] flex flex-col sm:flex-row items-center sm:justify-between whitespace-nowrap transition`}>
                 <span className="font-mono text-xs font-extrabold text-amber-800">
                   {strings.length === 6 && <span className="text-stone-400 font-bold mr-1">{6 - i}ª</span>}{show(s.n)}{s.l.replace(/^[A-G]#?/, '')}
                 </span>
@@ -297,9 +289,9 @@ export function TunerView({ onBack }: { onBack(): void }) {
           <div className="flex items-center justify-between text-[11px] text-stone-500 pt-1">
             <span>{tx('Referencia La4')}</span>
             <div className="flex items-center gap-1">
-              <button type="button" onClick={() => changeRef(-1)} aria-label={tx('Bajar referencia')} className="w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-stone-700">-</button>
+              <button type="button" onClick={() => changeRef(-1)} aria-label={tx('Bajar referencia')} className="lt-bt">-</button>
               <span id="tuner-ref-label" className="font-mono font-extrabold text-stone-800 w-14 text-center">{refA} Hz</span>
-              <button type="button" onClick={() => changeRef(1)} aria-label={tx('Subir referencia')} className="w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-stone-700">+</button>
+              <button type="button" onClick={() => changeRef(1)} aria-label={tx('Subir referencia')} className="lt-bt">+</button>
             </div>
           </div>
         </div>

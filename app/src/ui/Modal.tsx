@@ -20,7 +20,7 @@ export function Modal({ open, onClose, labelledBy, children, panelClassName, bac
   if (!open) return null;
   return (
     <div className={`fixed inset-0 z-50 bg-black/60 flex items-center justify-center ${backdropClassName}`} onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }} onClick={(e) => { if (e.target === e.currentTarget && downOnBackdrop.current) onClose(); downOnBackdrop.current = false; }}>
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={labelledBy} className={`${panelClassName} outline-none`}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={labelledBy} className={`lt-win lt-dlg ${panelClassName} outline-none`}>
         {children}
       </div>
     </div>

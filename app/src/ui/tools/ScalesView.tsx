@@ -26,8 +26,6 @@ const saved = {
 export function presetScale(root: string, type: ScaleType): void { Object.assign(saved, { root, type }); }
 
 const ACCENT = { hex: (s: number) => accentHex(s), rgba: (s: number, a: number) => accentRgba(s, a) };
-const MODE_ON = 'px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold';
-const MODE_OFF = 'px-2 py-1 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold';
 
 export function ScalesView({ onBack }: { onBack(): void }) {
   const { prefs, tr, toast, dark } = usePrefs();
@@ -181,29 +179,17 @@ export function ScalesView({ onBack }: { onBack(): void }) {
   useEffect(() => { alive.current = true; return () => { alive.current = false; stopDrone(); stopLoop(); stopMic(); }; }, [stopDrone, stopLoop, stopMic]);
 
   const slotOptions = slot >= 0 ? progPickerOptions(root) : [];
-  const INST_ON = 'py-1 rounded-lg text-[11px] font-bold bg-amber-600 text-white';
-  const INST_OFF = 'py-1 rounded-lg text-[11px] font-bold bg-white border border-[#DED5C1] text-stone-700';
 
   return (
-    <div id="view-scales" className="flex-1 flex flex-col bg-[#F7F4EE] view-neon-enter">
-      <header className="app-bar bg-black text-white border-b border-zinc-800 px-3 lg:px-6 py-2.5 flex items-center justify-between gap-2">
-        <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 flex items-center justify-center border border-zinc-700 text-xs transition"><i className="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-        <div className="text-center min-w-0">
-          <h2 id="scales-title" className="text-sm font-extrabold tracking-tight text-amber-300 truncate">{t('scalesTitle')}</h2>
-        </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <button type="button" id="scale-drone-btn" onClick={toggleDrone} aria-pressed={drone} title={tx('Nota pedal / Drone')}
-            className={`px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-300 font-bold text-xs transition ${drone ? 'bg-amber-500 text-zinc-950' : ''}`}>
-            <i className="fa-solid fa-wave-square mr-1" aria-hidden="true"></i>Drone
-          </button>
-          <button type="button" onClick={playFullScale} className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-zinc-950 font-extrabold text-xs transition">
-            <i className="fa-solid fa-play mr-1" aria-hidden="true"></i><span id="scales-play-label">{t('play')}</span>
-          </button>
-        </div>
+    <div id="view-scales" className="flex-1 flex flex-col bg-[#F7F4EE]">
+      <header className="lt-head">
+        <button type="button" onClick={onBack} aria-label={tx('Volver')} title={tx('Volver')} className="lt-ib"><i className="fa-solid fa-arrow-left rtl:rotate-180" aria-hidden="true"></i></button>
+        <h2 id="scales-title" className="lt-g">{t('scalesTitle')}</h2>
+        <button type="button" id="scale-drone-btn" onClick={toggleDrone} aria-pressed={drone} title={tx('Nota pedal / Drone')} className="lt-bt"><i className="fa-solid fa-wave-square" aria-hidden="true"></i>Drone</button>
+        <button type="button" onClick={playFullScale} className="lt-bt pr"><i className="fa-solid fa-play" aria-hidden="true"></i><span id="scales-play-label">{t('play')}</span></button>
       </header>
-      <div className="p-3.5 lg:p-6 space-y-3.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 lg:max-w-4xl lg:mx-auto lg:w-full lg:items-start flex-1 overflow-y-auto">
-        {/* mt-3.5: el mismo hueco que deja en el móvil el anuncio oculto de la app actual */}
-        <div className="space-y-3 mt-3.5 lg:mt-0">
+      <div className="lt-win lt-scv flex-1">
+        <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2 bg-[#FFFDF9] border border-[#E6DEC8] rounded-2xl p-3">
             <div>
               <label id="scale-root-label" htmlFor="scale-root" className="block text-[10px] font-extrabold uppercase tracking-wider text-stone-500 mb-1">{t('root')}</label>
@@ -217,9 +203,9 @@ export function ScalesView({ onBack }: { onBack(): void }) {
                 {SCALE_TYPES.map(([k, key]) => <option key={k} value={k}>{t(key)}</option>)}
               </select>
             </div>
-            <div className="col-span-2 grid grid-cols-4 gap-1 pt-1" role="group" aria-label={tx('Instrumento')}>
+            <div className="col-span-2 lt-seg" role="group" aria-label={tx('Instrumento')}>
               {(['guitar', 'piano', 'ukulele', 'bass'] as const).map((k) => (
-                <button key={k} type="button" id={'sinst-' + k} aria-pressed={instrument === k} onClick={() => setInstrument(k)} className={instrument === k ? INST_ON : INST_OFF}>{t(k)}</button>
+                <button key={k} type="button" id={'sinst-' + k} aria-pressed={instrument === k} onClick={() => setInstrument(k)}>{t(k)}</button>
               ))}
             </div>
           </div>
@@ -278,11 +264,11 @@ export function ScalesView({ onBack }: { onBack(): void }) {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3 id="fifths-title" className="text-xs font-extrabold text-stone-900">{t('fifthsTitle')}</h3>
             <div className="flex items-center gap-1">
-              <button type="button" id="fifths-mic-btn" onClick={() => void toggleMic()} aria-pressed={micOn} className="px-2 py-1 rounded-lg bg-zinc-900 text-amber-300 border border-zinc-700 text-[11px] font-bold flex items-center gap-1">
+              <button type="button" id="fifths-mic-btn" onClick={() => void toggleMic()} aria-pressed={micOn} className="lt-bt">
                 <i className="fa-solid fa-microphone" aria-hidden="true"></i><span id="fifths-mic-label">{micOn ? 'ON' : tx('Oír acorde')}</span>
               </button>
-              <button type="button" id="fifths-mode-major" aria-pressed={fMode === 'major'} onClick={() => setFifthsMode('major')} className={fMode === 'major' ? MODE_ON : MODE_OFF}>{t('majorShort')}</button>
-              <button type="button" id="fifths-mode-minor" aria-pressed={fMode === 'minor'} onClick={() => setFifthsMode('minor')} className={fMode === 'minor' ? MODE_ON : MODE_OFF}>{t('minorShort')}</button>
+              <button type="button" id="fifths-mode-major" aria-pressed={fMode === 'major'} onClick={() => setFifthsMode('major')} className="lt-bt">{t('majorShort')}</button>
+              <button type="button" id="fifths-mode-minor" aria-pressed={fMode === 'minor'} onClick={() => setFifthsMode('minor')} className="lt-bt">{t('minorShort')}</button>
             </div>
           </div>
           {micOn && <div id="fifths-mic-status" aria-live="polite" className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-center">{tx(micStatus)}</div>}

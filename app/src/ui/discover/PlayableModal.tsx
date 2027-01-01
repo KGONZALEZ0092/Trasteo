@@ -10,6 +10,7 @@ import { useLibrary } from '../../state/library';
 import { usePrefs } from '../../state/prefs';
 import type { Song } from '../../data/types';
 import { ChordModal } from '../chords/ChordModal';
+import { WinPage } from '../WinPage';
 
 export function PlayableModal({ open, onClose, onOpenSong }: { open: boolean; onClose(): void; onOpenSong(id: string | number): void }) {
   const { store, prefs, tr, toast } = usePrefs();
@@ -34,17 +35,10 @@ export function PlayableModal({ open, onClose, onOpenSong }: { open: boolean; on
   );
 
   return (
-    <div id="playable-modal" className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      onKeyDown={(e) => { if (e.key === 'Escape' && !chordModal) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="playable-title" className="bg-[#FFFDF9] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl lg:max-w-4xl max-h-[92vh] flex flex-col shadow-2xl border border-[#E6DEC8]">
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-[#EFE9DC]">
-          <div>
-            <h3 id="playable-title" className="text-base font-extrabold text-stone-900"><i className="fa-solid fa-unlock-keyhole text-amber-600 mr-1.5" aria-hidden="true"></i>{tx('¿Qué puedo tocar?')}</h3>
-            <p className="text-[11px] text-stone-500">{tx('Marca los acordes que ya sabes y te digo qué canciones puedes tocar')}</p>
-          </div>
-          <button type="button" onClick={onClose} autoFocus className="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        <div id="playable-body" className="overflow-y-auto px-4 py-3">
+    <>
+    <WinPage id="playable-modal" bodyId="playable-body" titleId="playable-title" title={tx('¿Qué puedo tocar?')} sub={tx('Marca los acordes que ya sabes y te digo qué canciones puedes tocar')} onClose={onClose}>
+      <div className="lt-play">
+        <div>
           {PLAYABLE_GROUPS.map((g, gi) => {
             const all = g.chords.every((c) => known.has(c));
             return (
@@ -58,7 +52,7 @@ export function PlayableModal({ open, onClose, onOpenSong }: { open: boolean; on
               </div>
             );
           })}
-          <label className="flex items-center gap-2 text-[12px] text-stone-600 mb-3 cursor-pointer"><input type="checkbox" checked={st.playableSimplify} onChange={() => { togglePlayableSimplify(store); refresh(); }} className="w-4 h-4 accent-amber-600" />{tx('Tocar Am7, Cmaj7, sus… como su acorde básico')}</label>
+          <label className="flex items-center gap-2 text-[12px] text-stone-600 mb-3 min-h-[44px] cursor-pointer"><input type="checkbox" checked={st.playableSimplify} onChange={() => { togglePlayableSimplify(store); refresh(); }} className="w-5 h-5 accent-amber-600" />{tx('Tocar Am7, Cmaj7, sus… como su acorde básico')}</label>
           {res.nextChords.length > 0 && (
             <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 mb-3">
               <div className="text-[11px] font-extrabold uppercase text-emerald-800 mb-1.5"><i className="fa-solid fa-key mr-1" aria-hidden="true"></i>{tx('Tu siguiente acorde')}</div>
@@ -71,6 +65,8 @@ export function PlayableModal({ open, onClose, onOpenSong }: { open: boolean; on
               ))}</div>
             </div>
           )}
+        </div>
+        <div>
           <div className="text-sm font-extrabold text-stone-900 mb-1.5">{tx(`Puedes tocar ${res.can.length} ${res.can.length === 1 ? 'canción' : 'canciones'}`)}</div>
           <div className="grid gap-1.5 sm:grid-cols-2 mb-3">
             {res.can.length
@@ -86,7 +82,8 @@ export function PlayableModal({ open, onClose, onOpenSong }: { open: boolean; on
           <div className="text-[10px] text-stone-400 mt-3">{tx('Se busca en las canciones cargadas del catálogo. Con cejilla, la canción suena en su tono original usando formas que ya sabes.')}</div>
         </div>
       </div>
+    </WinPage>
       <ChordModal chord={chordModal} instrument={prefs.instrument} onClose={() => setChordModal(null)} />
-    </div>
+    </>
   );
 }

@@ -69,7 +69,7 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
   return (
     <div id="voice-range-modal" className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="voice-range-title" className="bg-[#FFFDF9] rounded-2xl w-full max-w-sm p-4 shadow-2xl border border-[#E6DEC8]">
+      <div role="dialog" aria-modal="true" aria-labelledby="voice-range-title" className="lt-win lt-dlg bg-[#FFFDF9] rounded-2xl w-full max-w-sm p-4 shadow-2xl border border-[#E6DEC8]">
         <div className="flex items-center justify-between mb-2">
           <h3 id="voice-range-title" className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-microphone-lines text-emerald-600 mr-1.5" aria-hidden="true"></i>{tx('El tono para tu voz')}</h3>
           <button type="button" onClick={close} autoFocus className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
