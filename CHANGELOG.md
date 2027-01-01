@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Crear clases durante el lanzamiento gratuito
+
+- Nueva migración `supabase/migrations/20270101120000_clases_lanzamiento_gratis.sql`: cualquier usuario registrado puede crear clases solo a su nombre (y ver, renombrar y borrar las suyas). Hay que ejecutarla en Supabase.
+- Si no se puede crear una clase, el aviso muestra el motivo real que devuelve Supabase.
+
 ## Micro recordado entre pantallas y Dos manos menos inclinado
 
 - El micrófono recuerda si lo dejaste encendido o apagado: al entrar en otra pantalla con micro (juegos, Riffs, Cambios, Componer, Mapa de acordes, Escalas…) queda igual. Medir la voz no se enciende sola.

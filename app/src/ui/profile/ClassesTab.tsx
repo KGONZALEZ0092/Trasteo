@@ -60,7 +60,7 @@ export function ClassesTab({ me, isPro, songs, tx, toast, onSignIn, onPractice, 
         try { await navigator.clipboard.writeText(data.code); } catch { /* sin portapapeles */ }
         toast(tx(`Clase creada · código ${data.code} (copiado)`)); setNewName(''); setOpenId(data.id); return;
       }
-      if (!/duplicate|unique/i.test(error?.message || '')) { toast(tx('No se pudo crear la clase: revisa el script de clases en Supabase')); return; }
+      if (!/duplicate|unique/i.test(error?.message || '')) { toast(`${tx('No se pudo crear la clase')}: ${error?.message || '?'}`); return; }
     }
   };
   const join = async () => {
