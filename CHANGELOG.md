@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## Clases: permisos de tareas, alumnos y tareas hechas
+
+- Nueva migración `supabase/migrations/20270101130000_clases_tareas_permisos.sql`: el profesor crea, ve y borra las tareas de sus clases y ve a sus alumnos y quién hizo cada tarea; el alumno ve sus clases y tareas, marca solo sus tareas hechas y puede salir. Hay que ejecutarla en Supabase.
+- Si no se puede crear una tarea, el aviso muestra el motivo real.
+
 ## Crear clases durante el lanzamiento gratuito
 
 - Nueva migración `supabase/migrations/20270101120000_clases_lanzamiento_gratis.sql`: cualquier usuario registrado puede crear clases solo a su nombre (y ver, renombrar y borrar las suyas). Hay que ejecutarla en Supabase.
