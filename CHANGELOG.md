@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Héroe del Mástil: pista 3D menos inclinada
+
+- La pista por la que bajan los acordes se inclina menos (36° en vez de 50°, con una perspectiva más suave), ocupa todo el alto y las fichas se estiran menos, así que se leen mejor.
+
 ## «Seguir letra» con autoscroll continuo
 
 - Mientras suena, la letra se desliza con suavidad para dejar la línea que toca a un tercio de la pantalla. Si mueves tú la pantalla, espera 2,5 s y retoma. Tocar los botones del propio panel ya no lo pausa.
