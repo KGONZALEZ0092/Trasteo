@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2027-01-01 · Riffs jugables y accesos de escritorio
+
+- Nuevo «Jugar este riff» en Aprende › Riffs: la tablatura corre hacia una línea de golpeo y el micrófono comprueba cada nota (afinación y tiempo: perfecto, pronto, tarde o fallo). Puntos, racha, precisión y estrellas (se guarda la mejor marca de cada riff). Velocidad 50/75/100 %, repetir un tramo de compases, acompañamiento de batería y guitarra guía. Sin micrófono se juega pulsando la pantalla o una tecla al ritmo. La pestaña Riffs anterior sigue igual.
+- Escritorio: botones en la cabecera para el Mapa de acordes y el Metrónomo (antes solo estaban en el menú del móvil).
+
 ## 2026-12-31 · Héroe del Mástil: nuevo diseño
 
 - Pantalla más limpia: marcador en 4 tarjetas (puntos, racha, precisión y estrellas), barra de progreso y una sola línea de resumen con un botón «Ajustes» que reúne todos los controles de antes (ritmo, patrón, tónica, escala o canción, notas/acordes, dificultad, cambio de acorde, tempo, práctica, banda, retraso y calibración del micrófono).

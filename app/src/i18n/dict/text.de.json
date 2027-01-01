@@ -2578,5 +2578,22 @@
  "Tramo": "Abschnitt",
  "dentro de": "in",
  "desde": "ab",
- "práctica": "Übung"
+ "práctica": "Übung",
+ "Acomp.": "Begl.",
+ "Activa el micrófono para que compruebe cada nota": "Schalte das Mikrofon ein, um jede Note zu prüfen",
+ "Afinada": "Gestimmt",
+ "Jugar este riff": "Diesen Riff spielen",
+ "La guitarra toca el riff contigo": "Die Gitarre spielt den Riff mit dir",
+ "Nivel": "Stufe",
+ "Pulsa Empezar": "Drück auf Start",
+ "Reiniciar": "Neu starten",
+ "Riff jugable": "Spielbarer Riff",
+ "Sin micrófono: pulsa la pantalla al llegar cada nota a la línea": "Ohne Mikrofon: tippe auf den Bildschirm, wenn eine Note die Linie erreicht",
+ "Toca cada nota cuando llegue a la línea amarilla": "Spiel jede Note, wenn sie die gelbe Linie erreicht",
+ "Un poco alta": "Etwas zu hoch",
+ "Un poco baja": "Etwas zu tief",
+ "a tiempo": "im Takt",
+ "pronto": "zu früh",
+ "tarde": "zu spät",
+ "¡Riff terminado!": "Riff geschafft!"
 }

@@ -135,6 +135,12 @@ export function ListView({ onOpenSong, onOpenSettings, onOpenAccount, onCreateSo
               <button type="button" id="composer-header-btn" onClick={() => openView('componer')} className={`hidden lg:flex ${HDR_BTN} text-pink-400`} title={tx('Componer')} aria-label={tx('Componer')}>
                 <i className="fa-solid fa-pen-nib" aria-hidden="true"></i>
               </button>
+              <button type="button" id="chord-map-header-btn" onClick={() => openView('mapa-acordes')} className={`hidden lg:flex ${HDR_BTN} text-emerald-400`} title={tx('Mapa de acordes')} aria-label={tx('Mapa de acordes')}>
+                <i className="fa-solid fa-diagram-project" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="metronome-header-btn" onClick={() => openView('metronomo')} className={`hidden lg:flex ${HDR_BTN} text-violet-400`} title={tx('Metrónomo')} aria-label={tx('Metrónomo')}>
+                <i className="fa-solid fa-stopwatch-20" aria-hidden="true"></i>
+              </button>
               <button type="button" id="settings-header-btn" onClick={onOpenSettings} className={`hidden lg:flex ${HDR_BTN}`} title={t('settings')} aria-label={t('settings')}>
                 <i className="fa-solid fa-gear text-amber-300" aria-hidden="true"></i>
               </button>

@@ -2578,5 +2578,22 @@
  "Tramo": "Section",
  "dentro de": "in",
  "desde": "from",
- "práctica": "practice"
+ "práctica": "practice",
+ "Acomp.": "Backing",
+ "Activa el micrófono para que compruebe cada nota": "Turn on the microphone to check every note",
+ "Afinada": "In tune",
+ "Jugar este riff": "Play this riff as a game",
+ "La guitarra toca el riff contigo": "The guitar plays the riff with you",
+ "Nivel": "Level",
+ "Pulsa Empezar": "Press Start",
+ "Reiniciar": "Restart",
+ "Riff jugable": "Playable riff",
+ "Sin micrófono: pulsa la pantalla al llegar cada nota a la línea": "No microphone: tap the screen as each note reaches the line",
+ "Toca cada nota cuando llegue a la línea amarilla": "Play each note when it reaches the yellow line",
+ "Un poco alta": "A bit sharp",
+ "Un poco baja": "A bit flat",
+ "a tiempo": "on time",
+ "pronto": "early",
+ "tarde": "late",
+ "¡Riff terminado!": "Riff complete!"
 }

@@ -10,6 +10,7 @@ import { SpeedSlider } from './SpeedToggle';
 import { micSource } from '../../audio/micInput';
 import { detectPitchMPM } from '../../features/tuner/pitch';
 import { MicLevelMeter } from '../common/MicLevelMeter';
+import { RiffGame } from './RiffGame';
 
 const OPEN = [40, 45, 50, 55, 59, 64];
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -64,6 +65,7 @@ export function RiffsTab() {
   }, [active]);
 
   // ---- Tocar con mi guitarra: el micrófono escucha y, al acertar la nota, el diagrama pasa a la siguiente ----
+  const [game, setGame] = useState(false);
   const [listen, setListen] = useState(false);
   const [heard, setHeard] = useState<number | null>(null);
   const mic = useRef<{ stream: MediaStream; an: AnalyserNode; buf: Float32Array; raf: number } | null>(null);
@@ -181,6 +183,9 @@ export function RiffsTab() {
           <button type="button" onClick={() => setLoop((l) => !l)} aria-pressed={loop} className={`px-3 py-2 rounded-xl text-xs font-bold border ${loop ? 'bg-amber-500 border-amber-500 text-zinc-950' : 'bg-white border-[#DED5C1] text-stone-700'}`}><i className="fa-solid fa-repeat mr-1" aria-hidden="true"></i>{tx('Repetir')}</button>
           <ToneSelect value={tone} onChange={(t) => { setTone(t); saveTone(t); live.current.tone = t; restartLive(0); }} tx={tx} />
         </div>
+        <button type="button" id="riff-play-game" onClick={() => { stop(); stopListen(); setGame(true); }} className="mt-2 w-full py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 hover:brightness-110 shadow-md">
+          <i className="fa-solid fa-gamepad" aria-hidden="true"></i>{tx('Jugar este riff')}
+        </button>
         <button type="button" id="riff-listen" onClick={() => (listen ? stopListen() : void startListen())} className={`mt-2 w-full py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 border ${listen ? 'bg-rose-600 border-rose-600 text-white' : 'bg-sky-600 border-sky-600 text-white hover:bg-sky-500'}`}>
           <i className={`fa-solid ${listen ? 'fa-stop' : 'fa-microphone'}`} aria-hidden="true"></i>{listen ? tx('Dejar de escuchar') : tx('Tocar con mi guitarra')}
         </button>
@@ -203,6 +208,7 @@ export function RiffsTab() {
           }} className="flex-1 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-[11px] font-bold disabled:opacity-40">{tx('Nota a nota')}<i className="fa-solid fa-forward-step ml-1" aria-hidden="true"></i></button>
         </div>
       </div>
+      {game && <RiffGame riff={riff} onClose={() => setGame(false)} />}
       <p className="text-[10px] text-stone-400 leading-snug">{tx('Solo incluimos obras de dominio público (autores fallecidos hace más de 80 años o melodías tradicionales). Los riffs de canciones con derechos no se pueden publicar sin licencia.')}</p>
     </div>
   );
