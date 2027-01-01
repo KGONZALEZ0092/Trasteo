@@ -76,6 +76,8 @@ export function FollowPanel({ songId, contentRef, onClose }: { songId: string | 
     <div id="follow-panel" className="flex flex-wrap items-center gap-1.5 bg-violet-950/90 border border-violet-700 text-violet-100 rounded-xl px-2 py-1.5 text-[11px] font-bold">
       <button type="button" id="follow-play" onClick={() => (playing ? stop() : start())} className={'px-2.5 py-1 rounded-lg font-extrabold ' + (playing ? 'bg-rose-600 text-white' : 'bg-violet-500 text-white')}>
         <i className={`fa-solid ${playing ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing ? 'Parar' : 'Seguir letra')}</button>
+      <button type="button" id="follow-restart" onClick={() => { stop(); userScrolled.current = 0; contentRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); window.setTimeout(start, 0); }}
+        aria-label={tx('Volver a empezar')} title={tx('Volver a empezar')} className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"><i className="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
       <div className="flex items-center gap-0.5 bg-black/30 rounded-lg px-0.5 py-0.5">
         <button type="button" onClick={() => changeBpm(-5)} aria-label={tx('Más lento')} className="w-6 h-6 rounded bg-white/10">-</button>
         <span id="follow-bpm" className="font-mono w-14 text-center">{bpm} BPM</span>
