@@ -277,6 +277,13 @@ describe('Mástil: partidas con final, energía, notas largas y banda que se sum
     const res = g.result(); expect(res.stars).toBe(3); expect(res.grade).toBe('S');
     expect(g.bandLevel).toBe(3);
   });
+  it('la racha enciende la banda aunque la energía esté baja', () => {
+    const wall = 0; const g = mk(() => wall); g.start(); g.energy = 10;
+    g.combo = 0; g.frame(); expect(g.bandLevel).toBe(0);
+    g.combo = 4; g.frame(); expect(g.bandLevel).toBe(1);
+    g.combo = 10; g.frame(); expect(g.bandLevel).toBe(2);
+    g.combo = 20; g.frame(); expect(g.bandLevel).toBe(3);
+  });
   it('si fallas todo, el público se va', () => {
     let wall = 0; const g = mk(() => wall); g.start(); let ended: string | null = null;
     for (wall = 0; wall < 200000 && !ended; wall += 16) ended = g.frame().ended;
