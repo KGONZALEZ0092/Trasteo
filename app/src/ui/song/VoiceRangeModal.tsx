@@ -74,7 +74,7 @@ export function VoiceRangeModal({ open, onClose, songTitle, songKey, content, on
       <div role="dialog" aria-modal="true" aria-labelledby="voice-range-title" className="lt-win lt-dlg bg-[#FFFDF9] rounded-2xl w-full max-w-sm p-4 shadow-2xl border border-[#E6DEC8]">
         <div className="flex items-center gap-2 mb-2">
           <h3 id="voice-range-title" className="text-sm font-extrabold text-stone-900"><i className="fa-solid fa-microphone-lines text-emerald-600 mr-1.5" aria-hidden="true"></i>{tx('El tono para tu voz')}</h3>
-          <span className="flex-1"></span><MicSwitch id="voice-range-btn" on={measuring} onChange={() => { if (measuring) { stop(); setMsg(''); } else void start(); }} label={tx('Medir mi voz')} />
+          <span className="flex-1"></span><MicSwitch remember={false} id="voice-range-btn" on={measuring} onChange={() => { if (measuring) { stop(); setMsg(''); } else void start(); }} label={tx('Medir mi voz')} />
           <button type="button" onClick={close} autoFocus className="w-7 h-7 rounded-lg bg-stone-100 text-stone-700 text-xs" aria-label={tx('Cerrar')}><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div id="voice-range-body">

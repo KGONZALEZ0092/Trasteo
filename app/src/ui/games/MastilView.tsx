@@ -2,7 +2,7 @@
 // 4 dificultades, notas o acordes, modo «Canción» y micrófono (acordes con el detector de la v3).
 // El anuncio de prueba de la clásica no se muestra (pendiente de decidir la publicidad, como en el resto de la v3).
 import { RotateHint } from './RotateHint';
-import { MicSwitch } from '../controls';
+import { MicSwitch, micPrefOff } from '../controls';
 import { MicLevelMeter } from '../common/MicLevelMeter';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
@@ -471,6 +471,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
     redraw();
     void micAutoDecision(store).then((d) => {
       if (!alive.current || mic.current) return;
+      if (micPrefOff()) return; // lo apagaste la última vez: se queda apagado
       if (d === 'start') void startMic();
       else if (d === 'ask') setAskMic(true);
     });
@@ -693,7 +694,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
                 {isSong ? <><span id="gh-song-banner-title">{game.song.title}</span> · <span id="gh-song-banner-chords">{chordsLine}</span></> : <>{styleName} · {t('gameSub')}</>} · {game.bpm} BPM
               </p>
             </div>
-            <MicSwitch id="gh-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micro')} />
+            <MicSwitch selfStart id="gh-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micro')} />
           </header>
 
           <div className="grid grid-cols-4 gap-1.5 text-center">

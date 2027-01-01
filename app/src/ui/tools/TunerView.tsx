@@ -224,7 +224,7 @@ export function TunerView({ onBack }: { onBack(): void }) {
         <div className="lt-g"><h2 id="tuner-title">{t('tunerTitle')}</h2><p id="tuner-subtitle" className="lt-small">{tx(`Referencia ${refA} Hz · Micrófono en vivo`)}</p></div>
       </header>
       <div className="lt-win lt-tv flex-1">
-        <HeadMic id="tuner-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micrófono')} tx={tx} />
+        <HeadMic selfStart id="tuner-mic-btn" on={micOn} onChange={toggleMic} label={tx('Micrófono')} tx={tx} />
         <div className="lt-seg" role="group" aria-label={tx('Instrumento')}>
           {(['guitar', 'ukulele', 'chromatic'] as const).map((m) => (
             <button key={m} type="button" id={'tmode-' + m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(m)}</button>

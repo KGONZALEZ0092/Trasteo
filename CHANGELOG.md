@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Micro recordado entre pantallas y Dos manos menos inclinado
+
+- El micrófono recuerda si lo dejaste encendido o apagado: al entrar en otra pantalla con micro (juegos, Riffs, Cambios, Componer, Mapa de acordes, Escalas…) queda igual. Medir la voz no se enciende sola.
+- Afinador: el micro se enciende siempre al entrar (si ya diste permiso; si no, se explica antes de pedirlo).
+- Héroe del Mástil: si la última vez apagaste el micro, ya no se enciende solo.
+- Dos manos: pista 3D menos inclinada, como el Héroe.
+
 ## Juegos solo en vertical, 3D en todos los juegos del iPhone y comentarios plegados
 
 - Juegos: donde el navegador lo permite (Android instalada o a pantalla completa) se bloquea el giro a horizontal. En iPhone la web no puede bloquearlo, así que al girar el móvil se tapa el juego con el aviso «Gira el móvil».
