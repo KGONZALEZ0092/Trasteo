@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playGuitarNotes, playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
 import { ToneSelect, saveTone, savedTone } from '../learn/guitarTones';
-import { rhythmDemo, rhythmGridHtml, usesFlamencoStrum } from '../../features/learn/rhythms';
+import { rhythmDemo, rhythmGridIcons, usesFlamencoStrum } from '../../features/learn/rhythms';
 import { rhythmWithSongChords, suggestForTags } from '../../features/song/suggest';
 import { arpeggioScheduleStrings, buildArpeggioTabHtml } from '../../music/arpeggios';
 import { formatChordDisplay } from '../../music/notes';
@@ -160,7 +160,7 @@ export function SongSuggestions({ tags, chords, collapsed, onCollapse }: { tags:
             <div className="text-[12px] font-extrabold text-stone-900 leading-tight">{tx(sug.rhythm.name)}</div>
             <div className="text-[10px] font-mono font-bold text-amber-800">{tx(sug.rhythm.compas)} · {sug.rhythm.bpm} BPM · {(rhythm.bars || []).slice(0, 8).map(show).join(' ')}{(rhythm.bars?.length ?? 0) > 8 ? ` … (${rhythm.bars!.length})` : ''}</div>
             {/* Rejilla: mismo HTML que en Aprende › Ritmos; solo datos de la biblioteca. */}
-            <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(sug.rhythm, tx).replace(/ id="rhy-grid-/, ' data-grid="') }} />
+            <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridIcons(sug.rhythm, tx).replace(/ id="rhy-grid-/, ' data-grid="') }} />
             <div className="flex gap-1.5 mt-1.5">
               <button type="button" onClick={playRhythm} aria-pressed={playing === 'rhythm'} className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
                 <i className={`fa-solid ${playing === 'rhythm' ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{playing === 'rhythm' ? tx('Parar') : tx('Escuchar con sus acordes')}

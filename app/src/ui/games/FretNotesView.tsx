@@ -55,12 +55,12 @@ function Board({ range, target, marks, onTap, strings, focus, heat, targetLabel 
   const sy = (s: number) => top + (5 - s) * sh;
   const fx = (f: number) => (f === 0 ? left - 12 : left + (f - first - 0.5) * fw);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none touch-manipulation" role="img" aria-label="Mástil">
-      <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="4" fill="#2b1d14" />
-      {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#f5f5f4' : '#78716c'} strokeWidth={i === 0 && first === 0 ? 4 : 1.3} />)}
-      {[3, 5, 7, 9].filter((f) => f >= first + (first ? 0 : 1) && f <= hi).map((f) => <circle key={f} cx={fx(f)} cy={(top + H - bottom) / 2} r="4" fill="#57534e" />)}
-      {hi >= 12 && 12 >= first && [1.5, 3.5].map((k) => <circle key={k} cx={fx(12)} cy={top + k * sh} r="4" fill="#57534e" />)}
-      {Array.from({ length: 6 }, (_, s) => <line key={s} x1={left} x2={W - 6} y1={sy(s)} y2={sy(s)} stroke={focus === s ? '#fbbf24' : focus == null && strings.includes(s) ? '#e7e5e4' : '#57534e'} strokeWidth={(focus === s ? 1.6 : 0.7) + (5 - s) * 0.3} />)}
+    <svg viewBox={`0 0 ${W} ${H}`} className="fb w-full h-auto select-none touch-manipulation" role="img" aria-label="Mástil">
+      <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="6" fill="#30343C" />
+      {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#F3F4F6' : '#6B727E'} strokeWidth={i === 0 && first === 0 ? 4 : 1.3} />)}
+      {[3, 5, 7, 9].filter((f) => f >= first + (first ? 0 : 1) && f <= hi).map((f) => <circle key={f} cx={fx(f)} cy={(top + H - bottom) / 2} r="4.5" className="fb-in" />)}
+      {hi >= 12 && 12 >= first && [1.5, 3.5].map((k) => <circle key={k} cx={fx(12)} cy={top + k * sh} r="4.5" className="fb-in" />)}
+      {Array.from({ length: 6 }, (_, s) => <line key={s} x1={left} x2={W - 6} y1={sy(s)} y2={sy(s)} stroke={focus === s ? 'rgb(var(--ac-400))' : focus == null && strings.includes(s) ? '#D5D9DF' : '#565D68'} strokeWidth={(focus === s ? 1.6 : 0.7) + (5 - s) * 0.3} />)}
       {heat && Array.from({ length: 6 }, (_, s) => Array.from({ length: hi0 - lo + 1 }, (_, i) => lo + i).map((f) => {
         const h = heat({ string: s, fret: f });
         if (h == null) return null;
@@ -73,7 +73,7 @@ function Board({ range, target, marks, onTap, strings, focus, heat, targetLabel 
         <rect key={`${s}-${f}`} data-pos={`${s}-${f}`} x={f === 0 ? 0 : fx(f) - fw / 2} y={sy(s) - sh / 2} width={f === 0 ? left : fw} height={sh} fill="transparent" onPointerDown={() => onTap({ string: s, fret: f })} style={{ cursor: 'pointer' }} />
       )))}
       {marks.map((m, i) => <circle key={i} cx={fx(m.p.fret)} cy={sy(m.p.string)} r="10" fill={m.ok ? '#10b981' : '#f43f5e'} opacity="0.9" pointerEvents="none" />)}
-      {target && <g pointerEvents="none"><circle cx={fx(target.fret)} cy={sy(target.string)} r="11" fill="#f59e0b" stroke="#fff" strokeWidth="2" className="fretnote-pulse" /><text x={fx(target.fret)} y={sy(target.string) + 4} fontSize="11" textAnchor="middle" fontWeight="900" fill="#1c1917">{targetLabel ?? '?'}</text></g>}
+      {target && <g pointerEvents="none"><circle cx={fx(target.fret)} cy={sy(target.string)} r="15" className="fb-h1" /><circle cx={fx(target.fret)} cy={sy(target.string)} r="11" className="fb-nt fretnote-pulse" /><text x={fx(target.fret)} y={sy(target.string) + 4} fontSize="11" textAnchor="middle" fontWeight="900" fill="#1c1917">{targetLabel ?? '?'}</text></g>}
     </svg>
   );
 }

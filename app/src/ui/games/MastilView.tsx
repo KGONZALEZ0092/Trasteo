@@ -6,7 +6,7 @@ import { MicLevelMeter } from '../common/MicLevelMeter';
 import { ShareCardButton } from './ShareCard';
 import { routineWarmDone } from '../../features/learn/rhythms';
 import { applyStreakFire } from './streakFire';
-import { RHYTHM_CATS, rhythmGridHtml } from '../../features/learn/rhythms';
+import { RHYTHM_CATS, rhythmGridIcons } from '../../features/learn/rhythms';
 const RHYTHM_CAT_ORDER = [...RHYTHM_CATS.filter((c) => c.id === 'pop'), ...RHYTHM_CATS.filter((c) => c.id !== 'pop')];
 import { RHYTHM_LIBRARY } from '../../features/learn/rhythmData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -683,7 +683,7 @@ export function MastilView({ onBack, song, fromSong, start }: { onBack(): void; 
                   <span className="text-xs font-extrabold truncate"><i className="fa-solid fa-drum text-amber-600 mr-1" aria-hidden="true"></i>{tx(practiced.name)} · {practiced.compas}</span>
                   <button type="button" onClick={togglePattern} aria-label={tx('Ocultar patrón')} className="w-7 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs shrink-0"><i className="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
-                <div className="max-h-[30vh] overflow-auto" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(practiced, tx) }} />
+                <div className="max-h-[30vh] overflow-auto" dangerouslySetInnerHTML={{ __html: rhythmGridIcons(practiced, tx) }} />
               </div>
             )}
             {round && (

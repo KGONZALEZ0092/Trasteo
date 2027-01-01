@@ -221,6 +221,22 @@ export function rhythmGridHtml(r: Rhythm, tx: (s: string) => string = (s) => s):
   }).join('')}</div>`;
 }
 
+const ARROW_D = '<path d="M10 2.5V15"/><path class="f" d="M4.6 11.2 10 18l5.4-6.8Z"/>', ARROW_U = '<path d="M10 17.5V5"/><path class="f" d="M4.6 8.8 10 2l5.4 6.8Z"/>';
+const RHYTHM_ICON: Record<string, [kind: string, body: string]> = {
+  '↓': ['d', ARROW_D], '↑': ['u', ARROW_U],
+  '✕': ['x', '<circle class="o" cx="10" cy="10" r="8"/><path d="m6.9 6.9 6.2 6.2m0-6.2-6.2 6.2"/>'],
+  '♩': ['p', '<ellipse class="f" cx="7.6" cy="14.6" rx="4" ry="3" transform="rotate(-18 7.6 14.6)"/><path d="M11.4 13.6V2.5"/>'],
+  '≋': ['r', '<path d="M10 2.5v11M6.6 2.9 4.2 12.4M13.4 2.9l2.4 9.5"/><path class="f" d="M5.8 13.4 10 18.2l4.2-4.8Z"/>'],
+  '⟲': ['r', '<path d="M4.3 12.4a6.2 6.2 0 1 0 .5-5.7"/><path class="f" d="M2.6 2.9 3.2 9l5.6-2.3Z"/>'],
+  '·': ['s', '<circle class="f" cx="10" cy="10" r="1.7"/>'],
+};
+/** Icono de un símbolo de la rejilla; el símbolo queda como texto para los lectores de pantalla. */
+const rhythmIcon = (ch: string): string => { const i = RHYTHM_ICON[ch]; return i ? `<svg class="rhy-ic ${i[0]}" viewBox="0 0 20 20" aria-hidden="true">${i[1]}</svg><span class="sr-only">${ch}</span>` : ch; };
+/** La rejilla con iconos dibujados en lugar de los símbolos de texto. */
+export const rhythmGridIcons = (r: Rhythm, tx?: (s: string) => string): string => rhythmGridHtml(r, tx).replace(/(leading-none">)([↓↑✕♩≋⟲·])(<\/div>)/gu, (_, a: string, ch: string, b: string) => a + rhythmIcon(ch) + b);
+/** Leyenda de los símbolos, con los mismos iconos (el texto es fijo, nunca del usuario). */
+export const rhythmLegendIcons = (text: string): string => text.replace(/[↓↑✕♩≋⟲]/gu, (ch) => rhythmIcon(ch) + ' ');
+
 /** handAnimSvg: la mano derecha sobre las seis cuerdas (mismo SVG que la actual). */
 export function handAnimSvg(id: string, accent: (shade: number) => string, tx: (s: string) => string = (s) => s): string {
   const strings = [0, 1, 2, 3, 4, 5].map((i) => `<line x1="10" x2="250" y1="${14 + i * 12}" y2="${14 + i * 12}" stroke="#D6D3D1" stroke-width="${2.2 - i * 0.3}"/>`).join('');

@@ -17,26 +17,30 @@ const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const LATIN = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
 const midisOf = (n: RiffNote | undefined) => (n ? n.pos.map((p) => OPEN[p.string]! + p.fret) : []);
 
-function Fretboard({ notes, active }: { notes: RiffNote[]; active: number }) {
+function Fretboard({ notes, active, label }: { notes: RiffNote[]; active: number; label: string }) {
   const frets = notes.flatMap((n) => n.pos.map((p) => p.fret));
   const lo = Math.max(0, Math.min(...frets.filter((f) => f > 0), 99) - 1);
   const hi = Math.max(lo + 5, ...frets);
   const first = lo <= 1 ? 0 : lo;
   const count = hi - first + 1;
-  const W = 340, H = 118, left = 22, top = 10, bottom = 22, fw = (W - left - 6) / count, sh = (H - top - bottom) / 5;
+  const W = 360, H = 132, left = 44, top = 12, bottom = 24, fw = (W - left - 4) / count, sh = (H - top - bottom) / 5;
   const cur = notes[active]?.pos ?? [];
+  const lit = (s: number) => cur.some((p) => p.string === s);
   const sy = (s: number) => top + (5 - s) * sh;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto max-w-[560px] mx-auto block" role="img" aria-label="Mástil">
-      <rect x={left} y={top} width={W - left - 6} height={H - top - bottom} rx="3" fill="#3f2a1d" />
-      {Array.from({ length: count + 1 }, (_, i) => <line key={i} x1={left + i * fw} x2={left + i * fw} y1={top} y2={H - bottom} stroke={i === 0 && first === 0 ? '#f5f5f4' : '#a8a29e'} strokeWidth={i === 0 && first === 0 ? 4 : 1.2} />)}
-      {[3, 5, 7, 9, 12].filter((f) => f > first && f <= hi).map((f) => <circle key={f} cx={left + (f - first - 0.5) * fw} cy={(top + H - bottom) / 2} r="3.5" fill="#78716c" />)}
-      {Array.from({ length: 6 }, (_, s) => <line key={s} x1={left} x2={W - 6} y1={sy(s)} y2={sy(s)} stroke="#e7e5e4" strokeWidth={0.6 + (5 - s) * 0.25} />)}
-      {['E', 'A', 'D', 'G', 'B', 'e'].map((n, s) => <text key={n} x={8} y={sy(s) + 3.5} fontSize="9" fill="#78716c" fontWeight="700">{n}</text>)}
-      {Array.from({ length: count }, (_, i) => first + i + (first === 0 ? 0 : 0)).filter((f) => f > 0).map((f) => <text key={f} x={left + (f - first - 0.5) * fw} y={H - 6} fontSize="9" textAnchor="middle" fill="#a8a29e">{f}</text>)}
+    <svg viewBox={`0 0 ${W} ${H}`} className="fb w-full h-auto max-w-[620px] mx-auto block" role="img" aria-label={label}>
+      <defs><linearGradient id="fb-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B4048" /><stop offset="1" stopColor="#2A2D33" /></linearGradient></defs>
+      <rect x={left} y={top - 7} width={W - left - 4} height={H - top - bottom + 14} rx="7" fill="url(#fb-neck)" />
+      {[3, 5, 7, 9].filter((f) => f > first && f <= hi).map((f) => <circle key={f} cx={left + (f - first - 0.5) * fw} cy={(top + H - bottom) / 2} r="4.5" className="fb-in" />)}
+      {12 > first && 12 <= hi && [1.5, 3.5].map((k) => <circle key={k} cx={left + (11.5 - first) * fw} cy={top + k * sh} r="4.5" className="fb-in" />)}
+      {Array.from({ length: count - 1 }, (_, i) => <line key={i} x1={left + (i + 1) * fw} x2={left + (i + 1) * fw} y1={top - 7} y2={H - bottom + 7} className="fb-fr" />)}
+      {first === 0 && <rect x={left - 2} y={top - 7} width="4.5" height={H - top - bottom + 14} rx="2" className="fb-nut" />}
+      {Array.from({ length: 6 }, (_, s) => <g key={s}>{lit(s) && <line x1={left} x2={W - 4} y1={sy(s)} y2={sy(s)} className="fb-glow" />}<line x1={left} x2={W - 4} y1={sy(s)} y2={sy(s)} className={lit(s) ? 'fb-st on' : 'fb-st'} strokeWidth={0.9 + (5 - s) * 0.28} /></g>)}
+      {['E', 'A', 'D', 'G', 'B', 'e'].map((n, s) => <text key={n} x={9} y={sy(s) + 3.5} fontSize="10" textAnchor="middle" className={lit(s) ? 'fb-nm on' : 'fb-nm'}>{n}</text>)}
+      {Array.from({ length: count }, (_, i) => first + i).filter((f) => f > first).map((f) => <text key={f} x={left + (f - first - 0.5) * fw} y={H - 3} fontSize="10" textAnchor="middle" className="fb-nm">{f}</text>)}
       {cur.map((p) => {
-        const x = p.fret === 0 ? left - 9 : left + (p.fret - first - 0.5) * fw;
-        return <g key={`${p.string}-${p.fret}`}><circle cx={x} cy={sy(p.string)} r="8.5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5" /><text x={x} y={sy(p.string) + 3.5} fontSize="9.5" textAnchor="middle" fontWeight="800" fill="#1c1917">{p.fret}</text></g>;
+        const x = p.fret === 0 ? left - 17 : left + (p.fret - first - 0.5) * fw;
+        return <g key={`${p.string}-${p.fret}`}><circle cx={x} cy={sy(p.string)} r="14" className="fb-h2" /><circle cx={x} cy={sy(p.string)} r="11.5" className="fb-h1" /><circle cx={x} cy={sy(p.string)} r="9" className="fb-nt" /><text x={x} y={sy(p.string) + 3.8} fontSize="10.5" textAnchor="middle" fontWeight="800" fill="#1c1917">{p.fret}</text></g>;
       })}
     </svg>
   );
@@ -168,7 +172,7 @@ export function RiffsTab() {
           </div>
         </div>
         <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(riff.desc)}</p>
-        <div className="mt-2 rounded-lg overflow-hidden"><Fretboard notes={notes} active={active < 0 ? 0 : active} /></div>
+        <div className="mt-3"><Fretboard label={tx('Mástil')} notes={notes} active={active < 0 ? 0 : active} /></div>
         <div className="mt-2 bg-zinc-950 text-amber-200 rounded-lg p-2 text-[11px] leading-[1.25] font-mono whitespace-pre flex">
           <span className="shrink-0">{['e|', 'B|', 'G|', 'D|', 'A|', 'E|'].join('\n')}</span>
         <div ref={tabBox} id="riff-tab" className="relative min-w-0 flex-1 overflow-x-auto no-scrollbar flex">

@@ -5,7 +5,7 @@
 // «Entrenar este ritmo» abre el Mástil con el ritmo elegido (variación, acordes y velocidad).
 import { useEffect, useRef, useState } from 'react';
 import { playStrumEvents, prefetchGuitar, stopGuitar, type GuitarTone } from '../../audio/guitar';
-import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridHtml, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
+import { RHYTHM_CATS, RHYTHM_LIBRARY, animateHandStep, handAnimSvg, rhythmDemo, rhythmGridIcons, rhythmLegendIcons, rhythmVariant, usesFlamencoStrum, RHYTHM_VARIATIONS, type RhythmCatId } from '../../features/learn/rhythms';
 import { accentHex } from '../../music/diagram';
 import { formatChordDisplay } from '../../music/notes';
 import { usePrefs } from '../../state/prefs';
@@ -151,7 +151,7 @@ export function RhythmsTab() {
         </span>
       </label>
       <ToneSelect value={gtr} onChange={chooseGtr} tx={tx} />
-      <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · ⟲ abanico · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
+      <div className="rhy-leg text-[10px] text-stone-500 mb-2" dangerouslySetInnerHTML={{ __html: rhythmLegendIcons(tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · ⟲ abanico · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')) }} />
       {list.map((r) => (
         <div key={r.id} data-rhythm={r.id} className="lt-ry bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
             <div className="hd">
@@ -176,7 +176,7 @@ export function RhythmsTab() {
                 className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition ${mixed[r.id] ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-400 text-amber-700 hover:bg-amber-50'}`}><i className="fa-solid fa-shuffle mr-1" aria-hidden="true"></i>{tx('Mezclar')}</button>
             </div>
           )}
-          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id]), tx) }} />
+          <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridIcons(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id]), tx) }} />
           <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s), tx) }} />
           </div>
           <div className="sd">

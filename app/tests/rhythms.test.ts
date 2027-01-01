@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLegacy, plain } from './legacy';
 import { LocalStore } from '../src/data/localStore';
 import {
-  CHANGE_PAIRS, RHYTHM_CATS, RHYTHM_LIBRARY, changesSparkline, chgData, chgLevel, handAnimSvg, rhythmDemo, rhythmGridHtml, routineMark, saveChangesResult,
+  CHANGE_PAIRS, RHYTHM_CATS, RHYTHM_LIBRARY, changesSparkline, chgData, chgLevel, handAnimSvg, rhythmDemo, rhythmGridHtml, rhythmGridIcons, routineMark, saveChangesResult,
 } from '../src/features/learn/rhythms';
 import { PATH_NODES } from '../src/features/learn/learn';
 
@@ -136,5 +136,15 @@ describe('rutina del día: paso del camino', () => {
     expect(r.path).toBe(true);
     expect(r.pathKey).toBe(pk);
     expect(routinePathKey(s.readScores(), now)).toBe(pk);
+  });
+});
+
+describe('iconos de los ritmos', () => {
+  it('cada paso de la rejilla lleva su icono y conserva el símbolo como texto', () => {
+    for (const r of RHYTHM_LIBRARY) {
+      const plain = rhythmGridHtml(r), icons = rhythmGridIcons(r);
+      expect((icons.match(/<svg class="rhy-ic /g) ?? []).length, r.id).toBe(r.beats * r.sub);
+      expect(icons.replace(/<svg class="rhy-ic .*?<\/svg><span class="sr-only">(.)<\/span>/gu, '$1')).toBe(plain);
+    }
   });
 });
