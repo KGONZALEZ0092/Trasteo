@@ -153,18 +153,17 @@ export function RhythmsTab() {
       <ToneSelect value={gtr} onChange={chooseGtr} tx={tx} />
       <div className="text-[10px] text-stone-500 mb-2">{tx('↓ abajo · ↑ arriba · ✕ golpe o apagado · ♩ bajo con el pulgar · ≋ rasgueo · ⟲ abanico · · silencio. Las casillas doradas son los acentos. Dale a Escuchar para ver moverse la mano.')}</div>
       {list.map((r) => (
-        <div key={r.id} data-rhythm={r.id} className="bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+        <div key={r.id} data-rhythm={r.id} className="lt-ry bg-white border border-[#E6DEC8] rounded-2xl p-3 mb-2">
+            <div className="hd">
               <div className="text-sm font-extrabold text-stone-900">{tx(r.name)}</div>
               <div className="text-[10px] font-mono font-bold text-amber-800">{tx(r.compas)} · {Math.round(r.bpm * speed)} BPM · {((progs[r.id] != null ? r.progs?.[progs[r.id]!]?.[1] : undefined) || r.bars || r.harm!.map((h) => h[1])).filter((v, i, a) => a.indexOf(v) === i).map(show).join(' ')}</div>
+              <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
             </div>
-            <div className="shrink-0 w-[132px]">
+            <div className="ls">
               <button type="button" data-listen="" onClick={() => (playing === r.id ? stop() : play(r.id))} className={`w-full px-2.5 py-1.5 rounded-xl text-white text-[11px] font-bold ${playing === r.id ? 'bg-stone-700 hover:bg-stone-800' : 'bg-emerald-600 hover:bg-emerald-700'}`}><i className={`fa-solid ${playing === r.id ? 'fa-stop' : 'fa-play'} mr-1`} aria-hidden="true"></i>{tx(playing === r.id ? 'Parar' : 'Escuchar')}</button>
               <SpeedSlider speed={speed} onChange={(v) => setSpeed(v, r.id)} tx={tx} valueText={`${Math.round(r.bpm * speed)} BPM`} />
             </div>
-          </div>
-          <p className="text-[12px] text-stone-700 mt-1.5 leading-snug">{tx(r.desc)}</p>
+          <div className="mn">
           {/* Rejilla y mano: mismo HTML que la app actual; solo datos de la biblioteca, nunca texto del usuario. */}
           {RHYTHM_VARIATIONS[r.id] && (
             <div className="mt-2 flex flex-wrap items-center gap-1" data-vars="">
@@ -179,8 +178,10 @@ export function RhythmsTab() {
           )}
           <div className="contents" dangerouslySetInnerHTML={{ __html: rhythmGridHtml(rhythmVariant(r, mixed[r.id] ? (liveVar[r.id] ?? 0) : vars[r.id]), tx) }} />
           <div className="mt-2" dangerouslySetInnerHTML={{ __html: handAnimSvg(r.id, (s) => accentHex(s), tx) }} />
+          </div>
+          <div className="sd">
           {r.progs && r.progs.length > 0 && (
-            <div className="mt-2" data-progs="">
+            <div data-progs="">
               <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 mb-1">{tx('Progresiones que suenan a este ritmo')}</div>
               <div className="flex flex-wrap gap-1.5">{r.progs.map(([name, chords], k) => (
                 <button key={k} type="button" aria-pressed={progs[r.id] === k} onClick={() => pickProg(r.id, k)}
@@ -191,10 +192,8 @@ export function RhythmsTab() {
               ))}</div>
             </div>
           )}
-          {/* El consejo y, en la esquina inferior, el acceso al juego; en el móvil baja de línea si no cabe. */}
-          <div className="flex flex-wrap items-center justify-end gap-2 mt-2">
-            <p className="text-[11px] text-stone-500" style={{ flex: '1 1 14rem' }}><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
-            <button type="button" data-practice="" onClick={() => practice(r.id)} className="shrink-0 max-w-full px-3.5 rounded-lg bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-guitar mr-1.5" aria-hidden="true"></i>{tx('Entrenar en Héroe del Mástil')}</button>
+            <p className="text-[11px] text-stone-500"><i className="fa-solid fa-lightbulb text-amber-500 mr-1" aria-hidden="true"></i>{tx(r.tip)}</p>
+            <button type="button" data-practice="" onClick={() => practice(r.id)} className="px-3.5 rounded-lg bg-amber-600 text-white text-xs font-bold"><i className="fa-solid fa-guitar mr-1.5" aria-hidden="true"></i>{tx('Entrenar en Héroe del Mástil')}</button>
           </div>
         </div>
       ))}

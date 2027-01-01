@@ -320,3 +320,13 @@ body.dark-mode { --lt-k-seguro: #34D399; --lt-k-tension: #FBBF24; --lt-k-color: 
   .lt-comp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; } .lt-play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; } .lt-comp > * + *, .lt-play > * + * { margin-top: 0; }
   .lt-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lt-stats > :last-child:nth-child(odd) { grid-column: auto; }
 }
+
+/* Tarjeta de ritmo: en escritorio, las progresiones, el consejo y «Entrenar» van en una columna al lado de la mano. */
+.lt-ry { display: grid; grid-template-columns: minmax(0, 1fr) 132px; grid-template-areas: "hd ls" "mn mn" "sd sd"; gap: 8px 12px; }
+.lt-ry .hd { grid-area: hd; min-width: 0; } .lt-ry .ls { grid-area: ls; } .lt-ry .mn { grid-area: mn; min-width: 0; } .lt-ry .mn > :first-child { margin-top: 0; }
+.lt-ry .sd { grid-area: sd; min-width: 0; display: flex; flex-direction: column; } .lt-ry .sd > * + * { margin-top: 10px; } .lt-ry [data-practice] { align-self: flex-end; max-width: 100%; }
+@media (min-width: 1024px) {
+  .lt-ry { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "hd ls" "mn sd"; gap: 12px 28px; padding: 16px 18px; }
+  .lt-ry .ls { display: flex; align-items: flex-start; gap: 14px; } .lt-ry .ls > button { width: auto; flex: none; min-width: 116px; } .lt-ry .ls > div { flex: 1; min-width: 0; margin-top: 0; }
+  .lt-ry .sd > [data-practice] { margin-top: auto; }
+}
