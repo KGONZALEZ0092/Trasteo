@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## «Seguir letra» con autoscroll continuo
+
+- Mientras suena, la letra se desliza con suavidad para dejar la línea que toca a un tercio de la pantalla. Si mueves tú la pantalla, espera 2,5 s y retoma. Tocar los botones del propio panel ya no lo pausa.
+
 ## Juegos con el color del tema, reinicio en «Seguir letra» y Riffs sin nota de derechos
 
 - Juegos (Héroe, Dos manos, Eco, Notas del mástil, Riffs jugables): los botones verdes pasan a neón con el color del tema, el nombre del juego en la cabecera también, y la barra de energía (en verde) y la de progreso usan el color del tema. Las fichas de los cinco carriles mantienen sus colores.
